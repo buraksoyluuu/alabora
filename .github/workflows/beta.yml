@@ -1,0 +1,207 @@
+# Test surumleri. Minik Fabrika'daki hatla ayni duzen.
+#  - tests: Unity'siz denetim (derleme taklidi + kural testleri + kural simulasyonu)
+#  - unity-tests: gercek Unity'de EditMode + PlayMode testleri (bot 6 bolum x 10 tur, ekran goruntuleri)
+#  - android: APK (telefona elle kurulum); "aab" isaretlenirse AAB + Google Play dahili test
+#  - ios: Unity Xcode projesi -> macOS'ta imzalama -> TestFlight
+# Secret'lar: UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD, APPSTORE_P8, APPLE_DIST_CERT, ANDROID_SIGNING, GOOGLE_PLAY_JSON (istege bagli)
+# Degiskenler (vars): APPSTORE_KEY_ID (zorunlu), AL_BUNDLE_ID, AL_ANDROID_PACKAGE (bossa BuildScript varsayilani)
+name: Beta build
+run-name: "Beta ${{ inputs.platforms || github.event_name }} · ${{ github.ref_name }} @ ${{ github.sha }}"
+on:
+  push:
+    branches: [main, qa-build, release]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: "Platform"
+        type: choice
+        options: [both, android, ios, none]
+        default: both
+      aab:
+        description: "Android AAB de uret (Play'e yukleme icin)"
+        type: boolean
+        default: false
+      mac_runner:
+        description: "macOS runner etiketi (bossa macos-latest)"
+        default: ""
+concurrency:
+  group: beta-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+env:
+  UNITY_VERSION: 6000.0.58f2
+  AL_BUILD: ${{ github.run_number }}
+  AL_BUNDLE_ID: ${{ vars.AL_BUNDLE_ID }}
+  AL_ANDROID_PACKAGE: ${{ vars.AL_ANDROID_PACKAGE }}
+  # main'e push: yalniz testler. qa-build: Android. release / v* etiketi: iki platform.
+  PLATFORMS: ${{ inputs.platforms || ((startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/release') && 'both' || (github.ref == 'refs/heads/qa-build' && 'android' || 'none')) }}
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      platforms: ${{ steps.p.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: '8.0.x' }
+      - run: bash Tools/Headless/check.sh
+      - id: p
+        run: echo "platforms=$PLATFORMS" >> "$GITHUB_OUTPUT"
+
+  unity-tests:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Test-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-Test-
+      - uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: ${{ env.UNITY_VERSION }}
+          testMode: all
+          artifactsPath: test-artifacts
+          githubToken: ${{ github.token }}
+          checkName: Unity testleri
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: al-unity-tests-${{ github.run_number }}
+          path: |
+            test-artifacts
+            TestSonuclari
+          retention-days: 14
+
+  android:
+    needs: tests
+    if: needs.tests.outputs.platforms == 'both' || needs.tests.outputs.platforms == 'android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: ${{ (inputs.aab || github.ref == 'refs/heads/release') && fromJSON('["apk","aab"]') || fromJSON('["apk"]') }}
+    steps:
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with: { tool-cache: false, android: true, large-packages: false }
+      - uses: actions/checkout@v5
+      - name: Yukleme anahtari (ANDROID_SIGNING)
+        id: sign
+        env: { SIGN: "${{ secrets.ANDROID_SIGNING }}" }
+        run: |
+          if [ -z "$SIGN" ]; then
+            if [ "${{ matrix.kind }}" = "aab" ]; then echo "::error::AAB icin ANDROID_SIGNING gerekli"; exit 1; fi
+            echo "::warning::ANDROID_SIGNING yok: APK hata ayiklama anahtariyla imzalanir"; exit 0
+          fi
+          python3 - <<'PY'
+          import base64, json, os
+          d = json.loads(base64.b64decode(os.environ["SIGN"]))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as o:
+              for k in ("keystore", "storepass", "alias", "keypass"):
+                  if k != "alias": print(f"::add-mask::{d[k]}")
+                  o.write(f"{k}={d[k]}\n")
+          PY
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-Android-
+      - name: Paket kimlikleri (vars -> Unity)
+        run: printf "AL_BUNDLE_ID=%s\nAL_ANDROID_PACKAGE=%s\n" "$AL_BUNDLE_ID" "$AL_ANDROID_PACKAGE" > ProjectSettings/al_ids.txt
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: Android
+          buildMethod: Alabora.EditorTools.BuildScript.BuildFromCommandLine
+          buildName: Alabora
+          allowDirtyBuild: true
+          androidExportType: ${{ matrix.kind == 'aab' && 'androidAppBundle' || 'androidPackage' }}
+          androidVersionCode: ${{ github.run_number }}
+          androidTargetSdkVersion: AndroidApiLevel36
+          androidKeystoreName: alabora-upload.keystore
+          androidKeystoreBase64: ${{ steps.sign.outputs.keystore }}
+          androidKeystorePass: ${{ steps.sign.outputs.storepass }}
+          androidKeyaliasName: ${{ steps.sign.outputs.alias }}
+          androidKeyaliasPass: ${{ steps.sign.outputs.keypass }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: al-android-${{ matrix.kind }}-${{ github.run_number }}
+          path: build/Android/*.${{ matrix.kind }}
+          retention-days: 30
+          if-no-files-found: error
+      - name: Google Play dahili test
+        if: matrix.kind == 'aab'
+        env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }
+        run: |
+          if [ -z "$GOOGLE_PLAY_JSON" ]; then echo "GOOGLE_PLAY_JSON yok: AAB yalnizca artifact olarak kaldi"; exit 0; fi
+          sudo gem install fastlane --no-document
+          fastlane android internal
+
+  ios:
+    needs: tests
+    if: needs.tests.outputs.platforms == 'both' || needs.tests.outputs.platforms == 'ios'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with: { tool-cache: false, android: true, large-packages: false }
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-iOS-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-iOS-
+      - name: Paket kimlikleri (vars -> Unity)
+        run: printf "AL_BUNDLE_ID=%s\nAL_ANDROID_PACKAGE=%s\n" "$AL_BUNDLE_ID" "$AL_ANDROID_PACKAGE" > ProjectSettings/al_ids.txt
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: iOS
+          buildMethod: Alabora.EditorTools.BuildScript.BuildFromCommandLine
+          buildName: Alabora
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v5
+        with: { name: ios-xcode, path: build/iOS, retention-days: 3, if-no-files-found: error }
+
+  testflight:
+    needs: ios
+    runs-on: ${{ inputs.mac_runner || 'macos-latest' }}
+    timeout-minutes: 90
+    steps:
+      - uses: maxim-lobanov/setup-xcode@v1
+        with: { xcode-version: latest-stable }
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: ios-xcode, path: build/iOS }
+      - run: gem install fastlane --no-document
+      - run: fastlane ios beta
+        env:
+          APPSTORE_KEY_ID: ${{ vars.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}
+          APPLE_DIST_CERT: ${{ secrets.APPLE_DIST_CERT }}
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "180"
+          FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "6"

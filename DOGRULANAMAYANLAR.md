@@ -10,6 +10,8 @@
 | Her ekranın görüntüsü, taşma düzeltmesi | **Görüntü alınmadı.** Yerleşim elle hesaplandı; otomatik denetim testi yazıldı ama çalıştırılmadı. |
 | Xcode projesi hatasız derlenir | **Xcode projesi üretilmedi.** Teslimde yok. |
 | iPhone 12'de 60 FPS | **Ölçülmedi.** |
+| Android sürümü | **Derlenmedi.** Ayarlar ve derleme adımı yazıldı. |
+| GitHub derleme hattı | **Hiç çalıştırılmadı.** Minik Fabrika'nın çalışan hattından uyarlandı; depo ve gizli değerler olmadan denenemez. |
 
 ## Unity'de ilk açılışta bakılacak riskler
 1. **URP kurulumu** (`ProjectSetup.SetupUrp`) yansımayla yazıldı. Çalışmazsa nesneler pembe görünür: URP varlığını elle üretip Graphics ve Quality ayarlarına ata.
@@ -26,7 +28,8 @@
 2. Yatay sol ve yatay sağ tutuşta ivmeölçer eksenleri; telefonu düz ya da dik tutarken basma anı sıfırlaması.
 3. 3° ölü bölge ve 18° sınırın elde verdiği his; sensör gürültüsü.
 4. Çoklu dokunma: joystick + nişan + EĞ aynı anda; dokunma alanlarının parmağa uygunluğu.
-5. Çentik/Dynamic Island güvenli alanı; iPhone SE ve iPad oranları.
+5. Çentik/Dynamic Island güvenli alanı; iPhone SE ve farklı Android ekran oranları.
+12. Android: ivmeölçer eksenleri ve örnekleme hızı cihazdan cihaza değişir; düşük uçlu cihazlarda kare hızı; titreşim izni.
 6. Titreşim (`Handheld.Vibrate`) ve sessiz moddaki davranış.
 7. Arama gelince duraklama (`OnApplicationPause`); arka plandan dönüş.
 8. Ses: üretilen seslerin hoparlörde duyulurluğu, döngü dikişleri, ses kısma.

@@ -2,8 +2,6 @@ using System;
 using System.IO;
 using System.Reflection;
 using UnityEditor;
-using UnityEditor.Build;
-using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -14,13 +12,12 @@ namespace Alabora.EditorTools
     /// <summary>
     /// Sahne, ayar varligi, malzemeler, URP ve oyuncu ayarlari kodla uretilir; elle baglanti yoktur.
     /// Proje ilk acildiginda kendiliginden calisir. Menu: Alabora.
-    /// Komut satiri: -executeMethod Alabora.EditorTools.ProjectSetup.Setup / .BuildIOS
+    /// Komut satiri: -executeMethod Alabora.EditorTools.ProjectSetup.Setup; derleme icin BuildScript
     /// </summary>
     public static class ProjectSetup
     {
         public const string ScenePath = "Assets/Scenes/Alabora.unity";
         public const string ConfigPath = "Assets/Resources/GameConfig.asset";
-        public const string BundleId = "com.alabora.oyun";
 
         [InitializeOnLoadMethod]
         static void AutoSetup()
@@ -76,36 +73,7 @@ namespace Alabora.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
-        static void SetupPlayer()
-        {
-            PlayerSettings.companyName = "Alabora";
-            PlayerSettings.productName = "ALABORA";
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, BundleId);
-            // Yalnizca yatay
-            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
-            PlayerSettings.allowedAutorotateToPortrait = false;
-            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
-            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
-            PlayerSettings.allowedAutorotateToLandscapeRight = true;
-            PlayerSettings.accelerometerFrequency = 60;
-            PlayerSettings.iOS.targetOSVersionString = "16.0";
-            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
-            PlayerSettings.iOS.requiresFullScreen = true;
-            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
-
-            // Eski Input Manager (kod Input.touches kullanir)
-            try
-            {
-                UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
-                if (assets != null && assets.Length > 0)
-                {
-                    SerializedObject so = new SerializedObject(assets[0]);
-                    SerializedProperty p = so.FindProperty("activeInputHandler");
-                    if (p != null && p.intValue == 1) { p.intValue = 2; so.ApplyModifiedProperties(); }   // 2 = ikisi de
-                }
-            }
-            catch (Exception e) { Debug.LogWarning("[Alabora] Girdi ayari degistirilemedi: " + e.Message); }
-        }
+        static void SetupPlayer() { BuildScript.Configure(); }
 
         /// <summary>URP varligini uretir ve atar. Paket API'sine derleme bagimliligi olmasin diye yansima kullanilir.</summary>
         static void SetupUrp()
@@ -146,21 +114,6 @@ namespace Alabora.EditorTools
                 QualitySettings.SetQualityLevel(current, false);
             }
             catch (Exception e) { Debug.LogWarning("[Alabora] URP kurulumu basarisiz: " + e); }
-        }
-
-        [MenuItem("Alabora/2 - iOS Xcode Projesi Uret (Build/iOS)")]
-        public static void BuildIOS()
-        {
-            if (!File.Exists(ScenePath)) Setup();
-            BuildPlayerOptions o = new BuildPlayerOptions();
-            o.scenes = new[] { ScenePath };
-            o.locationPathName = "Build/iOS";
-            o.target = BuildTarget.iOS;
-            o.options = BuildOptions.None;
-            BuildReport report = BuildPipeline.BuildPlayer(o);
-            bool ok = report.summary.result == BuildResult.Succeeded;
-            Debug.Log("[Alabora] iOS derleme: " + report.summary.result + ", hata: " + report.summary.totalErrors);
-            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
     }
 }

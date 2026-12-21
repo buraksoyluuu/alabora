@@ -8,3 +8,4 @@
 /Tools/Headless/bin/
 /Tools/Headless/obj/
 *.csproj.user
+/build/

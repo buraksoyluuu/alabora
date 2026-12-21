@@ -47,14 +47,29 @@ namespace UnityEditor
         public static bool allowedAutorotateToPortrait { get; set; } public static bool allowedAutorotateToPortraitUpsideDown { get; set; }
         public static bool allowedAutorotateToLandscapeLeft { get; set; } public static bool allowedAutorotateToLandscapeRight { get; set; }
         public static int accelerometerFrequency { get; set; }
+        public static string bundleVersion { get; set; } public static bool statusBarHidden { get; set; }
+        public static void SetScriptingBackend(Build.NamedBuildTarget t, ScriptingImplementation s) { }
+        public static class SplashScreen { public static bool show { get; set; } }
+        public static class Android
+        {
+            public static int bundleVersionCode { get; set; } public static AndroidArchitecture targetArchitectures { get; set; }
+            public static AndroidSdkVersions minSdkVersion { get; set; } public static AndroidSdkVersions targetSdkVersion { get; set; }
+            public static bool useCustomKeystore { get; set; } public static string keystoreName { get; set; } public static string keystorePass { get; set; }
+            public static string keyaliasName { get; set; } public static string keyaliasPass { get; set; }
+        }
         public static void SetApplicationIdentifier(Build.NamedBuildTarget t, string id) { }
         public static class iOS
         {
             public static string targetOSVersionString { get; set; } public static iOSTargetDevice targetDevice { get; set; }
             public static bool requiresFullScreen { get; set; } public static bool appleEnableAutomaticSigning { get; set; }
+            public static string buildNumber { get; set; } public static string appleDeveloperTeamID { get; set; }
         }
     }
 
+    public enum ScriptingImplementation { Mono2x, IL2CPP }
+    [Flags] public enum AndroidArchitecture : uint { None = 0, ARMv7 = 1, ARM64 = 2, X86_64 = 8 }
+    public enum AndroidSdkVersions { AndroidApiLevelAuto = 0, AndroidApiLevel24 = 24 }
+    public static class EditorUserBuildSettings { public static bool buildAppBundle { get; set; } }
     public enum BuildTarget { iOS = 9, Android = 13 }
     [Flags] public enum BuildOptions { None = 0 }
     public struct BuildPlayerOptions
@@ -66,7 +81,7 @@ namespace UnityEditor
 
 namespace UnityEditor.Build
 {
-    public struct NamedBuildTarget { public static readonly NamedBuildTarget iOS = new NamedBuildTarget(); }
+    public struct NamedBuildTarget { public static readonly NamedBuildTarget iOS = new NamedBuildTarget(); public static readonly NamedBuildTarget Android = new NamedBuildTarget(); }
 }
 
 namespace UnityEditor.Build.Reporting

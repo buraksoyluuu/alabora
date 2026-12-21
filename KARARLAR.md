@@ -3,7 +3,7 @@
 Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 
 ## Ortam
-1. **Unity ve Xcode yoktu.** Çalışma ortamı Linux; Unity Editor kurulamıyor, Xcode yalnızca macOS'ta çalışır, bağlı bilgisayar Windows. Bu yüzden "derle, test et" adımı Unity yerine `Tools/Headless` ile yapıldı; Xcode projesi üretilemedi. Ayrıntı: `DOGRULANAMAYANLAR.md`.
+1. **Unity ve Xcode yoktu.** Çalışma ortamı Linux; Unity Editor kurulamıyor, Xcode yalnızca macOS'ta çalışır, bağlı bilgisayar Windows. Bu yüzden "derle, test et" adımı Unity yerine `Tools/Headless` ile yapıldı; Xcode projesi üretilemedi. Gerçek derleme ve testler GitHub hattında yapılacak. Ayrıntı: `DOGRULANAMAYANLAR.md`.
 2. Kural mantığı Unity'den bağımsız `Core` katmanına ayrıldı ki Unity olmadan gerçekten çalıştırılıp test edilebilsin.
 
 ## Kontrol
@@ -38,4 +38,12 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 27. Titreşim `Handheld.Vibrate()` (tek tip). Farklı şiddetler için Core Haptics eklentisi gerekir, eklenmedi.
 28. Kayıt `PlayerPrefs` içinde düz metin; bozuk veri varsayılana döner.
 29. Deniz seviyesi -7 m: 18° eğimde deniz düzlemi 40 m'lik güverteyi kesmesin diye.
-30. Kod tanımlayıcıları İngilizce/ASCII, arayüz Türkçe. iPad de desteklenir.
+30. Kod tanımlayıcıları İngilizce/ASCII, arayüz Türkçe.
+
+## iOS + Android ve derleme hattı (sonradan eklendi)
+31. Android desteği eklendi: IL2CPP, ARM64 (test APK'sında x86_64 de), en düşük API 24, hedef API 36.
+32. Paket kimlikleri Minik Fabrika düzeninde: iOS `app.alabora.game`, Android `com.kilimgames.alabora`. Depo değişkeniyle değiştirilebilir.
+33. Derleme hattı Minik Fabrika'nın `beta.yml` ve `Fastfile` dosyalarından uyarlandı (GameCI, Unity 6000.0.58f2, fastlane). Reklam, satın alma, Firebase adımları alınmadı.
+34. İlk sürüm yalnız iPhone (Minik Fabrika'daki gibi; iPad testi ve ekran görüntüsü gerekmesin).
+35. Hattaki Apple kimlikleri (anahtar, issuer, ekip) dosyaya yazılmadı; depo değişkeninden okunur.
+36. Sürüm 0.1.0; derleme numarası çalıştırma numarasından gelir.
