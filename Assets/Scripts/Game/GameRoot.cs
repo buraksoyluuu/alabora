@@ -151,7 +151,10 @@ namespace Alabora
             world.ResetState();
             levelTime = 0f; Escaping = false; hitStop = 0f;
             bool firstShotgun = level.cfg.shotgun && (index == 0 || !cfg.levels[index - 1].shotgun);
-            ui.hud.Message(firstShotgun ? "Pompalı verildi! DEĞİŞTİR ile seç" : (index + 1) + ". Bölüm: " + level.cfg.title, 3f);
+            string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
+            if (index == 0) msg = "EĞ'ye basılı tut, telefonu yatır: düşmanı denize dök";
+            else if (firstShotgun) msg = "Pompalı verildi! DEĞİŞTİR ile seç";
+            ui.hud.Message(msg, index == 0 ? 6f : 3f);
         }
 
         void UnloadLevel()

@@ -25,7 +25,7 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 16. Pompalı 4. bölümde verilir, sonraki bölümlerde de kalır.
 17. Helikopter 5 sn'de iner; 3 m yarıçaplı piste giren oyuncu kazanır. Süre sınırı yok.
 18. Ölünce "Kaybettin" ekranı çıkar; "Tekrar Dene" bölümü baştan başlatır.
-19. Oyuncu denize yakın doğan düşmanla karşılaşmasın diye düşman oyuncuya 8 m'den yakın doğmaz; uzak uç doluysa yakın uçtan doğar.
+19. Düşman oyuncuya 8 m'den yakın doğmaz; oyuncu uzak uçtaysa yakın uçtan doğar.
 20. İsabette 40 ms duraklama `Time.timeScale = 0` ile yapılır.
 
 ## Teknik
