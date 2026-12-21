@@ -141,7 +141,7 @@ namespace Alabora.Tests
             int shots = 0; float t = 0f;
             while (t < 1f - 1e-4f) { if (w.Fire()) shots++; w.Tick(0.01f); t += 0.01f; }
             Assert.AreEqual(4, shots);                       // saniyede 4 atis
-            while (w.Ammo > 0) { w.Fire(); w.Tick(0.01f); }
+            while (w.Ammo > 0) { if (!w.Fire()) w.Tick(0.01f); }
             Assert.IsTrue(w.Reloading);                      // sarjor bitince otomatik dolum
             float r = 0f;
             while (w.Reloading) { w.Tick(0.01f); r += 0.01f; }
@@ -162,7 +162,7 @@ namespace Alabora.Tests
             Assert.IsFalse(w.Fire());                        // saniyede 1 atis
             for (int i = 0; i < 101; i++) w.Tick(0.01f);
             Assert.IsTrue(w.Fire());
-            while (w.Ammo > 0) { w.Fire(); w.Tick(0.05f); }
+            while (w.Ammo > 0) { if (!w.Fire()) w.Tick(0.05f); }
             float r = 0f;
             while (w.Reloading) { w.Tick(0.01f); r += 0.01f; }
             Assert.AreEqual(1.8f, r, 0.03f);

@@ -9,7 +9,7 @@ GECTI   Kayma_Kosucu8Derece
 GECTI   Kayma_Kalkanli14Derece
 GECTI   Kayma_MiknatisliAncakIkiAyakIsabetindenSonra
 GECTI   Silah_Tabanca
-KALDI   Silah_Pompali -> beklenen 1.8 ±0.03, gelen 1.7599987
+GECTI   Silah_Pompali
 GECTI   Hasar_KalkanOndenKorur
 GECTI   Oyuncu_CanVeYenilenme
 GECTI   Dusman_SayilarTasarimaUyar
@@ -21,4 +21,4 @@ GECTI   Kayit_BozukVeriVarsayilanaDoner_KilitSinirlari
 GECTI   Gecis_TumAkis
 GECTI   Gecis_IzinsizlerReddedilir
 GECTI   Ses_HerSesAyriVeGecerli
-Kural testleri: 22 gecti, 1 kaldi
+Kural testleri: 23 gecti, 0 kaldi
