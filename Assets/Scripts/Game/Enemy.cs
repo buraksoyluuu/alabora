@@ -85,7 +85,7 @@ namespace Alabora
             Rigidbody rb = go.AddComponent<Rigidbody>();
             rb.mass = 70f; rb.isKinematic = true;
             rb.constraints = RigidbodyConstraints.FreezeRotation;
-            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.interpolation = RigidbodyInterpolation.None;   // NavMeshAgent surerken kapali
             rb.linearDamping = 0.05f; rb.angularDamping = 0.5f;
 
             NavMeshAgent agent = go.AddComponent<NavMeshAgent>();
@@ -110,6 +110,7 @@ namespace Alabora
             SetFeet(Pal.Metal);
             gameObject.SetActive(true);
             rb.isKinematic = true;
+            rb.interpolation = RigidbodyInterpolation.None;
             rb.constraints = RigidbodyConstraints.FreezeRotation;
             agent.enabled = true;
             agent.Warp(pos);
@@ -191,6 +192,7 @@ namespace Alabora
             st = St.Slide; flatTime = 0f;
             agent.enabled = false;
             rb.isKinematic = false;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.constraints = cfg.topples ? RigidbodyConstraints.None : RigidbodyConstraints.FreezeRotation;
             rb.WakeUp();
             Vector3 s = g.world.SlideVector();
@@ -218,6 +220,7 @@ namespace Alabora
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
             rb.isKinematic = true;
+            rb.interpolation = RigidbodyInterpolation.None;
             rb.constraints = RigidbodyConstraints.FreezeRotation;
             transform.SetPositionAndRotation(hit.position, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
             agent.enabled = true;

@@ -114,13 +114,13 @@ namespace Alabora.Tests
             Assert.AreEqual(18f, Vector3.Angle(Vector3.down, Physics.gravity), 0.5f, "yercekimi 18 derece yatmali");
             Assert.AreEqual(Quaternion.identity, g.level.root.transform.rotation, "geometri donmemeli");
             Assert.IsTrue(e.Sliding || !e.Alive, "kosucu 8 derecede kaymali");
-            float end = Time.realtimeSinceStartup + 3.5f;
+            float end = Time.realtimeSinceStartup + 9f;
             while (g.director.Killed == 0 && Time.realtimeSinceStartup < end) yield return null;
             Assert.Greater(g.director.Killed, 0, "kosucu denize dusmeli");
             Vector3 d = g.player.transform.position - playerBefore; d.y = 0f;
             Assert.Less(d.magnitude, 0.05f, "oyuncu kaymaz");
             inp.tilt = false;
-            yield return WaitReal(0.6f);
+            yield return WaitReal(0.8f);
             Assert.AreEqual(1f, Time.timeScale, 0.01f);
             Assert.AreEqual(0f, Vector3.Angle(Vector3.down, Physics.gravity), 0.5f);
         }

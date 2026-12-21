@@ -1,0 +1,404 @@
+// Unity API taklidi: yalnizca imzalar. Govdeler bos; amac Unity olmadan tip/yazim denetimi. Oyuna dahil DEGILDIR.
+using System;
+using System.Collections.Generic;
+
+namespace UnityEngine
+{
+    public class Object
+    {
+        public string name { get; set; }
+        public static void Destroy(Object o) { }
+        public static void DestroyImmediate(Object o) { }
+        public static bool operator ==(Object a, Object b) { return ReferenceEquals(a, b); }
+        public static bool operator !=(Object a, Object b) { return !ReferenceEquals(a, b); }
+        public static implicit operator bool(Object o) { return !ReferenceEquals(o, null); }
+        public override bool Equals(object o) { return ReferenceEquals(this, o); }
+        public override int GetHashCode() { return 0; }
+    }
+
+    public class ScriptableObject : Object
+    {
+        public static T CreateInstance<T>() where T : ScriptableObject, new() { return new T(); }
+        public static ScriptableObject CreateInstance(Type t) { return (ScriptableObject)Activator.CreateInstance(t); }
+    }
+
+    [AttributeUsage(AttributeTargets.Class)]
+    public class CreateAssetMenuAttribute : Attribute { public string menuName, fileName; public int order; }
+
+    public enum PrimitiveType { Sphere, Capsule, Cylinder, Cube, Plane, Quad }
+    public enum Space { World, Self }
+    public enum SendMessageOptions { RequireReceiver, DontRequireReceiver }
+
+    public sealed class GameObject : Object
+    {
+        public GameObject() { }
+        public GameObject(string name) { }
+        public GameObject(string name, params Type[] components) { }
+        public Transform transform { get; }
+        public int layer { get; set; }
+        public string tag { get; set; }
+        public bool activeSelf { get; }
+        public bool activeInHierarchy { get; }
+        public void SetActive(bool v) { }
+        public T AddComponent<T>() where T : Component { return default(T); }
+        public T GetComponent<T>() { return default(T); }
+        public T GetComponentInChildren<T>() { return default(T); }
+        public T[] GetComponentsInChildren<T>(bool includeInactive) { return new T[0]; }
+        public static GameObject CreatePrimitive(PrimitiveType t) { return null; }
+        public void SendMessage(string method, object value) { }
+    }
+
+    public class Component : Object
+    {
+        public GameObject gameObject { get; }
+        public Transform transform { get; }
+        public string tag { get; set; }
+        public T GetComponent<T>() { return default(T); }
+        public T GetComponentInChildren<T>() { return default(T); }
+        public T[] GetComponentsInChildren<T>(bool includeInactive) { return new T[0]; }
+        public void SendMessage(string method, object value) { }
+    }
+
+    public class Behaviour : Component { public bool enabled { get; set; } }
+    public class MonoBehaviour : Behaviour { }
+
+    public class Transform : Component
+    {
+        public Vector3 position { get; set; }
+        public Quaternion rotation { get; set; }
+        public Vector3 localPosition { get; set; }
+        public Quaternion localRotation { get; set; }
+        public Vector3 localScale { get; set; }
+        public Vector3 eulerAngles { get; set; }
+        public Vector3 forward { get; set; }
+        public Vector3 right { get; set; }
+        public Vector3 up { get; set; }
+        public Transform parent { get; set; }
+        public int childCount { get; }
+        public Matrix4x4 localToWorldMatrix { get; }
+        public Transform GetChild(int i) { return null; }
+        public void SetParent(Transform p) { }
+        public void SetParent(Transform p, bool worldPositionStays) { }
+        public void SetPositionAndRotation(Vector3 p, Quaternion r) { }
+        public Vector3 TransformPoint(Vector3 p) { return p; }
+        public Vector3 InverseTransformPoint(Vector3 p) { return p; }
+        public void Rotate(float x, float y, float z, Space s) { }
+    }
+
+    public sealed class RectTransform : Transform
+    {
+        public Vector2 anchorMin { get; set; }
+        public Vector2 anchorMax { get; set; }
+        public Vector2 pivot { get; set; }
+        public Vector2 anchoredPosition { get; set; }
+        public Vector2 sizeDelta { get; set; }
+        public Vector2 offsetMin { get; set; }
+        public Vector2 offsetMax { get; set; }
+        public Rect rect { get; }
+        public void GetWorldCorners(Vector3[] corners) { }
+    }
+
+    public static class RectTransformUtility
+    {
+        public static bool RectangleContainsScreenPoint(RectTransform r, Vector2 p, Camera cam) { return false; }
+    }
+
+    public class Collider : Component
+    {
+        public bool enabled { get; set; }
+        public PhysicsMaterial sharedMaterial { get; set; }
+        public bool isTrigger { get; set; }
+    }
+    public class BoxCollider : Collider { public Vector3 center { get; set; } public Vector3 size { get; set; } }
+    public class CapsuleCollider : Collider { public Vector3 center { get; set; } public float height { get; set; } public float radius { get; set; } }
+    public class CharacterController : Collider
+    {
+        public float height { get; set; } public float radius { get; set; } public Vector3 center { get; set; }
+        public float stepOffset { get; set; } public float slopeLimit { get; set; }
+        public bool isGrounded { get; }
+        public CollisionFlags Move(Vector3 motion) { return 0; }
+    }
+    public enum CollisionFlags { None = 0 }
+
+    public class PhysicsMaterial : Object
+    {
+        public PhysicsMaterial() { }
+        public PhysicsMaterial(string name) { }
+        public float dynamicFriction { get; set; } public float staticFriction { get; set; } public float bounciness { get; set; }
+        public PhysicsMaterialCombine frictionCombine { get; set; }
+    }
+    public enum PhysicsMaterialCombine { Average, Minimum, Multiply, Maximum }
+
+    public enum RigidbodyConstraints { None = 0, FreezeRotation = 112, FreezeAll = 126 }
+    public enum RigidbodyInterpolation { None, Interpolate, Extrapolate }
+    public enum ForceMode { Force, Acceleration, Impulse, VelocityChange }
+
+    public class Rigidbody : Component
+    {
+        public float mass { get; set; } public bool isKinematic { get; set; } public bool useGravity { get; set; }
+        public RigidbodyConstraints constraints { get; set; } public RigidbodyInterpolation interpolation { get; set; }
+        public float linearDamping { get; set; } public float angularDamping { get; set; }
+        public Vector3 linearVelocity { get; set; } public Vector3 angularVelocity { get; set; }
+        public void WakeUp() { }
+        public void AddForce(Vector3 f, ForceMode m) { }
+        public void AddTorque(Vector3 t, ForceMode m) { }
+    }
+
+    public class Collision { public Collider collider { get; } public Vector3 relativeVelocity { get; } }
+
+    public struct RaycastHit { public Vector3 point { get; set; } public Vector3 normal { get; set; } public float distance { get; set; } public Collider collider { get; } }
+
+    public static class Physics
+    {
+        public static Vector3 gravity { get; set; }
+        public static bool Raycast(Vector3 o, Vector3 d, out RaycastHit hit, float max, int mask) { hit = default(RaycastHit); return false; }
+        public static bool Linecast(Vector3 a, Vector3 b, int mask) { return false; }
+    }
+
+    public class Renderer : Component
+    {
+        public Material sharedMaterial { get; set; }
+        public Rendering.ShadowCastingMode shadowCastingMode { get; set; }
+        public bool receiveShadows { get; set; }
+        public bool enabled { get; set; }
+    }
+    public class MeshRenderer : Renderer { }
+    public class MeshFilter : Component { public Mesh sharedMesh { get; set; } public Mesh mesh { get; set; } }
+
+    public sealed class Mesh : Object
+    {
+        public Vector3[] vertices { get; set; }
+        public int[] triangles { get; set; }
+        public Bounds bounds { get; set; }
+        public void RecalculateBounds() { }
+    }
+
+    public class Shader : Object { public static Shader Find(string name) { return null; } }
+
+    public class Material : Object
+    {
+        public Material(Shader s) { }
+        public Material(Material m) { }
+        public Color color { get; set; }
+        public bool HasProperty(string n) { return false; }
+        public void SetColor(string n, Color c) { }
+        public void SetFloat(string n, float v) { }
+    }
+
+    public class Font : Object
+    {
+        public static Font CreateDynamicFontFromOSFont(string name, int size) { return null; }
+    }
+
+    public static class Resources
+    {
+        public static T Load<T>(string path) where T : Object { return null; }
+        public static T GetBuiltinResource<T>(string path) where T : Object { return null; }
+    }
+
+    public enum LightType { Spot, Directional, Point }
+    public enum LightShadows { None, Hard, Soft }
+    public class Light : Behaviour
+    {
+        public LightType type { get; set; } public Color color { get; set; } public float intensity { get; set; } public LightShadows shadows { get; set; }
+    }
+
+    public enum FogMode { Linear = 1, Exponential = 2, ExponentialSquared = 3 }
+    public static class RenderSettings
+    {
+        public static bool fog { get; set; } public static FogMode fogMode { get; set; } public static Color fogColor { get; set; }
+        public static float fogDensity { get; set; } public static Rendering.AmbientMode ambientMode { get; set; } public static Color ambientLight { get; set; }
+    }
+
+    public enum CameraClearFlags { Skybox = 1, SolidColor = 2, Depth = 3, Nothing = 4 }
+    public class Camera : Behaviour
+    {
+        public CameraClearFlags clearFlags { get; set; } public Color backgroundColor { get; set; }
+        public float fieldOfView { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; }
+    }
+
+    public class AudioListener : Behaviour { public static float volume { get; set; } }
+    public class AudioClip : Object
+    {
+        public static AudioClip Create(string name, int lengthSamples, int channels, int frequency, bool stream) { return null; }
+        public bool SetData(float[] data, int offsetSamples) { return true; }
+    }
+    public class AudioSource : Behaviour
+    {
+        public bool playOnAwake { get; set; } public float spatialBlend { get; set; } public bool loop { get; set; }
+        public AudioClip clip { get; set; } public float volume { get; set; } public bool isPlaying { get; }
+        public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float volumeScale) { }
+    }
+
+    public static class Time
+    {
+        public static float deltaTime { get; } public static float unscaledDeltaTime { get; }
+        public static float timeScale { get; set; } public static float fixedDeltaTime { get; set; }
+        public static float realtimeSinceStartup { get; }
+    }
+
+    public static class Random
+    {
+        public static float Range(float a, float b) { return a; }
+        public static int Range(int a, int b) { return a; }
+        public static Vector3 insideUnitSphere { get { return Vector3.zero; } }
+        public static Quaternion rotation { get { return Quaternion.identity; } }
+        public static float value { get { return 0f; } }
+    }
+
+    public enum TouchPhase { Began, Moved, Stationary, Ended, Canceled }
+    public struct Touch { public int fingerId { get; set; } public Vector2 position { get; set; } public TouchPhase phase { get; set; } }
+    public enum KeyCode { None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
+
+    public static class Input
+    {
+        public static Vector3 acceleration { get; } public static int touchCount { get; } public static Vector3 mousePosition { get; }
+        public static Touch GetTouch(int i) { return default(Touch); }
+        public static bool GetMouseButtonDown(int b) { return false; } public static bool GetMouseButton(int b) { return false; } public static bool GetMouseButtonUp(int b) { return false; }
+        public static bool GetKey(KeyCode k) { return false; } public static bool GetKeyDown(KeyCode k) { return false; }
+        public static float GetAxisRaw(string axis) { return 0f; }
+    }
+
+    public static class SleepTimeout { public const int NeverSleep = -1, SystemSetting = -2; }
+    public static class Screen
+    {
+        public static int width { get; } public static int height { get; } public static Rect safeArea { get; } public static int sleepTimeout { get; set; }
+    }
+    public static class SystemInfo { public static bool supportsAccelerometer { get; } public static bool supportsGyroscope { get; } }
+    public static class Application
+    {
+        public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
+    }
+    public static class QualitySettings
+    {
+        public static int vSyncCount { get; set; } public static string[] names { get; }
+        public static Rendering.RenderPipelineAsset renderPipeline { get; set; }
+        public static int GetQualityLevel() { return 0; } public static void SetQualityLevel(int i, bool applyExpensive) { }
+    }
+    public static class PlayerPrefs
+    {
+        public static string GetString(string k, string def) { return def; } public static void SetString(string k, string v) { } public static void Save() { }
+    }
+    public static class Debug { public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { } }
+    public static class ScreenCapture { public static void CaptureScreenshot(string file) { } }
+    public static class Handheld { public static void Vibrate() { } }
+
+    public enum RenderMode { ScreenSpaceOverlay, ScreenSpaceCamera, WorldSpace }
+    public class Canvas : Behaviour
+    {
+        public RenderMode renderMode { get; set; } public float scaleFactor { get; set; }
+        public static void ForceUpdateCanvases() { }
+    }
+    public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight }
+    public enum HorizontalWrapMode { Wrap, Overflow }
+    public enum VerticalWrapMode { Truncate, Overflow }
+}
+
+namespace UnityEngine.Rendering
+{
+    public enum ShadowCastingMode { Off, On, TwoSided, ShadowsOnly }
+    public enum AmbientMode { Skybox = 0, Trilight = 1, Flat = 3, Custom = 4 }
+    public class RenderPipelineAsset : ScriptableObject { }
+    public static class GraphicsSettings { public static RenderPipelineAsset defaultRenderPipeline { get; set; } }
+}
+
+namespace UnityEngine.Events
+{
+    public delegate void UnityAction();
+    public delegate void UnityAction<T0>(T0 arg0);
+    public class UnityEvent { public void AddListener(UnityAction call) { } public void Invoke() { } }
+    public class UnityEvent<T0> { public void AddListener(UnityAction<T0> call) { } public void Invoke(T0 a) { } }
+}
+
+namespace UnityEngine.AI
+{
+    public struct NavMeshHit { public Vector3 position { get; set; } public bool hit { get; set; } }
+    public struct NavMeshBuildSettings { public float agentRadius { get; set; } public float agentHeight { get; set; } public float agentClimb { get; set; } public float agentSlope { get; set; } }
+    public enum NavMeshBuildSourceShape { Mesh, Terrain, Box, Sphere, Capsule, ModifierBox }
+    public struct NavMeshBuildSource
+    {
+        public NavMeshBuildSourceShape shape { get; set; } public Vector3 size { get; set; } public Matrix4x4 transform { get; set; } public int area { get; set; }
+    }
+    public sealed class NavMeshData : Object { }
+    public struct NavMeshDataInstance { public bool valid { get; } public void Remove() { } }
+    public static class NavMesh
+    {
+        public const int AllAreas = -1;
+        public static NavMeshBuildSettings GetSettingsByID(int id) { return default(NavMeshBuildSettings); }
+        public static NavMeshDataInstance AddNavMeshData(NavMeshData d) { return default(NavMeshDataInstance); }
+        public static bool SamplePosition(Vector3 p, out NavMeshHit hit, float maxDistance, int areaMask) { hit = default(NavMeshHit); return false; }
+    }
+    public static class NavMeshBuilder
+    {
+        public static NavMeshData BuildNavMeshData(NavMeshBuildSettings s, List<NavMeshBuildSource> sources, Bounds localBounds, Vector3 position, Quaternion rotation) { return null; }
+    }
+    public sealed class NavMeshAgent : Behaviour
+    {
+        public float speed { get; set; } public float acceleration { get; set; } public float angularSpeed { get; set; }
+        public float radius { get; set; } public float height { get; set; } public float stoppingDistance { get; set; }
+        public bool autoBraking { get; set; } public bool isOnNavMesh { get; } public bool isStopped { get; set; }
+        public bool Warp(Vector3 p) { return true; } public bool SetDestination(Vector3 p) { return true; }
+    }
+}
+
+namespace UnityEngine.EventSystems
+{
+    public class EventSystem : MonoBehaviour { public static EventSystem current { get; set; } }
+    public class StandaloneInputModule : MonoBehaviour { }
+}
+
+namespace UnityEngine.UI
+{
+    using UnityEngine.Events;
+
+    public class Graphic : MonoBehaviour
+    {
+        public virtual Color color { get; set; } public virtual bool raycastTarget { get; set; }
+        public RectTransform rectTransform { get; }
+    }
+    public class Image : Graphic { }
+    public class Text : Graphic
+    {
+        public Font font { get; set; } public virtual string text { get; set; } public int fontSize { get; set; } public TextAnchor alignment { get; set; }
+        public bool supportRichText { get; set; } public HorizontalWrapMode horizontalOverflow { get; set; } public VerticalWrapMode verticalOverflow { get; set; }
+        public bool resizeTextForBestFit { get; set; } public int resizeTextMinSize { get; set; } public int resizeTextMaxSize { get; set; }
+    }
+    public class Selectable : MonoBehaviour { public Graphic targetGraphic { get; set; } public bool interactable { get; set; } }
+    public class Button : Selectable
+    {
+        public class ButtonClickedEvent : UnityEvent { }
+        public ButtonClickedEvent onClick { get; set; }
+    }
+    public class Slider : Selectable
+    {
+        public class SliderEvent : UnityEvent<float> { }
+        public float minValue { get; set; } public float maxValue { get; set; } public bool wholeNumbers { get; set; } public virtual float value { get; set; }
+        public SliderEvent onValueChanged { get; set; }
+        public virtual void SetValueWithoutNotify(float v) { }
+    }
+    public class CanvasScaler : MonoBehaviour
+    {
+        public enum ScaleMode { ConstantPixelSize, ScaleWithScreenSize, ConstantPhysicalSize }
+        public enum ScreenMatchMode { MatchWidthOrHeight, Expand, Shrink }
+        public ScaleMode uiScaleMode { get; set; } public Vector2 referenceResolution { get; set; }
+        public ScreenMatchMode screenMatchMode { get; set; } public float matchWidthOrHeight { get; set; }
+    }
+    public class GraphicRaycaster : MonoBehaviour { }
+    public static class DefaultControls
+    {
+        public struct Resources { }
+        public static GameObject CreateSlider(Resources r) { return null; }
+    }
+}
+
+namespace UnityEngine.SceneManagement
+{
+    public struct Scene { public string name { get; } }
+}
+
+namespace UnityEngine.TestTools
+{
+    [AttributeUsage(AttributeTargets.Method)] public class UnityTestAttribute : Attribute { }
+    [AttributeUsage(AttributeTargets.Method)] public class UnityTearDownAttribute : Attribute { }
+    [AttributeUsage(AttributeTargets.Method)] public class UnitySetUpAttribute : Attribute { }
+}

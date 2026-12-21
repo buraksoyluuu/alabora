@@ -32,7 +32,7 @@ namespace Alabora
         public float refillSeconds = 6f;
         public float smoothSpeed = 60f;      // derece/sn
         public float dragFullPt = 80f;       // parmak bu kadar pt suruklenince tam egim
-        public float slideBoost = 2f;        // kayma ivmesi carpani (his icin)
+        public float slideBoost = 3f;        // kayma ivmesi carpani (his icin)
         public float recoverHysteresis = 1f; // derece
         public bool invertRoll = false;
         public bool invertPitch = false;
@@ -107,7 +107,7 @@ namespace Alabora
         public float hitStopSeconds = 0.04f;
         public float aimAssistDegrees = 3f;
         public int maxAliveEnemies = 8;
-        public float seaLevel = -4f;
+        public float seaLevel = -7f;
         public float fogDensity = 0.014f;
         public int rainStreaks = 400;
         public float rainSpeed = 22f;

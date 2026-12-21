@@ -82,7 +82,8 @@ namespace Alabora.Tests
             for (int i = 0; i < 500; i++) e.Tick(0.01f, true);
             Assert.IsFalse(e.Active);
             Assert.IsFalse(e.Tick(0.01f, true));     // parmak hala basili: yeniden baslamaz
-            e.Reset(); for (int i = 0; i < 500; i++) e.Tick(0.01f, true);
+            e.Reset();
+            while (e.Tick(0.01f, true)) { }
             float t = 0f;
             while (e.Value < 1f && t < 20f) { e.Tick(0.01f, false); t += 0.01f; }
             Assert.AreEqual(6f, t, 0.1f);
@@ -159,7 +160,7 @@ namespace Alabora.Tests
             Assert.AreEqual(5, w.Ammo);
             Assert.IsTrue(w.Fire());
             Assert.IsFalse(w.Fire());                        // saniyede 1 atis
-            for (int i = 0; i < 100; i++) w.Tick(0.01f);
+            for (int i = 0; i < 101; i++) w.Tick(0.01f);
             Assert.IsTrue(w.Fire());
             while (w.Ammo > 0) { w.Fire(); w.Tick(0.05f); }
             float r = 0f;
