@@ -1,0 +1,143 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Alabora
+{
+    public class LevelRuntime
+    {
+        public LevelCfg cfg;
+        public GameObject root;
+        public NavMeshDataInstance nav;
+        public bool hasNav;
+        public float halfW, halfL;
+        public readonly List<Vector3> spawns = new List<Vector3>();
+        public readonly List<Vector3> backSpawns = new List<Vector3>();
+        public readonly List<Barrel> barrels = new List<Barrel>();
+        public Vector3 playerStart;
+        public Vector3 heliPad;
+
+        public void Dispose()
+        {
+            if (hasNav) { nav.Remove(); hasNav = false; }
+            if (root != null) { root.SetActive(false); Object.Destroy(root); }
+            root = null;
+        }
+    }
+
+    /// <summary>Bolum geometrisi ve NavMesh kodla uretilir. Geometri asla dondurulmez.</summary>
+    public static class LevelBuilder
+    {
+        public const float CrateSize = 1.3f;
+
+        public static LevelRuntime Build(GameConfig cfg, LevelCfg lv)
+        {
+            LevelRuntime rt = new LevelRuntime();
+            rt.cfg = lv;
+            rt.halfW = lv.width * 0.5f;
+            rt.halfL = lv.length * 0.5f;
+            rt.root = new GameObject("Bolum");
+            Transform root = rt.root.transform;
+            System.Random rng = new System.Random(lv.seed);
+            List<NavMeshBuildSource> sources = new List<NavMeshBuildSource>();
+
+            // Guverte: ust yuzey y = 0
+            GameObject deck = Prims.Make(PrimitiveType.Cube, "Guverte", root, new Vector3(0f, -0.5f, 0f),
+                                         new Vector3(lv.width, 1f, lv.length), Pal.Platform, true);
+            sources.Add(BoxSource(deck.transform, Vector3.one, 0));
+
+            // Kenar seritleri (yalnizca gorsel) ve ayaklar
+            float seaDepth = -cfg.feel.seaLevel + 3f;
+            for (int sx = -1; sx <= 1; sx += 2)
+            {
+                Prims.Make(PrimitiveType.Cube, "Serit", root, new Vector3(sx * (rt.halfW - 0.15f), 0.01f, 0f),
+                           new Vector3(0.3f, 0.02f, lv.length), Pal.PlatformDark);
+                for (int sz = -1; sz <= 1; sz += 2)
+                    Prims.Make(PrimitiveType.Cylinder, "Ayak", root,
+                               new Vector3(sx * (rt.halfW - 1f), -1f - seaDepth * 0.5f, sz * (rt.halfL - 2f)),
+                               new Vector3(0.9f, seaDepth * 0.5f, 0.9f), Pal.Metal);
+            }
+            for (int sz = -1; sz <= 1; sz += 2)
+                Prims.Make(PrimitiveType.Cube, "Serit", root, new Vector3(0f, 0.01f, sz * (rt.halfL - 0.15f)),
+                           new Vector3(lv.width, 0.02f, 0.3f), Pal.PlatformDark);
+
+            rt.playerStart = new Vector3(0f, 0.05f, -rt.halfL + 2.5f);
+            rt.heliPad = new Vector3(0f, 0f, rt.halfL - 5f);
+
+            // Sandiklar: siper. Orta seridi ve baslangici bos birak.
+            List<Vector3> placed = new List<Vector3>();
+            for (int i = 0; i < lv.crates; i++)
+            {
+                for (int attempt = 0; attempt < 20; attempt++)
+                {
+                    float x = Range(rng, -rt.halfW + 1.2f, rt.halfW - 1.2f);
+                    float z = Range(rng, -rt.halfL + 7f, rt.halfL - 8f);
+                    if (Mathf.Abs(x) < 1.4f) continue;
+                    Vector3 p = new Vector3(x, CrateSize * 0.5f, z);
+                    if (TooClose(placed, p, 3f)) continue;
+                    placed.Add(p);
+                    GameObject crate = Prims.Make(PrimitiveType.Cube, "Sandik", root, p, Vector3.one * CrateSize, Pal.Crate, true);
+                    sources.Add(BoxSource(crate.transform, Vector3.one, 1));   // 1 = Not Walkable
+                    break;
+                }
+            }
+
+            // Kayan variller
+            for (int i = 0; i < lv.barrels; i++)
+            {
+                for (int attempt = 0; attempt < 20; attempt++)
+                {
+                    float x = Range(rng, -rt.halfW + 1.5f, rt.halfW - 1.5f);
+                    float z = Range(rng, -rt.halfL + 8f, rt.halfL - 6f);
+                    Vector3 p = new Vector3(x, 0.6f, z);
+                    if (TooClose(placed, p, 2f)) continue;
+                    placed.Add(p);
+                    rt.barrels.Add(Barrel.Create(root, p));
+                    break;
+                }
+            }
+
+            // Dogma noktalari: uzak uc boyunca
+            int cols = Mathf.Max(2, Mathf.FloorToInt(lv.width / 3f));
+            for (int i = 0; i < cols; i++)
+            {
+                float x = Mathf.Lerp(-rt.halfW + 1.2f, rt.halfW - 1.2f, cols == 1 ? 0.5f : (float)i / (cols - 1));
+                rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 1.5f));
+                if (lv.length >= 34f) rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 4.5f));
+                rt.backSpawns.Add(new Vector3(x, 0f, -rt.halfL + 1.5f));   // oyuncu uzak uca yerlesirse kullanilir
+            }
+
+            // NavMesh: calisma aninda, paket gerektirmeden
+            NavMeshBuildSettings s = NavMesh.GetSettingsByID(0);
+            s.agentRadius = 0.4f;
+            s.agentHeight = 2f;
+            s.agentClimb = 0.3f;
+            Bounds b = new Bounds(new Vector3(0f, 0f, 0f), new Vector3(lv.width + 2f, 6f, lv.length + 2f));
+            NavMeshData data = NavMeshBuilder.BuildNavMeshData(s, sources, b, Vector3.zero, Quaternion.identity);
+            if (data != null) { rt.nav = NavMesh.AddNavMeshData(data); rt.hasNav = true; }
+            return rt;
+        }
+
+        static NavMeshBuildSource BoxSource(Transform t, Vector3 size, int area)
+        {
+            NavMeshBuildSource src = new NavMeshBuildSource();
+            src.shape = NavMeshBuildSourceShape.Box;
+            src.size = size;
+            src.transform = t.localToWorldMatrix;
+            src.area = area;
+            return src;
+        }
+
+        static float Range(System.Random r, float a, float b) { return a + (float)r.NextDouble() * (b - a); }
+
+        static bool TooClose(List<Vector3> list, Vector3 p, float d)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                Vector3 v = list[i] - p; v.y = 0f;
+                if (v.sqrMagnitude < d * d) return true;
+            }
+            return false;
+        }
+    }
+}

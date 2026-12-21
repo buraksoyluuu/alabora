@@ -1,0 +1,9 @@
+{
+  "name": "Alabora.Tests.PlayMode",
+  "references": ["Alabora.Core", "Alabora.Game", "UnityEngine.TestRunner", "UnityEngine.UI"],
+  "includePlatforms": [],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "autoReferenced": false
+}

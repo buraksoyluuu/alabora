@@ -1,0 +1,205 @@
+using UnityEngine;
+
+namespace Alabora
+{
+    /// <summary>Oyuncu: hareket, nisan, otomatik ates, can. Oyuncu egimde kaymaz.</summary>
+    public class PlayerController : MonoBehaviour
+    {
+        public HealthModel health;
+        public WeaponModel[] weapons;
+        public int current;
+        public bool hasShotgun;
+        public float yaw, pitch;
+        public bool OnTarget;
+
+        GameRoot g;
+        PlayerCfg pc;
+        CharacterController cc;
+        Transform cam;
+        GameObject[] gunViews;
+        GameObject flash;
+        float flashT, vy, shake, kick;
+        float halfW = 3f, halfL = 10f;
+        int shotId;
+
+        public WeaponModel Weapon { get { return weapons[current]; } }
+        public Vector3 EyePos { get { return transform.position + Vector3.up * pc.eyeHeight; } }
+        public Vector3 AimPoint { get { return transform.position + Vector3.up * (pc.height * 0.6f); } }
+
+        public void Init(GameRoot root, Transform camera)
+        {
+            g = root; pc = root.cfg.player; cam = camera;
+            gameObject.layer = Layers.Player;
+            cc = gameObject.AddComponent<CharacterController>();
+            cc.height = pc.height; cc.radius = pc.radius;
+            cc.center = new Vector3(0f, pc.height * 0.5f, 0f);
+            cc.stepOffset = 0.3f; cc.slopeLimit = 45f;
+            health = new HealthModel(pc);
+            weapons = new WeaponModel[root.cfg.weapons.Length];
+            for (int i = 0; i < weapons.Length; i++) weapons[i] = new WeaponModel(root.cfg.weapons[i]);
+
+            // Silah gorunumleri kameraya bagli kutulardan olusur
+            gunViews = new GameObject[2];
+            gunViews[0] = new GameObject("Tabanca");
+            gunViews[0].transform.SetParent(cam, false);
+            Prims.Make(PrimitiveType.Cube, "Namlu", gunViews[0].transform, new Vector3(0.18f, -0.16f, 0.45f), new Vector3(0.05f, 0.07f, 0.28f), Pal.Gun);
+            Prims.Make(PrimitiveType.Cube, "Kabza", gunViews[0].transform, new Vector3(0.18f, -0.23f, 0.34f), new Vector3(0.045f, 0.12f, 0.06f), Pal.Gun);
+            gunViews[1] = new GameObject("Pompali");
+            gunViews[1].transform.SetParent(cam, false);
+            Prims.Make(PrimitiveType.Cube, "Namlu", gunViews[1].transform, new Vector3(0.2f, -0.17f, 0.55f), new Vector3(0.07f, 0.07f, 0.7f), Pal.Gun);
+            Prims.Make(PrimitiveType.Cube, "Kundak", gunViews[1].transform, new Vector3(0.2f, -0.2f, 0.4f), new Vector3(0.08f, 0.09f, 0.25f), Pal.Crate);
+            flash = Prims.Make(PrimitiveType.Cube, "NamluAtesi", cam, new Vector3(0.19f, -0.15f, 0.85f), Vector3.one * 0.12f, Pal.Warn, false, true);
+            flash.SetActive(false);
+            ShowGun();
+        }
+
+        public void Place(Vector3 pos, float startYaw, float levelHalfW, float levelHalfL, bool shotgun)
+        {
+            halfW = levelHalfW; halfL = levelHalfL; hasShotgun = shotgun;
+            cc.enabled = false;
+            transform.SetPositionAndRotation(pos, Quaternion.identity);
+            cc.enabled = true;
+            yaw = startYaw; pitch = 0f; vy = 0f; shake = 0f; kick = 0f; current = 0; OnTarget = false;
+            health.Reset();
+            for (int i = 0; i < weapons.Length; i++) weapons[i].Reset();
+            flash.SetActive(false);
+            ShowGun();
+            UpdateCamera(0f);
+        }
+
+        void ShowGun()
+        {
+            for (int i = 0; i < gunViews.Length; i++) gunViews[i].SetActive(i == current);
+        }
+
+        public void Tick(IGameInput inp, float dt)
+        {
+            if (health.Dead) return;
+            health.Tick(dt);
+
+            // Bakis
+            Vector2 look = inp.ConsumeLook();
+            yaw = Mathf.Repeat(yaw + look.x, 360f);
+            pitch = Mathf.Clamp(pitch + look.y, -pc.pitchLimit, pc.pitchLimit);
+
+            // Hareket: kenardan dusmez (KARARLAR.md), egimde kaymaz
+            Vector2 m = Vector2.ClampMagnitude(inp.Move, 1f);
+            Vector3 wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y) * pc.speed;
+            vy = cc.isGrounded ? -1f : vy - 9.81f * dt;
+            Vector3 delta = (wish + Vector3.up * vy) * dt;
+            Vector3 p = transform.position;
+            float lx = halfW - pc.edgeMargin, lz = halfL - pc.edgeMargin;
+            float tx = Mathf.Clamp(p.x + delta.x, -lx, lx), tz = Mathf.Clamp(p.z + delta.z, -lz, lz);
+            delta.x = tx - p.x; delta.z = tz - p.z;
+            cc.Move(delta);
+
+            // Silah
+            WeaponModel w = Weapon;
+            if (w.Tick(dt)) g.audioHub.Play(Sfx.Click, 0.7f);
+            if (inp.ConsumeSwap() && hasShotgun)
+            {
+                current = 1 - current;
+                ShowGun();
+                g.audioHub.Play(Sfx.Swap, 0.8f);
+                w = Weapon;
+            }
+
+            UpdateCamera(dt);
+
+            Vector3 o = cam.position, dir;
+            OnTarget = FindTarget(o, cam.forward, w.cfg.range, out dir);
+            if (OnTarget && w.CanFire) Shoot(w, o, dir);
+
+            if (flashT > 0f) { flashT -= Time.unscaledDeltaTime; if (flashT <= 0f) flash.SetActive(false); }
+        }
+
+        void UpdateCamera(float dt)
+        {
+            shake = Mathf.Max(0f, shake - dt * 2.5f);
+            kick = Mathf.MoveTowards(kick, 0f, dt * 30f);
+            Vector3 off = Vector3.zero;
+            if (g.save.shake && shake > 0f) off = Random.insideUnitSphere * shake * g.cfg.feel.shakeAmount * 3f;
+            cam.position = EyePos + off;
+            cam.rotation = g.world.Rotation * Quaternion.Euler(pitch - (g.save.shake ? kick : 0f), yaw, 0f);
+        }
+
+        /// <summary>Nisan dusmandaysa ya da 3 derece icindeyse hedef vardir.</summary>
+        bool FindTarget(Vector3 o, Vector3 f, float range, out Vector3 dir)
+        {
+            dir = f;
+            RaycastHit h;
+            if (Physics.Raycast(o, f, out h, range, Layers.ShotMask) && h.collider.GetComponent<Enemy>() != null) return true;
+            float best = g.cfg.feel.aimAssistDegrees;
+            bool found = false;
+            for (int i = 0; i < g.enemies.Count; i++)
+            {
+                Enemy e = g.enemies[i];
+                if (!e.Alive) continue;
+                int points = e.cfg.footHitsNeeded > 0 ? 2 : 1;
+                for (int k = 0; k < points; k++)
+                {
+                    Vector3 v = (k == 0 ? e.Center : e.Feet) - o;
+                    float dist = v.magnitude;
+                    if (dist > range || dist < 0.01f) continue;
+                    float ang = Vector3.Angle(f, v);
+                    if (ang >= best) continue;
+                    Vector3 d = v / dist;
+                    if (Physics.Raycast(o, d, out h, dist + 0.5f, Layers.ShotMask) && h.collider.gameObject == e.gameObject)
+                    {
+                        best = ang; dir = d; found = true;
+                    }
+                }
+            }
+            return found;
+        }
+
+        void Shoot(WeaponModel w, Vector3 o, Vector3 dir)
+        {
+            if (!w.Fire()) return;
+            shotId++;
+            bool any = false, blocked = false;
+            Vector3 muzzle = cam.TransformPoint(new Vector3(0.19f, -0.15f, 0.8f));
+            Vector3 side = Vector3.Cross(dir, Vector3.up);
+            if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
+            side.Normalize();
+            for (int i = 0; i < w.cfg.pellets; i++)
+            {
+                Vector3 d = dir;
+                if (w.cfg.pellets > 1)
+                    d = Quaternion.AngleAxis(Random.Range(0f, 360f), dir) * (Quaternion.AngleAxis(Random.Range(0f, w.cfg.spread), side) * dir);
+                Vector3 end = o + d * w.cfg.range;
+                RaycastHit h;
+                if (Physics.Raycast(o, d, out h, w.cfg.range, Layers.ShotMask))
+                {
+                    end = h.point;
+                    Enemy e = h.collider.GetComponent<Enemy>();
+                    if (e != null)
+                    {
+                        HitKind r = e.TakeHit(h.point, d, w.cfg.damage, shotId);
+                        if (r == HitKind.Blocked) { blocked = true; g.fx.Burst(h.point, Pal.Metal, 2, 3f); }
+                        else if (r != HitKind.None) { any = true; g.fx.Burst(h.point, Pal.Enemy, 3, 3f); }
+                    }
+                    else g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f);
+                }
+                g.fx.Tracer(muzzle, end, Pal.Warn);
+            }
+            g.audioHub.Play(current == 0 ? Sfx.Pistol : Sfx.Shotgun, 0.9f);
+            if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); g.HitStop(); }
+            else if (blocked) g.audioHub.Play(Sfx.Block, 0.7f);
+            if (w.Reloading) g.audioHub.Play(Sfx.Reload, 0.8f);
+            flash.SetActive(true); flashT = 0.04f;
+            kick = current == 0 ? 1.2f : 3.5f;
+            shake = Mathf.Max(shake, current == 0 ? 0.15f : 0.5f);
+        }
+
+        public void Damage(float amount)
+        {
+            if (health.Dead) return;
+            health.Damage(amount);
+            shake = 1f;
+            g.audioHub.Play(Sfx.Hurt, 0.9f);
+            g.Haptic();
+            g.ui.hud.DamageFlash();
+        }
+    }
+}

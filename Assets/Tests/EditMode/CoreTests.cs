@@ -1,0 +1,374 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Alabora.Tests
+{
+    /// <summary>Kural testleri: egim, enerji, kayma, hasar, kayit, gecisler.</summary>
+    public class CoreTests
+    {
+        static GameConfig Cfg() { return ScriptableObject.CreateInstance<GameConfig>(); }
+
+        // ---------- Egim ----------
+
+        [Test]
+        public void Egim_OluBolgeAltiYokSayilir()
+        {
+            Assert.AreEqual(0f, TiltModel.Shape(new Vector2(2.9f, 0f), 3f, 18f).magnitude, 1e-4f);
+            Assert.AreEqual(5f, TiltModel.Shape(new Vector2(5f, 0f), 3f, 18f).magnitude, 1e-4f);
+        }
+
+        [Test]
+        public void Egim_EnFazla18Derece()
+        {
+            Assert.AreEqual(18f, TiltModel.Shape(new Vector2(40f, 30f), 3f, 18f).magnitude, 1e-3f);
+            GameConfig c = Cfg();
+            TiltModel t = new TiltModel(c.tilt);
+            t.Begin(new Vector3(0f, -1f, 0f));
+            for (int i = 0; i < 200; i++) t.Update(new Vector2(90f, 0f), 0.02f);
+            Assert.AreEqual(18f, t.Angle, 1e-3f);
+        }
+
+        [Test]
+        public void Egim_BasmaAnindakiDurusSifirdir()
+        {
+            Vector3 held = new Vector3(0.2f, -0.7f, -0.68f).normalized;
+            Assert.AreEqual(0f, TiltModel.FromGravity(held, held).magnitude, 1e-3f);
+            // Dik tutarken saga 10 derece yatirma
+            float r = 10f * Mathf.Deg2Rad;
+            Vector2 v = TiltModel.FromGravity(new Vector3(0f, -1f, 0f), new Vector3(Mathf.Sin(r), -Mathf.Cos(r), 0f));
+            Assert.AreEqual(10f, v.x, 0.05f);
+            Assert.AreEqual(0f, v.y, 0.05f);
+            // Duz tutarken saga 10 derece yatirma: ayni sonuc
+            v = TiltModel.FromGravity(new Vector3(0f, 0f, -1f), new Vector3(Mathf.Sin(r), 0f, -Mathf.Cos(r)));
+            Assert.AreEqual(10f, v.x, 0.05f);
+            // Ust kenari ileri itme: one egim
+            v = TiltModel.FromGravity(new Vector3(0f, -1f, 0f), new Vector3(0f, -Mathf.Cos(r), -Mathf.Sin(r)));
+            Assert.AreEqual(10f, v.y, 0.05f);
+            Assert.AreEqual(0f, v.x, 0.05f);
+        }
+
+        [Test]
+        public void Egim_YercekimiYonuAciKadarDoner_GeometriDonmez()
+        {
+            GameConfig c = Cfg();
+            TiltModel t = new TiltModel(c.tilt);
+            Assert.AreEqual(0f, Vector3.Angle(Vector3.down, t.GravityDir(Vector3.right, Vector3.forward)), 1e-3f);
+            t.Begin(Vector3.down);
+            for (int i = 0; i < 100; i++) t.Update(new Vector2(12f, 0f), 0.02f);
+            Vector3 g = t.GravityDir(Vector3.right, Vector3.forward);
+            Assert.AreEqual(12f, Vector3.Angle(Vector3.down, g), 0.01f);
+            Assert.Greater(g.x, 0f);   // saga yatinca nesneler saga kayar
+            t.End();
+            for (int i = 0; i < 100; i++) t.Update(Vector2.zero, 0.02f);
+            Assert.AreEqual(0f, t.Angle, 1e-4f);
+        }
+
+        // ---------- Enerji ----------
+
+        [Test]
+        public void Enerji_4SaniyeKullanim()
+        {
+            EnergyModel e = new EnergyModel(Cfg().tilt);
+            float t = 0f;
+            while (e.Tick(0.01f, true) && t < 10f) t += 0.01f;
+            Assert.AreEqual(4f, t, 0.05f);
+            Assert.AreEqual(0f, e.Value, 1e-4f);
+        }
+
+        [Test]
+        public void Enerji_6SaniyedeDolar_BitinceBirakmadanCalismaz()
+        {
+            EnergyModel e = new EnergyModel(Cfg().tilt);
+            for (int i = 0; i < 500; i++) e.Tick(0.01f, true);
+            Assert.IsFalse(e.Active);
+            Assert.IsFalse(e.Tick(0.01f, true));     // parmak hala basili: yeniden baslamaz
+            e.Reset(); for (int i = 0; i < 500; i++) e.Tick(0.01f, true);
+            float t = 0f;
+            while (e.Value < 1f && t < 20f) { e.Tick(0.01f, false); t += 0.01f; }
+            Assert.AreEqual(6f, t, 0.1f);
+            Assert.IsTrue(e.Tick(0.01f, true));
+        }
+
+        [Test]
+        public void Zaman_EgerkenYariHiz()
+        {
+            Assert.AreEqual(0.5f, TimeRule.Scale(false, false, true, Cfg().tilt.timeScale), 1e-5f);
+            Assert.AreEqual(1f, TimeRule.Scale(false, false, false, 0.5f), 1e-5f);
+            Assert.AreEqual(0f, TimeRule.Scale(true, false, true, 0.5f), 1e-5f);
+            Assert.AreEqual(0f, TimeRule.Scale(false, true, false, 0.5f), 1e-5f);
+        }
+
+        // ---------- Kayma ----------
+
+        [Test]
+        public void Kayma_Kosucu8Derece()
+        {
+            EnemyCfg c = Cfg().Enemy(EnemyKind.Kosucu);
+            Assert.IsFalse(EnemyRules.ShouldSlide(c, 0, 7.9f));
+            Assert.IsTrue(EnemyRules.ShouldSlide(c, 0, 8f));
+        }
+
+        [Test]
+        public void Kayma_Kalkanli14Derece()
+        {
+            EnemyCfg c = Cfg().Enemy(EnemyKind.Kalkanli);
+            Assert.IsFalse(EnemyRules.ShouldSlide(c, 0, 13.9f));
+            Assert.IsTrue(EnemyRules.ShouldSlide(c, 0, 14f));
+            Assert.IsTrue(c.topples);
+        }
+
+        [Test]
+        public void Kayma_MiknatisliAncakIkiAyakIsabetindenSonra()
+        {
+            EnemyCfg c = Cfg().Enemy(EnemyKind.Miknatisli);
+            Assert.IsFalse(EnemyRules.ShouldSlide(c, 0, 18f));
+            Assert.IsFalse(EnemyRules.ShouldSlide(c, 1, 18f));
+            Assert.IsFalse(EnemyRules.ShouldSlide(c, 2, 7.9f));
+            Assert.IsTrue(EnemyRules.ShouldSlide(c, 2, 8f));
+            Assert.IsTrue(EnemyRules.IsFootHit(c, 0.3f));
+            Assert.IsFalse(EnemyRules.IsFootHit(c, 1.2f));
+        }
+
+        // ---------- Hasar ----------
+
+        [Test]
+        public void Silah_Tabanca()
+        {
+            WeaponModel w = new WeaponModel(Cfg().weapons[0]);
+            Assert.AreEqual(25f, w.ShotDamage, 1e-4f);
+            Assert.AreEqual(12, w.Ammo);
+            int shots = 0; float t = 0f;
+            while (t < 1f - 1e-4f) { if (w.Fire()) shots++; w.Tick(0.01f); t += 0.01f; }
+            Assert.AreEqual(4, shots);                       // saniyede 4 atis
+            while (w.Ammo > 0) { w.Fire(); w.Tick(0.01f); }
+            Assert.IsTrue(w.Reloading);                      // sarjor bitince otomatik dolum
+            float r = 0f;
+            while (w.Reloading) { w.Tick(0.01f); r += 0.01f; }
+            Assert.AreEqual(1.2f, r, 0.03f);
+            Assert.AreEqual(12, w.Ammo);
+        }
+
+        [Test]
+        public void Silah_Pompali()
+        {
+            WeaponCfg c = Cfg().weapons[1];
+            WeaponModel w = new WeaponModel(c);
+            Assert.AreEqual(8, c.pellets);
+            Assert.AreEqual(10f, c.damage, 1e-4f);
+            Assert.AreEqual(80f, w.ShotDamage, 1e-4f);
+            Assert.AreEqual(5, w.Ammo);
+            Assert.IsTrue(w.Fire());
+            Assert.IsFalse(w.Fire());                        // saniyede 1 atis
+            for (int i = 0; i < 100; i++) w.Tick(0.01f);
+            Assert.IsTrue(w.Fire());
+            while (w.Ammo > 0) { w.Fire(); w.Tick(0.05f); }
+            float r = 0f;
+            while (w.Reloading) { w.Tick(0.01f); r += 0.01f; }
+            Assert.AreEqual(1.8f, r, 0.03f);
+        }
+
+        [Test]
+        public void Hasar_KalkanOndenKorur()
+        {
+            EnemyCfg c = Cfg().Enemy(EnemyKind.Kalkanli);
+            Vector3 fwd = Vector3.forward;
+            Assert.IsTrue(EnemyRules.ShieldBlocks(c, fwd, Vector3.back, false));     // onden gelen atis
+            Assert.IsFalse(EnemyRules.ShieldBlocks(c, fwd, Vector3.forward, false)); // arkadan
+            Assert.IsFalse(EnemyRules.ShieldBlocks(c, fwd, Vector3.right, false));   // yandan
+            Assert.IsFalse(EnemyRules.ShieldBlocks(c, fwd, Vector3.back, true));     // devrilmisken
+            Assert.IsFalse(EnemyRules.ShieldBlocks(Cfg().Enemy(EnemyKind.Kosucu), fwd, Vector3.back, false));
+        }
+
+        [Test]
+        public void Oyuncu_CanVeYenilenme()
+        {
+            GameConfig c = Cfg();
+            HealthModel h = new HealthModel(c.player);
+            Assert.AreEqual(100f, h.Hp, 1e-4f);
+            Assert.AreEqual(5f, c.player.speed, 1e-4f);
+            h.Damage(60f);
+            for (int i = 0; i < 490; i++) h.Tick(0.01f);
+            Assert.AreEqual(40f, h.Hp, 1e-3f);               // 5 sn dolmadan yenilenmez
+            for (int i = 0; i < 110; i++) h.Tick(0.01f);
+            Assert.AreEqual(60f, h.Hp, 1.5f);                // sonra saniyede 20
+            for (int i = 0; i < 1000; i++) h.Tick(0.01f);
+            Assert.AreEqual(100f, h.Hp, 1e-3f);
+            h.Damage(500f);
+            Assert.IsTrue(h.Dead);
+            h.Tick(10f);
+            Assert.IsTrue(h.Dead);
+        }
+
+        [Test]
+        public void Dusman_SayilarTasarimaUyar()
+        {
+            GameConfig c = Cfg();
+            EnemyCfg k = c.Enemy(EnemyKind.Kosucu), s = c.Enemy(EnemyKind.Kalkanli), m = c.Enemy(EnemyKind.Miknatisli);
+            Assert.AreEqual(50f, k.hp, 0f); Assert.AreEqual(4.5f, k.speed, 0f); Assert.AreEqual(15f, k.damage, 0f);
+            Assert.AreEqual(75f, s.hp, 0f); Assert.AreEqual(2.5f, s.speed, 0f); Assert.AreEqual(25f, s.damage, 0f);
+            Assert.AreEqual(100f, m.hp, 0f); Assert.AreEqual(1.5f, m.speed, 0f); Assert.AreEqual(10f, m.damage, 0f);
+            Assert.AreEqual(15f, m.attackRange, 0f);
+            Assert.IsTrue(m.ranged);
+            Assert.AreEqual(0.5f, k.warnTime, 0f); Assert.AreEqual(0.5f, s.warnTime, 0f); Assert.AreEqual(0.5f, m.warnTime, 0f);
+            Assert.AreEqual(0.04f, c.feel.hitStopSeconds, 1e-6f);
+            Assert.AreEqual(3f, c.feel.aimAssistDegrees, 0f);
+        }
+
+        // ---------- Bolumler ve dalgalar ----------
+
+        [Test]
+        public void Bolumler_DusmanSayilari()
+        {
+            GameConfig c = Cfg();
+            Assert.AreEqual(6, c.levels.Length);
+            int[][] want = { new[] { 5, 0, 0 }, new[] { 10, 0, 0 }, new[] { 6, 3, 0 }, new[] { 8, 4, 0 }, new[] { 6, 0, 3 }, new[] { 10, 5, 4 } };
+            for (int i = 0; i < 6; i++)
+            {
+                int r = 0, s = 0, m = 0;
+                foreach (WaveCfg w in c.levels[i].waves) { r += w.runners; s += w.shields; m += w.magnets; }
+                Assert.AreEqual(want[i][0], r); Assert.AreEqual(want[i][1], s); Assert.AreEqual(want[i][2], m);
+            }
+            Assert.Greater(c.levels[1].barrels, 0);
+            Assert.IsFalse(c.levels[2].shotgun);
+            Assert.IsTrue(c.levels[3].shotgun);
+            Assert.AreEqual(3, c.levels[5].waves.Length);
+            Assert.IsTrue(c.levels[5].helicopter);
+        }
+
+        [Test]
+        public void Dalga_AyniAndaEnFazla8_VeHepsiDogar()
+        {
+            GameConfig c = Cfg();
+            for (int li = 0; li < c.levels.Length; li++)
+            {
+                WaveDirector d = new WaveDirector(c.levels[li], c.feel.maxAliveEnemies);
+                int maxAlive = 0; float t = 0f;
+                while (!d.Cleared && t < 2000f)
+                {
+                    d.Tick(0.1f, k => true);
+                    if (d.Alive > maxAlive) maxAlive = d.Alive;
+                    if (d.Alive >= 8 || (d.Alive > 0 && (int)(t * 10) % 37 == 0)) d.OnDead();
+                    t += 0.1f;
+                }
+                Assert.IsTrue(d.Cleared, "bolum " + (li + 1));
+                Assert.AreEqual(c.levels[li].Total, d.Spawned);
+                Assert.AreEqual(c.levels[li].Total, d.Killed);
+                Assert.IsTrue(maxAlive <= 8);
+            }
+        }
+
+        [Test]
+        public void Dalga_DogamazsaTekrarDener()
+        {
+            GameConfig c = Cfg();
+            WaveDirector d = new WaveDirector(c.levels[0], 8);
+            for (int i = 0; i < 100; i++) d.Tick(0.1f, k => false);
+            Assert.AreEqual(0, d.Spawned);
+            Assert.IsFalse(d.Cleared);
+            for (int i = 0; i < 20; i++) d.Tick(0.1f, k => true);
+            Assert.Greater(d.Spawned, 0);
+        }
+
+        // ---------- Kayit ----------
+
+        [Test]
+        public void Kayit_YazOku()
+        {
+            MemoryStore store = new MemoryStore();
+            SaveData s = new SaveData();
+            s.CompleteLevel(0, 6); s.CompleteLevel(1, 6);
+            s.sensitivity = 1.5f; s.volume = 0.25f; s.haptics = false; s.sensor = false; s.shake = false;
+            s.Store(store);
+            SaveData r = SaveData.Load(store, 6);
+            Assert.AreEqual(3, r.unlocked);
+            Assert.AreEqual(1.5f, r.sensitivity, 1e-3f);
+            Assert.AreEqual(0.25f, r.volume, 1e-3f);
+            Assert.IsFalse(r.haptics); Assert.IsFalse(r.sensor); Assert.IsFalse(r.shake);
+            Assert.IsTrue(r.IsUnlocked(2)); Assert.IsFalse(r.IsUnlocked(3));
+        }
+
+        [Test]
+        public void Kayit_BozukVeriVarsayilanaDoner_KilitSinirlari()
+        {
+            SaveData d = SaveData.Parse("cop;;=;unlocked=abc;vol=9;sens=-4", 6);
+            Assert.AreEqual(1, d.unlocked);
+            Assert.AreEqual(1f, d.volume, 1e-4f);
+            Assert.AreEqual(0.3f, d.sensitivity, 1e-4f);
+            Assert.AreEqual(1, SaveData.Parse(null, 6).unlocked);
+            Assert.AreEqual(6, SaveData.Parse("unlocked=99", 6).unlocked);
+            SaveData s = new SaveData();
+            s.CompleteLevel(5, 6);
+            Assert.AreEqual(6, s.unlocked);
+            s.CompleteLevel(0, 6);
+            Assert.AreEqual(6, s.unlocked);   // ilerleme geri gitmez
+        }
+
+        // ---------- Gecisler ----------
+
+        [Test]
+        public void Gecis_TumAkis()
+        {
+            ScreenFlow f = new ScreenFlow();
+            int changes = 0; f.Changed += id => changes++;
+            Assert.IsTrue(f.Go(ScreenId.LevelSelect));
+            Assert.IsTrue(f.Go(ScreenId.Game));
+            Assert.IsTrue(f.Go(ScreenId.Pause));
+            Assert.IsTrue(f.Go(ScreenId.Settings));
+            Assert.IsTrue(f.Back());
+            Assert.AreEqual(ScreenId.Pause, f.Current);
+            Assert.IsTrue(f.Go(ScreenId.Game));
+            Assert.IsTrue(f.Go(ScreenId.Lose));
+            Assert.IsTrue(f.Go(ScreenId.Game));
+            Assert.IsTrue(f.Go(ScreenId.Win));
+            Assert.IsTrue(f.Go(ScreenId.MainMenu));
+            Assert.IsTrue(f.Go(ScreenId.Settings));
+            Assert.IsTrue(f.Back());
+            Assert.AreEqual(ScreenId.MainMenu, f.Current);
+            Assert.AreEqual(12, changes);
+        }
+
+        [Test]
+        public void Gecis_IzinsizlerReddedilir()
+        {
+            ScreenFlow f = new ScreenFlow();
+            Assert.IsFalse(f.Go(ScreenId.Pause));
+            Assert.IsFalse(f.Go(ScreenId.Win));
+            Assert.IsFalse(f.Back());
+            f.Go(ScreenId.Game);
+            Assert.IsFalse(f.Go(ScreenId.MainMenu));     // oyundan cikis duraklatma uzerinden
+            Assert.IsFalse(f.Go(ScreenId.Settings));
+            f.Go(ScreenId.Win);
+            Assert.IsFalse(f.Go(ScreenId.Pause));
+            Assert.AreEqual(ScreenId.Win, f.Current);
+        }
+
+        // ---------- Ses ----------
+
+        [Test]
+        public void Ses_HerSesAyriVeGecerli()
+        {
+            float[][] all = new float[AudioSynth.Count][];
+            for (int i = 0; i < AudioSynth.Count; i++)
+            {
+                float[] d = AudioSynth.Make((Sfx)i);
+                all[i] = d;
+                Assert.Greater(d.Length, 500, ((Sfx)i).ToString());
+                float peak = 0f;
+                for (int k = 0; k < d.Length; k++)
+                {
+                    Assert.IsFalse(float.IsNaN(d[k]) || float.IsInfinity(d[k]));
+                    if (Mathf.Abs(d[k]) > peak) peak = Mathf.Abs(d[k]);
+                }
+                Assert.Greater(peak, 0.05f, ((Sfx)i).ToString());
+                Assert.IsTrue(peak <= 1.0001f, ((Sfx)i).ToString());
+            }
+            for (int a = 0; a < all.Length; a++)
+                for (int b = a + 1; b < all.Length; b++)
+                {
+                    bool same = all[a].Length == all[b].Length;
+                    for (int k = 0; same && k < all[a].Length; k++) if (all[a][k] != all[b][k]) same = false;
+                    Assert.IsFalse(same);
+                }
+        }
+    }
+}

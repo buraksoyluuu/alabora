@@ -1,0 +1,97 @@
+using UnityEngine;
+
+namespace Alabora
+{
+    /// <summary>Otomatik oyuncu. Testlerde her bolumu oynamak icin kullanilir; gercek girdiyle ayni arayuzden gecer.</summary>
+    public class BotInput : IGameInput
+    {
+        readonly GameRoot g;
+        Vector2 move, look, drag;
+        bool tiltHeld;
+        float strafeSign = 1f, strafeTimer;
+
+        public BotInput(GameRoot root) { g = root; }
+
+        public Vector2 Move { get { return move; } }
+        public Vector2 ConsumeLook() { Vector2 v = look; look = Vector2.zero; return v; }
+        public bool TiltHeld { get { return tiltHeld; } }
+        public bool UseSensor { get { return false; } }
+        public Vector3 DeviceGravity { get { return new Vector3(0f, -1f, 0f); } }
+        public Vector2 TiltDrag { get { return drag; } }
+        public bool ConsumeSwap() { return false; }
+
+        public void Tick(float dt)
+        {
+            PlayerController p = g.player;
+            move = Vector2.zero; look = Vector2.zero;
+            if (p == null || g.level == null) { tiltHeld = false; return; }
+            Vector3 pos = p.transform.position;
+
+            Enemy target = null; float best = float.MaxValue;
+            for (int i = 0; i < g.enemies.Count; i++)
+            {
+                Enemy e = g.enemies[i];
+                if (!e.Alive) continue;
+                float d = (e.transform.position - pos).sqrMagnitude;
+                if (d < best) { best = d; target = e; }
+            }
+
+            Vector3 wish = Vector3.zero;
+            if (target == null)
+            {
+                tiltHeld = false;
+                if (g.Escaping) { wish = g.level.heliPad - pos; AimAt(p, g.level.heliPad + Vector3.up * 1.5f, dt); }
+            }
+            else
+            {
+                Vector3 to = target.transform.position - pos; to.y = 0f;
+                float dist = to.magnitude;
+                Vector3 n = dist > 0.01f ? to / dist : Vector3.forward;
+                strafeTimer -= dt;
+                if (strafeTimer <= 0f) { strafeTimer = 1.5f; strafeSign = -strafeSign; }
+                Vector3 side = new Vector3(n.z, 0f, -n.x) * strafeSign;
+                if (dist < 7f) wish = -n + side * 0.6f;
+                else if (dist > 13f) wish = n;
+                else wish = side;
+
+                bool feet = target.cfg.footHitsNeeded > 0 && target.footHits < target.cfg.footHitsNeeded;
+                AimAt(p, feet ? target.Feet : target.Center, dt);
+
+                // Egim: enerji doluyken baslat, bitene kadar tut. En yakin dusmani yakin kenara dogru dok.
+                if (!tiltHeld && g.world.energy.Value > 0.95f && dist < 16f) tiltHeld = true;
+                else if (tiltHeld && !g.world.energy.Active && g.world.energy.Value < 0.9f) tiltHeld = false;
+                if (tiltHeld)
+                {
+                    float sx = target.transform.position.x >= 0f ? 1f : -1f;
+                    Vector3 dir = new Vector3(sx, 0f, 0f);
+                    Quaternion q = Quaternion.Euler(0f, p.yaw, 0f);
+                    drag = new Vector2(Vector3.Dot(dir, q * Vector3.right), Vector3.Dot(dir, q * Vector3.forward)) * g.cfg.tilt.maxAngle;
+                }
+            }
+
+            // Kenarlardan uzak dur
+            float mx = g.level.halfW - 1.5f, mz = g.level.halfL - 1.5f;
+            if (pos.x > mx) wish.x -= 2f; else if (pos.x < -mx) wish.x += 2f;
+            if (pos.z > mz) wish.z -= 2f; else if (pos.z < -mz) wish.z += 2f;
+
+            wish.y = 0f;
+            if (wish.sqrMagnitude > 0.001f)
+            {
+                Vector3 local = Quaternion.Euler(0f, -p.yaw, 0f) * wish.normalized;
+                move = new Vector2(local.x, local.z);
+            }
+        }
+
+        void AimAt(PlayerController p, Vector3 point, float dt)
+        {
+            Vector3 d = Quaternion.Inverse(g.world.Rotation) * (point - p.EyePos);
+            if (d.sqrMagnitude < 1e-4f) return;
+            d.Normalize();
+            float yawT = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            float pitchT = -Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg;
+            float max = 420f * Mathf.Max(dt, 0.001f);
+            look = new Vector2(Mathf.Clamp(Mathf.DeltaAngle(p.yaw, yawT), -max, max),
+                               Mathf.Clamp(pitchT - p.pitch, -max, max));
+        }
+    }
+}

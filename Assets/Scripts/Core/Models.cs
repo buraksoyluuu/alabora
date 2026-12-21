@@ -1,0 +1,258 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Alabora
+{
+    /// <summary>Egim durumu. x = yana yatis (sag asagi +), y = one yatis (ileri asagi +), derece.</summary>
+    public class TiltModel
+    {
+        readonly TiltCfg c;
+        public Vector2 Current;
+        public Vector2 Target;
+        public bool Active;
+        public Vector3 RefGravity = new Vector3(0f, -1f, 0f);
+
+        public TiltModel(TiltCfg cfg) { c = cfg; }
+        public float Angle { get { return Current.magnitude; } }
+
+        public void Reset() { Current = Vector2.zero; Target = Vector2.zero; Active = false; }
+
+        /// <summary>Basma anindaki durus sifir kabul edilir.</summary>
+        public void Begin(Vector3 gravityNow)
+        {
+            Active = true;
+            RefGravity = gravityNow.sqrMagnitude > 1e-4f ? gravityNow.normalized : new Vector3(0f, -1f, 0f);
+        }
+
+        public void End() { Active = false; Target = Vector2.zero; }
+
+        /// <summary>Referans durusa gore telefonun ne kadar yattigi (derece).</summary>
+        public static Vector2 FromGravity(Vector3 g0, Vector3 g)
+        {
+            if (g.sqrMagnitude < 1e-4f || g0.sqrMagnitude < 1e-4f) return Vector2.zero;
+            g0 = g0.normalized; g = g.normalized;
+            Vector3 ax = Vector3.Cross(g0, g);
+            float roll = Mathf.Asin(Mathf.Clamp(ax.z - ax.y, -1f, 1f)) * Mathf.Rad2Deg;
+            float pitch = Mathf.Asin(Mathf.Clamp(ax.x, -1f, 1f)) * Mathf.Rad2Deg;
+            return new Vector2(roll, pitch);
+        }
+
+        /// <summary>Olu bolge alti yok sayilir, ust sinir kirpilir.</summary>
+        public static Vector2 Shape(Vector2 raw, float dead, float max)
+        {
+            float m = raw.magnitude;
+            if (m < dead) return Vector2.zero;
+            return m > max ? raw * (max / m) : raw;
+        }
+
+        public void Update(Vector2 raw, float dt)
+        {
+            if (c.invertRoll) raw.x = -raw.x;
+            if (c.invertPitch) raw.y = -raw.y;
+            Target = Active ? Shape(raw, c.deadZone, c.maxAngle) : Vector2.zero;
+            Current = Vector2.MoveTowards(Current, Target, c.smoothSpeed * dt);
+        }
+
+        /// <summary>Geometri sabit kalir, yercekimi yonu doner.</summary>
+        public Vector3 GravityDir(Vector3 right, Vector3 forward)
+        {
+            float a = Angle;
+            if (a < 0.01f) return Vector3.down;
+            Vector3 s = (right * Current.x + forward * Current.y).normalized;
+            float r = a * Mathf.Deg2Rad;
+            return (Vector3.down * Mathf.Cos(r) + s * Mathf.Sin(r)).normalized;
+        }
+    }
+
+    /// <summary>EG enerjisi: 4 sn kullanim, 6 sn dolum (gercek zaman).</summary>
+    public class EnergyModel
+    {
+        readonly TiltCfg c;
+        public float Value = 1f;
+        public bool Active;
+        bool locked;
+
+        public EnergyModel(TiltCfg cfg) { c = cfg; }
+        public void Reset() { Value = 1f; Active = false; locked = false; }
+
+        public bool Tick(float dt, bool want)
+        {
+            if (!want) locked = false;
+            if (want && !locked && Value > 0f)
+            {
+                Active = true;
+                Value -= dt / c.useSeconds;
+                if (Value <= 0f) { Value = 0f; Active = false; locked = true; }
+            }
+            else
+            {
+                Active = false;
+                Value = Mathf.Min(1f, Value + dt / c.refillSeconds);
+            }
+            return Active;
+        }
+    }
+
+    public class WeaponModel
+    {
+        public readonly WeaponCfg cfg;
+        public int Ammo;
+        public float ReloadLeft;
+        public float Cooldown;
+
+        public WeaponModel(WeaponCfg c) { cfg = c; Ammo = c.magazine; }
+        public bool Reloading { get { return ReloadLeft > 0f; } }
+        public bool CanFire { get { return Ammo > 0 && Cooldown <= 0f && ReloadLeft <= 0f; } }
+        public float ShotDamage { get { return cfg.damage * cfg.pellets; } }
+
+        public void Reset() { Ammo = cfg.magazine; ReloadLeft = 0f; Cooldown = 0f; }
+
+        public bool Fire()
+        {
+            if (!CanFire) return false;
+            Ammo--;
+            Cooldown = 1f / cfg.shotsPerSecond;
+            if (Ammo == 0) StartReload();
+            return true;
+        }
+
+        public void StartReload() { if (ReloadLeft <= 0f && Ammo < cfg.magazine) ReloadLeft = cfg.reloadSeconds; }
+
+        /// <summary>true donerse dolum bu karede bitti.</summary>
+        public bool Tick(float dt)
+        {
+            if (Cooldown > 0f) Cooldown -= dt;
+            if (ReloadLeft > 0f)
+            {
+                ReloadLeft -= dt;
+                if (ReloadLeft <= 0f) { ReloadLeft = 0f; Ammo = cfg.magazine; return true; }
+            }
+            else if (Ammo == 0) StartReload();
+            return false;
+        }
+    }
+
+    public class HealthModel
+    {
+        readonly PlayerCfg c;
+        public float Hp;
+        public float SinceDamage;
+
+        public HealthModel(PlayerCfg cfg) { c = cfg; Hp = cfg.hp; SinceDamage = 999f; }
+        public bool Dead { get { return Hp <= 0f; } }
+        public float Ratio { get { return Mathf.Clamp01(Hp / c.hp); } }
+        public void Reset() { Hp = c.hp; SinceDamage = 999f; }
+
+        public void Damage(float d)
+        {
+            if (Dead) return;
+            Hp = Mathf.Max(0f, Hp - d);
+            SinceDamage = 0f;
+        }
+
+        public void Tick(float dt)
+        {
+            if (Dead) return;
+            SinceDamage += dt;
+            if (SinceDamage >= c.regenDelay && Hp < c.hp) Hp = Mathf.Min(c.hp, Hp + c.regenPerSecond * dt);
+        }
+    }
+
+    public static class EnemyRules
+    {
+        public static float SlideThreshold(EnemyCfg c, int footHits)
+        {
+            if (c.slideAngle > 0f) return c.slideAngle;
+            if (c.footHitsNeeded > 0 && footHits >= c.footHitsNeeded) return c.slideAngleAfterFoot;
+            return float.PositiveInfinity;
+        }
+
+        public static bool ShouldSlide(EnemyCfg c, int footHits, float tiltAngle)
+        {
+            return tiltAngle >= SlideThreshold(c, footHits) - 0.001f;
+        }
+
+        public static bool ShieldBlocks(EnemyCfg c, Vector3 enemyForward, Vector3 shotDir, bool sliding)
+        {
+            if (!c.frontShield || sliding) return false;
+            enemyForward.y = 0f; shotDir.y = 0f;
+            if (enemyForward.sqrMagnitude < 1e-6f || shotDir.sqrMagnitude < 1e-6f) return false;
+            return Vector3.Angle(enemyForward, -shotDir) < c.shieldHalfAngle;
+        }
+
+        public static bool IsFootHit(EnemyCfg c, float heightFromGround)
+        {
+            return heightFromGround <= c.height * c.footZone;
+        }
+    }
+
+    public static class TimeRule
+    {
+        public static float Scale(bool paused, bool hitStop, bool tilting, float tiltScale)
+        {
+            if (paused || hitStop) return 0f;
+            return tilting ? tiltScale : 1f;
+        }
+    }
+
+    /// <summary>Dalga ve dogma sirasi. Ayni anda en fazla maxAlive dusman.</summary>
+    public class WaveDirector
+    {
+        readonly LevelCfg lv;
+        readonly int maxAlive;
+        readonly List<EnemyKind> queue = new List<EnemyKind>();
+        int wave = -1;
+        float timer;
+        public int Alive, Killed, Spawned;
+        public readonly int Total;
+
+        public WaveDirector(LevelCfg level, int maxAliveEnemies)
+        {
+            lv = level; maxAlive = maxAliveEnemies; Total = level.Total;
+            NextWave();
+        }
+
+        public int WaveIndex { get { return wave; } }
+        public int WaveCount { get { return lv.waves.Length; } }
+        public int Remaining { get { return Total - Killed; } }
+        public bool Cleared { get { return wave >= lv.waves.Length - 1 && queue.Count == 0 && Alive == 0; } }
+
+        void NextWave()
+        {
+            wave++;
+            if (wave >= lv.waves.Length) return;
+            WaveCfg w = lv.waves[wave];
+            int r = w.runners, s = w.shields, m = w.magnets;
+            while (r + s + m > 0)
+            {
+                if (r > 0) { queue.Add(EnemyKind.Kosucu); r--; }
+                if (s > 0) { queue.Add(EnemyKind.Kalkanli); s--; }
+                if (r > 0) { queue.Add(EnemyKind.Kosucu); r--; }
+                if (m > 0) { queue.Add(EnemyKind.Miknatisli); m--; }
+            }
+            timer = w.firstDelay;
+        }
+
+        public void Tick(float dt, Func<EnemyKind, bool> spawn)
+        {
+            if (queue.Count == 0)
+            {
+                if (Alive == 0 && wave < lv.waves.Length - 1) NextWave();
+                return;
+            }
+            timer -= dt;
+            if (timer <= 0f && Alive < maxAlive)
+            {
+                if (spawn(queue[0]))
+                {
+                    queue.RemoveAt(0); Alive++; Spawned++;
+                    timer = lv.waves[wave].interval;
+                }
+                else timer = 0.5f;
+            }
+        }
+
+        public void OnDead() { Alive--; Killed++; }
+    }
+}

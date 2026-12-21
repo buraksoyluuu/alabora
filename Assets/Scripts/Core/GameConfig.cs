@@ -1,0 +1,165 @@
+using System;
+using UnityEngine;
+
+namespace Alabora
+{
+    public enum EnemyKind { Kosucu = 0, Kalkanli = 1, Miknatisli = 2 }
+    public enum WeaponKind { Tabanca = 0, Pompali = 1 }
+
+    [Serializable]
+    public class PlayerCfg
+    {
+        public float hp = 100f;
+        public float speed = 5f;
+        public float regenDelay = 5f;
+        public float regenPerSecond = 20f;
+        public float height = 1.8f;
+        public float radius = 0.4f;
+        public float eyeHeight = 1.6f;
+        public float pitchLimit = 70f;
+        public float lookDegPerPt = 0.22f;
+        public float joystickRadiusPt = 60f;
+        public float edgeMargin = 0.45f;
+    }
+
+    [Serializable]
+    public class TiltCfg
+    {
+        public float maxAngle = 18f;
+        public float deadZone = 3f;
+        public float timeScale = 0.5f;
+        public float useSeconds = 4f;
+        public float refillSeconds = 6f;
+        public float smoothSpeed = 60f;      // derece/sn
+        public float dragFullPt = 80f;       // parmak bu kadar pt suruklenince tam egim
+        public float slideBoost = 2f;        // kayma ivmesi carpani (his icin)
+        public float recoverHysteresis = 1f; // derece
+        public bool invertRoll = false;
+        public bool invertPitch = false;
+    }
+
+    [Serializable]
+    public class WeaponCfg
+    {
+        public string name = "Tabanca";
+        public float damage = 25f;
+        public int pellets = 1;
+        public float shotsPerSecond = 4f;
+        public int magazine = 12;
+        public float reloadSeconds = 1.2f;
+        public float spread = 0f;   // derece
+        public float range = 60f;
+    }
+
+    [Serializable]
+    public class EnemyCfg
+    {
+        public string name = "Kosucu";
+        public float hp = 50f;
+        public float speed = 4.5f;
+        public float damage = 15f;
+        public float attackRange = 1.7f;
+        public float attackCooldown = 1.2f;
+        public float warnTime = 0.5f;
+        public bool ranged = false;
+        public float slideAngle = 8f;        // 0 = egimle kaymaz
+        public int footHitsNeeded = 0;       // >0 ise bu kadar ayak isabetinden sonra kayar
+        public float slideAngleAfterFoot = 8f;
+        public bool frontShield = false;
+        public float shieldHalfAngle = 60f;
+        public bool topples = false;
+        public float height = 1.8f;
+        public float radius = 0.35f;
+        public float footZone = 0.3f;        // boyun bu orani "ayak" sayilir
+    }
+
+    [Serializable]
+    public class WaveCfg
+    {
+        public int runners;
+        public int shields;
+        public int magnets;
+        public float interval = 5f;
+        public float firstDelay = 1.5f;
+        public WaveCfg() { }
+        public WaveCfg(int r, int s, int m, float interval) { runners = r; shields = s; magnets = m; this.interval = interval; }
+        public int Total { get { return runners + shields + magnets; } }
+    }
+
+    [Serializable]
+    public class LevelCfg
+    {
+        public string title = "Bolum";
+        public float width = 8f;
+        public float length = 30f;
+        public WaveCfg[] waves = new WaveCfg[0];
+        public int barrels = 0;
+        public int crates = 0;
+        public bool shotgun = false;
+        public bool helicopter = false;
+        public int seed = 1;
+        public int Total { get { int t = 0; for (int i = 0; i < waves.Length; i++) t += waves[i].Total; return t; } }
+    }
+
+    [Serializable]
+    public class FeelCfg
+    {
+        public float hitStopSeconds = 0.04f;
+        public float aimAssistDegrees = 3f;
+        public int maxAliveEnemies = 8;
+        public float seaLevel = -4f;
+        public float fogDensity = 0.014f;
+        public int rainStreaks = 400;
+        public float rainSpeed = 22f;
+        public float barrelKnockSpeed = 1.5f;
+        public float barrelKnockSeconds = 1.2f;
+        public float spawnMinDistance = 8f;
+        public float heliDescendSeconds = 5f;
+        public float heliBoardRadius = 3f;
+        public float cameraFov = 70f;
+        public float shakeAmount = 0.06f;
+    }
+
+    /// <summary>Oyundaki butun sayilar burada. Assets/Resources/GameConfig.asset olarak uretilir.</summary>
+    [CreateAssetMenu(menuName = "Alabora/GameConfig", fileName = "GameConfig")]
+    public class GameConfig : ScriptableObject
+    {
+        public PlayerCfg player = new PlayerCfg();
+        public TiltCfg tilt = new TiltCfg();
+        public FeelCfg feel = new FeelCfg();
+
+        public WeaponCfg[] weapons = new WeaponCfg[]
+        {
+            new WeaponCfg { name = "Tabanca", damage = 25f, pellets = 1, shotsPerSecond = 4f, magazine = 12, reloadSeconds = 1.2f, spread = 0f, range = 60f },
+            new WeaponCfg { name = "Pompalı", damage = 10f, pellets = 8, shotsPerSecond = 1f, magazine = 5, reloadSeconds = 1.8f, spread = 4f, range = 25f },
+        };
+
+        public EnemyCfg[] enemies = new EnemyCfg[]
+        {
+            new EnemyCfg { name = "Koşucu", hp = 50f, speed = 4.5f, damage = 15f, attackRange = 1.7f, attackCooldown = 1.2f,
+                           slideAngle = 8f, height = 1.8f, radius = 0.35f },
+            new EnemyCfg { name = "Kalkanlı", hp = 75f, speed = 2.5f, damage = 25f, attackRange = 1.9f, attackCooldown = 1.6f,
+                           slideAngle = 14f, frontShield = true, topples = true, height = 1.9f, radius = 0.45f },
+            new EnemyCfg { name = "Mıknatıslı", hp = 100f, speed = 1.5f, damage = 10f, attackRange = 15f, attackCooldown = 2f, ranged = true,
+                           slideAngle = 0f, footHitsNeeded = 2, slideAngleAfterFoot = 8f, height = 2.0f, radius = 0.55f },
+        };
+
+        public LevelCfg[] levels = new LevelCfg[]
+        {
+            new LevelCfg { title = "Dar Güverte", width = 7f, length = 30f, crates = 2, seed = 11,
+                           waves = new[] { new WaveCfg(5, 0, 0, 8f) } },
+            new LevelCfg { title = "Kayan Variller", width = 14f, length = 30f, crates = 3, barrels = 6, seed = 22,
+                           waves = new[] { new WaveCfg(10, 0, 0, 5f) } },
+            new LevelCfg { title = "Kalkanlar", width = 16f, length = 32f, crates = 4, seed = 33,
+                           waves = new[] { new WaveCfg(6, 3, 0, 6f) } },
+            new LevelCfg { title = "Pompalı", width = 16f, length = 32f, crates = 4, shotgun = true, seed = 44,
+                           waves = new[] { new WaveCfg(8, 4, 0, 5f) } },
+            new LevelCfg { title = "Mıknatıs", width = 18f, length = 36f, crates = 5, shotgun = true, seed = 55,
+                           waves = new[] { new WaveCfg(6, 0, 3, 6f) } },
+            new LevelCfg { title = "Kaçış", width = 20f, length = 40f, crates = 6, barrels = 4, shotgun = true, helicopter = true, seed = 66,
+                           waves = new[] { new WaveCfg(4, 1, 1, 5f), new WaveCfg(3, 2, 1, 5f), new WaveCfg(3, 2, 2, 5f) } },
+        };
+
+        public EnemyCfg Enemy(EnemyKind k) { return enemies[(int)k]; }
+    }
+}

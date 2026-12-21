@@ -1,0 +1,128 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+namespace Alabora
+{
+    public interface ISaveStore
+    {
+        string Load();
+        void Save(string data);
+    }
+
+    public class MemoryStore : ISaveStore
+    {
+        public string data = "";
+        public string Load() { return data; }
+        public void Save(string d) { data = d; }
+    }
+
+    /// <summary>Cihazda saklanan ilerleme ve ayarlar. Bozuk veri varsayilana doner.</summary>
+    public class SaveData
+    {
+        public int unlocked = 1;
+        public float sensitivity = 1f;   // 0.3 .. 2
+        public float volume = 0.8f;      // 0 .. 1
+        public bool haptics = true;
+        public bool sensor = true;
+        public bool shake = true;
+
+        public string Serialize()
+        {
+            CultureInfo ci = CultureInfo.InvariantCulture;
+            return "v=1;unlocked=" + unlocked.ToString(ci) +
+                   ";sens=" + sensitivity.ToString("0.###", ci) +
+                   ";vol=" + volume.ToString("0.###", ci) +
+                   ";haptics=" + (haptics ? "1" : "0") +
+                   ";sensor=" + (sensor ? "1" : "0") +
+                   ";shake=" + (shake ? "1" : "0");
+        }
+
+        public static SaveData Parse(string s, int levelCount)
+        {
+            SaveData d = new SaveData();
+            if (string.IsNullOrEmpty(s)) return d;
+            CultureInfo ci = CultureInfo.InvariantCulture;
+            string[] parts = s.Split(';');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                int eq = parts[i].IndexOf('=');
+                if (eq <= 0) continue;
+                string k = parts[i].Substring(0, eq), v = parts[i].Substring(eq + 1);
+                int iv; float fv;
+                switch (k)
+                {
+                    case "unlocked": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.unlocked = iv; break;
+                    case "sens": if (float.TryParse(v, NumberStyles.Float, ci, out fv)) d.sensitivity = fv; break;
+                    case "vol": if (float.TryParse(v, NumberStyles.Float, ci, out fv)) d.volume = fv; break;
+                    case "haptics": d.haptics = v == "1"; break;
+                    case "sensor": d.sensor = v == "1"; break;
+                    case "shake": d.shake = v == "1"; break;
+                }
+            }
+            d.unlocked = Mathf.Clamp(d.unlocked, 1, Mathf.Max(1, levelCount));
+            d.sensitivity = Mathf.Clamp(d.sensitivity, 0.3f, 2f);
+            d.volume = Mathf.Clamp01(d.volume);
+            return d;
+        }
+
+        public static SaveData Load(ISaveStore store, int levelCount)
+        {
+            string s = null;
+            try { s = store.Load(); } catch (Exception) { s = null; }
+            return Parse(s, levelCount);
+        }
+
+        public void Store(ISaveStore store) { store.Save(Serialize()); }
+
+        /// <summary>levelIndex 0 tabanli. Kazaninca sonraki bolum acilir.</summary>
+        public void CompleteLevel(int levelIndex, int levelCount)
+        {
+            unlocked = Mathf.Clamp(Mathf.Max(unlocked, levelIndex + 2), 1, levelCount);
+        }
+
+        public bool IsUnlocked(int levelIndex) { return levelIndex < unlocked; }
+    }
+
+    public enum ScreenId { MainMenu, LevelSelect, Settings, Game, Pause, Win, Lose }
+
+    /// <summary>Ekran gecisleri. Izin verilmeyen gecis reddedilir.</summary>
+    public class ScreenFlow
+    {
+        static readonly Dictionary<ScreenId, ScreenId[]> allowed = new Dictionary<ScreenId, ScreenId[]>
+        {
+            { ScreenId.MainMenu, new[] { ScreenId.LevelSelect, ScreenId.Settings, ScreenId.Game } },
+            { ScreenId.LevelSelect, new[] { ScreenId.MainMenu, ScreenId.Game } },
+            { ScreenId.Settings, new ScreenId[0] },
+            { ScreenId.Game, new[] { ScreenId.Pause, ScreenId.Win, ScreenId.Lose } },
+            { ScreenId.Pause, new[] { ScreenId.Game, ScreenId.Settings, ScreenId.MainMenu } },
+            { ScreenId.Win, new[] { ScreenId.Game, ScreenId.MainMenu, ScreenId.LevelSelect } },
+            { ScreenId.Lose, new[] { ScreenId.Game, ScreenId.MainMenu } },
+        };
+
+        public ScreenId Current = ScreenId.MainMenu;
+        ScreenId settingsReturn = ScreenId.MainMenu;
+        public event Action<ScreenId> Changed;
+
+        public bool CanGo(ScreenId to) { return Array.IndexOf(allowed[Current], to) >= 0; }
+
+        public bool Go(ScreenId to)
+        {
+            if (!CanGo(to)) return false;
+            if (to == ScreenId.Settings) settingsReturn = Current;
+            Current = to;
+            if (Changed != null) Changed(to);
+            return true;
+        }
+
+        /// <summary>Ayarlar ekranindan geldigi yere doner.</summary>
+        public bool Back()
+        {
+            if (Current != ScreenId.Settings) return false;
+            Current = settingsReturn;
+            if (Changed != null) Changed(Current);
+            return true;
+        }
+    }
+}

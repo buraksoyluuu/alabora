@@ -1,0 +1,1 @@
+{ "name": "Alabora.Editor", "references": ["Alabora.Core", "Alabora.Game"], "includePlatforms": ["Editor"] }

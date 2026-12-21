@@ -1,0 +1,10 @@
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/Build/
+/UserSettings/
+/TestSonuclari/*.png
+/Tools/Headless/bin/
+/Tools/Headless/obj/
+*.csproj.user

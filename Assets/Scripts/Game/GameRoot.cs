@@ -1,0 +1,315 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Alabora
+{
+    /// <summary>Oyunun tek giris noktasi. Sahnedeki tek nesne budur; geri kalan her sey kodla kurulur.</summary>
+    public class GameRoot : MonoBehaviour
+    {
+        public static GameRoot I;
+        public static bool BotMode;                 // testlerde otomatik oyuncu
+        public static float SpeedMul = 1f;          // testlerde zaman hizlandirma
+        public static ISaveStore StoreOverride;     // testlerde cihaz kaydina dokunmamak icin
+
+        public GameConfig cfg;
+        public SaveData save;
+        public ScreenFlow flow;
+        public Camera cam;
+        public WorldTilt world;
+        public PlayerController player;
+        public AudioHub audioHub;
+        public Fx fx;
+        public UIManager ui;
+        public TouchInput touch;
+        public IGameInput input;
+
+        public readonly List<Enemy> enemies = new List<Enemy>();
+        public LevelRuntime level;
+        public int levelIndex;
+        public WaveDirector director;
+        public float levelTime;
+        public bool Escaping;
+        public int wins, losses;
+
+        readonly Dictionary<EnemyKind, Stack<Enemy>> pool = new Dictionary<EnemyKind, Stack<Enemy>>();
+        Transform enemyRoot;
+        Helicopter heli;
+        BotInput bot;
+        ISaveStore store;
+        float hitStop;
+
+        void Awake()
+        {
+            if (I != null && I != this) { Destroy(gameObject); return; }
+            I = this;
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
+            cfg = Resources.Load<GameConfig>("GameConfig");
+            if (cfg == null) cfg = ScriptableObject.CreateInstance<GameConfig>();
+            store = StoreOverride != null ? StoreOverride : new PlayerPrefsStore();
+            save = SaveData.Load(store, cfg.levels.Length);
+            flow = new ScreenFlow();
+            flow.Changed += OnScreen;
+
+            GameObject camGo = new GameObject("Kamera");
+            camGo.tag = "MainCamera";
+            camGo.transform.SetParent(transform, false);
+            cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<AudioListener>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Pal.Sky;
+            cam.fieldOfView = cfg.feel.cameraFov;
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 250f;
+            camGo.transform.SetPositionAndRotation(new Vector3(0f, 6f, -20f), Quaternion.Euler(10f, 0f, 0f));
+
+            world = Child("Dunya").AddComponent<WorldTilt>();
+            world.Init(cfg);
+            fx = Child("Efektler").AddComponent<Fx>();
+            fx.Init();
+            audioHub = Child("Ses").AddComponent<AudioHub>();
+            audioHub.Init();
+            enemyRoot = Child("Dusmanlar").transform;
+            for (int k = 0; k < cfg.enemies.Length; k++) pool[(EnemyKind)k] = new Stack<Enemy>();
+
+            touch = gameObject.AddComponent<TouchInput>();
+            touch.save = save; touch.cfg = cfg;
+
+            player = Child("Oyuncu").AddComponent<PlayerController>();
+            player.Init(this, cam.transform);
+            player.gameObject.SetActive(false);
+
+            ui = gameObject.AddComponent<UIManager>();
+            ui.Build(this);
+
+            if (BotMode) { bot = new BotInput(this); input = bot; } else input = touch;
+            ApplySettings();
+            ui.Show(flow.Current);
+            ApplyTime();
+        }
+
+        GameObject Child(string name)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            return go;
+        }
+
+        // ---------- Ekran gecisleri ----------
+
+        public void PlayLatest() { Play(Mathf.Clamp(save.unlocked, 1, cfg.levels.Length) - 1); }
+
+        public void Play(int index)
+        {
+            if (index < 0 || index >= cfg.levels.Length) return;
+            if (!flow.CanGo(ScreenId.Game)) return;
+            LoadLevel(index);
+            flow.Go(ScreenId.Game);
+        }
+
+        public void Restart() { Play(levelIndex); }
+        public void NextLevel() { Play(Mathf.Min(levelIndex + 1, cfg.levels.Length - 1)); }
+        public void Resume() { if (flow.Current == ScreenId.Pause) flow.Go(ScreenId.Game); }
+        public void PauseGame() { if (flow.Current == ScreenId.Game) flow.Go(ScreenId.Pause); }
+        public void OpenLevelSelect() { flow.Go(ScreenId.LevelSelect); }
+        public void OpenSettings() { flow.Go(ScreenId.Settings); }
+        public void Back() { flow.Back(); }
+
+        public void ToMenu()
+        {
+            if (flow.Current == ScreenId.MainMenu) return;
+            if (!flow.CanGo(ScreenId.MainMenu)) return;
+            UnloadLevel();
+            flow.Go(ScreenId.MainMenu);
+        }
+
+        void OnScreen(ScreenId id)
+        {
+            ui.Show(id);
+            touch.ResetTouches();
+            if (id != ScreenId.Game) { audioHub.Loop(Sfx.Creak, 0f); audioHub.Loop(Sfx.Heli, 0f); }
+            ApplyTime();
+        }
+
+        public void SaveSettings() { save.Store(store); ApplySettings(); }
+
+        public void ApplySettings() { AudioListener.volume = save.volume; }
+
+        // ---------- Bolum ----------
+
+        void LoadLevel(int index)
+        {
+            UnloadLevel();
+            levelIndex = index;
+            level = LevelBuilder.Build(cfg, cfg.levels[index]);
+            director = new WaveDirector(level.cfg, cfg.feel.maxAliveEnemies);
+            player.gameObject.SetActive(true);
+            player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
+            world.ResetState();
+            levelTime = 0f; Escaping = false; hitStop = 0f;
+            bool firstShotgun = level.cfg.shotgun && (index == 0 || !cfg.levels[index - 1].shotgun);
+            ui.hud.Message(firstShotgun ? "Pompalı verildi! DEĞİŞTİR ile seç" : (index + 1) + ". Bölüm: " + level.cfg.title, 3f);
+        }
+
+        void UnloadLevel()
+        {
+            for (int i = enemies.Count - 1; i >= 0; i--)
+            {
+                enemies[i].Despawn();
+                pool[enemies[i].kind].Push(enemies[i]);
+            }
+            enemies.Clear();
+            fx.Clear();
+            if (level != null) { level.Dispose(); level = null; }
+            heli = null; director = null; Escaping = false;
+            world.ResetState();
+            if (player != null) player.gameObject.SetActive(false);
+        }
+
+        bool TrySpawn(EnemyKind kind)
+        {
+            Vector3 pp = player.transform.position;
+            Vector3 pos;
+            if (!PickSpawn(level.spawns, pp, out pos) && !PickSpawn(level.backSpawns, pp, out pos)) return false;
+            Enemy e = pool[kind].Count > 0 ? pool[kind].Pop() : Enemy.Create(this, kind, enemyRoot);
+            e.Spawn(pos, pp);
+            enemies.Add(e);
+            return true;
+        }
+
+        bool PickSpawn(List<Vector3> list, Vector3 playerPos, out Vector3 pos)
+        {
+            pos = Vector3.zero;
+            int n = list.Count;
+            if (n == 0) return false;
+            int start = Random.Range(0, n);
+            float min = cfg.feel.spawnMinDistance;
+            for (int k = 0; k < n; k++)
+            {
+                Vector3 s = list[(start + k) % n];
+                if ((s - playerPos).sqrMagnitude < min * min) continue;
+                NavMeshHit hit;
+                if (!NavMesh.SamplePosition(s, out hit, 2f, NavMesh.AllAreas)) continue;
+                pos = hit.position;
+                return true;
+            }
+            return false;
+        }
+
+        public void OnEnemyDead(Enemy e, bool fell, Vector3 pos)
+        {
+            enemies.Remove(e);
+            pool[e.kind].Push(e);
+            if (director != null) director.OnDead();
+            if (fell) OnSplash(pos);
+            else fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f);
+        }
+
+        /// <summary>Denize dusme: su sicramasi, ses ve titresim.</summary>
+        public void OnSplash(Vector3 pos)
+        {
+            fx.Splash(pos, -world.GravityDir);
+            audioHub.Play(Sfx.Splash, 0.9f);
+            Haptic();
+        }
+
+        public void HitStop()
+        {
+            if (SpeedMul <= 1.01f) hitStop = cfg.feel.hitStopSeconds;
+        }
+
+        public void Haptic()
+        {
+            if (save == null || !save.haptics || BotMode) return;
+#if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
+            Handheld.Vibrate();
+#endif
+        }
+
+        void ApplyTime()
+        {
+            bool inGame = flow.Current == ScreenId.Game;
+            float s = TimeRule.Scale(!inGame, hitStop > 0f, world.tilt.Active, cfg.tilt.timeScale) * SpeedMul;
+            Time.timeScale = s;
+            Time.fixedDeltaTime = 0.02f * Mathf.Clamp(s, 0.25f, 1f);
+        }
+
+        void Update()
+        {
+            float udt = Time.unscaledDeltaTime;
+            if (hitStop > 0f) hitStop -= udt;
+            ApplyTime();
+            bool inGame = flow.Current == ScreenId.Game;
+            audioHub.Loop(Sfx.Rain, inGame ? 0.3f : 0.12f);
+            if (!inGame || level == null) return;
+
+            float dt = Time.deltaTime;
+            if (bot != null) bot.Tick(dt);
+            world.Tick(input, player.yaw, player.transform.position, udt);
+            player.Tick(input, dt);
+            director.Tick(dt, TrySpawn);
+            levelTime += dt;
+            for (int i = enemies.Count - 1; i >= 0; i--)
+                if (i < enemies.Count) enemies[i].Tick(dt);
+
+            audioHub.Loop(Sfx.Creak, world.tilt.Angle / cfg.tilt.maxAngle * 0.6f);
+            audioHub.Loop(Sfx.Heli, Escaping ? 0.6f : 0f);
+
+            if (player.health.Dead) { Lose(); return; }
+            if (director.Cleared)
+            {
+                if (!level.cfg.helicopter) { Win(); return; }
+                if (!Escaping)
+                {
+                    Escaping = true;
+                    heli = Helicopter.Create(level.root.transform, level.heliPad, cfg.feel.heliDescendSeconds);
+                    ui.hud.Message("Helikoptere koş!", 999f);
+                }
+                else if (heli != null && heli.Landed)
+                {
+                    Vector3 d = player.transform.position - level.heliPad; d.y = 0f;
+                    if (d.magnitude <= cfg.feel.heliBoardRadius) { Win(); return; }
+                }
+            }
+            ui.hud.Refresh();
+        }
+
+        void Win()
+        {
+            wins++;
+            save.CompleteLevel(levelIndex, cfg.levels.Length);
+            save.Store(store);
+            audioHub.Play(Sfx.Win, 0.9f);
+            flow.Go(ScreenId.Win);
+        }
+
+        void Lose()
+        {
+            losses++;
+            audioHub.Play(Sfx.Lose, 0.9f);
+            Haptic();
+            flow.Go(ScreenId.Lose);
+        }
+
+        /// <summary>Yalnizca testler icin.</summary>
+        public void ForceWin() { if (flow.Current == ScreenId.Game) Win(); }
+        public void ForceLose() { if (flow.Current == ScreenId.Game) Lose(); }
+
+        // Arama gelince / uygulama arka plana gecince oyun duraklar
+        void OnApplicationPause(bool paused) { if (paused && !BotMode) PauseGame(); }
+        void OnApplicationFocus(bool focus) { if (!focus && !BotMode && !Application.isEditor) PauseGame(); }
+
+        void OnDestroy()
+        {
+            if (I != this) return;
+            if (level != null) { level.Dispose(); level = null; }
+            Time.timeScale = 1f;
+            Time.fixedDeltaTime = 0.02f;
+            Physics.gravity = new Vector3(0f, -9.81f, 0f);
+            I = null;
+        }
+    }
+}
