@@ -4,7 +4,7 @@ Tarih: 2026-12-22. Ortam: Linux, .NET 8 SDK. **Unity ve Xcode yok.**
 Aşağıdakiler yalnızca `Tools/Headless/check.sh` çıktısıdır; Unity içinde hiçbir test çalıştırılmadı.
 
 ## 1. Derleme denetimi (Unity API taklitlerine karşı)
-Kapsam: `Assets/` altındaki 23 C# dosyasının tamamı (Core, Game, Editor, EditMode ve PlayMode testleri), C# 9.
+Kapsam: `Assets/` altındaki 22 C# dosyasının tamamı (Core, Game, Editor, EditMode ve PlayMode testleri), C# 9.
 Sonuç: **hata 0.**
 Sınır: Taklitler elle yazıldı. Yazım, tip ve imza tutarlılığını yakalar; gerçek Unity API'siyle farkı yakalamaz.
 
