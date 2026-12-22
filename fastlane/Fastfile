@@ -26,6 +26,22 @@ platform :ios do
     [app_store_connect_api_key(key_id: ENV.fetch("APPSTORE_KEY_ID"), issuer_id: ENV.fetch("APPSTORE_ISSUER_ID"), key_filepath: key_path), key_path]
   end
 
+  desc "Dahili test grubu: yeni surumler otomatik gelir; yalnizca hesap sahibini ekler"
+  lane :tester do
+    asc_key
+    app = Spaceship::ConnectAPI::App.find(IOS_ID)
+    UI.user_error!("Uygulama bulunamadi") unless app
+    group = app.get_beta_groups.find { |g| g.is_internal_group } ||
+            app.create_beta_group(group_name: "Ekip", is_internal_group: true, has_access_to_all_builds: true)
+    owner = Spaceship::ConnectAPI::User.all.find { |u| (u.roles || []).include?("ACCOUNT_HOLDER") }
+    UI.user_error!("Hesap sahibi bulunamadi") unless owner
+    if (group.fetch_beta_testers rescue []).none? { |t| t.email.to_s.casecmp?(owner.username) }
+      group.post_bulk_beta_tester_assignments(beta_testers: [{ email: owner.username, firstName: owner.first_name, lastName: owner.last_name }])
+    end
+    UI.success("Grup hazir: #{group.name}, hesap sahibi eklendi")
+    Spaceship::ConnectAPI::Build.all(app_id: app.id, sort: "-uploadedDate", limit: 3).each { |b| UI.message("BUILD #{b.app_version} (#{b.version}) durum=#{b.processing_state} yuklenme=#{b.uploaded_date}") }
+  end
+
   lane :beta do
     api_key, _key_path = asc_key
     setup_ci

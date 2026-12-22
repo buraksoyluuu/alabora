@@ -1,0 +1,17 @@
+# TestFlight dahili grubunu kurar, hesap sahibini ekler, son derlemelerin durumunu yazar.
+name: TestFlight tester
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo gem install fastlane --no-document
+      - run: fastlane ios tester
+        env:
+          APPSTORE_KEY_ID: ${{ vars.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}
