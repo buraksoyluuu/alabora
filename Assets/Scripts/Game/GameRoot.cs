@@ -176,7 +176,6 @@ namespace Alabora
             if (level != null) { level.Dispose(); level = null; }
             heli = null; director = null; Escaping = false;
             world.ResetState();
-            if (GercekDunya.Acik) world.Gercekci(false);
             if (player != null) player.gameObject.SetActive(false);
         }
 
@@ -263,6 +262,7 @@ namespace Alabora
             ApplyTime();
             bool inGame = flow.Current == ScreenId.Game;
             audioHub.Loop(Sfx.Rain, inGame ? 0.3f : 0.12f);
+            if (!inGame && level == null && Gercek.Var) MenuManzara(udt);
             if (!inGame || level == null) return;
 
             float dt = Time.deltaTime;
@@ -295,6 +295,17 @@ namespace Alabora
                 }
             }
             ui.hud.Refresh();
+        }
+
+        float menuT;
+        /// <summary>Menulerin arkasinda canli sahne: yavasca salinan kamera, hafifce yatan ufuk.</summary>
+        void MenuManzara(float udt)
+        {
+            if (!GercekDunya.Acik) world.Gercekci(true);
+            menuT += udt;
+            world.pivot.rotation = Quaternion.Euler(Mathf.Sin(menuT * 0.31f) * 2f, 0f, Mathf.Sin(menuT * 0.23f) * 6f);
+            cam.fieldOfView = 44f;
+            cam.transform.SetPositionAndRotation(new Vector3(-2.6f + Mathf.Sin(menuT * 0.11f) * 0.7f, 2.1f, -13.5f), world.pivot.rotation * Quaternion.Euler(1.5f, 9f + Mathf.Sin(menuT * 0.13f) * 5f, 0f));
         }
 
         void BeginEscape()

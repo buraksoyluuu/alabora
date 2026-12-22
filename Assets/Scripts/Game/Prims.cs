@@ -50,9 +50,9 @@ namespace Alabora
         public static readonly Color Glove = new Color(0.22f, 0.24f, 0.30f);
         public static readonly Color Gun = new Color(0.15f, 0.16f, 0.18f);
         public static readonly Color Heli = new Color(0.20f, 0.45f, 0.25f);
-        public static readonly Color UiPanel = new Color(0.04f, 0.07f, 0.18f, 0.92f);
-        public static readonly Color UiButton = new Color(0.95f, 0.50f, 0.10f, 1f);
-        public static readonly Color UiDim = new Color(0.25f, 0.28f, 0.36f, 1f);
+        public static readonly Color UiPanel = new Color(0.02f, 0.03f, 0.045f, 0.92f);
+        public static readonly Color UiButton = new Color(0.88f, 0.47f, 0.12f, 0.94f);
+        public static readonly Color UiDim = new Color(0.20f, 0.23f, 0.27f, 0.92f);
     }
 
     /// <summary>Butun modeller Unity temel sekillerinden kodla uretilir.</summary>

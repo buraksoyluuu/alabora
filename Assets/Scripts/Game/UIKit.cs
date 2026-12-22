@@ -14,6 +14,7 @@ namespace Alabora
         {
             get
             {
+                if (font == null) font = Resources.Load<Font>("Yazi/BarlowSemiCondensed");
                 if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 if (font == null) font = Font.CreateDynamicFontFromOSFont("Arial", 16);
                 return font;
@@ -48,6 +49,20 @@ namespace Alabora
             return img;
         }
 
+        static Sprite kose, daire;
+        /// <summary>Yumusak koseli kutu (ya da daire); doku yoksa duz kutu kalir.</summary>
+        public static void Yuvarla(Image img, bool tam = false)
+        {
+            if (!Gercek.Var) return;
+            if (kose == null)
+            {
+                Texture2D a = Gercek.Doku("yuvarlak"), b = Gercek.Doku("daire");
+                kose = Sprite.Create(a, new Rect(0f, 0f, a.width, a.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(14f, 14f, 14f, 14f));
+                daire = Sprite.Create(b, new Rect(0f, 0f, b.width, b.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            }
+            img.sprite = tam ? daire : kose; img.type = tam ? Image.Type.Simple : Image.Type.Sliced; img.pixelsPerUnitMultiplier = 1.4f;
+        }
+
         public static Text Label(string name, Transform parent, string s, int size, Color c, TextAnchor align = TextAnchor.MiddleCenter)
         {
             RectTransform r = Rect(name, parent);
@@ -72,7 +87,7 @@ namespace Alabora
         {
             size = new Vector2(Mathf.Max(size.x, MinTouch), Mathf.Max(size.y, MinTouch));
             Image img = Box("Dugme " + s, parent, Pal.UiButton, true);
-            Place(img.rectTransform, anchor, pos, size);
+            Place(img.rectTransform, anchor, pos, size); Yuvarla(img);
             Button b = img.gameObject.AddComponent<Button>();
             b.targetGraphic = img;
             Text t = Label("Yazi", img.transform, s, fontSize, Color.white);
@@ -94,7 +109,10 @@ namespace Alabora
             Place(r, anchor, pos, new Vector2(size.x, Mathf.Max(size.y, MinTouch)));
             Image[] imgs = go.GetComponentsInChildren<Image>(true);
             for (int i = 0; i < imgs.Length; i++)
+            {
+                Yuvarla(imgs[i], i == 2);
                 imgs[i].color = i == 0 ? Pal.UiDim : (i == 1 ? Pal.UiButton : Color.white);
+            }
             Slider sl = go.GetComponent<Slider>();
             sl.minValue = min; sl.maxValue = max; sl.wholeNumbers = false; sl.value = value;
             if (onChange != null) sl.onValueChanged.AddListener(v => onChange(v));

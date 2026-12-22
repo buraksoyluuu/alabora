@@ -26,7 +26,7 @@ namespace Alabora
             UIKit.Stretch(vignette.rectTransform);
 
             cross = UIKit.Box("Nisan", p, Color.white);
-            UIKit.Place(cross.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 6f));
+            UIKit.Place(cross.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 6f)); UIKit.Yuvarla(cross, true);
 
             Image hb = UIKit.Box("CanZemin", p, new Color(0f, 0f, 0f, 0.5f));
             UIKit.Place(hb.rectTransform, new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(170f, 16f));
@@ -41,7 +41,7 @@ namespace Alabora
             g.touch.blockers.Add((RectTransform)pause.transform);
 
             // EG dugmesi: ham dokunusla okunur (basili tutma + surukleme)
-            tiltImg = UIKit.Box("EG", p, Pal.UiButton);
+            tiltImg = UIKit.Box("EG", p, Pal.UiButton); UIKit.Yuvarla(tiltImg, true);
             UIKit.Place(tiltImg.rectTransform, new Vector2(1f, 0f), new Vector2(-20f, 20f), new Vector2(100f, 100f));
             tiltLabel = UIKit.Label("Yazi", tiltImg.transform, "EĞ", 34, Color.white);
             UIKit.Stretch(tiltLabel.rectTransform);
@@ -54,14 +54,17 @@ namespace Alabora
             swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-134f, 20f), new Vector2(96f, 52f), g.touch.PressSwap, 16);
             g.touch.blockers.Add((RectTransform)swapBtn.transform);
             Image ab = UIKit.Box("MermiZemin", p, new Color(0f, 0f, 0f, 0.45f));
+            UIKit.Yuvarla(ab);
             UIKit.Place(ab.rectTransform, new Vector2(1f, 0f), new Vector2(-134f, 76f), new Vector2(96f, 40f));
             ammoText = UIKit.LabelAt(p, "", 16, new Vector2(1f, 0f), new Vector2(-134f, 76f), new Vector2(96f, 40f));
 
             // Joystick gorseli tuvalin kokune baglanir (ekran pikselinden cevrilir)
             joyBase = UIKit.Box("JoystickTaban", canvasRoot, new Color(1f, 1f, 1f, 0.15f));
+            UIKit.Yuvarla(joyBase, true);
             UIKit.Place(joyBase.rectTransform, Vector2.zero, Vector2.zero, new Vector2(120f, 120f));
             joyBase.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             joyKnob = UIKit.Box("JoystickTopuz", canvasRoot, new Color(1f, 1f, 1f, 0.45f));
+            UIKit.Yuvarla(joyKnob, true);
             UIKit.Place(joyKnob.rectTransform, Vector2.zero, Vector2.zero, new Vector2(52f, 52f));
             joyKnob.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false);
@@ -97,7 +100,7 @@ namespace Alabora
             int ang = Mathf.RoundToInt(g.world.tilt.Angle);
             if (ang != lastAngle) { lastAngle = ang; tiltText.text = ang > 0 ? "EĞİM " + ang + "°" : ""; }
 
-            cross.color = pl.OnTarget ? Pal.Warn : Color.white;
+            cross.color = pl.OnTarget ? (Gercek.Var ? new Color(1f, 0.12f, 0.08f) : Pal.Warn) : new Color(1f, 1f, 1f, 0.8f);
 
             WeaponModel w = pl.Weapon;
             if (w.Ammo != lastAmmo || pl.current != lastWeapon || w.Reloading != lastReload)

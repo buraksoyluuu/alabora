@@ -3,3 +3,5 @@ Asker govdesi ve hareketleri: Microsoft Rocketbox (MIT License, Copyright (c) Mi
 Birinci sahis kollar ve kol hareketleri: Unity FPS Sample (Unity Companion License, yalniz Unity ile yapilan projelerde).
   https://github.com/Unity-Technologies/FPSSample   (renkler degistirildi)
 Tufek, pompali, platform, konteyner, deniz, gok ve butun gölgelendiriciler bu proje icin yapildi.
+
+Yazi tipi: Barlow Semi Condensed (SIL Open Font License 1.1) https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed

@@ -18,7 +18,7 @@ namespace Alabora
         readonly Oynatici o;
         readonly Transform model, golge;
         readonly GameObject kalkan; readonly GameObject[] bot = new GameObject[2];
-        Vector2 sarsil; float yatis, egilY, egilX;
+        Vector2 sarsil; float egilY, egilX;
         PoseState son;
         const float KosuHizi = 3.77f;   // klip 1 hizda oynarken m/sn
 
@@ -51,7 +51,7 @@ namespace Alabora
 
         public override void Reset(float phase)
         {
-            sarsil = Vector2.zero; yatis = egilX = egilY = 0f; son = PoseState.Move;
+            sarsil = Vector2.zero; egilX = egilY = 0f; son = PoseState.Move;
             o.Gec("kosu", 0f, true); o.zaman = phase; o.Ilerle(0f, 1f);
             model.localRotation = Quaternion.identity; model.localPosition = Vector3.zero;
             FootBroken(false);
@@ -71,7 +71,7 @@ namespace Alabora
             {
                 case PoseState.Dying:
                     o.Gec("cok", 0.1f, son != st);
-                    yatis = t; y = t * t * (3f - 2f * t); break;
+                    hiz = 0.35f; y = t * t * (3f - 2f * t); break;
                 case PoseState.Stumble: case PoseState.Limp:
                     o.Gec("sendele", 0.15f, false); hiz = 1.7f; hx = slide.x * 24f; hy = slide.y * 24f; break;
                 case PoseState.Fall:
@@ -88,8 +88,8 @@ namespace Alabora
             float k = 1f - Mathf.Exp(-9f * dt);
             egilX = Mathf.Lerp(egilX, hx + sarsil.x * 16f, k); egilY = Mathf.Lerp(egilY, hy + sarsil.y * 16f, k);
             // Yigilma: dizler cozulur, govde geriye devrilir
-            model.localRotation = Quaternion.Euler(egilY - y * 84f, 0f, -egilX);
-            model.localPosition = new Vector3(0f, y * 0.16f, y * 0.35f);
+            model.localRotation = Quaternion.Euler(egilY - y * 88f, 0f, -egilX);
+            model.localPosition = new Vector3(0f, y * 0.13f, y * 0.35f);
             if (golge.gameObject.activeSelf == ucar) golge.gameObject.SetActive(!ucar);
         }
     }

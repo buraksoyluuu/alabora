@@ -78,7 +78,7 @@ namespace Alabora
 
         void BuildMenu()
         {
-            Transform p = Panel(ScreenId.MainMenu, "AnaMenu", 1f);
+            Transform p = Panel(ScreenId.MainMenu, "AnaMenu", Gercek.Var ? 0.38f : 1f);
             UIKit.LabelAt(p, "ALABORA", 60, Top, new Vector2(0f, -34f), new Vector2(440f, 74f)).color = Pal.UiButton;
             UIKit.LabelAt(p, "Platformu yatır, düşmanı denize dök", 16, Top, new Vector2(0f, -110f), new Vector2(440f, 24f));
             UIKit.Btn(p, "OYNA", C, new Vector2(0f, -10f), BtnSize, Click(g.PlayLatest));
@@ -88,7 +88,7 @@ namespace Alabora
 
         void BuildLevelSelect()
         {
-            Transform p = Panel(ScreenId.LevelSelect, "BolumSecimi", 1f);
+            Transform p = Panel(ScreenId.LevelSelect, "BolumSecimi", Gercek.Var ? 0.62f : 1f);
             UIKit.LabelAt(p, "BÖLÜM SEÇ", 30, Top, new Vector2(0f, -16f), new Vector2(300f, 44f));
             UIKit.Btn(p, "GERİ", TopLeft, new Vector2(16f, -16f), new Vector2(96f, 44f), Click(g.ToMenu), 18);
             int n = g.cfg.levels.Length;
@@ -105,7 +105,7 @@ namespace Alabora
 
         void BuildSettings()
         {
-            Transform p = Panel(ScreenId.Settings, "Ayarlar", 1f);
+            Transform p = Panel(ScreenId.Settings, "Ayarlar", Gercek.Var ? 0.62f : 1f);
             UIKit.LabelAt(p, "AYARLAR", 30, Top, new Vector2(0f, -12f), new Vector2(300f, 44f));
             UIKit.Btn(p, "GERİ", TopLeft, new Vector2(16f, -16f), new Vector2(96f, 44f), Click(g.Back), 18);
             float y = 78f;
@@ -128,7 +128,7 @@ namespace Alabora
 
         void BuildPause()
         {
-            Transform p = Panel(ScreenId.Pause, "Duraklatma", 0.85f);
+            Transform p = Panel(ScreenId.Pause, "Duraklatma", Gercek.Var ? 0.6f : 0.85f);
             UIKit.LabelAt(p, "DURAKLATILDI", 30, C, new Vector2(0f, 130f), new Vector2(320f, 44f));
             UIKit.Btn(p, "DEVAM", C, new Vector2(0f, 62f), BtnSize, Click(g.Resume));
             UIKit.Btn(p, "YENİDEN BAŞLA", C, new Vector2(0f, 4f), BtnSize, Click(g.Restart));
@@ -138,7 +138,7 @@ namespace Alabora
 
         void BuildWin()
         {
-            Transform p = Panel(ScreenId.Win, "Kazandin", 0.9f);
+            Transform p = Panel(ScreenId.Win, "Kazandin", Gercek.Var ? 0.55f : 0.9f);
             UIKit.LabelAt(p, "KAZANDIN!", 46, C, new Vector2(0f, 120f), new Vector2(360f, 60f)).color = Pal.UiButton;
             winInfo = UIKit.LabelAt(p, "", 18, C, new Vector2(0f, 70f), new Vector2(400f, 28f));
             nextBtn = UIKit.Btn(p, "SONRAKİ BÖLÜM", C, new Vector2(0f, 12f), BtnSize, Click(g.NextLevel));
@@ -148,7 +148,7 @@ namespace Alabora
 
         void BuildLose()
         {
-            Transform p = Panel(ScreenId.Lose, "Kaybettin", 0.9f);
+            Transform p = Panel(ScreenId.Lose, "Kaybettin", Gercek.Var ? 0.6f : 0.9f);
             UIKit.LabelAt(p, "KAYBETTİN", 46, C, new Vector2(0f, 110f), new Vector2(360f, 60f)).color = Pal.Enemy;
             loseInfo = UIKit.LabelAt(p, "Bölüm baştan başlar", 18, C, new Vector2(0f, 60f), new Vector2(400f, 28f));
             UIKit.Btn(p, "TEKRAR DENE", C, new Vector2(0f, 0f), BtnSize, Click(g.Restart));

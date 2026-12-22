@@ -226,7 +226,9 @@ namespace UnityEngine
     public enum TextureWrapMode { Repeat, Clamp } public enum FilterMode { Point, Bilinear, Trilinear }
     public class Texture : Object { }
     public class TextAsset : Object { public byte[] bytes { get { return null; } } public string text { get { return null; } } }
-    public class Texture2D : Texture { public static Texture2D whiteTexture { get { return null; } } public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public Color32[] GetPixels32() { return null; } }
+    public enum SpriteMeshType { FullRect }
+    public class Sprite : Object { public static Sprite Create(Texture2D t, Rect r, Vector2 p, float ppu, uint e, SpriteMeshType m) { return null; } public static Sprite Create(Texture2D t, Rect r, Vector2 p, float ppu, uint e, SpriteMeshType m, Vector4 b) { return null; } }
+    public class Texture2D : Texture { public int width { get { return 0; } } public int height { get { return 0; } } public static Texture2D whiteTexture { get { return null; } } public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public Color32[] GetPixels32() { return null; } }
     public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D t) { return null; } }
     public class Camera : Behaviour
     {
@@ -384,7 +386,7 @@ namespace UnityEngine.UI
         public virtual Color color { get; set; } public virtual bool raycastTarget { get; set; }
         public RectTransform rectTransform { get; }
     }
-    public class Image : Graphic { }
+    public class Image : Graphic { public enum Type { Simple, Sliced } public Sprite sprite { get; set; } public Type type { get; set; } public float pixelsPerUnitMultiplier { get; set; } }
     public class Text : Graphic
     {
         public Font font { get; set; } public virtual string text { get; set; } public int fontSize { get; set; } public TextAnchor alignment { get; set; }
