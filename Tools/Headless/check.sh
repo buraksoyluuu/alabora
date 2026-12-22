@@ -3,10 +3,11 @@
 # Gereken: .NET 8 SDK. Kullanim: Tools/Headless/check.sh
 set -euo pipefail
 cd "$(dirname "$0")"
-SDK=$(ls -d /usr/lib/dotnet/sdk/*/ 2>/dev/null | tail -1); SDK=${SDK:-$(dirname "$(dotnet --list-sdks | tail -1 | sed 's/.*\[\(.*\)\]/\1/')")/$(dotnet --list-sdks | tail -1 | cut -d' ' -f1)/}
+LINE=$(dotnet --list-sdks | grep '^8\.' | tail -1)   # "8.0.x [/yol/sdk]"
+SDK="$(echo "$LINE" | sed 's/.*\[\(.*\)\]/\1/')/$(echo "$LINE" | cut -d' ' -f1)"
 ROOT=$(dirname "$(dirname "$SDK")")
-REF=$(ls -d "$ROOT"/packs/Microsoft.NETCore.App.Ref/*/ref/net8.0 | tail -1)
-RT=$(ls "$ROOT"/shared/Microsoft.NETCore.App/ | tail -1)
+REF=$(ls -d "$ROOT"/packs/Microsoft.NETCore.App.Ref/8.*/ref/net8.0 | tail -1)
+RT=$(ls "$ROOT"/shared/Microsoft.NETCore.App/ | grep '^8\.' | tail -1)
 mkdir -p bin
 REFS=$(for f in "$REF"/*.dll; do printf -- '-r:%s ' "$f"; done)
 SRC=$(find ../../Assets Stubs -name '*.cs' | sort; echo Program.cs)
