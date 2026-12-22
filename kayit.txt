@@ -1,0 +1,357 @@
+12-22 17:17:08.582  3932  3932 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 17:17:08.583  3932  3932 I AndroidRuntime: Using default boot image
+12-22 17:17:08.583  3932  3932 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:17:08.829  3932  3932 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-22 17:17:08.970   496  2667 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity} from uid 2000
+12-22 17:17:09.015   496   539 I ActivityManager: Start proc 3963:com.kilimgames.alabora/u0a167 for pre-top-activity {com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity}
+12-22 17:17:09.187  3932  3932 I AndroidRuntime: VM exiting with result code 0.
+12-22 17:17:09.597  3963  3963 V Unity   : Context Type: GameActivity
+12-22 17:17:09.640  3963  3989 I Unity   : UnityApplication::CreateInstance
+12-22 17:17:09.640  3963  3989 I Unity   : GameActivity Package Version '3.0.5'
+12-22 17:17:09.645  3963  3989 I Unity   : Starting Game Loop
+12-22 17:17:09.649  3963  3989 I Unity   : Handle cmd APP_CMD_START(11)
+12-22 17:17:09.791  3963  3989 I Unity   : Handle cmd APP_CMD_RESUME(12)
+12-22 17:17:09.823  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:09.827  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:09.827  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:09.827  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:09.827  3963  3989 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-22 17:17:09.829  3963  3989 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+12-22 17:17:09.832  3963  3989 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+12-22 17:17:10.182  3963  3989 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 2, Memory = 3929mb
+12-22 17:17:10.262  3963  3989 I Unity   : ApplicationInfo 'com.kilimgames.alabora', Version '0.1.0', Min API Level '24', Target API Level '36'
+12-22 17:17:10.262  3963  3989 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
+12-22 17:17:10.262  3963  3989 I Unity   : Device Model 'Google sdk_gphone_x86_64', OS 'Android OS 11 (API 30)'
+12-22 17:17:11.868  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 1 line
+12-22 17:17:11.888  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 2 lines
+12-22 17:17:11.898  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 6 lines
+12-22 17:17:11.909  3963  3989 I Unity   : Company Name: Burak Soylu
+12-22 17:17:11.909  3963  3989 I Unity   : Product Name: ALABORA
+12-22 17:17:12.012  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 2 lines
+12-22 17:17:12.015  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 4 lines
+12-22 17:17:12.695  3963  3989 I Unity   :     HasWindow = 1, HasFocus = 0
+12-22 17:17:12.695  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-22 17:17:12.696  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-22 17:17:12.696  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:12.696  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 2 lines
+12-22 17:17:12.696  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:12.696  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-22 17:17:12.697  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-22 17:17:12.697  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:12.697  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:12.697  3963  3989 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-22 17:17:12.697  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:12.697  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 2 lines
+12-22 17:17:12.697  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:12.697  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-22 17:17:12.701  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-22 17:17:12.701  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:12.701  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:12.701  3963  3989 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-22 17:17:12.701  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:12.701  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:12.701  3963  3989 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+12-22 17:17:12.701  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:13.144  3963  3989 E Unity   : Can't add component because class 'MeshCollider' doesn't exist!
+12-22 17:17:13.144  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.144  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.144  3963  3989 E Unity   : Alabora.WorldTilt:Init(GameConfig)
+12-22 17:17:13.144  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.144  3963  3989 E Unity   : 
+12-22 17:17:13.144  3963  3989 E Unity   : [ line -241603408]
+12-22 17:17:13.144  3963  3989 E Unity   : 
+12-22 17:17:13.163  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.163  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.163  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.163  3963  3989 E Unity   : Alabora.SeaSurface:Init()
+12-22 17:17:13.163  3963  3989 E Unity   : Alabora.WorldTilt:Init(GameConfig)
+12-22 17:17:13.163  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.163  3963  3989 E Unity   : 
+12-22 17:17:13.163  3963  3989 E Unity   : [ line -241603616]
+12-22 17:17:13.163  3963  3989 E Unity   : 
+12-22 17:17:13.209  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.209  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.209  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.209  3963  3989 E Unity   : Alabora.SeaSurface:Init()
+12-22 17:17:13.209  3963  3989 E Unity   : Alabora.WorldTilt:Init(GameConfig)
+12-22 17:17:13.209  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.209  3963  3989 E Unity   : 
+12-22 17:17:13.209  3963  3989 E Unity   : [ line -241603616]
+12-22 17:17:13.209  3963  3989 E Unity   : 
+12-22 17:17:13.222  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 23 lines
+12-22 17:17:13.222  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.222  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.222  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.222  3963  3989 E Unity   : Alabora.SeaSurface:Init()
+12-22 17:17:13.222  3963  3989 E Unity   : Alabora.WorldTilt:Init(GameConfig)
+12-22 17:17:13.222  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.222  3963  3989 E Unity   : 
+12-22 17:17:13.222  3963  3989 E Unity   : [ line -241603616]
+12-22 17:17:13.222  3963  3989 E Unity   : 
+12-22 17:17:13.222  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.222  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.222  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.222  3963  3989 E Unity   : Alabora.WorldTilt:Init(GameConfig)
+12-22 17:17:13.222  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.222  3963  3989 E Unity   : 
+12-22 17:17:13.222  3963  3989 E Unity   : [ line -241603408]
+12-22 17:17:13.222  3963  3989 E Unity   : 
+12-22 17:17:13.225  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 6 lines
+12-22 17:17:13.225  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.225  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.225  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.225  3963  3989 E Unity   : Alabora.WorldTilt:Init(GameConfig)
+12-22 17:17:13.225  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.225  3963  3989 E Unity   : 
+12-22 17:17:13.225  3963  3989 E Unity   : [ line -241603408]
+12-22 17:17:13.225  3963  3989 E Unity   : 
+12-22 17:17:13.228  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.228  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.228  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.228  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.228  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.228  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.228  3963  3989 E Unity   : 
+12-22 17:17:13.228  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.228  3963  3989 E Unity   : 
+12-22 17:17:13.228  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 1 line
+12-22 17:17:13.229  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.229  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.229  3963  3989 E Unity   : 
+12-22 17:17:13.229  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.229  3963  3989 E Unity   : 
+12-22 17:17:13.229  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.229  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.229  3963  3989 E Unity   : 
+12-22 17:17:13.229  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.229  3963  3989 E Unity   : 
+12-22 17:17:13.229  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.229  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.229  3963  3989 E Unity   : 
+12-22 17:17:13.229  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.229  3963  3989 E Unity   : 
+12-22 17:17:13.229  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.229  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.229  3963  3989 E Unity   : 
+12-22 17:17:13.229  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.229  3963  3989 E Unity   : 
+12-22 17:17:13.229  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.229  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.229  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.229  3963  3989 E Unity   : 
+12-22 17:17:13.229  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.229  3963  3989 E Unity   : 
+12-22 17:17:13.237  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 34 lines
+12-22 17:17:13.237  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.237  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.237  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.237  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.237  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.237  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.237  3963  3989 E Unity   : 
+12-22 17:17:13.237  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.237  3963  3989 E Unity   : 
+12-22 17:17:13.238  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.238  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.238  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.238  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.238  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.238  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.238  3963  3989 E Unity   : 
+12-22 17:17:13.238  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.238  3963  3989 E Unity   : 
+12-22 17:17:13.253  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 77 lines
+12-22 17:17:13.254  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.254  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.254  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.254  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.254  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.254  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.254  3963  3989 E Unity   : 
+12-22 17:17:13.254  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.254  3963  3989 E Unity   : 
+12-22 17:17:13.258  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.258  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.258  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.258  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.258  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.258  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.258  3963  3989 E Unity   : 
+12-22 17:17:13.258  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.258  3963  3989 E Unity   : 
+12-22 17:17:13.260  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 10 lines
+12-22 17:17:13.262  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.262  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.262  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.262  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.262  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.262  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.262  3963  3989 E Unity   : 
+12-22 17:17:13.262  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.262  3963  3989 E Unity   : 
+12-22 17:17:13.262  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.262  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.262  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.262  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.262  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.262  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.262  3963  3989 E Unity   : 
+12-22 17:17:13.262  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.262  3963  3989 E Unity   : 
+12-22 17:17:13.263  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 5 lines
+12-22 17:17:13.263  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.263  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.263  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.263  3963  3989 E Unity   : Alabora.Fx:NewItem()
+12-22 17:17:13.263  3963  3989 E Unity   : Alabora.Fx:Init()
+12-22 17:17:13.263  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.263  3963  3989 E Unity   : 
+12-22 17:17:13.263  3963  3989 E Unity   : [ line -241603520]
+12-22 17:17:13.263  3963  3989 E Unity   : 
+12-22 17:17:13.289  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.289  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.289  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.289  3963  3989 E Unity   : Alabora.GunView:.ctor(Transform)
+12-22 17:17:13.289  3963  3989 E Unity   : Alabora.PlayerController:Init(GameRoot, Transform)
+12-22 17:17:13.289  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.289  3963  3989 E Unity   : 
+12-22 17:17:13.289  3963  3989 E Unity   : [ line -241603456]
+12-22 17:17:13.289  3963  3989 E Unity   : 
+12-22 17:17:13.298  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 15 lines
+12-22 17:17:13.298  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.298  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.298  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.298  3963  3989 E Unity   : Alabora.GunView:.ctor(Transform)
+12-22 17:17:13.298  3963  3989 E Unity   : Alabora.PlayerController:Init(GameRoot, Transform)
+12-22 17:17:13.298  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.298  3963  3989 E Unity   : 
+12-22 17:17:13.298  3963  3989 E Unity   : [ line -241603456]
+12-22 17:17:13.298  3963  3989 E Unity   : 
+12-22 17:17:13.298  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:17:13.298  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:17:13.298  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:17:13.298  3963  3989 E Unity   : Alabora.PlayerController:Init(GameRoot, Transform)
+12-22 17:17:13.298  3963  3989 E Unity   : Alabora.GameRoot:Awake()
+12-22 17:17:13.298  3963  3989 E Unity   : 
+12-22 17:17:13.298  3963  3989 E Unity   : [ line -241603376]
+12-22 17:17:13.298  3963  3989 E Unity   : 
+12-22 17:17:13.371  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:13.371  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:13.588   496   537 D ArtManagerInternalImpl: /data/misc/iorapd/com.kilimgames.alabora/8/com.unity3d.player.UnityPlayerGameActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-22 17:17:13.589   496   537 I ActivityTaskManager: Displayed com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity: +1s6ms
+12-22 17:17:13.662  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:13.662  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:13.894  3963  3989 I Unity   : RenderGraph is now enabled.
+12-22 17:17:13.894  3963  3989 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-22 17:17:13.894  3963  3989 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipeline:.ctor(UniversalRenderPipelineAsset)
+12-22 17:17:13.894  3963  3989 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset:CreatePipeline()
+12-22 17:17:13.894  3963  3989 I Unity   : UnityEngine.Rendering.RenderPipelineAsset:InternalCreatePipeline()
+12-22 17:17:13.894  3963  3989 I Unity   : UnityEngine.Rendering.RenderPipelineManager:TryPrepareRenderPipeline(RenderPipelineAsset)
+12-22 17:17:13.894  3963  3989 I Unity   : UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal(RenderPipelineAsset, IntPtr, Object)
+12-22 17:17:13.894  3963  3989 I Unity   : 
+12-22 17:17:15.884   496   537 I ActivityTaskManager: Fully drawn com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity: +6s897ms
+12-22 17:17:16.279  4164  4198 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-22 17:17:16.594  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:16.595  3963  3989 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 17:17:17.583  4342  4363 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-22 17:17:19.745  4626  4626 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-22 17:17:22.932  4843  4888 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-22 17:17:25.950  5000  5034 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-22 17:17:49.602  5587  5645 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-22 17:18:10.388  5778  5778 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 17:18:10.400  5778  5778 I AndroidRuntime: Using default boot image
+12-22 17:18:10.400  5778  5778 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:18:10.707  5778  5778 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 17:18:10.711  5778  5778 D AndroidRuntime: Shutting down VM
+12-22 17:18:11.504  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:18:11.504  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:18:11.504  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:18:11.504  3963  3989 E Unity   : Alabora.LevelBuilder:Build(GameConfig, LevelCfg)
+12-22 17:18:11.504  3963  3989 E Unity   : Alabora.GameRoot:LoadLevel(Int32)
+12-22 17:18:11.504  3963  3989 E Unity   : Alabora.GameRoot:Play(Int32)
+12-22 17:18:11.504  3963  3989 E Unity   : UnityEngine.Events.UnityEvent:Invoke()
+12-22 17:18:11.504  3963  3989 E Unity   : UnityEngine.EventSystems.ExecuteEvents:Execute(GameObject, BaseEventData, EventFunction`1)
+12-22 17:18:11.504  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchPress(PointerEventData, Boolean, Boolean)
+12-22 17:18:11.504  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchEvents()
+12-22 17:18:11.504  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:Process()
+12-22 17:18:11.504  3963  3989 E Unity   : 
+12-22 17:18:11.504  3963  3989 E Unity   : [ line -241603936]
+12-22 17:18:11.504  3963  3989 E Unity   : 
+12-22 17:18:11.506  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 9 lines
+12-22 17:18:11.506  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:18:11.506  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:18:11.506  3963  3989 E Unity   : Alabora.LevelBuilder:Build(GameConfig, LevelCfg)
+12-22 17:18:11.506  3963  3989 E Unity   : Alabora.GameRoot:LoadLevel(Int32)
+12-22 17:18:11.506  3963  3989 E Unity   : Alabora.GameRoot:Play(Int32)
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.Events.UnityEvent:Invoke()
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.EventSystems.ExecuteEvents:Execute(GameObject, BaseEventData, EventFunction`1)
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchPress(PointerEventData, Boolean, Boolean)
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchEvents()
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:Process()
+12-22 17:18:11.506  3963  3989 E Unity   : 
+12-22 17:18:11.506  3963  3989 E Unity   : [ line -241603936]
+12-22 17:18:11.506  3963  3989 E Unity   : 
+12-22 17:18:11.506  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:18:11.506  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:18:11.506  3963  3989 E Unity   : Alabora.Decor:Build(GameConfig, LevelRuntime, Random)
+12-22 17:18:11.506  3963  3989 E Unity   : Alabora.LevelBuilder:Build(GameConfig, LevelCfg)
+12-22 17:18:11.506  3963  3989 E Unity   : Alabora.GameRoot:LoadLevel(Int32)
+12-22 17:18:11.506  3963  3989 E Unity   : Alabora.GameRoot:Play(Int32)
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.Events.UnityEvent:Invoke()
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.EventSystems.ExecuteEvents:Execute(GameObject, BaseEventData, EventFunction`1)
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchPress(PointerEventData, Boolean, Boolean)
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchEvents()
+12-22 17:18:11.506  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:Process()
+12-22 17:18:11.506  3963  3989 E Unity   : 
+12-22 17:18:11.506  3963  3989 E Unity   : [ line -241604224]
+12-22 17:18:11.506  3963  3989 E Unity   : 
+12-22 17:18:11.574  3963  3989 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 46 lines
+12-22 17:18:11.575  3963  3989 E Unity   : Can't add component because class 'BoxCollider' doesn't exist!
+12-22 17:18:11.575  3963  3989 E Unity   : UnityEngine.GameObject:CreatePrimitive(PrimitiveType)
+12-22 17:18:11.575  3963  3989 E Unity   : Alabora.Prims:Make(PrimitiveType, String, Transform, Vector3, Vector3, Color, Boolean, Boolean)
+12-22 17:18:11.575  3963  3989 E Unity   : Alabora.Decor:Build(GameConfig, LevelRuntime, Random)
+12-22 17:18:11.575  3963  3989 E Unity   : Alabora.LevelBuilder:Build(GameConfig, LevelCfg)
+12-22 17:18:11.575  3963  3989 E Unity   : Alabora.GameRoot:LoadLevel(Int32)
+12-22 17:18:11.575  3963  3989 E Unity   : Alabora.GameRoot:Play(Int32)
+12-22 17:18:11.575  3963  3989 E Unity   : UnityEngine.Events.UnityEvent:Invoke()
+12-22 17:18:11.575  3963  3989 E Unity   : UnityEngine.EventSystems.ExecuteEvents:Execute(GameObject, BaseEventData, EventFunction`1)
+12-22 17:18:11.575  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchPress(PointerEventData, Boolean, Boolean)
+12-22 17:18:11.575  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchEvents()
+12-22 17:18:11.575  3963  3989 E Unity   : UnityEngine.EventSystems.StandaloneInputModule:Process()
+12-22 17:18:11.575  3963  3989 E Unity   : 
+12-22 17:18:11.575  3963  3989 E Unity   : [ line -241604224]
+12-22 17:18:11.575  3963  3989 E Unity   : 
+12-22 17:18:11.579  3963  3989 E Unity   : NullReferenceException: Object reference not set to an instance of an object.
+12-22 17:18:11.579  3963  3989 E Unity   :   at Alabora.Decor.Build (Alabora.GameConfig cfg, Alabora.LevelRuntime rt, System.Random r) [0x00000] in <00000000000000000000000000000000>:0 
+12-22 17:18:11.579  3963  3989 E Unity   :   at Alabora.LevelBuilder.Build (Alabora.GameConfig cfg, Alabora.LevelCfg lv) [0x00000] in <00000000000000000000000000000000>:0 
+12-22 17:18:11.579  3963  3989 E Unity   :   at Alabora.GameRoot.LoadLevel (System.Int32 index) [0x00000] in <00000000000000000000000000000000>:0 
+12-22 17:18:11.579  3963  3989 E Unity   :   at Alabora.GameRoot.Play (System.Int32 index) [0x00000] in <00000000000000000000000000000000>:0 
+12-22 17:18:11.579  3963  3989 E Unity   :   at UnityEngine.Events.UnityEvent.Invoke () [0x00000] in <00000000000000000000000000000000>:0 
+12-22 17:18:11.579  3963  3989 E Unity   :   at UnityEngine.EventSystems.ExecuteEvents.Execute[T] (UnityEngine.GameObject target, UnityEngine.EventSystems.BaseEventData eventData, UnityEngine.EventSystems.ExecuteEvents+EventFunction`1[T1] functor) [0x00000] in <00000000000000000000000000000000>:0 
+12-22 17:18:11.579  3963  3989 E Unity   :   at UnityEngine.EventSystems.StandaloneInputModule.ProcessTouchPress (UnityEngine.EventSystems.PointerEventData point
+12-22 17:18:30.540  5884  5884 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 17:18:30.571  5884  5884 I AndroidRuntime: Using default boot image
+12-22 17:18:30.571  5884  5884 I AndroidRuntime: Leaving lock profiling enabled
+12-22 17:18:30.694  5884  5884 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 17:18:31.209  5884  5884 D AndroidRuntime: Shutting down VM
