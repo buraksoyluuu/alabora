@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder }
+    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle }
 
     /// <summary>Butun sesler kodla uretilir, dis dosya yok.</summary>
     public static class AudioSynth
@@ -19,6 +19,7 @@ namespace Alabora
             switch (s)
             {
                 case Sfx.Pistol: return Shot(r, 0.16f, 900f, 28f, 0.9f);
+                case Sfx.Rifle: return Shot(r, 0.34f, 420f, 15f, 1f);
                 case Sfx.Shotgun: return Shot(r, 0.42f, 260f, 9f, 1f);
                 case Sfx.Hit: return Tone(0.07f, 1400f, 700f, 40f, 0.6f, r, 0.3f);
                 case Sfx.Block: return Tone(0.12f, 2600f, 2400f, 30f, 0.5f, r, 0.1f);

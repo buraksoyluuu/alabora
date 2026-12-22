@@ -23,7 +23,7 @@ namespace Alabora
         NavMeshAgent agent;
         Rigidbody rb;
         GameObject warn;
-        EnemyRig rig;
+        RigBase rig;
         CapsuleCollider col;
         Vector3 lastPos;
         float strikeT, deathT;
@@ -43,8 +43,16 @@ namespace Alabora
             go.transform.SetParent(parent, false);
             Transform t = go.transform;
             float h = c.height, r = c.radius;
-            EnemyRig rig = new EnemyRig(kind, c, t);
-            GameObject warn = Prims.Make(PrimitiveType.Sphere, "Uyari", t, new Vector3(0f, h + 0.35f, 0f), Vector3.one * 0.38f, Pal.Warn, false, true);
+            RigBase rig = Gercek.Var ? (RigBase)new AskerRig(kind, c, t) : new EnemyRig(kind, c, t);
+            GameObject warn;
+            if (Gercek.Var)
+            {
+                // Ates etmeden once namluda kirmizi parlama
+                warn = Gercek.Dortgen("Uyari", t, "isilti", true, new Color(1f, 0.16f, 0.08f, 1f));
+                warn.transform.localPosition = c.ranged ? new Vector3(0.09f, h * 0.8f, 0.9f) : new Vector3(0f, h * 0.98f, 0.2f);
+                warn.transform.localScale = Vector3.one * 1.3f; warn.AddComponent<Parilti>();
+            }
+            else warn = Prims.Make(PrimitiveType.Sphere, "Uyari", t, new Vector3(0f, h + 0.35f, 0f), Vector3.one * 0.38f, Pal.Warn, false, true);
             warn.SetActive(false);
             Prims.SetLayer(go, Layers.Enemy);
 
@@ -88,7 +96,7 @@ namespace Alabora
             col.enabled = true;
             rig.Reset(Random.Range(0f, 6.28f));
             warn.SetActive(false);
-            SetFeet(Pal.Metal);
+            rig.FootBroken(false);
             gameObject.SetActive(true);
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.None;
@@ -97,12 +105,6 @@ namespace Alabora
             agent.Warp(pos);
             if (agent.isOnNavMesh) agent.isStopped = false;
             st = St.Walk; Alive = true;
-        }
-
-        void SetFeet(Color c)
-        {
-            if (kind != EnemyKind.Miknatisli) return;
-            for (int i = 0; i < rig.feet.Length; i++) rig.feet[i].sharedMaterial = Prims.Mat(c);
         }
 
         public void Tick(float dt)
@@ -154,7 +156,7 @@ namespace Alabora
                     bool ok = cfg.ranged ? (d <= cfg.attackRange * 1.1f && HasLos(p)) : d <= cfg.attackRange * 1.3f;
                     if (ok)
                     {
-                        if (cfg.ranged) g.fx.Tracer(Center + transform.forward * 0.6f, p.AimPoint, Pal.Foam);
+                        if (cfg.ranged) { Vector3 m = rig.Muzzle(transform, cfg.height); g.fx.Tracer(m, p.AimPoint, Pal.Foam); g.fx.Flash(m); g.audioHub.Play(Sfx.Rifle, 0.45f); }
                         p.Damage(cfg.damage);
                     }
                     cooldown = cfg.attackCooldown;
@@ -265,7 +267,7 @@ namespace Alabora
             {
                 lastFootShot = shotId;
                 footHits++;
-                if (footHits == cfg.footHitsNeeded) { SetFeet(Pal.EnemyDark); g.audioHub.Play(Sfx.Block, 0.9f); }
+                if (footHits == cfg.footHitsNeeded) { rig.FootBroken(true); g.audioHub.Play(Sfx.Block, 0.9f); }
             }
             rig.Flinch(transform.InverseTransformDirection(dir), damage * 0.03f);
             hp -= damage;

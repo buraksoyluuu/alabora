@@ -8,7 +8,9 @@ namespace Alabora
         readonly GameRoot g;
         Vector2 move, look, drag;
         bool tiltHeld;
-        float strafeSign = 1f, strafeTimer, wobble;
+        float strafeSign = 1f, strafeTimer, wobble, fark, egKarar;
+        Enemy son; float yon = 1f; bool dur;
+        public static BotKisi Kisi = BotKisi.Olagan;
 
         public BotInput(GameRoot root) { g = root; }
 
@@ -48,22 +50,28 @@ namespace Alabora
                 float dist = to.magnitude;
                 Vector3 n = dist > 0.01f ? to / dist : Vector3.forward;
                 strafeTimer -= dt;
-                if (strafeTimer <= 0f) { strafeTimer = 1.5f; strafeSign = -strafeSign; }
+                if (strafeTimer <= 0f) { strafeTimer = 1.5f; strafeSign = -strafeSign; dur = Random.value > Kisi.hareket; }
+                if (target != son) { son = target; fark = Kisi.tepki; }
+                fark -= dt;
                 Vector3 side = new Vector3(n.z, 0f, -n.x) * strafeSign;
                 if (dist < 7f) wish = -n + side * 0.6f;
                 else if (dist > 13f) wish = n;
                 else wish = side;
 
                 bool feet = target.cfg.footHitsNeeded > 0 && target.footHits < target.cfg.footHitsNeeded;
-                AimAt(p, feet ? target.Feet : target.Center, dt);
+                if (fark <= 0f) AimAt(p, feet ? target.Feet : target.Center, dt);
 
                 // Egim: enerji doluyken baslat, bitene kadar tut. En yakin dusmani yakin kenara dogru dok.
-                if (!tiltHeld && g.world.energy.Value > 0.95f && dist < 16f) tiltHeld = true;
+                egKarar -= dt;
+                if (!tiltHeld && egKarar <= 0f && fark <= 0f && g.world.energy.Value > 0.95f && dist < 16f)
+                {
+                    egKarar = 1.5f; tiltHeld = Random.value < Kisi.egme; yon = Random.value < Kisi.yanlis ? -1f : 1f;
+                }
                 else if (tiltHeld && !g.world.energy.Active && g.world.energy.Value < 0.9f) tiltHeld = false;
                 if (tiltHeld)
                 {
                     float sx = target.transform.position.x >= 0f ? 1f : -1f;
-                    Vector3 dir = new Vector3(sx, 0f, 0f);
+                    Vector3 dir = new Vector3(sx * yon, 0f, 0f);
                     Quaternion q = Quaternion.Euler(0f, p.yaw, 0f);
                     drag = new Vector2(Vector3.Dot(dir, q * Vector3.right), Vector3.Dot(dir, q * Vector3.forward)) * g.cfg.tilt.maxAngle;
                 }
@@ -75,6 +83,7 @@ namespace Alabora
             if (pos.z > mz) wish.z -= 2f; else if (pos.z < -mz) wish.z += 2f;
 
             wish.y = 0f;
+            if (dur && target != null) wish = Vector3.zero;
             if (wish.sqrMagnitude > 0.001f)
             {
                 Vector3 local = Quaternion.Euler(0f, -p.yaw, 0f) * wish.normalized;
@@ -89,10 +98,10 @@ namespace Alabora
             d.Normalize();
             // Insan benzeri nisan: sinirli donus hizi ve gezen hata payi
             wobble += dt;
-            float ex = Mathf.Sin(wobble * 1.7f) * 3f + Mathf.Sin(wobble * 4.3f) * 1.5f, ey = Mathf.Sin(wobble * 2.3f) * 2f;
+            float h = Kisi.hata, ex = (Mathf.Sin(wobble * 1.7f) * 3f + Mathf.Sin(wobble * 4.3f) * 1.5f) * h, ey = Mathf.Sin(wobble * 2.3f) * 2f * h;
             float yawT = ex + Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
             float pitchT = ey - Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg;
-            float max = 150f * Mathf.Max(dt, 0.001f);
+            float max = Kisi.donus * Mathf.Max(dt, 0.001f);
             look = new Vector2(Mathf.Clamp(Mathf.DeltaAngle(p.yaw, yawT), -max, max),
                                Mathf.Clamp(pitchT - p.pitch, -max, max));
         }

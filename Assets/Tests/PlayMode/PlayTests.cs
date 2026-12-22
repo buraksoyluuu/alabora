@@ -46,7 +46,7 @@ namespace Alabora.Tests
         public IEnumerator TearDown()
         {
             if (g != null) Object.Destroy(g.gameObject);
-            GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; GameRoot.StoreOverride = null;
+            GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null;
             yield return null;
         }
 
@@ -56,17 +56,17 @@ namespace Alabora.Tests
             while (Time.realtimeSinceStartup < end) yield return null;
         }
 
-        // ---------- Bot: her bolum 10 kez ----------
+        // ---------- Bot: her bolum 3 kez ----------
 
         [UnityTest, Timeout(3600000)]
-        public IEnumerator Bot_HerBolumu10KezOynar_Takilmaz()
+        public IEnumerator Bot_HerBolumuOynar_Takilmaz()
         {
             yield return Boot(true, 4f);
             StringBuilder sb = new StringBuilder("bolum;tur;sonuc;oyun_suresi_sn;denize_dusen;kalan_can\n");
             int n = g.cfg.levels.Length;
             for (int lv = 0; lv < n; lv++)
             {
-                for (int run = 0; run < 10; run++)
+                for (int run = 0; run < 3; run++)
                 {
                     g.Play(lv);
                     int fell0 = g.fellCount;
@@ -88,7 +88,37 @@ namespace Alabora.Tests
                 }
             }
             File.WriteAllText(Path.Combine(OutDir, "bot.csv"), sb.ToString());
-            Assert.AreEqual(n * 10, g.wins + g.losses);
+            Assert.AreEqual(n * 3, g.wins + g.losses);
+        }
+
+        // ---------- Oyuncu tipleri: her tip her bolumu 4 kez ----------
+
+        [UnityTest, Timeout(7200000)]
+        public IEnumerator Bot_OyuncuTipleri_HicbiriTakilmaz()
+        {
+            StringBuilder sb = new StringBuilder("tip;bolum;tur;sonuc;sure;denize;toplam;can\n");
+            foreach (BotKisi k in BotKisi.Hepsi)
+            {
+                BotInput.Kisi = k;
+                yield return Boot(true, 5f);
+                for (int lv = 0; lv < g.cfg.levels.Length; lv++)
+                    for (int run = 0; run < 4; run++)
+                    {
+                        g.Play(lv); int fell0 = g.fellCount; float t0 = Time.realtimeSinceStartup;
+                        while (g.flow.Current == ScreenId.Game)
+                        {
+                            if (g.levelTime > 600f || Time.realtimeSinceStartup - t0 > 300f) Assert.Fail("Takildi: " + k.ad + " bolum " + (lv + 1) + " kalan " + g.director.Remaining);
+                            yield return null;
+                        }
+                        sb.Append(k.ad).Append(';').Append(lv + 1).Append(';').Append(run + 1).Append(';').Append(g.flow.Current == ScreenId.Win ? 1 : 0)
+                          .Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(';').Append(g.fellCount - fell0).Append(';').Append(g.director != null ? g.director.Killed : 0)
+                          .Append(';').Append(Mathf.CeilToInt(g.player.health.Hp)).Append('\n');
+                        g.ToMenu(); yield return null;
+                    }
+                File.WriteAllText(Path.Combine(OutDir, "tipler.csv"), sb.ToString());
+                Object.Destroy(g.gameObject); g = null; yield return null;
+            }
+            BotInput.Kisi = BotKisi.Olagan;
         }
 
         // ---------- Egim ve kayma (gercek fizik) ----------

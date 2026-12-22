@@ -42,6 +42,8 @@ namespace Alabora
             System.Random rng = new System.Random(lv.seed);
             List<NavMeshBuildSource> sources = new List<NavMeshBuildSource>();
 
+            if (Gercek.Var) { BuildReal(rt, root, rng, sources); return Finish(rt, sources); }
+
             // Guverte: ust yuzey y = 0
             GameObject deck = Prims.Make(PrimitiveType.Cube, "Guverte", root, new Vector3(0f, -0.5f, 0f),
                                          new Vector3(lv.width, 1f, lv.length), Pal.Platform, true);
@@ -114,7 +116,47 @@ namespace Alabora
             }
 
             Decor.Build(cfg, rt, new System.Random(lv.seed + 500));
+            return Finish(rt, sources);
+        }
 
+        /// <summary>Gercekci sahne: goruntu hazir gelir, burada yalniz carpisma kutulari, variller ve dogma noktalari kurulur.</summary>
+        static void BuildReal(LevelRuntime rt, Transform root, System.Random rng, List<NavMeshBuildSource> sources)
+        {
+            sources.Add(BoxSource(Collide(root, "Guverte", new Vector3(0f, -0.5f, 0f), new Vector3(rt.halfW * 2f, 1f, rt.halfL * 2f)), Vector3.one, 0));
+            List<Vector3> placed = new List<Vector3>();
+            foreach (float[] k in Gercek.Satirlar("kutu"))
+            {
+                Vector3 p = new Vector3(k[0], k[1], k[2]);
+                sources.Add(BoxSource(Collide(root, "Siper", p, new Vector3(k[3], k[4], k[5])), Vector3.one, 1));
+                placed.Add(p);
+            }
+            rt.playerStart = new Vector3(0f, 0.05f, -rt.halfL + 2.5f);
+            rt.heliPad = new Vector3(0f, 0f, rt.halfL - 5f);
+            for (int i = 0; i < rt.cfg.barrels; i++)
+                for (int attempt = 0; attempt < 30; attempt++)
+                {
+                    Vector3 p = new Vector3(Range(rng, -rt.halfW + 1.3f, rt.halfW - 1.3f), 0.6f, Range(rng, -rt.halfL + 9f, rt.halfL - 6f));
+                    if (TooClose(placed, p, 1.9f)) continue;
+                    placed.Add(p); rt.barrels.Add(Barrel.Create(root, p)); break;
+                }
+            for (int i = 0; i < 4; i++)
+            {
+                float x = Mathf.Lerp(-rt.halfW + 1.2f, rt.halfW - 1.2f, i / 3f);
+                rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 1.5f)); rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 4.5f));
+                rt.backSpawns.Add(new Vector3(x, 0f, -rt.halfL + 1.5f));
+            }
+        }
+
+        static Transform Collide(Transform root, string name, Vector3 p, Vector3 s)
+        {
+            GameObject go = new GameObject(name); go.transform.SetParent(root, false);
+            go.transform.localPosition = p; go.transform.localScale = s; go.AddComponent<BoxCollider>();
+            return go.transform;
+        }
+
+        static LevelRuntime Finish(LevelRuntime rt, List<NavMeshBuildSource> sources)
+        {
+            LevelCfg lv = rt.cfg;
             // NavMesh: calisma aninda, paket gerektirmeden
             NavMeshBuildSettings s = NavMesh.GetSettingsByID(0);
             s.agentRadius = 0.4f;

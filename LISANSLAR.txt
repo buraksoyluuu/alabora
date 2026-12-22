@@ -1,0 +1,5 @@
+Asker govdesi ve hareketleri: Microsoft Rocketbox (MIT License, Copyright (c) Microsoft Corporation).
+  https://github.com/microsoft/Microsoft-Rocketbox  (renkler, armalar ve silah tutusu degistirildi)
+Birinci sahis kollar ve kol hareketleri: Unity FPS Sample (Unity Companion License, yalniz Unity ile yapilan projelerde).
+  https://github.com/Unity-Technologies/FPSSample   (renkler degistirildi)
+Tufek, pompali, platform, konteyner, deniz, gok ve butun gölgelendiriciler bu proje icin yapildi.

@@ -16,12 +16,14 @@ namespace Alabora
         PlayerCfg pc;
         CharacterController cc;
         Transform cam;
-        public GunView gun;
+        public SilahView gun;
         GameObject flash;
         float flashT, vy, shake, kick, stepPhase, stepAmp;
         float halfW = 3f, halfL = 10f;
         int shotId;
 
+        /// <summary>Ana silah: gercekci gorunumde tufek, sade gorunumde tabanca.</summary>
+        int Main { get { return Gercek.Var ? 2 : 0; } }
         public WeaponModel Weapon { get { return weapons[current]; } }
         public Vector3 EyePos { get { return transform.position + Vector3.up * pc.eyeHeight; } }
         public Vector3 AimPoint { get { return transform.position + Vector3.up * (pc.height * 0.6f); } }
@@ -38,7 +40,7 @@ namespace Alabora
             weapons = new WeaponModel[root.cfg.weapons.Length];
             for (int i = 0; i < weapons.Length; i++) weapons[i] = new WeaponModel(root.cfg.weapons[i]);
 
-            gun = new GunView(cam);
+            gun = Gercek.Var ? (SilahView)new TufekView(cam) : new GunView(cam);
             flash = Prims.Make(PrimitiveType.Cube, "NamluAtesi", cam, new Vector3(0.19f, -0.15f, 0.85f), Vector3.one * 0.12f, Pal.Warn, false, true);
             flash.SetActive(false);
         }
@@ -49,11 +51,11 @@ namespace Alabora
             cc.enabled = false;
             transform.SetPositionAndRotation(pos, Quaternion.identity);
             cc.enabled = true;
-            yaw = startYaw; pitch = 0f; vy = 0f; shake = 0f; kick = 0f; current = 0; OnTarget = false;
+            yaw = startYaw; pitch = 0f; vy = 0f; shake = 0f; kick = 0f; current = Main; OnTarget = false;
             health.Reset();
             for (int i = 0; i < weapons.Length; i++) weapons[i].Reset();
             flash.SetActive(false);
-            gun.Reset();
+            gun.Reset(current);
             UpdateCamera(0f);
         }
 
@@ -83,7 +85,7 @@ namespace Alabora
             if (w.Tick(dt)) g.audioHub.Play(Sfx.Click, 0.7f);
             if (inp.ConsumeSwap() && hasShotgun)
             {
-                current = 1 - current;
+                current = current == 1 ? Main : 1;
                 gun.Swap(current);
                 g.audioHub.Play(Sfx.Swap, 0.8f);
                 w = Weapon;
@@ -93,10 +95,10 @@ namespace Alabora
             stepPhase = Mathf.Repeat(stepPhase + dt * 9f * sp, Mathf.PI * 2f);
             stepAmp = Mathf.MoveTowards(stepAmp, g.save.shake ? Mathf.Clamp01(sp) : 0f, dt * 5f);
             UpdateCamera(dt);
-            gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, dt);
-
             Vector3 o = cam.position, dir;
             OnTarget = FindTarget(o, cam.forward, w.cfg.range, out dir);
+            gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, OnTarget && current != 1, dt);
+            if (gun.Fov > 0f) g.cam.fieldOfView = gun.Fov;
             if (OnTarget && w.CanFire) Shoot(w, o, dir);
 
             if (flashT > 0f) { flashT -= Time.unscaledDeltaTime; if (flashT <= 0f) flash.SetActive(false); }
@@ -172,7 +174,7 @@ namespace Alabora
                 }
                 g.fx.Tracer(muzzle, end, Pal.Warn);
             }
-            g.audioHub.Play(current == 0 ? Sfx.Pistol : Sfx.Shotgun, 0.9f);
+            g.audioHub.Play(current == 1 ? Sfx.Shotgun : (current == 2 ? Sfx.Rifle : Sfx.Pistol), 0.9f);
             if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); g.HitStop(); }
             else if (blocked) g.audioHub.Play(Sfx.Block, 0.7f);
             if (w.Reloading) g.audioHub.Play(Sfx.Reload, 0.8f);
@@ -180,9 +182,9 @@ namespace Alabora
             g.fx.Shell(gun.Eject, cam.right * Random.Range(1.4f, 2.2f) + Vector3.up * Random.Range(1.2f, 2f), current == 1);
             flash.transform.position = muzzle;
             flash.transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 90f));
-            flash.SetActive(true); flashT = 0.04f;
-            kick = current == 0 ? 1.2f : 3.5f;
-            shake = Mathf.Max(shake, current == 0 ? 0.15f : 0.5f);
+            if (!Gercek.Var) { flash.SetActive(true); flashT = 0.04f; }
+            kick = current == 1 ? 3.5f : (current == 2 ? 0.55f : 1.2f);
+            shake = Mathf.Max(shake, current == 1 ? 0.5f : 0.12f);
         }
 
         public void Damage(float amount)

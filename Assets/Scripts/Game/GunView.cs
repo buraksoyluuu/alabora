@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Alabora
 {
     /// <summary>Kamerayla gelen silah ve eller: geri tepme, dolum, degistirme, yurume salinimi.</summary>
-    public class GunView
+    public class GunView : SilahView
     {
         readonly Transform root;
         readonly Transform[] guns = new Transform[2], moving = new Transform[2];
@@ -49,16 +49,16 @@ namespace Alabora
             Prims.Make(PrimitiveType.Cube, "Parca", t, new Vector3(x, y, z), new Vector3(sx, sy, sz), c);
         }
 
-        public Vector3 Muzzle { get { return guns[shown].TransformPoint(new Vector3(0f, 0.03f, shown == 0 ? 0.22f : 0.64f)); } }
-        public Vector3 Eject { get { return guns[shown].TransformPoint(new Vector3(0.03f, 0.05f, 0f)); } }
-        public void SetVisible(bool v) { root.gameObject.SetActive(v); }
+        public override Vector3 Muzzle { get { return guns[shown].TransformPoint(new Vector3(0f, 0.03f, shown == 0 ? 0.22f : 0.64f)); } }
+        public override Vector3 Eject { get { return guns[shown].TransformPoint(new Vector3(0.03f, 0.05f, 0f)); } }
+        public override void SetVisible(bool v) { root.gameObject.SetActive(v); }
 
-        public void Reset() { recoil = 0f; raise = 1f; bob = 0f; move = 0f; Show(0); SetVisible(true); }
+        public override void Reset(int weapon) { recoil = 0f; raise = 1f; bob = 0f; move = 0f; Show(weapon == 1 ? 1 : 0); SetVisible(true); }
         void Show(int i) { shown = i; guns[0].gameObject.SetActive(i == 0); guns[1].gameObject.SetActive(i == 1); }
-        public void Swap(int i) { Show(i); raise = 0f; }
-        public void Fire() { recoil = 1f; }
+        public override void Swap(int i) { Show(i == 1 ? 1 : 0); raise = 0f; }
+        public override void Fire() { recoil = 1f; }
 
-        public void Tick(WeaponModel w, float speed01, bool sway, float dt)
+        public override void Tick(WeaponModel w, float speed01, bool sway, bool aim, float dt)
         {
             recoil = Mathf.MoveTowards(recoil, 0f, dt * (shown == 0 ? 7f : 1.8f));
             raise = Mathf.MoveTowards(raise, 1f, dt * 4.5f);

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Alabora
 {
     /// <summary>Kodla kurulan eklemli govde. Pozlar Core/Rig.cs icinde hesaplanir, burada yumusatilip uygulanir.</summary>
-    public class EnemyRig
+    public class EnemyRig : RigBase
     {
         public readonly RigDef def;
         public readonly MeshRenderer[] feet = new MeshRenderer[2];
@@ -32,6 +32,11 @@ namespace Alabora
             Prims.Shadows(root.gameObject, true, true);
         }
 
+        public override void FootBroken(bool v)
+        {
+            for (int i = 0; i < feet.Length; i++) if (feet[i] != null) feet[i].sharedMaterial = Prims.Mat(v ? Pal.EnemyDark : Pal.Metal);
+        }
+
         static Color ColorOf(RigColor c)
         {
             switch (c)
@@ -44,19 +49,19 @@ namespace Alabora
             }
         }
 
-        public void Reset(float phase)
+        public override void Reset(float phase)
         {
             p = new PoseInput(); p.phase = phase; p.clock = phase * 3f;
             Step(PoseState.Move, 0f, Vector2.zero, 10f);
         }
 
         /// <summary>Isabet: govde merminin gittigi yone savrulur.</summary>
-        public void Flinch(Vector3 localDir, float amount)
+        public override void Flinch(Vector3 localDir, float amount)
         {
             p.flinch = Vector2.ClampMagnitude(p.flinch + new Vector2(localDir.x, localDir.z) * amount, 1f);
         }
 
-        public void Tick(PoseState st, float t, float speed, float maxSpeed, Vector2 slide, float dt)
+        public override void Tick(PoseState st, float t, float speed, float maxSpeed, Vector2 slide, float dt)
         {
             p.clock += dt;
             p.phase = Mathf.Repeat(p.phase + speed * dt * 2f * Mathf.PI / Poses.StrideLength(def), 2f * Mathf.PI);

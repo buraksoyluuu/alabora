@@ -84,6 +84,7 @@ namespace Alabora
 
         public static Material Mat(Color c, bool unlit = false, bool wet = false)
         {
+            if (!unlit && Gercek.Var) return Gercek.Duz(c, wet);   // gercekci sahnede ayni isik
             Color32 c32 = c;
             int key = (c32.r << 24) | (c32.g << 16) | (c32.b << 8) | (unlit ? 1 : 0) | (wet ? 2 : 0);
             Material m;

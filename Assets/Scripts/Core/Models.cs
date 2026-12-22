@@ -223,10 +223,11 @@ namespace Alabora
             wave++;
             if (wave >= lv.waves.Length) return;
             WaveCfg w = lv.waves[wave];
-            int r = w.runners, s = w.shields, m = w.magnets;
-            while (r + s + m > 0)
+            int r = w.runners, s = w.shields, m = w.magnets, a = w.soldiers;
+            while (r + s + m + a > 0)
             {
                 if (r > 0) { queue.Add(EnemyKind.Kosucu); r--; }
+                if (a > 0) { queue.Add(EnemyKind.Asker); a--; }
                 if (s > 0) { queue.Add(EnemyKind.Kalkanli); s--; }
                 if (r > 0) { queue.Add(EnemyKind.Kosucu); r--; }
                 if (m > 0) { queue.Add(EnemyKind.Miknatisli); m--; }

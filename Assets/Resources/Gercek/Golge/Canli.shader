@@ -1,0 +1,40 @@
+Shader "Alabora/Canli"
+{
+    Properties
+    {
+        _Renk ("Renk", 2D) = "gray" {}
+        _Normal ("Normal", 2D) = "bump" {}
+        _Puruz ("Puruz", 2D) = "white" {}
+        _Ayar ("puruz carpani, yansima, normal gucu, gorus carpani", Vector) = (0.5,0.05,1,1)
+        _Boya ("Boya", Color) = (1,1,1,1)
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "Queue"="Geometry" }
+        Pass
+        {
+            Cull Back ZWrite On
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.5
+            #include "AlaboraOrtak.cginc"
+            TEX(_Renk) TEX(_Normal) TEX(_Puruz)
+            float4 _Ayar, _Boya;
+            Ara vert(Gir v) { Ara o = Dik(v); o.pos.xy *= _Ayar.w; return o; }
+            float4 frag(Ara i) : SV_Target
+            {
+                float3 alb = Ac(T2(_Renk, i.uv).rgb) * _Boya.rgb, pz = T2(_Puruz, i.uv).rgb;
+                float3 v = _WorldSpaceCameraPos - i.p; float d = length(v); v /= max(d, 1e-3);
+                float3 n = HaritaNormal(normalize(i.n), i.p, i.uv, (T2(_Normal, i.uv).xyz * 2 - 1) * float3(_Ayar.z, _Ayar.z, 1)), dif, sp;
+                float r = saturate(pz.r * _Ayar.x), ao = pz.g;
+                Isiklar(i.p, n, v, max(r, 0.2), 1, 1, dif, sp);
+                float3 gok = lerp(float3(0.055, 0.046, 0.038), float3(0.24, 0.285, 0.32), n.y * 0.5 + 0.5) + _AlSis.a * 0.5;
+                float f = _Ayar.y + (1 - r) * 0.55 * Fres(dot(n, v));
+                float3 c = alb * (gok * ao + dif * (0.4 + 0.6 * ao)) + (Ortam(reflect(-v, n), max(r, 0.25)) * ao + sp) * f;
+                return Cik(Sisle(c, d), 1);
+            }
+            ENDHLSL
+        }
+    }
+}

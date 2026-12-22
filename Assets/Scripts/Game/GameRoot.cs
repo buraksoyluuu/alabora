@@ -147,6 +147,7 @@ namespace Alabora
         {
             UnloadLevel();
             levelIndex = index;
+            world.Gercekci(true);
             level = LevelBuilder.Build(cfg, cfg.levels[index]);
             director = new WaveDirector(level.cfg, cfg.feel.maxAliveEnemies);
             player.gameObject.SetActive(true);
@@ -175,6 +176,7 @@ namespace Alabora
             if (level != null) { level.Dispose(); level = null; }
             heli = null; director = null; Escaping = false;
             world.ResetState();
+            if (GercekDunya.Acik) world.Gercekci(false);
             if (player != null) player.gameObject.SetActive(false);
         }
 

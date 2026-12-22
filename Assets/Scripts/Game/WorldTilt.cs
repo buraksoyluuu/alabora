@@ -25,6 +25,9 @@ namespace Alabora
         float seaY, rainScroll, bob;
         const float RainBox = 16f;
 
+        readonly System.Collections.Generic.List<GameObject> sade = new System.Collections.Generic.List<GameObject>();
+        GercekDunya gercek;
+
         public void Init(GameConfig config)
         {
             cfg = config;
@@ -45,9 +48,9 @@ namespace Alabora
             for (int i = 0; i < 8; i++)
             {
                 float a = i * Mathf.PI * 2f / 8f;
-                Prims.Make(PrimitiveType.Cube, "Bulut", pivot,
+                sade.Add(Prims.Make(PrimitiveType.Cube, "Bulut", pivot,
                            new Vector3(Mathf.Cos(a) * 55f, 34f + (i % 3) * 5f, Mathf.Sin(a) * 55f),
-                           new Vector3(46f, 3f, 30f), Pal.Cloud, false, true);
+                           new Vector3(46f, 3f, 30f), Pal.Cloud, false, true));
             }
             GameObject lightGo = new GameObject("Gunes");
             lightGo.transform.SetParent(pivot, false);
@@ -61,6 +64,7 @@ namespace Alabora
             sun = l;
 
             BuildRain();
+            sade.Add(sea.gameObject); sade.Add(rain.gameObject); sade.Add(lightGo);
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
@@ -68,6 +72,15 @@ namespace Alabora
             RenderSettings.fogDensity = cfg.feel.fogDensity;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.36f, 0.39f, 0.46f);
+        }
+
+        /// <summary>Gercekci sahneyi acar ya da kapatir; varliklari yoksa sade gorunum kalir.</summary>
+        public void Gercekci(bool v)
+        {
+            if (!Gercek.Var) return;
+            if (gercek == null) { gercek = GercekDunya.Kur(transform, this); for (int i = 0; i < sade.Count; i++) sade[i].SetActive(false); RenderSettings.fog = false; }
+            GameRoot.I.cam.farClipPlane = 2200f;
+            gercek.Goster(v);
         }
 
         void BuildRain()
@@ -142,7 +155,7 @@ namespace Alabora
             // Deniz hafifce calkalanir, yagmur gercek "asagi" yonunde akar ve oyuncuyu izler
             bob += unscaledDt;
             sea.localPosition = new Vector3(0f, seaY + SeaRise, 0f);
-            surface.Tick(bob);
+            if (gercek == null) surface.Tick(bob);
             Weather(Time.deltaTime);
             rainScroll = Mathf.Repeat(rainScroll + cfg.feel.rainSpeed * Time.deltaTime, RainBox);
             Vector3 local = pivot.InverseTransformPoint(focus);
@@ -161,6 +174,7 @@ namespace Alabora
             }
             if (thunderIn > 0f) { thunderIn -= dt; if (thunderIn <= 0f) g.audioHub.Play(Sfx.Thunder, 0.7f); }
             float k = Lightning.Curve(flashT) * cfg.feel.lightningStrength;
+            if (gercek != null) { gercek.simsek = k; return; }
             sun.intensity = 0.75f + k * 0.9f;
             Color sky = new Color(Pal.Sky.r + k * 0.35f, Pal.Sky.g + k * 0.35f, Pal.Sky.b + k * 0.38f);
             RenderSettings.fogColor = sky;

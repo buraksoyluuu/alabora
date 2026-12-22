@@ -24,10 +24,26 @@ namespace Alabora
 
         public static Barrel Create(Transform parent, Vector3 pos)
         {
-            GameObject go = Prims.Make(PrimitiveType.Cylinder, "Varil", parent, pos, new Vector3(0.9f, 0.6f, 0.9f), Pal.Barrel, true);
+            GameObject go;
+            if (Gercek.Var)
+            {
+                go = new GameObject("Varil"); go.transform.SetParent(parent, false); go.transform.localPosition = pos;
+                CapsuleCollider cc = go.AddComponent<CapsuleCollider>(); cc.radius = 0.42f; cc.height = 1.2f;
+                GameObject v = Gercek.Koy("varil", go.transform, Gercek.Malzeme("varil", "Canli", "_Renk", "varil_renk", "_Normal", "duz_normal", "_Puruz", "varil_puruz"));
+                v.transform.localScale = new Vector3(1.4f, 1.36f, 1.4f);
+                GameObject s = Gercek.Dortgen("Golge", go.transform, "leke", false, new Color(0f, 0f, 0f, 0.6f));
+                s.transform.localPosition = new Vector3(0f, -0.585f, 0f); s.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); s.transform.localScale = new Vector3(1.3f, 1.3f, 1f);
+                return Bagla(go);
+            }
+            go = Prims.Make(PrimitiveType.Cylinder, "Varil", parent, pos, new Vector3(0.9f, 0.6f, 0.9f), Pal.Barrel, true);
             Prims.Make(PrimitiveType.Cylinder, "Cember", go.transform, new Vector3(0f, 0.3f, 0f), new Vector3(1.06f, 0.06f, 1.06f), Pal.Metal);
             Prims.Make(PrimitiveType.Cylinder, "Cember", go.transform, new Vector3(0f, -0.3f, 0f), new Vector3(1.06f, 0.06f, 1.06f), Pal.Metal);
             Prims.Shadows(go, true, true);
+            return Bagla(go);
+        }
+
+        static Barrel Bagla(GameObject go)
+        {
             go.GetComponent<Collider>().sharedMaterial = Slick;
             Barrel b = go.AddComponent<Barrel>();
             b.rb = go.AddComponent<Rigidbody>();

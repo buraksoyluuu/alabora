@@ -1,0 +1,30 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace Alabora.EditorTools
+{
+    /// <summary>Resources/Gercek dokularinin ice alma ayarlari: hepsi dogrusal, mobilde ASTC, isik haritasi daha az sikistirilir.</summary>
+    public class GercekDokular : AssetPostprocessor
+    {
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.Contains("Resources/Gercek/")) return;
+            TextureImporter t = (TextureImporter)assetImporter;
+            string ad = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            bool tekrar = ad == "desen" || ad == "dalga" || ad == "kopuk", isik = ad.EndsWith("_isik"), pano = ad == "ortam" || ad == "gok";
+            t.textureType = TextureImporterType.Default; t.sRGBTexture = false; t.alphaIsTransparency = false;
+            t.mipmapEnabled = true; t.maxTextureSize = 4096; t.npotScale = TextureImporterNPOTScale.None;
+            t.wrapMode = tekrar ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            if (pano) { t.wrapModeU = TextureWrapMode.Repeat; t.wrapModeV = TextureWrapMode.Clamp; }
+            t.filterMode = FilterMode.Trilinear; t.anisoLevel = ad.StartsWith("guverte") || ad == "desen" ? 8 : (ad.StartsWith("sabit") ? 4 : 1);
+            t.textureCompression = TextureImporterCompression.CompressedHQ;
+            TextureImporterFormat f = isik || pano || ad == "desen" || ad == "dalga" ? TextureImporterFormat.ASTC_4x4 : (ad == "sabit_renk" ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.ASTC_5x5);
+            foreach (string p in new[] { "iPhone", "Android" })
+            {
+                TextureImporterPlatformSettings s = new TextureImporterPlatformSettings();
+                s.name = p; s.overridden = true; s.maxTextureSize = 4096; s.format = f; s.compressionQuality = 50;
+                t.SetPlatformTextureSettings(s);
+            }
+        }
+    }
+}

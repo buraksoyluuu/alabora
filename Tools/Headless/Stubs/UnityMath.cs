@@ -5,6 +5,7 @@ namespace UnityEngine
 {
     public static class Mathf
     {
+        public static float Tan(float f) { return (float)System.Math.Tan(f); }
         public const float PI = (float)Math.PI, Rad2Deg = 180f / PI, Deg2Rad = PI / 180f;
         public static float Sin(float f) { return (float)Math.Sin(f); }
         public static float Cos(float f) { return (float)Math.Cos(f); }
@@ -64,6 +65,7 @@ namespace UnityEngine
 
     public struct Vector3
     {
+        public static Vector3 ProjectOnPlane(Vector3 v, Vector3 n) { float d = Dot(n, n); return d < 1e-9f ? v : v - n * (Dot(v, n) / d); }
         public float x, y, z;
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
         public Vector3(float x, float y) { this.x = x; this.y = y; this.z = 0f; }
@@ -122,6 +124,7 @@ namespace UnityEngine
             if (ax.sqrMagnitude < 1e-12f) return identity;
             return AngleAxis(Vector3.Angle(a, b), ax);
         }
+        public static Quaternion LookRotation(Vector3 f, Vector3 u) { return LookRotation(f); }
         public static Quaternion LookRotation(Vector3 f) { return FromToRotation(Vector3.forward, f); }
         public static Quaternion Slerp(Quaternion a, Quaternion b, float t) { return t < 0.5f ? a : b; }
         public static Quaternion operator *(Quaternion a, Quaternion b)
@@ -142,6 +145,12 @@ namespace UnityEngine
 
     public struct Color
     {
+        public static Color operator *(Color a, float b) { return new Color(a.r * b, a.g * b, a.b * b, a.a * b); }
+        public Color linear { get { return this; } }
+        public static bool operator ==(Color a, Color b) { return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a; }
+        public static bool operator !=(Color a, Color b) { return !(a == b); }
+        public override bool Equals(object o) { return o is Color && this == (Color)o; }
+        public override int GetHashCode() { return r.GetHashCode() ^ g.GetHashCode(); }
         public float r, g, b, a;
         public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
         public Color(float r, float g, float b) { this.r = r; this.g = g; this.b = b; this.a = 1f; }
@@ -178,5 +187,6 @@ namespace UnityEngine
         public Bounds(Vector3 c, Vector3 s) { center = c; size = s; }
     }
 
-    public struct Matrix4x4 { }
+    public struct Vector4 { public float x, y, z, w; public Vector4(float x, float y, float z, float w) { this.x = x; this.y = y; this.z = z; this.w = w; } public static implicit operator Vector3(Vector4 v) { return new Vector3(v.x, v.y, v.z); } public static implicit operator Vector4(Vector3 v) { return new Vector4(v.x, v.y, v.z, 0f); } public static implicit operator Vector4(Color c) { return new Vector4(c.r, c.g, c.b, c.a); } }
+    public struct Matrix4x4 { public static Matrix4x4 identity { get { return new Matrix4x4(); } } public float this[int r, int c] { get { return 0f; } set { } } }
 }

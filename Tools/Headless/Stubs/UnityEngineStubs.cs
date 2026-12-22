@@ -165,14 +165,17 @@ namespace UnityEngine
         public Material sharedMaterial { get; set; }
         public Rendering.ShadowCastingMode shadowCastingMode { get; set; }
         public bool receiveShadows { get; set; }
-        public bool enabled { get; set; }
+        public bool enabled { get; set; } public Rendering.LightProbeUsage lightProbeUsage { get; set; } public Rendering.ReflectionProbeUsage reflectionProbeUsage { get; set; }
     }
+    public enum SkinQuality { Auto = 0, Bone1 = 1, Bone2 = 2, Bone4 = 4 }
+    public struct BoneWeight { public int boneIndex0 { get; set; } public int boneIndex1 { get; set; } public int boneIndex2 { get; set; } public int boneIndex3 { get; set; } public float weight0 { get; set; } public float weight1 { get; set; } public float weight2 { get; set; } public float weight3 { get; set; } }
+    public class SkinnedMeshRenderer : Renderer { public Mesh sharedMesh { get; set; } public Transform[] bones { get; set; } public Transform rootBone { get; set; } public Bounds localBounds { get; set; } public SkinQuality quality { get; set; } }
     public class MeshRenderer : Renderer { }
     public class MeshFilter : Component { public Mesh sharedMesh { get; set; } public Mesh mesh { get; set; } }
 
     public sealed class Mesh : Object
     {
-        public Vector3[] vertices { get; set; }
+        public Vector3[] vertices { get; set; } public Vector2[] uv { get; set; } public Color[] colors { get; set; } public BoneWeight[] boneWeights { get; set; } public Matrix4x4[] bindposes { get; set; } public Rendering.IndexFormat indexFormat { get; set; } public int vertexCount { get { return 0; } }
         public int[] triangles { get; set; }
         public Vector3[] normals { get; set; }
         public void MarkDynamic() { }
@@ -180,7 +183,7 @@ namespace UnityEngine
         public void RecalculateBounds() { }
     }
 
-    public class Shader : Object { public static Shader Find(string name) { return null; } }
+    public class Shader : Object { public static Shader Find(string name) { return null; } public static int PropertyToID(string n) { return 0; } public static void SetGlobalTexture(string n, Texture t) { } public static void SetGlobalVector(int n, Vector4 v) { } public static void SetGlobalVectorArray(string n, Vector4[] v) { } }
 
     public class Material : Object
     {
@@ -189,7 +192,7 @@ namespace UnityEngine
         public Color color { get; set; }
         public bool HasProperty(string n) { return false; }
         public void SetColor(string n, Color c) { }
-        public void SetFloat(string n, float v) { }
+        public void SetFloat(string n, float v) { } public void SetTexture(string n, Texture t) { } public void SetVector(string n, Vector4 v) { }
     }
 
     public class Font : Object
@@ -220,7 +223,10 @@ namespace UnityEngine
     public enum CameraClearFlags { Skybox = 1, SolidColor = 2, Depth = 3, Nothing = 4 }
     public enum TextureFormat { RGB24 = 3 }
     public class RenderTexture : Object { public RenderTexture(int w, int h, int d) { } public static RenderTexture active { get; set; } }
-    public class Texture2D : Object { public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public Color32[] GetPixels32() { return null; } }
+    public enum TextureWrapMode { Repeat, Clamp } public enum FilterMode { Point, Bilinear, Trilinear }
+    public class Texture : Object { }
+    public class TextAsset : Object { public byte[] bytes { get { return null; } } public string text { get { return null; } } }
+    public class Texture2D : Texture { public static Texture2D whiteTexture { get { return null; } } public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public Color32[] GetPixels32() { return null; } }
     public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D t) { return null; } }
     public class Camera : Behaviour
     {
@@ -316,6 +322,9 @@ namespace UnityEngine
 namespace UnityEngine.Rendering
 {
     public enum ShadowCastingMode { Off, On, TwoSided, ShadowsOnly }
+    public enum IndexFormat { UInt16, UInt32 }
+    public enum LightProbeUsage { Off }
+    public enum ReflectionProbeUsage { Off }
     public enum AmbientMode { Skybox = 0, Trilight = 1, Flat = 3, Custom = 4 }
     public class RenderPipelineAsset : ScriptableObject { }
     public static class GraphicsSettings { public static RenderPipelineAsset defaultRenderPipeline { get; set; } }

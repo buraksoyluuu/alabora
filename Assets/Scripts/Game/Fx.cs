@@ -12,7 +12,8 @@ namespace Alabora
             public MeshRenderer r;
             public Vector3 vel;
             public float life;
-            public bool gravity, bounce;
+            public bool gravity, bounce, quad;
+            public MeshFilter mf; public float buyume;
         }
 
         readonly Stack<Item> free = new Stack<Item>();
@@ -23,9 +24,14 @@ namespace Alabora
         readonly Ring[] rings = new Ring[RingCount * 2];
         int nextRing, nextColumn;
 
+        readonly Stack<Item> freeQuad = new Stack<Item>();
+        readonly Dictionary<Color, Mesh> quads = new Dictionary<Color, Mesh>();
+        bool real;
+
         public void Init()
         {
-            for (int i = 0; i < Prewarm; i++) free.Push(NewItem());
+            real = Gercek.Var;
+            for (int i = 0; i < Prewarm; i++) if (!real) free.Push(NewItem()); else if (i % 2 == 0) freeQuad.Push(NewQuad());
             Mesh m = RingMesh();
             for (int i = 0; i < rings.Length; i++)
             {
@@ -35,13 +41,47 @@ namespace Alabora
                 {
                     GameObject go = new GameObject("Halka"); go.transform.SetParent(transform, false);
                     go.AddComponent<MeshFilter>().sharedMesh = m;
-                    go.AddComponent<MeshRenderer>().sharedMaterial = Prims.Mat(Pal.Foam, true);
+                    if (real)
+                    {
+                        Color[] c = new Color[m.vertexCount]; for (int k = 0; k < c.Length; k++) c[k] = new Color(0.55f, 0.62f, 0.68f, k % 2 == 0 ? 0f : 0.5f);
+                        m.colors = c; m.uv = Yari(m.vertexCount); Gercek.Ciz(go, Gercek.Isilti("leke", false));
+                    }
+                    else go.AddComponent<MeshRenderer>().sharedMaterial = Prims.Mat(Pal.Foam, true);
                     r.t = go.transform;
                 }
                 r.t.gameObject.SetActive(false);
                 rings[i] = r;
             }
         }
+
+        static Vector2[] Yari(int n) { Vector2[] u = new Vector2[n]; for (int i = 0; i < n; i++) u[i] = new Vector2(0.5f, 0.5f); return u; }
+
+        // ---- Gercekci parcaciklar: kameraya donuk yumusak lekeler ----
+
+        Item NewQuad()
+        {
+            GameObject go = new GameObject("FxQ"); go.transform.SetParent(transform, false);
+            Item it = new Item(); it.quad = true; it.t = go.transform; it.mf = go.AddComponent<MeshFilter>(); it.r = Gercek.Ciz(go, Gercek.Isilti("leke", false));
+            go.SetActive(false); return it;
+        }
+
+        Item Quad(Vector3 p, Color c, string tex, bool add, float w, float h, float life)
+        {
+            Item it = freeQuad.Count > 0 ? freeQuad.Pop() : NewQuad(); Mesh m;
+            if (!quads.TryGetValue(c, out m))
+            {
+                m = new Mesh(); m.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f) };
+                m.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) };
+                m.colors = new[] { c, c, c, c }; m.triangles = new[] { 0, 2, 1, 0, 3, 2 }; m.RecalculateBounds(); quads[c] = m;
+            }
+            it.mf.sharedMesh = m; it.r.sharedMaterial = Gercek.Isilti(tex, add); it.t.position = p; it.t.localScale = new Vector3(w, h, 1f); it.t.rotation = GameRoot.I.cam.transform.rotation;
+            it.vel = Vector3.zero; it.gravity = it.bounce = false; it.buyume = 0f; it.life = life; it.t.gameObject.SetActive(true); active.Add(it); return it;
+        }
+
+        static readonly Color Iz = new Color(1f, 0.78f, 0.42f, 0.9f), Kivilcim = new Color(1f, 0.7f, 0.3f, 1f), Kan = new Color(0.20f, 0.02f, 0.02f, 0.75f), Duman = new Color(0.42f, 0.44f, 0.46f, 0.16f), Su = new Color(0.60f, 0.67f, 0.72f, 0.38f);
+
+        /// <summary>Dusman namlusunda kisa parlama.</summary>
+        public void Flash(Vector3 p) { if (real) Quad(p, Kivilcim, "isilti", true, 1.5f, 1.5f, 0.05f); }
 
         static Mesh RingMesh()
         {
@@ -118,6 +158,11 @@ namespace Alabora
             Vector3 v = b - a;
             float len = v.magnitude;
             if (len < 0.05f) return;
+            if (real)
+            {
+                Item q = Quad((a + b) * 0.5f, Iz, "cizgi", true, 0.05f, len, 0.045f); Vector3 view = q.t.position - GameRoot.I.cam.transform.position;
+                q.t.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(view, v / len).sqrMagnitude > 1e-4f ? Vector3.ProjectOnPlane(view, v / len) : Vector3.up, v / len); return;
+            }
             Item it = Get(c, true);
             it.t.SetPositionAndRotation((a + b) * 0.5f, Quaternion.LookRotation(v / len));
             it.t.localScale = new Vector3(0.025f, 0.025f, len);
@@ -126,6 +171,17 @@ namespace Alabora
 
         public void Burst(Vector3 p, Color c, int count, float speed)
         {
+            if (real)
+            {
+                bool kan = c == Pal.Enemy;
+                for (int i = 0; i < count + 1; i++)
+                {
+                    Item q = kan ? Quad(p, Kan, "leke", false, 0.07f, 0.07f, Random.Range(0.25f, 0.5f)) : Quad(p, Kivilcim, "isilti", true, 0.07f, 0.07f, Random.Range(0.12f, 0.3f));
+                    Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) * 0.8f + 0.2f; q.vel = d * speed * (kan ? 0.6f : 1.2f); q.gravity = true;
+                }
+                Item s = Quad(p, kan ? Kan : Duman, "leke", false, 0.16f, 0.16f, 0.35f); s.buyume = kan ? 0.7f : 1.6f;
+                return;
+            }
             for (int i = 0; i < count; i++)
             {
                 Item it = Get(c, false);
@@ -140,7 +196,17 @@ namespace Alabora
         public void Splash(Vector3 p, Vector3 up, float power = 1f)
         {
             AddRing(p + up * 0.5f, up, 4.5f * power, 1.5f, false);
-            if (power > 0.5f) { AddRing(p + up * 0.7f, up, 2.4f, 0.9f, false); AddRing(p - up * 0.4f, up, 5f, 0.8f, true); }
+            if (power > 0.5f) { AddRing(p + up * 0.7f, up, 2.4f, 0.9f, false); if (!real) AddRing(p - up * 0.4f, up, 5f, 0.8f, true); }
+            if (real)
+            {
+                int m = Mathf.CeilToInt(26 * power);
+                for (int i = 0; i < m; i++)
+                {
+                    float w = Random.Range(0.25f, 0.8f) * power; Item q = Quad(p + Random.insideUnitSphere * 0.4f, Su, "leke", false, w, w * 1.5f, Random.Range(0.6f, 1.2f));
+                    q.vel = (Random.insideUnitSphere * 0.5f + up) * Random.Range(3f, 9f) * Mathf.Lerp(0.6f, 1f, power); q.gravity = true; q.buyume = 1.1f;
+                }
+                return;
+            }
             int n = Mathf.CeilToInt(22 * power);
             for (int i = 0; i < n; i++)
             {
@@ -163,7 +229,7 @@ namespace Alabora
             Item it = active[i];
             it.t.gameObject.SetActive(false);
             active.RemoveAt(i);
-            free.Push(it);
+            (it.quad ? freeQuad : free).Push(it);
         }
 
         void Update()
@@ -191,6 +257,8 @@ namespace Alabora
                     np.y = 0.03f; it.vel = new Vector3(it.vel.x * 0.5f, -it.vel.y * 0.35f, it.vel.z * 0.5f);
                 }
                 it.t.position = np;
+                if (it.quad && it.gravity) it.t.rotation = GameRoot.I.cam.transform.rotation;
+                if (it.buyume > 0f) it.t.localScale += new Vector3(it.buyume, it.buyume, 0f) * dt;
             }
         }
     }

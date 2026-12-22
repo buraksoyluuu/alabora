@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum EnemyKind { Kosucu = 0, Kalkanli = 1, Miknatisli = 2 }
-    public enum WeaponKind { Tabanca = 0, Pompali = 1 }
+    public enum EnemyKind { Kosucu = 0, Kalkanli = 1, Miknatisli = 2, Asker = 3 }
+    public enum WeaponKind { Tabanca = 0, Pompali = 1, Tufek = 2 }
 
     [Serializable]
     public class PlayerCfg
@@ -79,11 +79,13 @@ namespace Alabora
         public int runners;
         public int shields;
         public int magnets;
+        public int soldiers;
         public float interval = 5f;
         public float firstDelay = 1.5f;
         public WaveCfg() { }
         public WaveCfg(int r, int s, int m, float interval) { runners = r; shields = s; magnets = m; this.interval = interval; }
-        public int Total { get { return runners + shields + magnets; } }
+        public WaveCfg(int r, int s, int m, int soldiers, float interval, float firstDelay) { runners = r; shields = s; magnets = m; this.soldiers = soldiers; this.interval = interval; this.firstDelay = firstDelay; }
+        public int Total { get { return runners + shields + magnets + soldiers; } }
     }
 
     [Serializable]
@@ -139,6 +141,7 @@ namespace Alabora
         {
             new WeaponCfg { name = "Tabanca", damage = 25f, pellets = 1, shotsPerSecond = 4f, magazine = 12, reloadSeconds = 1.2f, spread = 0f, range = 20f },
             new WeaponCfg { name = "Pompalı", damage = 10f, pellets = 8, shotsPerSecond = 1f, magazine = 5, reloadSeconds = 1.8f, spread = 4f, range = 12f },
+            new WeaponCfg { name = "Tüfek", damage = 20f, pellets = 1, shotsPerSecond = 6f, magazine = 20, reloadSeconds = 2f, spread = 0f, range = 32f },
         };
 
         public EnemyCfg[] enemies = new EnemyCfg[]
@@ -149,22 +152,25 @@ namespace Alabora
                            slideAngle = 14f, frontShield = true, topples = true, height = 1.9f, radius = 0.45f },
             new EnemyCfg { name = "Mıknatıslı", hp = 100f, speed = 1.5f, damage = 10f, attackRange = 15f, attackCooldown = 2f, ranged = true,
                            slideAngle = 0f, footHitsNeeded = 2, slideAngleAfterFoot = 8f, height = 2.0f, radius = 0.55f },
+            new EnemyCfg { name = "Asker", hp = 100f, speed = 3.8f, damage = 9f, attackRange = 13f, attackCooldown = 1.6f, warnTime = 0.7f, ranged = true,
+                           slideAngle = 8f, height = 1.8f, radius = 0.35f },
         };
 
+        // Butun bolumler ayni 11 x 34 m platformda gecer. WaveCfg: kosucu, kalkanli, miknatisli, asker, aralik, ilk bekleme
         public LevelCfg[] levels = new LevelCfg[]
         {
-            new LevelCfg { title = "Dar Güverte", width = 7f, length = 30f, crates = 2, seed = 11,
-                           waves = new[] { new WaveCfg(5, 0, 0, 8f) } },
-            new LevelCfg { title = "Kayan Variller", width = 14f, length = 30f, crates = 3, barrels = 6, seed = 22,
-                           waves = new[] { new WaveCfg(10, 0, 0, 5f) } },
-            new LevelCfg { title = "Kalkanlar", width = 16f, length = 32f, crates = 4, seed = 33,
-                           waves = new[] { new WaveCfg(6, 3, 0, 6f) } },
-            new LevelCfg { title = "Pompalı", width = 16f, length = 32f, crates = 4, shotgun = true, seed = 44,
-                           waves = new[] { new WaveCfg(8, 4, 0, 5f) } },
-            new LevelCfg { title = "Mıknatıs", width = 18f, length = 36f, crates = 5, shotgun = true, seed = 55,
-                           waves = new[] { new WaveCfg(6, 0, 3, 6f) } },
-            new LevelCfg { title = "Kaçış", width = 20f, length = 40f, crates = 6, barrels = 4, shotgun = true, helicopter = true, seed = 66,
-                           waves = new[] { new WaveCfg(4, 1, 1, 5f), new WaveCfg(3, 2, 1, 5f), new WaveCfg(3, 2, 2, 5f) } },
+            new LevelCfg { title = "Baskın", width = 11f, length = 34f, seed = 11,
+                           waves = new[] { new WaveCfg(0, 0, 0, 3, 3.5f, 2f), new WaveCfg(1, 0, 0, 3, 3f, 2.5f) } },
+            new LevelCfg { title = "Kayan Variller", width = 11f, length = 34f, barrels = 5, seed = 22,
+                           waves = new[] { new WaveCfg(3, 0, 0, 2, 3.5f, 2f), new WaveCfg(4, 0, 0, 3, 3f, 2.5f) } },
+            new LevelCfg { title = "Kalkanlar", width = 11f, length = 34f, barrels = 1, seed = 33,
+                           waves = new[] { new WaveCfg(2, 2, 0, 1, 4f, 2f), new WaveCfg(2, 2, 0, 3, 3.5f, 2.5f) } },
+            new LevelCfg { title = "Pompalı", width = 11f, length = 34f, barrels = 2, shotgun = true, seed = 44,
+                           waves = new[] { new WaveCfg(4, 1, 0, 2, 3.5f, 2f), new WaveCfg(4, 3, 0, 2, 3f, 2.5f) } },
+            new LevelCfg { title = "Mıknatıs", width = 11f, length = 34f, barrels = 2, shotgun = true, seed = 55,
+                           waves = new[] { new WaveCfg(3, 0, 1, 2, 4f, 2f), new WaveCfg(3, 1, 2, 4, 3.5f, 2.5f) } },
+            new LevelCfg { title = "Kaçış", width = 11f, length = 34f, barrels = 3, shotgun = true, helicopter = true, seed = 66,
+                           waves = new[] { new WaveCfg(3, 1, 1, 2, 3.5f, 2f), new WaveCfg(3, 2, 1, 2, 3.5f, 2.5f), new WaveCfg(4, 2, 1, 3, 3f, 2.5f) } },
         };
 
         public EnemyCfg Enemy(EnemyKind k) { return enemies[(int)k]; }
