@@ -104,6 +104,13 @@ namespace Alabora
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
             go.transform.localScale = scale;
+            // Paketlenmis oyunda motor ayiklamasi kullanilmayan carpistirici siniflarini atabilir; tur acikca anilir ve eksikse eklenir
+            if (keepCollider && go.GetComponent<Collider>() == null)
+            {
+                if (type == PrimitiveType.Cube) go.AddComponent<BoxCollider>();
+                else if (type == PrimitiveType.Sphere) go.AddComponent<SphereCollider>();
+                else go.AddComponent<CapsuleCollider>();
+            }
             if (!keepCollider)
             {
                 Collider col = go.GetComponent<Collider>();

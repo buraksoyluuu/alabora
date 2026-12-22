@@ -64,6 +64,7 @@ namespace Alabora.EditorTools
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.statusBarHidden = true;
             PlayerSettings.accelerometerFrequency = 60;
+            PlayerSettings.stripEngineCode = false;   // nesneler kodla uretiliyor: ayiklayici hangi motor siniflarinin gerektigini goremiyor
 
             PlayerSettings.iOS.targetOSVersionString = "16.0";
             PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneOnly;   // ilk surumde iPad testi/ekran goruntusu gerekmesin

@@ -46,6 +46,7 @@ namespace UnityEditor
         public static UIOrientation defaultInterfaceOrientation { get; set; }
         public static bool allowedAutorotateToPortrait { get; set; } public static bool allowedAutorotateToPortraitUpsideDown { get; set; }
         public static bool allowedAutorotateToLandscapeLeft { get; set; } public static bool allowedAutorotateToLandscapeRight { get; set; }
+        public static bool stripEngineCode { get; set; }
         public static int accelerometerFrequency { get; set; }
         public static void SetIcons(Build.NamedBuildTarget t, Texture2D[] icons, IconKind k) { }
         public static string bundleVersion { get; set; } public static bool statusBarHidden { get; set; }

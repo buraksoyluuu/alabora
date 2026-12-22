@@ -113,6 +113,7 @@ namespace UnityEngine
         public bool isTrigger { get; set; }
     }
     public class BoxCollider : Collider { public Vector3 center { get; set; } public Vector3 size { get; set; } }
+    public class SphereCollider : Collider { public float radius { get; set; } }
     public class CapsuleCollider : Collider { public Vector3 center { get; set; } public float height { get; set; } public float radius { get; set; } }
     public class CharacterController : Collider
     {
