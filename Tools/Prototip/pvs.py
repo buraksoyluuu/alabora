@@ -42,8 +42,8 @@ class Sahne:
         bz=doku('bz',duz=255); dn=doku('duz_normal.png')
         for x,_,z,yw in varil: c.ciz('Canli',s.ag['varil'][:4],E(p=(x,.42,z))@E(0,0,90)@E(s=(1.4,1.36,1.4)),{'_Renk':doku('varil_renk.jpg'),'_Normal':dn,'_Puruz':doku('varil_puruz.jpg')},{'_Ayar':[1,.05,1,1],'_Boya':[1,1,1,1]})
         for a in asker:
-            x,z,yw,kl,tm=a[:5]; ek=a[5] if len(a)>5 else np.eye(4); M=s.ha.mat(kl,tm); W=E(0,yw,0,(x,0,z))@ek; bo=[(1.35,1.2,1.05,1),(1,1,1.12,1),(.7,.7,.72,1),(1,1,1,1)][a[6] if len(a)>6 else 3]
-            c.ciz('Canli',deri(s.ag['asker'],s.ha,M),W,{'_Renk':doku('asker_renk.jpg'),'_Normal':doku('asker_normal.jpg'),'_Puruz':bz},{'_Ayar':[.5,.05,1,1],'_Boya':bo})
+            x,z,yw,kl,tm=a[:5]; ek=a[5] if len(a)>5 else np.eye(4); M=s.ha.mat(kl,tm); W=E(0,yw,0,(x,0,z))@ek; bo=[(2.6,1.75,1.05,1),(1.5,1.55,1.75,1),(1.1,1.1,1.15,1),(1.75,1.75,1.7,1)][a[6] if len(a)>6 else 3]
+            c.ciz('Canli',deri(s.ag['asker'],s.ha,M),W,{'_Renk':doku('asker_renk.jpg'),'_Normal':doku('asker_normal.jpg'),'_Puruz':bz},{'_Ayar':[.68,.03,.8,1],'_Boya':bo})
         for a in asker: s.dort(E(90,0,0,(a[0],.02,a[1]),(1.25,1.25,1)),'leke.png',0,(0,0,0,.62))
         for i,l in enumerate(LAM):
             m=max(l[7:10]); M=cam.copy(); M[:3,3]=l[:3]; s.dort(M@E(s=(6 if i==0 else 3.2,)*3),'isilti.png',1,(l[7]/m,math.sqrt(l[8]/m),math.sqrt(l[9]/m),.85))

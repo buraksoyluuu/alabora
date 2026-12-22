@@ -175,7 +175,7 @@ namespace Alabora
         {
             Material m = Malzeme("asker" + tur, "Canli", "_Renk", "asker_renk", "_Normal", "asker_normal");
             m.SetTexture("_Puruz", Texture2D.whiteTexture);
-            m.SetVector("_Ayar", new Vector4(0.5f, 0.05f, 1f, 1f));
+            m.SetVector("_Ayar", new Vector4(0.68f, 0.03f, 0.8f, 1f));
             Color[] boya = { new Color(2.6f, 1.75f, 1.05f), new Color(1.5f, 1.55f, 1.75f), new Color(1.1f, 1.1f, 1.15f), new Color(1.75f, 1.75f, 1.7f) };
             m.SetColor("_Boya", boya[tur]);
             return m;
