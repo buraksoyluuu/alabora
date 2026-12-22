@@ -52,6 +52,9 @@ namespace Alabora.EditorTools
             PlayerSettings.Android.bundleVersionCode = build;
             PlayerSettings.iOS.buildNumber = build.ToString();
             PlayerSettings.SplashScreen.show = false;
+            Texture2D icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/icon_1024.png");
+            if (icon != null) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            else Debug.LogError("[Alabora] Simge bulunamadi: Apple simgesiz surumu reddeder");
 
             // Yalnizca yatay; dikey yon yok
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;

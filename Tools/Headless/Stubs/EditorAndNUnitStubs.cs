@@ -47,6 +47,7 @@ namespace UnityEditor
         public static bool allowedAutorotateToPortrait { get; set; } public static bool allowedAutorotateToPortraitUpsideDown { get; set; }
         public static bool allowedAutorotateToLandscapeLeft { get; set; } public static bool allowedAutorotateToLandscapeRight { get; set; }
         public static int accelerometerFrequency { get; set; }
+        public static void SetIcons(Build.NamedBuildTarget t, Texture2D[] icons, IconKind k) { }
         public static string bundleVersion { get; set; } public static bool statusBarHidden { get; set; }
         public static void SetScriptingBackend(Build.NamedBuildTarget t, ScriptingImplementation s) { }
         public static class SplashScreen { public static bool show { get; set; } }
@@ -66,6 +67,7 @@ namespace UnityEditor
         }
     }
 
+    public enum IconKind { Any = -1 }
     public enum ScriptingImplementation { Mono2x, IL2CPP }
     [Flags] public enum AndroidArchitecture : uint { None = 0, ARMv7 = 1, ARM64 = 2, X86_64 = 8 }
     public enum AndroidSdkVersions { AndroidApiLevelAuto = 0, AndroidApiLevel24 = 24 }
@@ -81,7 +83,7 @@ namespace UnityEditor
 
 namespace UnityEditor.Build
 {
-    public struct NamedBuildTarget { public static readonly NamedBuildTarget iOS = new NamedBuildTarget(); public static readonly NamedBuildTarget Android = new NamedBuildTarget(); }
+    public struct NamedBuildTarget { public static readonly NamedBuildTarget Unknown = new NamedBuildTarget(); public static readonly NamedBuildTarget iOS = new NamedBuildTarget(); public static readonly NamedBuildTarget Android = new NamedBuildTarget(); }
 }
 
 namespace UnityEditor.Build.Reporting
