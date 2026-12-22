@@ -1,0 +1,46 @@
+name: Android emulator testi
+# Hazir APK'yi emulatore kurar, OYNA'ya gercekten dokunur, ekran goruntusu ve hata kaydi toplar -> emu-<no> dali
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "APK'nin uretildigi calisma", required: true, type: string }
+permissions: { contents: write, actions: read }
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@v5
+        with: { pattern: "al-android-apk-*", merge-multiple: true, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}", path: apk }
+      - run: |
+          cat > run.sh <<'EOF'
+          APK=$(find apk -name "*.apk" | head -1); PKG=com.kilimgames.alabora; mkdir -p out
+          adb install -r -g "$APK" > out/kurulum.txt 2>&1
+          adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed; adb logcat -c
+          adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 60
+          cek() { adb exec-out screencap -p > out/$1.png; }
+          cek 1_menu
+          read W H < <(python3 -c "import struct; print(*struct.unpack('>II', open('out/1_menu.png','rb').read()[16:24]))"); echo "ekran $W x $H" > out/ozet.txt
+          dok() { adb shell input tap $(python3 -c "print(int($1*$W), int($2*$H))"); }
+          dok 0.5 0.526; sleep 6; cek 2_oyna; sleep 12; cek 3_oyun
+          adb shell input swipe $(python3 -c "print(int(.7*$W),int(.5*$H),int(.55*$W),int(.48*$H))") 500; sleep 1; cek 4_bakis; sleep 10; cek 5_son
+          adb logcat -d > /tmp/l.txt; grep -E "Unity|AndroidRuntime|DEBUG" /tmp/l.txt | tail -400 > out/kayit.txt
+          grep -cE "Exception|FATAL" out/kayit.txt >> out/ozet.txt; adb shell pidof $PKG >> out/ozet.txt || echo "oyun kapanmis" >> out/ozet.txt
+          EOF
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          profile: pixel_5
+          ram-size: 4096M
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash run.sh
+      - if: always()
+        run: |
+          cd out && cat ozet.txt; grep -A8 Exception kayit.txt | head -40; git init -q && git checkout -q -b d && git config user.name ci && git config user.email ci@alabora
+          git add -A && git commit -qm "emulator ${{ inputs.run_id }}" && git push -f -q https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} HEAD:emu-${{ github.run_number }}

@@ -282,6 +282,7 @@ namespace UnityEngine
     [AttributeUsage(AttributeTargets.Method)] public class RuntimeInitializeOnLoadMethodAttribute : Attribute { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t) { } }
     public static class Application
     {
+        public static bool runInBackground;
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceived; public static bool isMobilePlatform { get; } public static void Quit(int code) { }
         public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
