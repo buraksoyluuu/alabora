@@ -1,0 +1,83 @@
+12-22 22:45:41.873  4303  4303 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-22 22:45:45.905  4599  4599 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 22:45:45.906  4599  4599 I AndroidRuntime: Using default boot image
+12-22 22:45:45.906  4599  4599 I AndroidRuntime: Leaving lock profiling enabled
+12-22 22:45:46.287  4599  4599 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-22 22:45:46.429   503  1051 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity} from uid 2000
+12-22 22:45:46.702  4599  4599 I AndroidRuntime: VM exiting with result code 0.
+12-22 22:45:46.918   503   543 I ActivityManager: Start proc 4684:com.kilimgames.alabora/u0a167 for pre-top-activity {com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity}
+12-22 22:45:47.636  4684  4684 V Unity   : Context Type: GameActivity
+12-22 22:45:47.686  4684  4747 I Unity   : UnityApplication::CreateInstance
+12-22 22:45:47.686  4684  4747 I Unity   : GameActivity Package Version '3.0.5'
+12-22 22:45:47.686  4684  4747 I Unity   : Starting Game Loop
+12-22 22:45:47.723  4684  4747 I Unity   : Handle cmd APP_CMD_START(11)
+12-22 22:45:47.745  4684  4747 I Unity   : Handle cmd APP_CMD_RESUME(12)
+12-22 22:45:47.763  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:47.763  4684  4747 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 2 lines
+12-22 22:45:47.763  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:47.763  4684  4747 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-22 22:45:47.772   503   536 V WindowManager: Orientation start waiting for draw, mDrawState=DRAW_PENDING in Window{c5b8a9e u0 com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity}, surfaceController Surface(name=com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity)/@0xd095b2a
+12-22 22:45:47.777  4684  4747 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+12-22 22:45:47.863  4684  4747 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+12-22 22:45:47.992  4684  4747 I Unity   : SystemInfo CPU = x86-64, Cores = 2, Memory = 3929mb
+12-22 22:45:47.992  4684  4747 I Unity   : ApplicationInfo 'com.kilimgames.alabora', Version '0.2.0', Min API Level '24', Target API Level '36'
+12-22 22:45:47.992  4684  4747 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Disabled'
+12-22 22:45:47.992  4684  4747 I Unity   : Device Model 'Google sdk_gphone_x86_64', OS 'Android OS 11 (API 30)'
+12-22 22:45:48.684  4697  4755 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-22 22:45:48.979   503   536 V WindowManager: Orientation start waiting for draw, mDrawState=DRAW_PENDING in Window{c5b8a9e u0 com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity}, surfaceController Surface(name=com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity)/@0xd095b2a
+12-22 22:45:49.008   503  1812 V WindowManager: Orientation start waiting for draw, mDrawState=DRAW_PENDING in Window{c5b8a9e u0 com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity}, surfaceController Surface(name=com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity)/@0xd095b2a
+12-22 22:45:49.206  4684  4747 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 9 lines
+12-22 22:45:49.250  4684  4747 I Unity   : Company Name: Burak Soylu
+12-22 22:45:49.250  4684  4747 I Unity   : Product Name: ALABORA
+12-22 22:45:49.532  4684  4747 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 2 lines
+12-22 22:45:49.553  4684  4747 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 2 lines
+12-22 22:45:50.716  4684  4747 I Unity   :     HasWindow = 1, HasFocus = 0
+12-22 22:45:50.716  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-22 22:45:50.740  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-22 22:45:50.740  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:50.740  4684  4747 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 6 lines
+12-22 22:45:50.740  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:50.740  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-22 22:45:50.747  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-22 22:45:50.747  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:50.747  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:50.747  4684  4747 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-22 22:45:50.747  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:50.747  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:50.747  4684  4747 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+12-22 22:45:50.747  4684  4747 I Unity   : Handle cmd APP_CMD_CONFIG_CHANGED(9)
+12-22 22:45:50.747  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:50.747  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-22 22:45:50.748  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-22 22:45:50.748  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:50.748  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:50.748  4684  4747 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-22 22:45:50.748  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:50.748  4684  4747 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 1 line
+12-22 22:45:50.748  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:51.081   503   541 D ArtManagerInternalImpl: /data/misc/iorapd/com.kilimgames.alabora/26/com.unity3d.player.UnityPlayerGameActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-22 22:45:51.081   503   541 I ActivityTaskManager: Displayed com.kilimgames.alabora/com.unity3d.player.UnityPlayerGameActivity: +1s463ms
+12-22 22:45:51.414  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:51.414  4684  4747 I chatty  : uid=10167(com.kilimgames.alabora) UnityMain identical 2 lines
+12-22 22:45:51.414  4684  4747 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-22 22:45:53.644  5180  5227 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-22 22:46:02.694  5471  5499 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-22 22:46:32.024  5699  5735 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-22 22:46:32.254  4684  4747 I Unity   : RenderGraph is now enabled.
+12-22 22:46:32.254  4684  4747 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-22 22:46:32.254  4684  4747 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipeline:.ctor(UniversalRenderPipelineAsset)
+12-22 22:46:32.254  4684  4747 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset:CreatePipeline()
+12-22 22:46:32.254  4684  4747 I Unity   : UnityEngine.Rendering.RenderPipelineAsset:InternalCreatePipeline()
+12-22 22:46:32.254  4684  4747 I Unity   : UnityEngine.Rendering.RenderPipelineManager:TryPrepareRenderPipeline(RenderPipelineAsset)
+12-22 22:46:32.254  4684  4747 I Unity   : UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal(RenderPipelineAsset, IntPtr, Object)
+12-22 22:46:32.254  4684  4747 I Unity   : 
+12-22 22:47:02.234  6075  6075 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 22:47:02.245  6075  6075 I AndroidRuntime: Using default boot image
+12-22 22:47:02.245  6075  6075 I AndroidRuntime: Leaving lock profiling enabled
+12-22 22:47:02.338  6075  6075 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 22:47:02.348  6075  6075 D AndroidRuntime: Shutting down VM
+12-22 22:47:35.281  6106  6106 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 22:47:35.292  6106  6106 I AndroidRuntime: Using default boot image
+12-22 22:47:35.292  6106  6106 I AndroidRuntime: Leaving lock profiling enabled
+12-22 22:47:35.452  6106  6106 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 22:47:35.959  6106  6106 D AndroidRuntime: Shutting down VM

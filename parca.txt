@@ -1,0 +1,88 @@
+12-22 22:50:45.555  1153  2459 W GLSUser : java.io.IOException: Invalid scope
+12-22 22:50:45.609  1153  2459 W GLSUser : [AppCertManager] IOException while requesting key: 
+12-22 22:50:45.609  1153  2459 W GLSUser : java.io.IOException: Invalid device key response.
+12-22 22:50:55.543  1153  2459 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-22 22:50:56.049  1153  2459 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-22 22:50:56.989  1985  2308 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-22 22:50:57.343  1985  2345 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-22 22:50:57.467  2987  2987 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@f3867cd
+12-22 22:50:57.467  2987  2987 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@53917d0
+12-22 22:50:57.467  2987  2987 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@239face
+12-22 22:50:57.468  2987  2987 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@dfe0fc
+12-22 22:50:57.468  2987  2987 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@47ef5da
+12-22 22:50:57.468  2987  2987 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@3c810e8
+12-22 22:50:57.468  2987  2987 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@de695a6
+12-22 22:50:57.468  2987  2987 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@c815394
+12-22 22:50:57.468  2987  2987 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@cd66632
+12-22 22:50:57.468  2987  2987 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@ea1500
+12-22 22:50:57.671  1985  2311 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-22 22:50:58.965  1153  5692 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-22 22:50:59.479  1153  5692 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-22 22:51:00.482  1985  2311 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-22 22:51:00.734  1985  2311 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-22 22:51:57.080  6475  6475 W GH.CarClientManager: java.lang.RuntimeException: Current stack
+12-22 22:52:47.191  6209  6229 I Unity   : [SMOKE] basladi
+12-22 22:52:47.907  6209  6229 I Unity   : [SMOKE] deneniyor yalin isilti_isiltiTrue
+12-22 22:53:07.299  6209  6229 I Unity   : [SMOKE] cizim yalin isilti_isiltiTrue 30 ms
+12-22 22:53:07.299  6209  6229 I Unity   : [SMOKE] deneniyor yalin guverte
+12-22 22:53:07.550  6209  6229 I Unity   : [SMOKE] cizim yalin guverte 75 ms
+12-22 22:53:07.550  6209  6229 I Unity   : [SMOKE] deneniyor yalin isilti_cizgiFalse
+12-22 22:53:07.682  6209  6229 I Unity   : [SMOKE] cizim yalin isilti_cizgiFalse 32 ms
+12-22 22:53:07.682  6209  6229 I Unity   : [SMOKE] deneniyor yalin gok
+12-22 22:53:07.799  6209  6229 I Unity   : [SMOKE] cizim yalin gok 31 ms
+12-22 22:53:07.799  6209  6229 I Unity   : [SMOKE] deneniyor yalin tufek
+12-22 22:53:07.971  6209  6229 I Unity   : [SMOKE] cizim yalin tufek 48 ms
+12-22 22:53:07.971  6209  6229 I Unity   : [SMOKE] deneniyor yalin deniz
+12-22 22:53:08.333  6209  6229 I Unity   : [SMOKE] cizim yalin deniz 105 ms
+12-22 22:53:08.333  6209  6229 I Unity   : [SMOKE] deneniyor yalin isilti_lekeFalse
+12-22 22:53:08.419  6209  6229 I Unity   : [SMOKE] cizim yalin isilti_lekeFalse 24 ms
+12-22 22:53:08.420  6209  6229 I Unity   : [SMOKE] deneniyor yalin sabit
+12-22 22:53:08.891  6209  6229 I Unity   : [SMOKE] cizim yalin sabit 136 ms
+12-22 22:53:08.892  6209  6229 I Unity   : [SMOKE] deneniyor yalin kol
+12-22 22:53:09.057  6209  6229 I Unity   : [SMOKE] cizim yalin kol 39 ms
+12-22 22:53:09.057  6209  6229 I Unity   : [SMOKE] deneniyor yalin asker3
+12-22 22:53:09.202  6209  6229 I Unity   : [SMOKE] cizim yalin asker3 37 ms
+12-22 22:53:09.202  6209  6229 I Unity   : [SMOKE] deneniyor msaa guverte
+12-22 22:53:09.551  6209  6229 I Unity   : [SMOKE] cizim msaa guverte 115 ms
+12-22 22:53:09.551  6209  6229 I Unity   : [SMOKE] deneniyor msaa deniz
+12-22 22:53:10.020  6209  6229 I Unity   : [SMOKE] cizim msaa deniz 135 ms
+12-22 22:53:10.020  6209  6229 I Unity   : [SMOKE] deneniyor msaa sabit
+12-22 22:53:10.761  6209  6229 I Unity   : [SMOKE] cizim msaa sabit 207 ms
+12-22 22:53:10.761  6209  6229 I Unity   : [SMOKE] deneniyor msaa asker3
+12-22 22:53:11.137  6209  6229 I Unity   : [SMOKE] cizim msaa asker3 62 ms
+12-22 22:53:11.137  6209  6229 I Unity   : [SMOKE] deneniyor aniso guverte
+12-22 22:53:11.544  6209  6229 I Unity   : [SMOKE] cizim aniso guverte 111 ms
+12-22 22:53:11.544  6209  6229 I Unity   : [SMOKE] deneniyor aniso deniz
+12-22 22:53:11.804  6209  6229 I Unity   : [SMOKE] cizim aniso deniz 78 ms
+12-22 22:53:11.804  6209  6229 I Unity   : [SMOKE] deneniyor aniso sabit
+12-22 22:53:12.181  6209  6229 I Unity   : [SMOKE] cizim aniso sabit 109 ms
+12-22 22:53:12.181  6209  6229 I Unity   : [SMOKE] deneniyor aniso asker3
+12-22 22:53:12.328  6209  6229 I Unity   : [SMOKE] cizim aniso asker3 25 ms
+12-22 22:53:12.328  6209  6229 I Unity   : [SMOKE] deneniyor hepsi guverte
+12-22 22:53:12.751  6209  6229 I Unity   : [SMOKE] cizim hepsi guverte 130 ms
+12-22 22:53:12.752  6209  6229 I Unity   : [SMOKE] deneniyor hepsi deniz
+12-22 22:53:13.055  6209  6229 I Unity   : [SMOKE] cizim hepsi deniz 94 ms
+12-22 22:53:13.055  6209  6229 I Unity   : [SMOKE] deneniyor hepsi sabit
+12-22 22:53:13.719  6209  6229 I Unity   : [SMOKE] cizim hepsi sabit 186 ms
+12-22 22:53:13.719  6209  6229 I Unity   : [SMOKE] deneniyor hepsi asker3
+12-22 22:53:14.094  6209  6229 I Unity   : [SMOKE] cizim hepsi asker3 38 ms
+12-22 22:53:25.419  6209  6229 I Unity   : [SMOKE] bolum 1 -> Win sure 28 denize 2
+12-22 22:53:45.927  6209  6229 I Unity   : [SMOKE] bolum 2 -> Win sure 41 denize 4
+12-22 22:54:07.440  6209  6229 I Unity   : [SMOKE] bolum 3 -> Win sure 50 denize 10
+12-22 22:54:30.242  6209  6229 I Unity   : [SMOKE] bolum 4 -> Win sure 55 denize 12
+12-22 22:54:55.886  6209  6229 I Unity   : [SMOKE] bolum 5 -> Win sure 61 denize 14
+12-22 22:55:14.334  1153  5692 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-22 22:55:14.840  1153  5692 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-22 22:55:14.884  1153  1997 W GLSUser : java.io.IOException: Invalid scope
+12-22 22:55:14.946  1153  1997 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-22 22:55:15.445  1153  1997 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-22 22:55:15.489  1153  1997 W GLSUser : [AppCertManager] IOException while requesting key: 
+12-22 22:55:15.489  1153  1997 W GLSUser : java.io.IOException: Invalid device key response.
+12-22 22:55:35.608  6209  6229 I Unity   : [SMOKE] bolum 6 -> Win sure 92 denize 18
+12-22 22:55:35.630  6209  6229 I Unity   : [SMOKE] GECTI
+12-22 22:55:35.803  6209  6236 W MessageQueue: java.lang.IllegalStateException: Handler (android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate) {bcdc526} sending message to a Handler on a dead thread
+12-22 22:55:35.803  6209  6236 W MessageQueue: java.lang.IllegalStateException: Handler (android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate) {1e6cf14} sending message to a Handler on a dead thread
+12-22 22:55:35.803  6209  6236 W MessageQueue: java.lang.IllegalStateException: Handler (android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate) {6c10db2} sending message to a Handler on a dead thread
+12-22 22:55:35.803  6209  6236 W MessageQueue: java.lang.IllegalStateException: Handler (android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate) {9ebc880} sending message to a Handler on a dead thread
+12-22 22:55:35.804  6209  6236 W MessageQueue: java.lang.IllegalStateException: Handler (android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate) {d2e52fe} sending message to a Handler on a dead thread
+12-22 22:55:35.804  6209  6236 W MessageQueue: java.lang.IllegalStateException: Handler (android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate) {a84ecac} sending message to a Handler on a dead thread
