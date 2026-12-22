@@ -9,7 +9,7 @@ namespace Alabora
         GameRoot g;
         Canvas canvas;
         Image vignette, cross, healthFill, energyFill, tiltImg, joyBase, joyKnob;
-        Text enemyText, messageText, ammoText, tiltText, healthText;
+        Text tiltLabel, enemyText, messageText, ammoText, tiltText, healthText;
         Button swapBtn;
         float flash, messageT;
         int lastAmmo = -1, lastWeapon = -1, lastRemain = -1, lastHp = -1, lastAngle = -1;
@@ -34,7 +34,7 @@ namespace Alabora
             UIKit.Stretch(healthFill.rectTransform);
             healthText = UIKit.LabelAt(p, "100", 16, new Vector2(0f, 1f), new Vector2(194f, -12f), new Vector2(60f, 24f), TextAnchor.MiddleLeft);
 
-            enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(220f, 26f));
+            enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(150f, 26f));
             messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(380f, 32f));
 
             Button pause = UIKit.Btn(p, "II", new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(48f, 48f), g.PauseGame, 22);
@@ -43,8 +43,8 @@ namespace Alabora
             // EG dugmesi: ham dokunusla okunur (basili tutma + surukleme)
             tiltImg = UIKit.Box("EG", p, Pal.UiButton);
             UIKit.Place(tiltImg.rectTransform, new Vector2(1f, 0f), new Vector2(-20f, 20f), new Vector2(100f, 100f));
-            Text tl = UIKit.Label("Yazi", tiltImg.transform, "EĞ", 34, Color.white);
-            UIKit.Stretch(tl.rectTransform);
+            tiltLabel = UIKit.Label("Yazi", tiltImg.transform, "EĞ", 34, Color.white);
+            UIKit.Stretch(tiltLabel.rectTransform);
             Image eb = UIKit.Box("EnerjiZemin", p, new Color(0f, 0f, 0f, 0.5f));
             UIKit.Place(eb.rectTransform, new Vector2(1f, 0f), new Vector2(-20f, 126f), new Vector2(100f, 10f));
             energyFill = UIKit.Box("EnerjiDolgu", eb.transform, new Color(0.3f, 0.8f, 1f));
@@ -53,6 +53,8 @@ namespace Alabora
 
             swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-134f, 20f), new Vector2(96f, 52f), g.touch.PressSwap, 16);
             g.touch.blockers.Add((RectTransform)swapBtn.transform);
+            Image ab = UIKit.Box("MermiZemin", p, new Color(0f, 0f, 0f, 0.45f));
+            UIKit.Place(ab.rectTransform, new Vector2(1f, 0f), new Vector2(-134f, 76f), new Vector2(96f, 40f));
             ammoText = UIKit.LabelAt(p, "", 16, new Vector2(1f, 0f), new Vector2(-134f, 76f), new Vector2(96f, 40f));
 
             // Joystick gorseli tuvalin kokune baglanir (ekran pikselinden cevrilir)
@@ -90,6 +92,7 @@ namespace Alabora
             if (hp != lastHp) { lastHp = hp; healthText.text = hp.ToString(); }
 
             energyFill.rectTransform.anchorMax = new Vector2(g.world.energy.Value, 1f);
+            tiltLabel.color = g.world.tilt.Active ? Pal.Gun : Color.white;
             tiltImg.color = g.world.tilt.Active ? Color.white : (g.world.energy.Value > 0.05f ? Pal.UiButton : Pal.UiDim);
             int ang = Mathf.RoundToInt(g.world.tilt.Angle);
             if (ang != lastAngle) { lastAngle = ang; tiltText.text = ang > 0 ? "EĞİM " + ang + "°" : ""; }

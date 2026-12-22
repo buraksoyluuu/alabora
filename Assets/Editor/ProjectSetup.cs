@@ -68,7 +68,7 @@ namespace Alabora.EditorTools
             RenderSettings.fogColor = Pal.Sky;
             RenderSettings.fogDensity = 0.014f;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.45f, 0.48f, 0.55f);
+            RenderSettings.ambientLight = new Color(0.36f, 0.39f, 0.46f);
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
