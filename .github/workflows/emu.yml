@@ -22,14 +22,14 @@ jobs:
           cat > run.sh <<'EOF'
           APK=$(find apk -name "*.apk" | head -1); PKG=com.kilimgames.alabora; mkdir -p out
           adb install -r -g "$APK" > out/kurulum.txt 2>&1
-          adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed; adb logcat -c
-          adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 60
+          adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed; adb shell wm size 540x1170; adb shell wm density 240; adb logcat -c
+          adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 75
           cek() { adb exec-out screencap -p > out/$1.png; }
           cek 1_menu
           read W H < <(python3 -c "import struct; print(*struct.unpack('>II', open('out/1_menu.png','rb').read()[16:24]))"); echo "ekran $W x $H" > out/ozet.txt
           dok() { adb shell input tap $(python3 -c "print(int($1*$W), int($2*$H))"); }
-          dok 0.5 0.526; sleep 6; cek 2_oyna; sleep 12; cek 3_oyun
-          adb shell input swipe $(python3 -c "print(int(.7*$W),int(.5*$H),int(.55*$W),int(.48*$H))") 500; sleep 1; cek 4_bakis; sleep 10; cek 5_son
+          dok 0.5 0.526; sleep 12; cek 2_oyna; sleep 20; cek 3_oyun
+          adb shell input swipe $(python3 -c "print(int(.7*$W),int(.5*$H),int(.55*$W),int(.48*$H))") 500; sleep 4; cek 4_bakis; sleep 40; cek 5_son
           adb logcat -d > /tmp/l.txt; grep -E "Unity|AndroidRuntime|DEBUG" /tmp/l.txt | tail -400 > out/kayit.txt
           grep -cE "Exception|FATAL" out/kayit.txt >> out/ozet.txt; adb shell pidof $PKG >> out/ozet.txt || echo "oyun kapanmis" >> out/ozet.txt
           EOF
