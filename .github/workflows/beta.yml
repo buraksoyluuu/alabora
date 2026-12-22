@@ -138,12 +138,14 @@ jobs:
       - name: Oyunu ac ve oynat
         run: |
           sudo chown -R "$USER" build; chmod +x build/StandaloneLinux64/Alabora; mkdir -p smoke; chmod 777 smoke
-          IMG=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep unityci/editor | head -1); echo "ortam: $IMG"
-          run() { timeout 1500 docker run --rm -v "$PWD:/w" -w /w "$IMG" bash -c "$1"; }
-          set +e
-          run "build/StandaloneLinux64/Alabora -batchmode -nographics -smoke -logFile /w/smoke/oyun.log"; code=$?
-          sudo chown -R "$USER" smoke; echo "cikis: $code"; grep -A20 "SMOKE" smoke/oyun.log | head -90
-          [ $code -eq 0 ] || { echo "--- son satirlar"; tail -50 smoke/oyun.log; exit 1; }
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb openbox xdotool libgl1-mesa-dri libglx-mesa0 >/dev/null
+          export DISPLAY=:77; Xvfb :77 -screen 0 1000x700x24 >/dev/null 2>&1 & 
+          sleep 2; export DISPLAY=:77; openbox >/dev/null 2>&1 & 
+          sleep 2; export DISPLAY=:77; set +e
+          build/StandaloneLinux64/Alabora -force-glcore -screen-width 480 -screen-height 222 -screen-fullscreen 0 -smoke -logFile smoke/oyun.log >/dev/null 2>&1 &
+          for k in $(seq 170); do sleep 10; grep -qE "SMOKE. (GECTI|KALDI)" smoke/oyun.log && break; pgrep -x Alabora >/dev/null || break; done
+          grep -A12 -E "SMOKE|Exception" smoke/oyun.log | grep -v ALSA | head -120
+          grep -qE "SMOKE. GECTI" smoke/oyun.log || { echo "--- son satirlar"; tail -50 smoke/oyun.log; exit 1; }
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: linux-oyun, path: build/StandaloneLinux64, retention-days: 3, if-no-files-found: ignore }

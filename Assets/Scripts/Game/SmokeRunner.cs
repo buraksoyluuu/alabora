@@ -17,6 +17,7 @@ namespace Alabora
         {
             if (Application.isEditor || Application.isMobilePlatform) return;
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-smoke") < 0) return;
+            Application.runInBackground = true;   // sanal ekranda pencere odagi yok
             GameRoot.BotMode = true; GameRoot.SpeedMul = 3f; GameRoot.StoreOverride = new MemoryStore();
             GameObject go = new GameObject("Smoke");
             DontDestroyOnLoad(go);
@@ -36,6 +37,7 @@ namespace Alabora
             yield return null; yield return null;
             GameRoot g = GameRoot.I;
             if (g == null) { Finish("GameRoot yok"); yield break; }
+            Debug.Log("[SMOKE] basladi");
             for (int lv = 0; lv < g.cfg.levels.Length; lv++)
             {
                 if (lv == 0) g.PlayLatest(); else g.Play(lv);

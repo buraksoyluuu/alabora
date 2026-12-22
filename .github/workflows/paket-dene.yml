@@ -16,12 +16,8 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y -qq xvfb gdb libgl1-mesa-dri libglx-mesa0 libegl1 >/dev/null
           set +e; chmod +x o/Alabora; cd o
           den() { echo "=== $1"; shift; timeout 900 "$@"; echo "cikis: $?"; grep -E "SMOKE|Exception|SIGSEGV" l.log | head -90; }
-          sudo sysctl -q kernel.yama.ptrace_scope=0
-          dene() { echo "=== $1"; shift; rm -f l.log; xvfb-run -a -s "-screen 0 640x480x24" ./Alabora -screen-width 320 -screen-height 148 -screen-fullscreen 0 -smoke -logFile l.log "$@" & 
-            for k in $(seq 30); do sleep 10; grep -q "SMOKE.*\(GECTI\|KALDI\)" l.log && break; pgrep -x Alabora >/dev/null || break; done
-            grep -vE "ALSA|memorysetup|Shader|shader" l.log | tail -45; P=$(pgrep -x Alabora | head -1); echo "surec: $P $(ps -o pcpu=,time= -p ${P:-0})"
-            [ -n "$P" ] && { timeout 100 gdb -p $P -batch -ex "thread apply all bt 14" 2>/dev/null | grep -E "^(Thread|#)" | cut -c1-150 | head -70; pkill -9 -x Alabora; }; sleep 2; }
-          dene "glcore dogrudan" -force-glcore -force-gfx-direct
-          dene "glcore" -force-glcore
-          dene "vulkan yok, varsayilan"
-          true
+          sudo apt-get install -y -qq openbox xdotool >/dev/null
+          export DISPLAY=:77; Xvfb :77 -screen 0 1000x700x24 >/dev/null 2>&1 & sleep 2; openbox >/dev/null 2>&1 & sleep 2
+          ./Alabora -force-glcore -screen-width 480 -screen-height 222 -screen-fullscreen 0 -smoke -logFile l.log >/dev/null 2>&1 &
+          for k in $(seq 170); do sleep 10; [ $k -lt 6 ] && xdotool search --name ALABORA windowfocus 2>/dev/null; grep -qE "SMOKE. (GECTI|KALDI)" l.log && break; pgrep -x Alabora >/dev/null || break; done
+          grep -A12 -E "SMOKE|Exception" l.log | grep -v ALSA | head -120; echo "sure: $((k*10))"; grep -qE "SMOKE. GECTI" l.log
