@@ -8,20 +8,27 @@ namespace Alabora
         Rigidbody rb;
         static PhysicsMaterial slick;
 
+        public static PhysicsMaterial Slick
+        {
+            get
+            {
+                if (slick == null)
+                {
+                    slick = new PhysicsMaterial("Kaygan");
+                    slick.dynamicFriction = 0.05f; slick.staticFriction = 0.08f; slick.bounciness = 0.1f;
+                    slick.frictionCombine = PhysicsMaterialCombine.Minimum;
+                }
+                return slick;
+            }
+        }
+
         public static Barrel Create(Transform parent, Vector3 pos)
         {
             GameObject go = Prims.Make(PrimitiveType.Cylinder, "Varil", parent, pos, new Vector3(0.9f, 0.6f, 0.9f), Pal.Barrel, true);
             Prims.Make(PrimitiveType.Cylinder, "Cember", go.transform, new Vector3(0f, 0.3f, 0f), new Vector3(1.06f, 0.06f, 1.06f), Pal.Metal);
             Prims.Make(PrimitiveType.Cylinder, "Cember", go.transform, new Vector3(0f, -0.3f, 0f), new Vector3(1.06f, 0.06f, 1.06f), Pal.Metal);
-            if (slick == null)
-            {
-                slick = new PhysicsMaterial("VarilKaygan");
-                slick.dynamicFriction = 0.05f;
-                slick.staticFriction = 0.08f;
-                slick.bounciness = 0.1f;
-                slick.frictionCombine = PhysicsMaterialCombine.Minimum;
-            }
-            go.GetComponent<Collider>().sharedMaterial = slick;
+            Prims.Shadows(go, true, true);
+            go.GetComponent<Collider>().sharedMaterial = Slick;
             Barrel b = go.AddComponent<Barrel>();
             b.rb = go.AddComponent<Rigidbody>();
             b.rb.mass = 40f;

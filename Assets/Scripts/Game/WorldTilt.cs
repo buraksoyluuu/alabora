@@ -17,6 +17,11 @@ namespace Alabora
 
         GameConfig cfg;
         Transform sea, rain;
+        SeaSurface surface;
+        Light sun;
+        float flashT = 99f, nextFlash = 8f, thunderIn = -1f;
+        /// <summary>Kacis sahnesinde deniz yukselir, platform batar gorunur.</summary>
+        public float SeaRise;
         float seaY, rainScroll, bob;
         const float RainBox = 16f;
 
@@ -30,7 +35,11 @@ namespace Alabora
             pivot = new GameObject("DunyaEgimi").transform;
             pivot.SetParent(transform, false);
 
-            sea = Prims.Make(PrimitiveType.Plane, "Deniz", pivot, new Vector3(0f, seaY, 0f), new Vector3(80f, 1f, 80f), Pal.Sea).transform;
+            sea = new GameObject("Deniz").transform;
+            sea.SetParent(pivot, false); sea.localPosition = new Vector3(0f, seaY, 0f);
+            Prims.Make(PrimitiveType.Plane, "Uzak", sea, new Vector3(0f, -1.2f, 0f), new Vector3(80f, 1f, 80f), Pal.Sea);
+            surface = sea.gameObject.AddComponent<SeaSurface>();
+            surface.Init();
 
             // Gokyuzu: sis rengi zemin + egimle birlikte donen bulut katmani
             for (int i = 0; i < 8; i++)
@@ -40,14 +49,6 @@ namespace Alabora
                            new Vector3(Mathf.Cos(a) * 55f, 34f + (i % 3) * 5f, Mathf.Sin(a) * 55f),
                            new Vector3(46f, 3f, 30f), Pal.Cloud, false, true);
             }
-            // Ufuk cizgisi: denizle gok arasinda koyu bant, egimi okunur kilar
-            for (int i = 0; i < 4; i++)
-            {
-                Transform band = Prims.Make(PrimitiveType.Cube, "Ufuk", pivot, Vector3.zero, new Vector3(130f, 1.4f, 1f), Pal.Cloud, false, true).transform;
-                band.localRotation = Quaternion.Euler(0f, i * 90f, 0f);
-                band.localPosition = band.localRotation * new Vector3(0f, seaY + 0.7f, 62f);
-            }
-
             GameObject lightGo = new GameObject("Gunes");
             lightGo.transform.SetParent(pivot, false);
             lightGo.transform.localRotation = Quaternion.Euler(52f, -35f, 0f);
@@ -55,7 +56,9 @@ namespace Alabora
             l.type = LightType.Directional;
             l.color = new Color(0.9f, 0.93f, 1f);
             l.intensity = 1.15f;
-            l.shadows = LightShadows.None;
+            l.shadows = LightShadows.Hard;
+            l.shadowStrength = 0.65f;
+            sun = l;
 
             BuildRain();
 
@@ -113,6 +116,7 @@ namespace Alabora
 
         public void ResetState()
         {
+            SeaRise = 0f;
             tilt.Reset();
             energy.Reset();
             Apply(Vector3.right, Vector3.forward);
@@ -136,10 +140,30 @@ namespace Alabora
 
             // Deniz hafifce calkalanir, yagmur gercek "asagi" yonunde akar ve oyuncuyu izler
             bob += unscaledDt;
-            sea.localPosition = new Vector3(0f, seaY + Mathf.Sin(bob * 0.8f) * 0.12f, 0f);
+            sea.localPosition = new Vector3(0f, seaY + SeaRise, 0f);
+            surface.Tick(bob);
+            Weather(Time.deltaTime);
             rainScroll = Mathf.Repeat(rainScroll + cfg.feel.rainSpeed * Time.deltaTime, RainBox);
             Vector3 local = pivot.InverseTransformPoint(focus);
             rain.localPosition = new Vector3(local.x, local.y - 4f - rainScroll, local.z);
+        }
+
+        void Weather(float dt)
+        {
+            GameRoot g = GameRoot.I;
+            flashT += dt; nextFlash -= dt;
+            if (nextFlash <= 0f)
+            {
+                nextFlash = Random.Range(cfg.feel.lightningMin, cfg.feel.lightningMax);
+                thunderIn = Random.Range(0.7f, 2f);
+                flashT = g.save.shake ? 0f : 99f;   // sarsinti kapaliysa parlama da yok, yalniz gok gurultusu
+            }
+            if (thunderIn > 0f) { thunderIn -= dt; if (thunderIn <= 0f) g.audioHub.Play(Sfx.Thunder, 0.7f); }
+            float k = Lightning.Curve(flashT) * cfg.feel.lightningStrength;
+            sun.intensity = 1.15f + k * 1.6f;
+            Color sky = new Color(Pal.Sky.r + k * 0.35f, Pal.Sky.g + k * 0.35f, Pal.Sky.b + k * 0.38f);
+            RenderSettings.fogColor = sky;
+            g.cam.backgroundColor = sky;
         }
 
         void Apply(Vector3 right, Vector3 forward)
@@ -153,7 +177,7 @@ namespace Alabora
         /// <summary>Noktanin (yatmis) deniz yuzeyinden yuksekligi. Negatifse suda.</summary>
         public float HeightAboveSea(Vector3 worldPos)
         {
-            return Vector3.Dot(worldPos - pivot.position, -GravityDir) - seaY;
+            return Vector3.Dot(worldPos - pivot.position, -GravityDir) - seaY - SeaRise;
         }
 
         /// <summary>Guverte duzleminde kayma yonu ve siddeti (0..1).</summary>

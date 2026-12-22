@@ -20,5 +20,10 @@ GECTI   Kayit_YazOku
 GECTI   Kayit_BozukVeriVarsayilanaDoner_KilitSinirlari
 GECTI   Gecis_TumAkis
 GECTI   Gecis_IzinsizlerReddedilir
+GECTI   Poz_TumDurumlarGecerli_AyakZemineBasar
+GECTI   Animasyon_AyakKaymaz_AdimHizaUyar
+GECTI   Silah_GorunumuDinlenmedeSabit_DolumdaHareketli
+GECTI   Deniz_DalgaSinirli_GuverteyiAsmaz
+GECTI   Simsek_TekDarbe
 GECTI   Ses_HerSesAyriVeGecerli
-Kural testleri: 23 gecti, 0 kaldi
+Kural testleri: 28 gecti, 0 kaldi

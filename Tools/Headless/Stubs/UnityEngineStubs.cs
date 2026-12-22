@@ -82,6 +82,7 @@ namespace UnityEngine
         public void SetPositionAndRotation(Vector3 p, Quaternion r) { }
         public Vector3 TransformPoint(Vector3 p) { return p; }
         public Vector3 InverseTransformPoint(Vector3 p) { return p; }
+        public Vector3 InverseTransformDirection(Vector3 p) { return p; }
         public void Rotate(float x, float y, float z, Space s) { }
     }
 
@@ -152,6 +153,7 @@ namespace UnityEngine
     {
         public static Vector3 gravity { get; set; }
         public static bool Raycast(Vector3 o, Vector3 d, out RaycastHit hit, float max, int mask) { hit = default(RaycastHit); return false; }
+        public static void IgnoreLayerCollision(int a, int b, bool ignore) { }
         public static bool Linecast(Vector3 a, Vector3 b, int mask) { return false; }
     }
 
@@ -169,6 +171,8 @@ namespace UnityEngine
     {
         public Vector3[] vertices { get; set; }
         public int[] triangles { get; set; }
+        public Vector3[] normals { get; set; }
+        public void MarkDynamic() { }
         public Bounds bounds { get; set; }
         public void RecalculateBounds() { }
     }
@@ -200,7 +204,7 @@ namespace UnityEngine
     public enum LightShadows { None, Hard, Soft }
     public class Light : Behaviour
     {
-        public LightType type { get; set; } public Color color { get; set; } public float intensity { get; set; } public LightShadows shadows { get; set; }
+        public LightType type { get; set; } public Color color { get; set; } public float intensity { get; set; } public LightShadows shadows { get; set; } public float shadowStrength { get; set; }
     }
 
     public enum FogMode { Linear = 1, Exponential = 2, ExponentialSquared = 3 }
@@ -234,7 +238,7 @@ namespace UnityEngine
     {
         public static float deltaTime { get; } public static float unscaledDeltaTime { get; }
         public static float timeScale { get; set; } public static float fixedDeltaTime { get; set; }
-        public static float realtimeSinceStartup { get; }
+        public static float time { get; } public static float realtimeSinceStartup { get; }
     }
 
     public static class Random

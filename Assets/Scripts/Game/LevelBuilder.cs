@@ -14,6 +14,7 @@ namespace Alabora
         public readonly List<Vector3> spawns = new List<Vector3>();
         public readonly List<Vector3> backSpawns = new List<Vector3>();
         public readonly List<Barrel> barrels = new List<Barrel>();
+        public readonly List<LooseProp> props = new List<LooseProp>();
         public Vector3 playerStart;
         public Vector3 heliPad;
 
@@ -45,6 +46,8 @@ namespace Alabora
             GameObject deck = Prims.Make(PrimitiveType.Cube, "Guverte", root, new Vector3(0f, -0.5f, 0f),
                                          new Vector3(lv.width, 1f, lv.length), Pal.Platform, true);
             sources.Add(BoxSource(deck.transform, Vector3.one, 0));
+            deck.GetComponent<MeshRenderer>().sharedMaterial = Prims.Mat(Pal.Platform, false, true);   // islak zemin
+            Prims.Shadows(deck, true, true);
 
             // Kenar seritleri (yalnizca gorsel) ve ayaklar
             float seaDepth = -cfg.feel.seaLevel + 3f;
@@ -77,6 +80,9 @@ namespace Alabora
                     if (TooClose(placed, p, 3f)) continue;
                     placed.Add(p);
                     GameObject crate = Prims.Make(PrimitiveType.Cube, "Sandik", root, p, Vector3.one * CrateSize, Pal.Crate, true);
+                    for (int k = -1; k <= 1; k += 2)   // tahta citalar
+                        Prims.Make(PrimitiveType.Cube, "Cita", crate.transform, new Vector3(0f, k * 0.42f, 0f), new Vector3(1.04f, 0.12f, 1.04f), Pal.Rope);
+                    Prims.Shadows(crate, true, true);
                     sources.Add(BoxSource(crate.transform, Vector3.one, 1));   // 1 = Not Walkable
                     break;
                 }
@@ -106,6 +112,8 @@ namespace Alabora
                 if (lv.length >= 34f) rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 4.5f));
                 rt.backSpawns.Add(new Vector3(x, 0f, -rt.halfL + 1.5f));   // oyuncu uzak uca yerlesirse kullanilir
             }
+
+            Decor.Build(cfg, rt, new System.Random(lv.seed + 500));
 
             // NavMesh: calisma aninda, paket gerektirmeden
             NavMeshBuildSettings s = NavMesh.GetSettingsByID(0);

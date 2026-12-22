@@ -29,7 +29,7 @@ namespace UnityEditor
     public class EditorBuildSettingsScene { public EditorBuildSettingsScene(string path, bool enabled) { } }
     public static class EditorBuildSettings { public static EditorBuildSettingsScene[] scenes { get; set; } }
 
-    public sealed class SerializedProperty { public int intValue { get; set; } }
+    public sealed class SerializedProperty { public int intValue { get; set; } public float floatValue { get; set; } }
     public sealed class SerializedObject
     {
         public SerializedObject(UnityEngine.Object o) { }

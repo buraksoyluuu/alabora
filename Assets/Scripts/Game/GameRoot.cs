@@ -37,7 +37,10 @@ namespace Alabora
         Helicopter heli;
         BotInput bot;
         ISaveStore store;
-        float hitStop;
+        float hitStop, cutT;
+        readonly List<Enemy> dying = new List<Enemy>();
+        public bool Cutscene;
+        Vector3 cutFrom; Quaternion cutRot;
 
         void Awake()
         {
@@ -165,7 +168,10 @@ namespace Alabora
                 pool[enemies[i].kind].Push(enemies[i]);
             }
             enemies.Clear();
+            for (int i = dying.Count - 1; i >= 0; i--) { dying[i].Despawn(); pool[dying[i].kind].Push(dying[i]); }
+            dying.Clear();
             fx.Clear();
+            Cutscene = false;
             if (level != null) { level.Dispose(); level = null; }
             heli = null; director = null; Escaping = false;
             world.ResetState();
@@ -202,13 +208,21 @@ namespace Alabora
             return false;
         }
 
-        public void OnEnemyDead(Enemy e, bool fell, Vector3 pos)
+        public void OnEnemyDead(Enemy e, bool fell, bool corpse, Vector3 pos)
         {
             enemies.Remove(e);
-            pool[e.kind].Push(e);
+            if (corpse) dying.Add(e); else pool[e.kind].Push(e);
             if (director != null) director.OnDead();
             if (fell) OnSplash(pos);
             else fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f);
+        }
+
+        /// <summary>Yere yigilan dusmanin animasyonu bitti: havuza doner.</summary>
+        public void Recycle(Enemy e)
+        {
+            if (!dying.Remove(e)) return;
+            e.Despawn();
+            pool[e.kind].Push(e);
         }
 
         /// <summary>Denize dusme: su sicramasi, ses ve titresim.</summary>
@@ -250,6 +264,7 @@ namespace Alabora
             if (!inGame || level == null) return;
 
             float dt = Time.deltaTime;
+            if (Cutscene) { EscapeScene(dt, udt); return; }
             if (bot != null) bot.Tick(dt);
             world.Tick(input, player.yaw, player.transform.position, udt);
             player.Tick(input, dt);
@@ -274,10 +289,37 @@ namespace Alabora
                 else if (heli != null && heli.Landed)
                 {
                     Vector3 d = player.transform.position - level.heliPad; d.y = 0f;
-                    if (d.magnitude <= cfg.feel.heliBoardRadius) { Win(); return; }
+                    if (d.magnitude <= cfg.feel.heliBoardRadius) { BeginEscape(); return; }
                 }
             }
             ui.hud.Refresh();
+        }
+
+        void BeginEscape()
+        {
+            Cutscene = true; cutT = 0f;
+            cutFrom = cam.transform.position; cutRot = cam.transform.rotation;
+            player.gun.SetVisible(false);
+            ui.hud.gameObject.SetActive(false);
+            heli.Leave();
+        }
+
+        /// <summary>Kisa kacis: kamera geri cekilir, helikopter uzaklasir, deniz platformu yutar.</summary>
+        void EscapeScene(float dt, float udt)
+        {
+            cutT += dt;
+            if (ui.hud.gameObject.activeSelf) ui.hud.gameObject.SetActive(false);
+            float k = Mathf.Clamp01(cutT / cfg.feel.escapeSeconds), e = Mathf.Clamp01(cutT / 1.6f);
+            e = e * e * (3f - 2f * e);
+            world.Tick(null, 0f, cam.transform.position, udt);
+            world.SeaRise = k * k * (-cfg.feel.seaLevel + 1.5f);
+            Vector3 to = level.heliPad + new Vector3(level.halfW + 9f, 7f + cutT * 1.6f, -6f);
+            Vector3 look = Vector3.Lerp(heli.transform.position, level.heliPad, 0.35f) - to;
+            cam.transform.position = Vector3.Lerp(cutFrom, to, e);
+            cam.transform.rotation = Quaternion.Slerp(cutRot, Quaternion.LookRotation(look), e);
+            audioHub.Loop(Sfx.Heli, 0.6f * (1f - k * 0.6f));
+            audioHub.Loop(Sfx.Creak, 0.5f * k);
+            if (cutT >= cfg.feel.escapeSeconds) Win();
         }
 
         void Win()

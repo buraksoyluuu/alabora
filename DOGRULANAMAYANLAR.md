@@ -36,3 +36,8 @@
 9. 60 FPS, ısınma, pil; 8 düşman + yağmur + efektlerle kare süresi.
 10. 40 ms isabet duraklaması ve yarı hız geçişinin hissi; nişan hassasiyeti varsayılanı.
 11. İmzalama, kurulum, ilk açılış süresi.
+
+## Görsel paket (`gorsel` dalı)
+- Düşman pozları Unity dışında çizilip gözle bakıldı. Deniz, gölge, silah, dekor, su sıçraması ve kaçış sahnesi **hiç görülmedi**.
+- Hareketin akıcılığı ve pozlar arası geçişler yalnız çalışan oyunda değerlendirilebilir.
+- Kare hızı: düşman başına yaklaşık 20 parça, gölge ve her kare güncellenen deniz yükü ölçülmedi.

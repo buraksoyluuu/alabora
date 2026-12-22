@@ -107,7 +107,7 @@ namespace Alabora
         public float hitStopSeconds = 0.04f;
         public float aimAssistDegrees = 3f;
         public int maxAliveEnemies = 8;
-        public float seaLevel = -7f;
+        public float seaLevel = -8f;
         public float fogDensity = 0.014f;
         public int rainStreaks = 400;
         public float rainSpeed = 22f;
@@ -118,6 +118,13 @@ namespace Alabora
         public float heliBoardRadius = 3f;
         public float cameraFov = 70f;
         public float shakeAmount = 0.06f;
+        public float corpseSeconds = 1.6f;
+        public float strikeSeconds = 0.35f;
+        public int looseProps = 8;
+        public float lightningMin = 9f;
+        public float lightningMax = 20f;
+        public float lightningStrength = 0.55f;
+        public float escapeSeconds = 5f;
     }
 
     /// <summary>Oyundaki butun sayilar burada. Assets/Resources/GameConfig.asset olarak uretilir.</summary>

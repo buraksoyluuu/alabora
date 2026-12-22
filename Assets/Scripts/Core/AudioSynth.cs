@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain }
+    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder }
 
     /// <summary>Butun sesler kodla uretilir, dis dosya yok.</summary>
     public static class AudioSynth
@@ -33,6 +33,7 @@ namespace Alabora
                 case Sfx.Win: return Melody(new[] { 523f, 659f, 784f, 1047f }, 0.14f);
                 case Sfx.Lose: return Melody(new[] { 392f, 330f, 262f, 196f }, 0.2f);
                 case Sfx.Heli: return Heli(r, 1.0f);
+                case Sfx.Thunder: return Thunder(r, 2.4f);
                 default: return RainLoop(r, 2.0f);
             }
         }
@@ -138,6 +139,19 @@ namespace Alabora
                 float blade = Mathf.Pow(Mathf.Abs(Mathf.Sin(6.2832f * 6f * t)), 4f);   // saniyede 12 vurus, dongu tam oturur
                 lp += (N(r) - lp) * 0.12f;
                 d[i] = lp * 1.8f * (0.25f + blade) * 0.6f + Mathf.Sin(6.2832f * 70f * t) * 0.12f;
+            }
+            return d;
+        }
+
+        static float[] Thunder(System.Random r, float len)
+        {
+            int n = (int)(len * Rate); float[] d = new float[n]; float a = 0f, b = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate;
+                a += (N(r) - a) * 0.03f; b += (a - b) * 0.05f;
+                float roll = 0.6f + 0.4f * Mathf.Sin(t * 9f) * Mathf.Sin(t * 5.3f);
+                d[i] = Mathf.Clamp(b * 14f * roll * Mathf.Min(1f, t * 8f) * Mathf.Exp(-t * 1.6f), -1f, 1f);
             }
             return d;
         }

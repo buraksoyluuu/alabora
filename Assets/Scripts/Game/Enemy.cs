@@ -17,13 +17,16 @@ namespace Alabora
         public int footHits;
         public bool Alive;
 
-        enum St { Walk, Windup, Slide, Dead }
+        enum St { Walk, Windup, Slide, Dying, Dead }
         St st = St.Dead;
         GameRoot g;
         NavMeshAgent agent;
         Rigidbody rb;
         GameObject warn;
-        MeshRenderer[] feetRenderers;
+        EnemyRig rig;
+        CapsuleCollider col;
+        Vector3 lastPos;
+        float strikeT, deathT;
         float cooldown, windup, repath, knock, flatTime;
         int lastFootShot = -1;
         static PhysicsMaterial slick;
@@ -40,33 +43,7 @@ namespace Alabora
             go.transform.SetParent(parent, false);
             Transform t = go.transform;
             float h = c.height, r = c.radius;
-            MeshRenderer[] feet = new MeshRenderer[0];
-
-            if (kind == EnemyKind.Kosucu)
-            {
-                Prims.Make(PrimitiveType.Capsule, "Govde", t, new Vector3(0f, h * 0.45f, 0f), new Vector3(r * 2f, h * 0.45f, r * 2f), Pal.Enemy);
-                Prims.Make(PrimitiveType.Sphere, "Kafa", t, new Vector3(0f, h * 0.9f, 0f), Vector3.one * 0.42f, Pal.EnemyDark);
-            }
-            else if (kind == EnemyKind.Kalkanli)
-            {
-                Prims.Make(PrimitiveType.Capsule, "Govde", t, new Vector3(0f, h * 0.45f, 0f), new Vector3(r * 2f, h * 0.45f, r * 2f), Pal.Enemy);
-                Prims.Make(PrimitiveType.Sphere, "Kafa", t, new Vector3(0f, h * 0.9f, 0f), Vector3.one * 0.45f, Pal.EnemyDark);
-                Prims.Make(PrimitiveType.Cube, "Kalkan", t, new Vector3(0f, h * 0.5f, r + 0.12f), new Vector3(1.0f, h * 0.75f, 0.1f), Pal.Metal);
-            }
-            else
-            {
-                Prims.Make(PrimitiveType.Cube, "Govde", t, new Vector3(0f, h * 0.65f, 0f), new Vector3(r * 1.8f, h * 0.55f, r * 1.4f), Pal.Enemy);
-                Prims.Make(PrimitiveType.Cube, "Kafa", t, new Vector3(0f, h * 0.97f, 0f), new Vector3(0.4f, 0.3f, 0.4f), Pal.EnemyDark);
-                Prims.Make(PrimitiveType.Cube, "MiknatisSol", t, new Vector3(-r * 0.9f, h * 0.8f, 0.3f), new Vector3(0.15f, 0.15f, 0.7f), Pal.Foam);
-                Prims.Make(PrimitiveType.Cube, "MiknatisSag", t, new Vector3(r * 0.9f, h * 0.8f, 0.3f), new Vector3(0.15f, 0.15f, 0.7f), Pal.Foam);
-                feet = new MeshRenderer[2];
-                for (int s = 0; s < 2; s++)
-                {
-                    float x = (s == 0 ? -1f : 1f) * r * 0.5f;
-                    Prims.Make(PrimitiveType.Cylinder, "Bacak", t, new Vector3(x, h * 0.25f, 0f), new Vector3(0.25f, h * 0.14f, 0.25f), Pal.EnemyDark);
-                    feet[s] = Prims.Make(PrimitiveType.Cube, "Ayak", t, new Vector3(x, h * 0.06f, 0.08f), new Vector3(0.36f, h * 0.12f, 0.62f), Pal.Metal).GetComponent<MeshRenderer>();
-                }
-            }
+            EnemyRig rig = new EnemyRig(kind, c, t);
             GameObject warn = Prims.Make(PrimitiveType.Sphere, "Uyari", t, new Vector3(0f, h + 0.35f, 0f), Vector3.one * 0.38f, Pal.Warn, false, true);
             warn.SetActive(false);
             Prims.SetLayer(go, Layers.Enemy);
@@ -96,7 +73,7 @@ namespace Alabora
             agent.autoBraking = true;
 
             Enemy e = go.AddComponent<Enemy>();
-            e.g = root; e.kind = kind; e.cfg = c; e.agent = agent; e.rb = rb; e.warn = warn; e.feetRenderers = feet;
+            e.g = root; e.kind = kind; e.cfg = c; e.agent = agent; e.rb = rb; e.warn = warn; e.rig = rig; e.col = col;
             return e;
         }
 
@@ -106,6 +83,10 @@ namespace Alabora
             transform.SetPositionAndRotation(pos, f.sqrMagnitude > 0.01f ? Quaternion.LookRotation(f) : Quaternion.identity);
             hp = cfg.hp; footHits = 0; lastFootShot = -1;
             cooldown = 0.5f; windup = 0f; repath = 0f; knock = 0f; flatTime = 0f;
+            strikeT = 0f; deathT = 0f; lastPos = pos;
+            transform.localScale = Vector3.one;
+            col.enabled = true;
+            rig.Reset(Random.Range(0f, 6.28f));
             warn.SetActive(false);
             SetFeet(Pal.Metal);
             gameObject.SetActive(true);
@@ -120,7 +101,8 @@ namespace Alabora
 
         void SetFeet(Color c)
         {
-            for (int i = 0; i < feetRenderers.Length; i++) feetRenderers[i].sharedMaterial = Prims.Mat(c);
+            if (kind != EnemyKind.Miknatisli) return;
+            for (int i = 0; i < rig.feet.Length; i++) rig.feet[i].sharedMaterial = Prims.Mat(c);
         }
 
         public void Tick(float dt)
@@ -168,6 +150,7 @@ namespace Alabora
                 if (windup <= 0f)
                 {
                     warn.SetActive(false);
+                    strikeT = g.cfg.feel.strikeSeconds;
                     bool ok = cfg.ranged ? (d <= cfg.attackRange * 1.1f && HasLos(p)) : d <= cfg.attackRange * 1.3f;
                     if (ok)
                     {
@@ -203,6 +186,41 @@ namespace Alabora
                 rb.AddTorque(axis * 3f, ForceMode.VelocityChange);   // devrilir
             }
             g.audioHub.Play(Sfx.Fall, 0.5f);
+        }
+
+        /// <summary>Animasyon: kural durumundan poz secer. Oyun durunca (dt = 0) o da durur.</summary>
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (st == St.Dead || g == null || dt <= 0f) return;
+            if (st == St.Dying)
+            {
+                deathT += dt;
+                float total = g.cfg.feel.corpseSeconds;
+                rig.Tick(PoseState.Dying, Mathf.Clamp01(deathT / 0.75f), 0f, 1f, Vector2.zero, dt);
+                transform.position += g.world.SlideVector() * 5f * dt;   // egimde ceset de kayar
+                if (deathT > total - 0.3f) transform.localScale = Vector3.one * Mathf.Clamp01((total - deathT) / 0.3f);
+                if (deathT >= total) g.Recycle(this);
+                return;
+            }
+            Vector3 v = transform.position - lastPos; lastPos = transform.position; v.y = 0f;
+            float speed = Mathf.Min(v.magnitude / dt, cfg.speed * 1.2f);
+            if (strikeT > 0f) strikeT -= dt;
+            Vector2 slide = Vector2.zero; PoseState ps = PoseState.Move; float t = 0f;
+            if (st == St.Slide)
+            {
+                speed = 0f;
+                if (transform.position.y < -0.4f) ps = PoseState.Fall;
+                else if (cfg.topples) ps = PoseState.Limp;
+                else
+                {
+                    Vector3 l = transform.InverseTransformDirection(g.world.SlideVector()) / 0.31f;   // sin 18 derece
+                    slide = Vector2.ClampMagnitude(new Vector2(l.x, l.z), 1f); ps = PoseState.Stumble;
+                }
+            }
+            else if (st == St.Windup) { ps = PoseState.Windup; t = 1f - windup / cfg.warnTime; }
+            else if (strikeT > 0f) { ps = PoseState.Strike; t = 1f - strikeT / g.cfg.feel.strikeSeconds; }
+            rig.Tick(ps, t, speed, cfg.speed, slide, dt);
         }
 
         void FixedUpdate()
@@ -249,6 +267,7 @@ namespace Alabora
                 footHits++;
                 if (footHits == cfg.footHitsNeeded) { SetFeet(Pal.EnemyDark); g.audioHub.Play(Sfx.Block, 0.9f); }
             }
+            rig.Flinch(transform.InverseTransformDirection(dir), damage * 0.03f);
             hp -= damage;
             if (hp <= 0f) { Die(false); return HitKind.Kill; }
             return HitKind.Hit;
@@ -257,7 +276,10 @@ namespace Alabora
         void Die(bool fell)
         {
             if (!Alive) return;
-            Alive = false; st = St.Dead;
+            // Guvertede vurulan dusman yigilir; denize dusen hemen kaybolur
+            bool corpse = !fell && transform.position.y > -0.4f && Vector3.Dot(transform.up, Vector3.up) > 0.8f;
+            Alive = false; st = corpse ? St.Dying : St.Dead; deathT = 0f;
+            col.enabled = false;
             warn.SetActive(false);
             if (agent.enabled) agent.enabled = false;
             if (!rb.isKinematic)
@@ -267,8 +289,8 @@ namespace Alabora
                 rb.isKinematic = true;
             }
             Vector3 pos = transform.position;
-            gameObject.SetActive(false);
-            g.OnEnemyDead(this, fell, pos);
+            if (!corpse) gameObject.SetActive(false);
+            g.OnEnemyDead(this, fell, corpse, pos);
         }
 
         /// <summary>Bolum bosaltilirken havuza sessizce geri doner.</summary>

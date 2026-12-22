@@ -33,11 +33,11 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 22. NavMesh çalışma anında `NavMeshBuilder.BuildNavMeshData` ile üretilir (AI Navigation paketi yok).
 23. Özel katman tanımlanmadı; hazır katmanlar kullanıldı (düşman = Water, oyuncu = Ignore Raycast).
 24. `ParticleSystem` yerine havuzlanmış küpler; yağmur tek mesh. Sis `RenderSettings` ile.
-25. Gökyüzü: düz sis rengi + eğimle dönen bulut ve ufuk bandı.
+25. Gökyüzü: düz sis rengi + eğimle dönen bulut katmanı.
 26. URP varlığı editör scriptinde yansımayla kurulur (paket API'sine derleme bağımlılığı olmasın diye).
 27. Titreşim `Handheld.Vibrate()` (tek tip). Farklı şiddetler için Core Haptics eklentisi gerekir, eklenmedi.
 28. Kayıt `PlayerPrefs` içinde düz metin; bozuk veri varsayılana döner.
-29. Deniz seviyesi -7 m: 18° eğimde deniz düzlemi 40 m'lik güverteyi kesmesin diye.
+29. Deniz seviyesi -8 m: 18° eğimde dalgalarla birlikte deniz 40 m'lik güverteyi kesmesin diye (testle denetlenir).
 30. Kod tanımlayıcıları İngilizce/ASCII, arayüz Türkçe.
 
 ## iOS + Android ve derleme hattı (sonradan eklendi)
@@ -47,3 +47,13 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 34. İlk sürüm yalnız iPhone (Minik Fabrika'daki gibi; iPad testi ve ekran görüntüsü gerekmesin).
 35. Hattaki Apple kimlikleri (anahtar, issuer, ekip) dosyaya yazılmadı; depo değişkeninden okunur.
 36. Sürüm 0.1.0; derleme numarası çalıştırma numarasından gelir.
+
+## Görsel paket (`gorsel` dalı)
+37. Low-poly ve "dış varlık yok" kuralı korundu; hareketler hazır klip değil, koddan hesaplanan pozlar (`Core/Rig.cs`).
+38. Oyun kuralları, çarpışma kapsülü ve hasar sayıları değişmedi; iskelet yalnızca görüntü.
+39. Yürüyüş fazı gerçek hızdan türetilir, ayak yerde kaymaz.
+40. Vurulan düşman 1,6 sn'de yığılıp kaybolur; o sürede çarpışması kapalıdır ve "aynı anda 8" sayısına girmez.
+41. Küçük güverte eşyaları yalnız güverteyle çarpışır; oyuncuyu, düşmanı ve mermiyi etkilemez.
+42. Şimşek tek ve yumuşak darbedir, en sık 9 sn'de bir; "Ekran sarsıntısı" kapalıysa parlama, kamera ve silah salınımı olmaz.
+43. Finalde helikoptere binince 5 sn'lik kaçış sahnesi oynar, sonra "Kazandın" açılır. Platform döndürülmez; batma etkisi deniz yükseltilerek verilir.
+44. Işık gölgesi: tek kademe, 1024, 40 m; 4x MSAA. 60 FPS tutmazsa önce bunlar düşürülür (`ProjectSetup.TuneUrp`).

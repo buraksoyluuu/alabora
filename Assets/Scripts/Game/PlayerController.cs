@@ -16,9 +16,9 @@ namespace Alabora
         PlayerCfg pc;
         CharacterController cc;
         Transform cam;
-        GameObject[] gunViews;
+        public GunView gun;
         GameObject flash;
-        float flashT, vy, shake, kick;
+        float flashT, vy, shake, kick, stepPhase, stepAmp;
         float halfW = 3f, halfL = 10f;
         int shotId;
 
@@ -38,19 +38,9 @@ namespace Alabora
             weapons = new WeaponModel[root.cfg.weapons.Length];
             for (int i = 0; i < weapons.Length; i++) weapons[i] = new WeaponModel(root.cfg.weapons[i]);
 
-            // Silah gorunumleri kameraya bagli kutulardan olusur
-            gunViews = new GameObject[2];
-            gunViews[0] = new GameObject("Tabanca");
-            gunViews[0].transform.SetParent(cam, false);
-            Prims.Make(PrimitiveType.Cube, "Namlu", gunViews[0].transform, new Vector3(0.18f, -0.16f, 0.45f), new Vector3(0.05f, 0.07f, 0.28f), Pal.Gun);
-            Prims.Make(PrimitiveType.Cube, "Kabza", gunViews[0].transform, new Vector3(0.18f, -0.23f, 0.34f), new Vector3(0.045f, 0.12f, 0.06f), Pal.Gun);
-            gunViews[1] = new GameObject("Pompali");
-            gunViews[1].transform.SetParent(cam, false);
-            Prims.Make(PrimitiveType.Cube, "Namlu", gunViews[1].transform, new Vector3(0.2f, -0.17f, 0.55f), new Vector3(0.07f, 0.07f, 0.7f), Pal.Gun);
-            Prims.Make(PrimitiveType.Cube, "Kundak", gunViews[1].transform, new Vector3(0.2f, -0.2f, 0.4f), new Vector3(0.08f, 0.09f, 0.25f), Pal.Crate);
+            gun = new GunView(cam);
             flash = Prims.Make(PrimitiveType.Cube, "NamluAtesi", cam, new Vector3(0.19f, -0.15f, 0.85f), Vector3.one * 0.12f, Pal.Warn, false, true);
             flash.SetActive(false);
-            ShowGun();
         }
 
         public void Place(Vector3 pos, float startYaw, float levelHalfW, float levelHalfL, bool shotgun)
@@ -63,13 +53,8 @@ namespace Alabora
             health.Reset();
             for (int i = 0; i < weapons.Length; i++) weapons[i].Reset();
             flash.SetActive(false);
-            ShowGun();
+            gun.Reset();
             UpdateCamera(0f);
-        }
-
-        void ShowGun()
-        {
-            for (int i = 0; i < gunViews.Length; i++) gunViews[i].SetActive(i == current);
         }
 
         public void Tick(IGameInput inp, float dt)
@@ -99,12 +84,16 @@ namespace Alabora
             if (inp.ConsumeSwap() && hasShotgun)
             {
                 current = 1 - current;
-                ShowGun();
+                gun.Swap(current);
                 g.audioHub.Play(Sfx.Swap, 0.8f);
                 w = Weapon;
             }
 
+            float sp = new Vector2(delta.x, delta.z).magnitude / Mathf.Max(1e-4f, pc.speed * dt);
+            stepPhase = Mathf.Repeat(stepPhase + dt * 9f * sp, Mathf.PI * 2f);
+            stepAmp = Mathf.MoveTowards(stepAmp, g.save.shake ? Mathf.Clamp01(sp) : 0f, dt * 5f);
             UpdateCamera(dt);
+            gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, dt);
 
             Vector3 o = cam.position, dir;
             OnTarget = FindTarget(o, cam.forward, w.cfg.range, out dir);
@@ -119,7 +108,7 @@ namespace Alabora
             kick = Mathf.MoveTowards(kick, 0f, dt * 30f);
             Vector3 off = Vector3.zero;
             if (g.save.shake && shake > 0f) off = Random.insideUnitSphere * shake * g.cfg.feel.shakeAmount * 3f;
-            cam.position = EyePos + off;
+            cam.position = EyePos + off + Vector3.up * (Mathf.Abs(Mathf.Sin(stepPhase)) * 0.045f * stepAmp);
             cam.rotation = g.world.Rotation * Quaternion.Euler(pitch - (g.save.shake ? kick : 0f), yaw, 0f);
         }
 
@@ -158,7 +147,7 @@ namespace Alabora
             if (!w.Fire()) return;
             shotId++;
             bool any = false, blocked = false;
-            Vector3 muzzle = cam.TransformPoint(new Vector3(0.19f, -0.15f, 0.8f));
+            Vector3 muzzle = gun.Muzzle;
             Vector3 side = Vector3.Cross(dir, Vector3.up);
             if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
             side.Normalize();
@@ -187,6 +176,10 @@ namespace Alabora
             if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); g.HitStop(); }
             else if (blocked) g.audioHub.Play(Sfx.Block, 0.7f);
             if (w.Reloading) g.audioHub.Play(Sfx.Reload, 0.8f);
+            gun.Fire();
+            g.fx.Shell(gun.Eject, cam.right * Random.Range(1.4f, 2.2f) + Vector3.up * Random.Range(1.2f, 2f), current == 1);
+            flash.transform.position = muzzle;
+            flash.transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 90f));
             flash.SetActive(true); flashT = 0.04f;
             kick = current == 0 ? 1.2f : 3.5f;
             shake = Mathf.Max(shake, current == 0 ? 0.15f : 0.5f);

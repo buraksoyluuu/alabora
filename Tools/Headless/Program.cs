@@ -12,10 +12,55 @@ using UnityEngine;
 
 public static class Program
 {
+    // Oyundaki iskelet ve poz verisini dunya koseleri olarak yazar: satir = basla;tur;durum;t | kutu 8 kose + renk
+    static void DumpPoses(string file)
+    {
+        GameConfig cfg = ScriptableObject.CreateInstance<GameConfig>();
+        StringBuilder sb = new StringBuilder();
+        Vector3[] r = new Vector3[RigDef.Count]; Vector3[] wp = new Vector3[RigDef.Count]; Quaternion[] wr = new Quaternion[RigDef.Count];
+        foreach (EnemyKind k in Enum.GetValues(typeof(EnemyKind)))
+        {
+            RigDef d = RigDef.Build(k, cfg.Enemy(k));
+            for (int f = 0; f < 8; f++)
+            {
+                PoseInput p = new PoseInput(); p.clock = 0.35f; p.speed01 = 1f; p.phase = 0.9f;
+                if (f == 1) p.phase = 2.6f;
+                if (f == 2) { p.state = PoseState.Windup; p.t = 0.9f; p.speed01 = 0f; }
+                if (f == 3) { p.state = PoseState.Strike; p.t = 0f; p.speed01 = 0f; }
+                if (f == 4) { p.state = k == EnemyKind.Kalkanli ? PoseState.Limp : PoseState.Stumble; p.slide = new Vector2(1f, 0f); }
+                if (f == 5) p.state = PoseState.Fall;
+                if (f == 6) { p.state = PoseState.Dying; p.t = 0.45f; p.speed01 = 0f; }
+                if (f == 7) { p.state = PoseState.Dying; p.t = 1f; p.speed01 = 0f; }
+                Poses.Eval(d, p, r);
+                for (int i = 0; i < r.Length; i++)
+                {
+                    int pa = RigDef.Parent[i];
+                    Vector3 lp = i == 0 ? new Vector3(0f, Poses.HipHeight(d, r, p.state, p.t), 0f) : (i == (int)Bone.Shield ? Poses.ShieldPivot(d, p.state, p.t) : d.pivot[i]);
+                    Quaternion lr = Quaternion.Euler(r[i].x, r[i].y, r[i].z);
+                    wp[i] = pa < 0 ? lp : wp[pa] + wr[pa] * lp;
+                    wr[i] = pa < 0 ? lr : wr[pa] * lr;
+                }
+                foreach (RigPart q in d.parts)
+                {
+                    sb.Append((int)k).Append(' ').Append(f).Append(' ').Append((int)q.color);
+                    for (int c = 0; c < 8; c++)
+                    {
+                        Vector3 o = q.center + new Vector3(((c & 1) - 0.5f) * q.size.x, ((c >> 1 & 1) - 0.5f) * q.size.y, ((c >> 2 & 1) - 0.5f) * q.size.z);
+                        Vector3 v = wp[(int)q.joint] + wr[(int)q.joint] * o;
+                        sb.Append(' ').Append(v.x.ToString("0.0000", CultureInfo.InvariantCulture)).Append(' ').Append(v.y.ToString("0.0000", CultureInfo.InvariantCulture)).Append(' ').Append(v.z.ToString("0.0000", CultureInfo.InvariantCulture));
+                    }
+                    sb.Append('\n');
+                }
+            }
+        }
+        File.WriteAllText(file, sb.ToString());
+    }
+
     public static int Main(string[] args)
     {
         string outDir = args.Length > 0 ? args[0] : "TestSonuclari";
         Directory.CreateDirectory(outDir);
+        if (args.Length > 1 && args[1] == "--poz") { DumpPoses(Path.Combine(outDir, "pozlar.txt")); return 0; }
         int failed = 0;
         StringBuilder log = new StringBuilder();
 

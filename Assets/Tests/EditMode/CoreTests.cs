@@ -343,6 +343,85 @@ namespace Alabora.Tests
             Assert.AreEqual(ScreenId.Win, f.Current);
         }
 
+        // ---------- Animasyon ----------
+
+        [Test]
+        public void Poz_TumDurumlarGecerli_AyakZemineBasar()
+        {
+            GameConfig c = Cfg();
+            Vector3[] r = new Vector3[RigDef.Count];
+            foreach (EnemyKind k in System.Enum.GetValues(typeof(EnemyKind)))
+            {
+                RigDef d = RigDef.Build(k, c.Enemy(k));
+                foreach (PoseState st in System.Enum.GetValues(typeof(PoseState)))
+                    for (int i = 0; i <= 40; i++)
+                    {
+                        PoseInput p = new PoseInput();
+                        p.state = st; p.t = i / 40f; p.phase = i * 0.157f; p.clock = i * 0.05f; p.speed01 = 1f; p.slide = new Vector2(1f, 0f);
+                        Poses.Eval(d, p, r);
+                        for (int j = 0; j < r.Length; j++) Assert.IsTrue(r[j].magnitude < 260f, k + " " + st);
+                        float y = Poses.HipHeight(d, r, st, p.t);
+                        Assert.IsTrue(y > 0.05f && y <= d.hip + 1e-3f, k + " " + st + " kalca " + y);
+                    }
+            }
+        }
+
+        [Test]
+        public void Animasyon_AyakKaymaz_AdimHizaUyar()
+        {
+            // Destek evresinde ayak (gercek poz acilarindan) govdenin ilerledigi kadar geri gitmeli
+            foreach (EnemyKind k in System.Enum.GetValues(typeof(EnemyKind)))
+            {
+                RigDef d = RigDef.Build(k, Cfg().Enemy(k));
+                Vector3[] r = new Vector3[RigDef.Count];
+                float[] z = new float[2];
+                for (int i = 0; i < 2; i++)
+                {
+                    PoseInput p = new PoseInput();
+                    p.speed01 = 1f; p.phase = Mathf.PI * (i == 0 ? 0.5f : 1.5f);
+                    Poses.Eval(d, p, r);
+                    float hip = r[(int)Bone.LegL].x * Mathf.Deg2Rad, knee = r[(int)Bone.ShinL].x * Mathf.Deg2Rad;
+                    z[i] = -(Mathf.Sin(hip) * d.thigh + Mathf.Sin(hip + knee) * d.shin);   // x+ geriye savurur
+                }
+                float travel = Poses.StrideLength(d) * 0.5f;
+                Assert.Greater(z[0], z[1], k.ToString());
+                Assert.AreEqual(travel, z[0] - z[1], travel * 0.05f, k.ToString());
+            }
+        }
+
+        [Test]
+        public void Silah_GorunumuDinlenmedeSabit_DolumdaHareketli()
+        {
+            Vector3 pos, rot, mag;
+            GunPose.Eval(false, -1f, 0f, 1f, 0f, 0f, out pos, out rot, out mag);
+            Assert.AreEqual(0f, pos.magnitude + rot.magnitude + mag.magnitude, 1e-4f);
+            GunPose.Eval(false, 0.45f, 0f, 1f, 0f, 0f, out pos, out rot, out mag);
+            Assert.Less(mag.y, -0.3f);
+            GunPose.Eval(false, 0.999f, 0f, 1f, 0f, 0f, out pos, out rot, out mag);
+            Assert.AreEqual(0f, mag.magnitude, 1e-3f);
+        }
+
+        [Test]
+        public void Deniz_DalgaSinirli_GuverteyiAsmaz()
+        {
+            GameConfig c = Cfg();
+            float worst = 0f, halfDiag = 0f;
+            foreach (LevelCfg l in c.levels) halfDiag = Mathf.Max(halfDiag, new Vector2(l.width, l.length).magnitude * 0.5f);
+            for (int i = 0; i < 4000; i++) worst = Mathf.Max(worst, Mathf.Abs(Waves.Height(i * 0.37f - 90f, i * 0.91f % 97f, i * 0.05f)));
+            Assert.IsTrue(worst <= Waves.MaxHeight + 1e-3f);
+            Assert.Less(halfDiag * Mathf.Sin(c.tilt.maxAngle * Mathf.Deg2Rad) + Waves.MaxHeight, -c.feel.seaLevel);
+        }
+
+        [Test]
+        public void Simsek_TekDarbe()
+        {
+            int peaks = 0; float a = 0f, b = 0f;
+            for (float t = 0f; t < 1.2f; t += 0.01f) { float v = Lightning.Curve(t); if (b > a && b > v) peaks++; a = b; b = v; }
+            Assert.AreEqual(1, peaks);
+            Assert.AreEqual(0f, Lightning.Curve(Lightning.Duration + 0.01f), 0f);
+            Assert.IsTrue(Cfg().feel.lightningMin >= 5f);
+        }
+
         // ---------- Ses ----------
 
         [Test]

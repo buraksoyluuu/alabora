@@ -75,6 +75,17 @@ namespace Alabora.EditorTools
 
         static void SetupPlayer() { BuildScript.Configure(); }
 
+        /// <summary>Golge ve kenar yumusatma: tek kademe, 1024 golge haritasi, 40 m, 4x MSAA.</summary>
+        static void TuneUrp(RenderPipelineAsset asset)
+        {
+            SerializedObject so = new SerializedObject(asset);
+            SerializedProperty p = so.FindProperty("m_ShadowDistance"); if (p != null) p.floatValue = 40f;
+            p = so.FindProperty("m_ShadowCascadeCount"); if (p != null) p.intValue = 1;
+            p = so.FindProperty("m_MainLightShadowmapResolution"); if (p != null) p.intValue = 1024;
+            p = so.FindProperty("m_MSAA"); if (p != null) p.intValue = 4;
+            so.ApplyModifiedProperties();
+        }
+
         /// <summary>URP varligini uretir ve atar. Paket API'sine derleme bagimliligi olmasin diye yansima kullanilir.</summary>
         static void SetupUrp()
         {
@@ -104,6 +115,7 @@ namespace Alabora.EditorTools
                     AssetDatabase.CreateAsset(existing, assetPath);
                     EditorUtility.SetDirty(data);
                 }
+                TuneUrp(existing);
                 GraphicsSettings.defaultRenderPipeline = existing;
                 int current = QualitySettings.GetQualityLevel();
                 for (int i = 0; i < QualitySettings.names.Length; i++)
