@@ -34,6 +34,7 @@ KL['kosu']=(19.5,1,klip('run',[1+i for i in range(18)],aim=(0,-.03)))
 KL['nisan']=(10,1,klip('dur',[5+i*3 for i in range(30)],aim=(0,.02),gp=(-.09,-.25,1.40)))
 KL['sendele']=(15,1,klip('m_walk_drunk',[1+i*2 for i in range(24)],aim=(0,.12),gp=(-.09,-.27,1.3)))
 KL['cok']=(24,0,klip('m_crouch_in',[1+i*1.5 for i in range(16)],aim=(0,.25),gp=(-.06,-.3,1.28)))
+K.KOL=False; KL['dus']=(24,0,klip('m_crouch_in',[1+i*1.5 for i in range(14)])); K.KOL=True
 P,N,U,T,B,W=D['mesh']
 # silah: tek kemikli, sadelesmis
 g=gun.build('sg'); m=g.modifiers.new('d','DECIMATE'); m.ratio=.26; dg=bpy.context.evaluated_depsgraph_get(); gm=bpy.data.meshes.new_from_object(g.evaluated_get(dg)); gm.uv_layers.new(name='u')

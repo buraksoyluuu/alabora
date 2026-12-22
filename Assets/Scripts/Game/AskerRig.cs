@@ -19,7 +19,7 @@ namespace Alabora
         readonly Transform model, golge;
         readonly GameObject kalkan; readonly GameObject[] bot = new GameObject[2];
         Vector2 sarsil; float egilY, egilX;
-        PoseState son;
+        PoseState son; Vector3 silahP; Quaternion silahQ; float yan = 1f;
         const float KosuHizi = 3.77f;   // klip 1 hizda oynarken m/sn
 
         public AskerRig(EnemyKind kind, EnemyCfg c, Transform root)
@@ -70,7 +70,8 @@ namespace Alabora
             switch (st)
             {
                 case PoseState.Dying:
-                    o.Gec("cok", 0.1f, son != st);
+                    if (son != st) { Transform s0 = o.kemik[o.set.kemik - 1]; silahP = s0.position; silahQ = s0.rotation; yan = Random.value < 0.5f ? -1f : 1f; }
+                    o.Gec("dus", 0.14f, son != st);
                     hiz = 0.35f; y = t * t * (3f - 2f * t); break;
                 case PoseState.Stumble: case PoseState.Limp:
                     o.Gec("sendele", 0.15f, false); hiz = 1.7f; hx = slide.x * 24f; hy = slide.y * 24f; break;
@@ -89,7 +90,15 @@ namespace Alabora
             egilX = Mathf.Lerp(egilX, hx + sarsil.x * 16f, k); egilY = Mathf.Lerp(egilY, hy + sarsil.y * 16f, k);
             // Yigilma: dizler cozulur, govde geriye devrilir
             model.localRotation = Quaternion.Euler(egilY - y * 88f, 0f, -egilX);
+            model.localRotation *= Quaternion.Euler(0f, 0f, st == PoseState.Dying ? yan * y * 14f : 0f);
             model.localPosition = new Vector3(0f, y * 0.13f, y * 0.35f);
+            if (st == PoseState.Dying)   // tufek elden kayip yana duser
+            {
+                Transform s0 = o.kemik[o.set.kemik - 1], r0 = model.parent; float u = Mathf.Clamp01(t * 1.35f);
+                Vector3 yer = r0.TransformPoint(new Vector3(yan * 0.75f, 0.05f, 0.35f));
+                s0.position = Vector3.Lerp(silahP, yer, u) + Vector3.up * (Mathf.Sin(u * Mathf.PI) * 0.12f - (1f - u) * u * 0.3f);
+                s0.rotation = Quaternion.Slerp(silahQ, r0.rotation * Quaternion.Euler(0f, yan * 55f, yan * 90f), u);
+            }
             if (golge.gameObject.activeSelf == ucar) golge.gameObject.SetActive(!ucar);
         }
     }
