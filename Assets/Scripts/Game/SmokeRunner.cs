@@ -43,9 +43,11 @@ namespace Alabora
                 if (lv == 0) g.PlayLatest(); else g.Play(lv);
                 yield return null;
                 if (g.flow.Current != ScreenId.Game) { Finish("bolum " + (lv + 1) + " acilmadi"); yield break; }
-                float t0 = Time.realtimeSinceStartup;
+                float t0 = Time.realtimeSinceStartup; int kare = 0;
+                g.cam.enabled = true;
                 while (g.flow.Current == ScreenId.Game)
                 {
+                    if (++kare == 12) g.cam.enabled = false;   // ilk kareler cizilir, kalani hizli gecer
                     if (firstError != null) { Finish("hata"); yield break; }
                     if (Time.realtimeSinceStartup - t0 > 240f) { Finish("bolum " + (lv + 1) + " takildi"); yield break; }
                     yield return null;

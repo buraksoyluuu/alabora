@@ -62,6 +62,7 @@ namespace Alabora.Tests
         public IEnumerator Bot_HerBolumuOynar_Takilmaz()
         {
             yield return Boot(true, 4f);
+            g.cam.enabled = false;   // sunucuda ekran karti yok: bot oynarken 3B cizim kapali
             StringBuilder sb = new StringBuilder("bolum;tur;sonuc;oyun_suresi_sn;denize_dusen;kalan_can\n");
             int n = g.cfg.levels.Length;
             for (int lv = 0; lv < n; lv++)
@@ -101,6 +102,7 @@ namespace Alabora.Tests
             {
                 BotInput.Kisi = k;
                 yield return Boot(true, 5f);
+                g.cam.enabled = false;
                 for (int lv = 0; lv < g.cfg.levels.Length; lv++)
                     for (int run = 0; run < 4; run++)
                     {
