@@ -8,6 +8,7 @@ namespace UnityEngine
     {
         public string name { get; set; }
         public static void Destroy(Object o) { }
+        public static void DontDestroyOnLoad(Object o) { }
         public static void DestroyImmediate(Object o) { }
         public static bool operator ==(Object a, Object b) { return ReferenceEquals(a, b); }
         public static bool operator !=(Object a, Object b) { return !ReferenceEquals(a, b); }
@@ -275,8 +276,13 @@ namespace UnityEngine
         public static int width { get; } public static int height { get; } public static Rect safeArea { get; } public static int sleepTimeout { get; set; }
     }
     public static class SystemInfo { public static bool supportsAccelerometer { get; } public static bool supportsGyroscope { get; } }
+    public enum LogType { Error, Assert, Warning, Log, Exception }
+    public enum RuntimeInitializeLoadType { AfterSceneLoad, BeforeSceneLoad }
+    [AttributeUsage(AttributeTargets.Method)] public class RuntimeInitializeOnLoadMethodAttribute : Attribute { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t) { } }
     public static class Application
     {
+        public delegate void LogCallback(string condition, string stackTrace, LogType type);
+        public static event LogCallback logMessageReceived; public static bool isMobilePlatform { get; } public static void Quit(int code) { }
         public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
     }
     public static class QualitySettings

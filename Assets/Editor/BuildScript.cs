@@ -71,6 +71,7 @@ namespace Alabora.EditorTools
             string team = Environment.GetEnvironmentVariable("APPLE_TEAM_ID");
             if (!string.IsNullOrEmpty(team)) PlayerSettings.iOS.appleDeveloperTeamID = team;
 
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP);   // paket denemesi telefonla ayni ayiklamadan gecsin
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
@@ -103,6 +104,8 @@ namespace Alabora.EditorTools
             string target = Arg("-buildTarget") ?? Arg("-customBuildTarget") ?? "Android";
             string output = Arg("-customBuildPath");
             if (target.Equals("iOS", StringComparison.OrdinalIgnoreCase)) { Build(BuildTarget.iOS, output ?? "build/iOS/Alabora"); return; }
+
+            if (target.Equals("StandaloneLinux64", StringComparison.OrdinalIgnoreCase)) { Build(BuildTarget.StandaloneLinux64, output ?? "build/StandaloneLinux64/Alabora"); return; }
 
             bool aab = (Arg("-androidExportType") ?? "").Equals("androidAppBundle", StringComparison.OrdinalIgnoreCase);
             EditorUserBuildSettings.buildAppBundle = aab;

@@ -9,7 +9,7 @@ name: Beta build
 run-name: "Beta ${{ inputs.platforms || github.event_name }} · ${{ github.ref_name }} @ ${{ github.sha }}"
 on:
   push:
-    branches: [main, qa-build, release]
+    branches: [main, qa-build, release, smoke-eski, gercekci]
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -110,8 +110,43 @@ jobs:
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "CI ${{ github.run_id }}" 
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/ci-cikti-${{ github.ref_name }}
 
-  android:
+  # Paketlenmis oyunu acip OYNA'dan sona kadar oynatir. Telefon surumleri bu gecmeden uretilmez.
+  paket:
     needs: tests
+    if: inputs.ios_run_id == ''
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Linux-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-Linux-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: StandaloneLinux64
+          buildMethod: Alabora.EditorTools.BuildScript.BuildFromCommandLine
+          buildName: Alabora
+          allowDirtyBuild: true
+      - name: Oyunu ac ve oynat
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri libglu1-mesa libvulkan1 >/dev/null
+          sudo chown -R "$USER" build; ls -la build/StandaloneLinux64
+          exe=$(find build/StandaloneLinux64 -maxdepth 1 -type f ! -name '*.so' ! -name '*.txt' -size -5M | head -1); chmod +x "$exe"
+          set +e
+          timeout 1500 xvfb-run -a -s "-screen 0 844x390x24" "$exe" -smoke -force-glcore -screen-width 844 -screen-height 390 -screen-fullscreen 0 -logFile player.log
+          code=$?; grep -A25 "SMOKE" player.log | head -80; echo "cikis: $code"
+          [ $code -eq 0 ] || { tail -60 player.log; exit 1; }
+
+  android:
+    needs: [tests, paket]
     if: needs.tests.outputs.platforms == 'both' || needs.tests.outputs.platforms == 'android'
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -181,7 +216,7 @@ jobs:
           fastlane android internal
 
   ios:
-    needs: tests
+    needs: [tests, paket]
     if: (needs.tests.outputs.platforms == 'both' || needs.tests.outputs.platforms == 'ios') && inputs.ios_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60

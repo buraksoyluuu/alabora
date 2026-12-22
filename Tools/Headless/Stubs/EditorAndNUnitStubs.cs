@@ -72,7 +72,7 @@ namespace UnityEditor
     [Flags] public enum AndroidArchitecture : uint { None = 0, ARMv7 = 1, ARM64 = 2, X86_64 = 8 }
     public enum AndroidSdkVersions { AndroidApiLevelAuto = 0, AndroidApiLevel24 = 24 }
     public static class EditorUserBuildSettings { public static bool buildAppBundle { get; set; } }
-    public enum BuildTarget { iOS = 9, Android = 13 }
+    public enum BuildTarget { iOS = 9, StandaloneLinux64 = 24, Android = 13 }
     [Flags] public enum BuildOptions { None = 0 }
     public struct BuildPlayerOptions
     {
@@ -83,7 +83,7 @@ namespace UnityEditor
 
 namespace UnityEditor.Build
 {
-    public struct NamedBuildTarget { public static readonly NamedBuildTarget Unknown = new NamedBuildTarget(); public static readonly NamedBuildTarget iOS = new NamedBuildTarget(); public static readonly NamedBuildTarget Android = new NamedBuildTarget(); }
+    public struct NamedBuildTarget { public static readonly NamedBuildTarget Standalone = new NamedBuildTarget(); public static readonly NamedBuildTarget Unknown = new NamedBuildTarget(); public static readonly NamedBuildTarget iOS = new NamedBuildTarget(); public static readonly NamedBuildTarget Android = new NamedBuildTarget(); }
 }
 
 namespace UnityEditor.Build.Reporting
