@@ -50,7 +50,7 @@ namespace Alabora
                 // Ates etmeden once namluda kirmizi parlama
                 warn = Gercek.Dortgen("Uyari", t, "isilti", true, new Color(1f, 0.16f, 0.08f, 1f));
                 warn.transform.localPosition = c.ranged ? new Vector3(0.09f, h * 0.8f, 0.9f) : new Vector3(0f, h * 0.98f, 0.2f);
-                warn.transform.localScale = Vector3.one * 1.3f; warn.AddComponent<Parilti>();
+                warn.transform.localScale = Vector3.one * 0.75f; warn.AddComponent<Parilti>();
             }
             else warn = Prims.Make(PrimitiveType.Sphere, "Uyari", t, new Vector3(0f, h + 0.35f, 0f), Vector3.one * 0.38f, Pal.Warn, false, true);
             warn.SetActive(false);

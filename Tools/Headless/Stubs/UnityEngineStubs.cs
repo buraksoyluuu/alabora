@@ -71,7 +71,7 @@ namespace UnityEngine
         public Vector3 position { get; set; }
         public Quaternion rotation { get; set; }
         public Vector3 localPosition { get; set; }
-        public Quaternion localRotation { get; set; }
+        public Quaternion localRotation { get; set; } public void SetAsFirstSibling() { }
         public Vector3 localScale { get; set; }
         public Vector3 eulerAngles { get; set; }
         public Vector3 forward { get; set; }

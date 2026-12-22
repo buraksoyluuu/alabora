@@ -16,6 +16,11 @@ namespace Alabora
         int lastAmmo = -1, lastWeapon = -1, lastRemain = -1, lastHp = -1, lastAngle = -1;
         bool lastReload;
 
+        GameObject tam;
+        public Vector2 NisanYeri { get { return cross.rectTransform.position; } }
+        void OnEnable() { if (tam != null) tam.SetActive(true); }
+        void OnDisable() { if (tam != null) tam.SetActive(false); }
+
         public RectTransform TiltRect { get { return tiltImg.rectTransform; } }
 
         public void Build(GameRoot root, Canvas cv, Transform canvasRoot)
@@ -23,17 +28,19 @@ namespace Alabora
             g = root; canvas = cv;
             Transform p = transform;
 
-            vignette = UIKit.Box("Hasar", p, new Color(0.8f, 0f, 0f, 0f));
+            // Tam ekran katmani: nisan noktasi ekranin tam ortasinda olmali, centikli telefonda guvenli alana gore kaymamali
+            RectTransform tr = UIKit.Rect("TamEkran", canvasRoot); UIKit.Stretch(tr); tr.SetAsFirstSibling(); tam = tr.gameObject;
+            vignette = UIKit.Box("Hasar", tr, new Color(0.8f, 0f, 0f, 0f));
             UIKit.Stretch(vignette.rectTransform);
 
             if (Gercek.Var)
             {
-                Image k = UIKit.Box("Kenar", p, new Color(0f, 0f, 0f, 1f)); UIKit.Stretch(k.rectTransform); UIKit.Resim(k, "kenar");
-                isabet = UIKit.Box("Isabet", p, Color.white); UIKit.Place(isabet.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f)); UIKit.Resim(isabet, "isabet");
-                yon = UIKit.Box("HasarYonu", p, new Color(1f, 0.15f, 0.1f, 0f)); UIKit.Place(yon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 300f)); UIKit.Resim(yon, "yon");
+                Image k = UIKit.Box("Kenar", tr, new Color(0f, 0f, 0f, 1f)); UIKit.Stretch(k.rectTransform); UIKit.Resim(k, "kenar");
+                isabet = UIKit.Box("Isabet", tr, Color.white); UIKit.Place(isabet.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f)); UIKit.Resim(isabet, "isabet");
+                yon = UIKit.Box("HasarYonu", tr, new Color(1f, 0.15f, 0.1f, 0f)); UIKit.Place(yon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 300f)); UIKit.Resim(yon, "yon");
                 isabet.gameObject.SetActive(false); yon.gameObject.SetActive(false);
             }
-            cross = UIKit.Box("Nisan", p, Color.white);
+            cross = UIKit.Box("Nisan", tr, Color.white);
             UIKit.Place(cross.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 6f)); UIKit.Yuvarla(cross, true);
 
             Image hb = UIKit.Box("CanZemin", p, new Color(0f, 0f, 0f, 0.5f));
