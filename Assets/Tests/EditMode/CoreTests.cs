@@ -273,6 +273,16 @@ namespace Alabora.Tests
             Assert.Greater(d.Spawned, 0);
         }
 
+        [Test]
+        public void Yardim_SeriKaybettikceKolaylasir_KazanincaSifirlanir()
+        {
+            Yardim y = new Yardim(); y.Basla(2); float once = y.Hasar;
+            Assert.AreEqual(1f, once, 1e-4f);
+            for (int i = 0; i < 6; i++) { y.Kaybetti(); Assert.IsTrue(y.Hasar <= once && y.Hasar > 0.3f); once = y.Hasar; y.Basla(2); }
+            y.Kazandi(); Assert.AreEqual(1f, y.Hasar, 1e-4f);
+            y.Kaybetti(); y.Basla(3); Assert.AreEqual(1f, y.Hasar, 1e-4f);
+        }
+
         // ---------- Kayit ----------
 
         [Test]

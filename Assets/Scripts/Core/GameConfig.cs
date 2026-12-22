@@ -148,7 +148,7 @@ namespace Alabora
         {
             new EnemyCfg { name = "Koşucu", hp = 50f, speed = 4.5f, damage = 15f, attackRange = 1.7f, attackCooldown = 1.2f,
                            slideAngle = 8f, height = 1.8f, radius = 0.35f },
-            new EnemyCfg { name = "Kalkanlı", hp = 75f, speed = 2.5f, damage = 25f, attackRange = 1.9f, attackCooldown = 1.6f,
+            new EnemyCfg { name = "Kalkanlı", hp = 75f, speed = 2.5f, damage = 20f, attackRange = 1.9f, attackCooldown = 1.6f,
                            slideAngle = 14f, frontShield = true, topples = true, height = 1.9f, radius = 0.45f },
             new EnemyCfg { name = "Mıknatıslı", hp = 100f, speed = 1.5f, damage = 10f, attackRange = 15f, attackCooldown = 2f, ranged = true,
                            slideAngle = 0f, footHitsNeeded = 2, slideAngleAfterFoot = 8f, height = 2.0f, radius = 0.55f },

@@ -196,6 +196,20 @@ namespace Alabora
         }
     }
 
+    /// <summary>Ayni bolumde ust uste kaybeden oyuncuya gorunmeyen destek; kazaninca sifirlanir.</summary>
+    public class Yardim
+    {
+        int bolum = -1, seri;
+        public int Seri { get { return seri; } }
+        public void Basla(int index) { if (index != bolum) { bolum = index; seri = 0; } }
+        public void Kaybetti() { seri = Math.Min(seri + 1, 4); }
+        public void Kazandi() { seri = 0; }
+        /// <summary>Dusman hasari carpani: 1, 0.8, 0.62, 0.48, 0.38.</summary>
+        public float Hasar { get { return seri == 0 ? 1f : (seri == 1 ? 0.8f : (seri == 2 ? 0.62f : (seri == 3 ? 0.48f : 0.38f))); } }
+        /// <summary>Saldiri uyarisi uzar: kacmaya zaman kalir.</summary>
+        public float Uyari { get { return 1f + 0.15f * seri; } }
+    }
+
     /// <summary>Dalga ve dogma sirasi. Ayni anda en fazla maxAlive dusman.</summary>
     public class WaveDirector
     {

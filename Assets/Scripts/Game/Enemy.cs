@@ -139,7 +139,7 @@ namespace Alabora
                 if (d <= cfg.attackRange && cooldown <= 0f && (!cfg.ranged || HasLos(p)))
                 {
                     // Her saldiridan once isik ve ses uyarisi
-                    st = St.Windup; windup = cfg.warnTime;
+                    st = St.Windup; windup = cfg.warnTime * g.yardim.Uyari;
                     if (agent.isOnNavMesh) agent.isStopped = true;
                     warn.SetActive(true);
                     g.audioHub.Play(Sfx.Warn, 0.6f);
@@ -157,7 +157,7 @@ namespace Alabora
                     if (ok)
                     {
                         if (cfg.ranged) { Vector3 m = rig.Muzzle(transform, cfg.height); g.fx.Tracer(m, p.AimPoint, Pal.Foam); g.fx.Flash(m); g.audioHub.Play(Sfx.Rifle, 0.45f); }
-                        p.Damage(cfg.damage);
+                        p.Damage(cfg.damage * g.yardim.Hasar);
                     }
                     cooldown = cfg.attackCooldown;
                     st = St.Walk;
@@ -220,7 +220,7 @@ namespace Alabora
                     slide = Vector2.ClampMagnitude(new Vector2(l.x, l.z), 1f); ps = PoseState.Stumble;
                 }
             }
-            else if (st == St.Windup) { ps = PoseState.Windup; t = 1f - windup / cfg.warnTime; }
+            else if (st == St.Windup) { ps = PoseState.Windup; t = Mathf.Clamp01(1f - windup / cfg.warnTime); }
             else if (strikeT > 0f) { ps = PoseState.Strike; t = 1f - strikeT / g.cfg.feel.strikeSeconds; }
             rig.Tick(ps, t, speed, cfg.speed, slide, dt);
         }

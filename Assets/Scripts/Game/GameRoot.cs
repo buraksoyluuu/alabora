@@ -40,6 +40,7 @@ namespace Alabora
         ISaveStore store;
         float hitStop, cutT;
         readonly List<Enemy> dying = new List<Enemy>();
+        public readonly Yardim yardim = new Yardim();
         public bool Cutscene;
         Vector3 cutFrom; Quaternion cutRot;
 
@@ -150,7 +151,7 @@ namespace Alabora
         void LoadLevel(int index)
         {
             UnloadLevel();
-            levelIndex = index;
+            levelIndex = index; yardim.Basla(index);
             world.Gercekci(true);
             level = LevelBuilder.Build(cfg, cfg.levels[index]);
             director = new WaveDirector(level.cfg, cfg.feel.maxAliveEnemies);
@@ -341,7 +342,7 @@ namespace Alabora
 
         void Win()
         {
-            wins++;
+            wins++; yardim.Kazandi();
             save.CompleteLevel(levelIndex, cfg.levels.Length);
             save.Store(store);
             audioHub.Play(Sfx.Win, 0.9f);
@@ -350,7 +351,7 @@ namespace Alabora
 
         void Lose()
         {
-            losses++;
+            losses++; yardim.Kaybetti();
             audioHub.Play(Sfx.Lose, 0.9f);
             Haptic();
             flow.Go(ScreenId.Lose);
