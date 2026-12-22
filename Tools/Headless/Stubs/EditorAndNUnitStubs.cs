@@ -16,9 +16,9 @@ namespace UnityEditor
     }
 
     public class AssetImporter : UnityEngine.Object { }
-    public class AssetPostprocessor { public string assetPath { get { return null; } } public AssetImporter assetImporter { get { return null; } } }
+    public class AssetPostprocessor { public virtual uint GetVersion() { return 0; } public string assetPath { get { return null; } } public AssetImporter assetImporter { get { return null; } } }
     public enum TextureImporterType { Default } public enum TextureImporterNPOTScale { None } public enum TextureImporterCompression { CompressedHQ }
-    public enum TextureImporterFormat { ASTC_4x4, ASTC_5x5, ASTC_6x6 }
+    public enum TextureImporterFormat { ASTC_4x4, ASTC_5x5, ASTC_6x6, RGBA32 }
     public class TextureImporterPlatformSettings { public string name { get; set; } public bool overridden { get; set; } public int maxTextureSize { get; set; } public TextureImporterFormat format { get; set; } public int compressionQuality { get; set; } }
     public class TextureImporter : AssetImporter
     {

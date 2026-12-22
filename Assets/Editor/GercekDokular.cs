@@ -6,6 +6,8 @@ namespace Alabora.EditorTools
     /// <summary>Resources/Gercek dokularinin ice alma ayarlari: hepsi dogrusal, mobilde ASTC, isik haritasi daha az sikistirilir.</summary>
     public class GercekDokular : AssetPostprocessor
     {
+        public override uint GetVersion() { return 2; }
+
         void OnPreprocessTexture()
         {
             if (!assetPath.Contains("Resources/Gercek/")) return;
@@ -19,6 +21,9 @@ namespace Alabora.EditorTools
             t.filterMode = FilterMode.Trilinear; t.anisoLevel = ad.StartsWith("guverte") || ad == "desen" ? 8 : (ad.StartsWith("sabit") ? 4 : 1);
             t.textureCompression = TextureImporterCompression.CompressedHQ;
             TextureImporterFormat f = isik || pano || ad == "desen" || ad == "dalga" ? TextureImporterFormat.ASTC_4x4 : (ad == "sabit_renk" ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.ASTC_5x5);
+            // Masaustu yalniz test icindir: yazilimla cizen sunucuda sikistirilmis doku cok yavas
+            TextureImporterPlatformSettings m = new TextureImporterPlatformSettings();
+            m.name = "Standalone"; m.overridden = true; m.maxTextureSize = 2048; m.format = TextureImporterFormat.RGBA32; t.SetPlatformTextureSettings(m);
             foreach (string p in new[] { "iPhone", "Android" })
             {
                 TextureImporterPlatformSettings s = new TextureImporterPlatformSettings();
