@@ -18,7 +18,13 @@ jobs:
           den() { echo "=== $1"; shift; timeout 900 "$@"; echo "cikis: $?"; grep -E "SMOKE|Exception|SIGSEGV" l.log | head -90; }
           sudo apt-get install -y -qq openbox xdotool >/dev/null
           export DISPLAY=:77; Xvfb :77 -screen 0 1000x700x24 >/dev/null 2>&1 & sleep 2; openbox >/dev/null 2>&1 & sleep 2
-          ./Alabora -force-glcore -screen-width 480 -screen-height 222 -screen-fullscreen 0 -smoke -logFile l.log >/dev/null 2>&1 &
-          sudo sysctl -q kernel.yama.ptrace_scope=0
-          for k in $(seq 9); do sleep 20; P=$(pgrep -x Alabora); echo "== $((k*20)) sn, satir $(wc -l < l.log), $(ps -o pcpu=,time=,rss= -p $P)"; [ $((k%3)) = 0 ] && timeout 60 gdb -p $P -batch -ex "bt 25" 2>/dev/null | grep "^#" | cut -c1-170; grep -qE "SMOKE. (GECTI|KALDI)" l.log && break; done
-          grep -v ALSA l.log | cut -c1-200 | tail -60
+          sudo sysctl -q kernel.yama.ptrace_scope=0; sudo apt-get install -y -qq imagemagick x11-apps >/dev/null
+          dene() { echo "=== $1"; shift; rm -f l.log; env "$@" ./Alabora -force-glcore -screen-width 480 -screen-height 222 -screen-fullscreen 0 -smoke -logFile l.log >/dev/null 2>&1 &
+            for k in $(seq 8); do sleep 15; grep -q "SMOKE. basladi" l.log && { echo "basladi: $((k*15)) sn"; break; }; done; P=$(pgrep -x Alabora)
+            if ! grep -q "SMOKE. basladi" l.log; then for z in 1 2 3; do timeout 60 gdb -p $P -batch -ex "thread apply all bt 7" 2>/dev/null | grep -E "^#[0-6]" | awk '{$2="";$3="";print}' | cut -c1-90 | sort | uniq -c | sort -rn | head -14; echo --; done; fi
+            pkill -9 -x Alabora; sleep 2; }
+          dene "oldugu gibi" A=1
+          dene "tek is parcacigi" LP_NUM_THREADS=0
+          dene "128 bit" LP_NATIVE_VECTOR_WIDTH=128
+          dene "msaa yok" GALLIUM_MSAA=0 LP_DEBUG=
+          true
