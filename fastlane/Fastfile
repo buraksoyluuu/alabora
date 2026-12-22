@@ -52,7 +52,16 @@ platform :ios do
                                  code_sign_identity: "Apple Distribution")
     build_app(project: project, scheme: "Unity-iPhone", configuration: "Release", export_method: "app-store",
               export_options: { signingStyle: "manual", teamID: team, provisioningProfiles: { IOS_ID => profile_name } })
-    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+    tries = 0
+    begin
+      upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+    rescue => e
+      tries += 1
+      raise if tries >= 3
+      UI.important("Yukleme denemesi #{tries} basarisiz: #{e.message[0, 200]}")
+      sleep(30)
+      retry
+    end
   end
 end
 

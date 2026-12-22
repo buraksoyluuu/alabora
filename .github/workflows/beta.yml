@@ -22,6 +22,9 @@ on:
         description: "Android AAB de uret (Play'e yukleme icin)"
         type: boolean
         default: false
+      ios_run_id:
+        description: "Dolu ise Unity adimi atlanir, o calistirmanin Xcode projesi yuklenir"
+        default: ""
       mac_runner:
         description: "macOS runner etiketi (bossa macos-latest)"
         default: ""
@@ -54,6 +57,7 @@ jobs:
 
   unity-tests:
     needs: tests
+    if: inputs.ios_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions: { contents: write, actions: read, checks: write }
@@ -178,7 +182,7 @@ jobs:
 
   ios:
     needs: tests
-    if: needs.tests.outputs.platforms == 'both' || needs.tests.outputs.platforms == 'ios'
+    if: (needs.tests.outputs.platforms == 'both' || needs.tests.outputs.platforms == 'ios') && inputs.ios_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -209,6 +213,7 @@ jobs:
 
   testflight:
     needs: ios
+    if: always() && (needs.ios.result == 'success' || (needs.ios.result == 'skipped' && inputs.ios_run_id != ''))
     runs-on: ${{ inputs.mac_runner || 'macos-latest' }}
     timeout-minutes: 90
     steps:
@@ -216,7 +221,11 @@ jobs:
         with: { xcode-version: latest-stable }
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
-        with: { name: ios-xcode, path: build/iOS }
+        with:
+          name: ios-xcode
+          path: build/iOS
+          run-id: ${{ inputs.ios_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - run: gem install fastlane --no-document
       - run: fastlane ios beta
         env:
