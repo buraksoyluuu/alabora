@@ -42,7 +42,7 @@ namespace Alabora
         readonly List<Enemy> dying = new List<Enemy>();
         public readonly Yardim yardim = new Yardim();
         /// <summary>Bu bolumde kac kez egildi: hic egmeyene ogretici ipucu gosterilir.</summary>
-        public int egmeSayisi;
+        public int egmeSayisi, bolumDenize;
         public bool Cutscene;
         Vector3 cutFrom; Quaternion cutRot;
 
@@ -154,13 +154,13 @@ namespace Alabora
         {
             UnloadLevel();
             levelIndex = index; yardim.Basla(index);
-            world.Gercekci(true);
+            world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
             level = LevelBuilder.Build(cfg, cfg.levels[index]);
-            director = new WaveDirector(level.cfg, cfg.feel.maxAliveEnemies);
+            director = new WaveDirector(level.cfg, Mathf.Max(3, cfg.feel.maxAliveEnemies - yardim.Seri * 2));
             player.gameObject.SetActive(true);
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
             world.ResetState();
-            levelTime = 0f; egmeSayisi = 0; Escaping = false; hitStop = 0f;
+            levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f;
             bool firstShotgun = level.cfg.shotgun && (index == 0 || !cfg.levels[index - 1].shotgun);
             string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
             if (index == 0) msg = "Sol parmak yürür, sağ parmak bakar. Düşmana nişan al, silah kendi ateşler";
@@ -221,7 +221,7 @@ namespace Alabora
             enemies.Remove(e);
             if (corpse) dying.Add(e); else pool[e.kind].Push(e);
             if (director != null) director.OnDead();
-            if (fell) { fellCount++; OnSplash(pos); }
+            if (fell) { fellCount++; bolumDenize++; OnSplash(pos); }
             else fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f);
         }
 
@@ -311,6 +311,7 @@ namespace Alabora
         void MenuManzara(float udt)
         {
             if (!GercekDunya.Acik) world.Gercekci(true);
+            GercekDunya.I.Hava(0);
             menuT += udt;
             world.pivot.rotation = Quaternion.Euler(Mathf.Sin(menuT * 0.31f) * 2f, 0f, Mathf.Sin(menuT * 0.23f) * 6f);
             cam.fieldOfView = 44f;

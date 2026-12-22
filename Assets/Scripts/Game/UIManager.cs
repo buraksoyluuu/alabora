@@ -140,7 +140,7 @@ namespace Alabora
         {
             Transform p = Panel(ScreenId.Win, "Kazandin", Gercek.Var ? 0.55f : 0.9f);
             UIKit.LabelAt(p, "KAZANDIN!", 46, C, new Vector2(0f, 120f), new Vector2(360f, 60f)).color = Pal.UiButton;
-            winInfo = UIKit.LabelAt(p, "", 18, C, new Vector2(0f, 70f), new Vector2(400f, 28f));
+            winInfo = UIKit.LabelAt(p, "", 18, C, new Vector2(0f, 70f), new Vector2(560f, 28f));
             nextBtn = UIKit.Btn(p, "SONRAKİ BÖLÜM", C, new Vector2(0f, 12f), BtnSize, Click(g.NextLevel));
             UIKit.Btn(p, "TEKRAR OYNA", C, new Vector2(0f, -46f), BtnSize, Click(g.Restart));
             UIKit.Btn(p, "ANA MENÜ", C, new Vector2(0f, -104f), BtnSize, Click(g.ToMenu));
@@ -185,7 +185,7 @@ namespace Alabora
         {
             foreach (KeyValuePair<ScreenId, GameObject> kv in panels)
             {
-                bool on = kv.Key == id || (kv.Key == ScreenId.Game && (id == ScreenId.Pause || id == ScreenId.Win || id == ScreenId.Lose));
+                bool on = kv.Key == id || (!Gercek.Var && kv.Key == ScreenId.Game && (id == ScreenId.Pause || id == ScreenId.Win || id == ScreenId.Lose));
                 if (kv.Value.activeSelf != on) kv.Value.SetActive(on);
             }
             hud.OnShown(id == ScreenId.Game);
@@ -204,7 +204,7 @@ namespace Alabora
             {
                 bool last = g.levelIndex >= g.cfg.levels.Length - 1;
                 nextBtn.gameObject.SetActive(!last);
-                winInfo.text = last ? "Helikoptere bindin. Oyunu bitirdin!" : (g.levelIndex + 1) + ". bölüm tamamlandı";
+                winInfo.text = last ? "Helikoptere bindin. Oyunu bitirdin!" : (g.levelIndex + 1) + ". bölüm tamamlandı   ·   " + Mathf.RoundToInt(g.levelTime) + " sn   ·   denize dökülen " + g.bolumDenize;
             }
             else if (id == ScreenId.Lose) loseInfo.text = Ipucu();
         }

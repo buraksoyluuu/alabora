@@ -21,6 +21,7 @@ float4 _AlFenerYon;
 float4 _AlAlev;          // namlu alevi konumu, siddet
 float4 _AlSis;           // renk, simsek katkisi
 float4 _AlZaman;         // x: sn
+float4 _AlTon;           // bolumun havasi (isik carpani)
 TEX(_AlOrtam)
 
 float3 Ac(float3 c) { return c * c * (c * 0.305306011 + 0.682171111) + c * 0.012522878; }
@@ -28,7 +29,7 @@ float3 HdrAc(float3 c) { return c * c * 6.0; }
 
 float3 Ton(float3 c)
 {
-    c = max(c, 0) * 1.12;
+    c = max(c, 0) * 1.12 * _AlTon.rgb;
     c = saturate((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14));
     c = pow(c, 1.0 / 2.2);
     float l = dot(c, float3(0.333, 0.333, 0.333));

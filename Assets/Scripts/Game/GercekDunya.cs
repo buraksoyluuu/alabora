@@ -15,7 +15,7 @@ namespace Alabora
         float zaman, kay;
         const float Kutu = 14f;
         static readonly int Zaman = Shader.PropertyToID("_AlZaman"), Fener = Shader.PropertyToID("_AlFener"), FenerYon = Shader.PropertyToID("_AlFenerYon"),
-                            Alev = Shader.PropertyToID("_AlAlev"), Sis = Shader.PropertyToID("_AlSis");
+                            Alev = Shader.PropertyToID("_AlAlev"), Sis = Shader.PropertyToID("_AlSis"), Ton = Shader.PropertyToID("_AlTon");
         public static readonly Color SisRengi = new Color(0.133f, 0.164f, 0.186f);
 
         public static GercekDunya Kur(Transform kok, WorldTilt w)
@@ -108,6 +108,10 @@ namespace Alabora
                 go.AddComponent<MeshFilter>().sharedMesh = m; Gercek.Ciz(go, Gercek.Isilti("cizgi", false));
             }
         }
+
+        // Her bolumun havasi ayri: sabah grisi, kizil safak, gece, yesil firtina, zifiri, gun batimi
+        static readonly Color[] Hava_ = { new Color(1f, 1f, 1f), new Color(1.16f, 1.0f, 0.86f), new Color(0.60f, 0.70f, 0.92f), new Color(0.84f, 1.0f, 0.90f), new Color(0.46f, 0.55f, 0.80f), new Color(1.30f, 0.90f, 0.70f) };
+        public void Hava(int bolum) { Shader.SetGlobalVector(Ton, Hava_[Mathf.Clamp(bolum, 0, Hava_.Length - 1)]); }
 
         public void Goster(bool v)
         {

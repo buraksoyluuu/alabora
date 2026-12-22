@@ -99,7 +99,7 @@ namespace Alabora
             UpdateCamera(dt);
             Vector3 o = cam.position, dir;
             OnTarget = FindTarget(o, cam.forward, w.cfg.range, out dir);
-            gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, OnTarget && current != 1, dt);
+            gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, OnTarget && current != 1 && !g.world.tilt.Active, dt);
             if (gun.Fov > 0f) g.cam.fieldOfView = gun.Fov;
             if (OnTarget && w.CanFire) Shoot(w, o, dir);
 

@@ -116,7 +116,7 @@ namespace Alabora
             Image[] imgs = go.GetComponentsInChildren<Image>(true);
             for (int i = 0; i < imgs.Length; i++)
             {
-                Yuvarla(imgs[i], i == 2);
+                Yuvarla(imgs[i], i == 2); if (i == 2) imgs[i].preserveAspect = true;
                 imgs[i].color = i == 0 ? Pal.UiDim : (i == 1 ? Pal.UiButton : Color.white);
             }
             Slider sl = go.GetComponent<Slider>();

@@ -392,7 +392,7 @@ namespace UnityEngine.UI
         public virtual Color color { get; set; } public virtual bool raycastTarget { get; set; }
         public RectTransform rectTransform { get; }
     }
-    public class Image : Graphic { public enum Type { Simple, Sliced } public Sprite sprite { get; set; } public Type type { get; set; } public float pixelsPerUnitMultiplier { get; set; } }
+    public class Image : Graphic { public enum Type { Simple, Sliced } public Sprite sprite { get; set; } public Type type { get; set; } public float pixelsPerUnitMultiplier { get; set; } public bool preserveAspect { get; set; } }
     public class Text : Graphic
     {
         public Font font { get; set; } public virtual string text { get; set; } public int fontSize { get; set; } public TextAnchor alignment { get; set; }

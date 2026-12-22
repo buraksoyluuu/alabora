@@ -4,7 +4,7 @@ SIS=(.133,.164,.186)
 class Sahne:
     def __init__(s,w=1280,h=592):
         s.c=Cizer(w,h); s.ag={k:ag(k) for k in('sabit','guverte','asker','kol','tufek','sarjor','pompali','varil')}; s.ha=Har('asker_anim'); s.hk=Har('kol_anim')
-        s.c.g.update(_AlLamba=[[*l[:3],1] for l in LAM],_AlLambaYon=[[*l[3:7]] for l in LAM],_AlLambaRenk=[[*l[7:10],0] for l in LAM],_AlSis=[*SIS,0],_AlZaman=[3.3,0,0,0],_AlAlev=[0,0,0,0])
+        s.c.g.update(_AlTon=[1,1,1,0],_AlLamba=[[*l[:3],1] for l in LAM],_AlLambaYon=[[*l[3:7]] for l in LAM],_AlLambaRenk=[[*l[7:10],0] for l in LAM],_AlSis=[*SIS,0],_AlZaman=[3.3,0,0,0],_AlAlev=[0,0,0,0])
         a,b=32,16; V=[];T=[]
         for j in range(b+1):
             for i in range(a+1): u=i*2*math.pi/a; w_=(j/b-.5)*math.pi; V.append((math.cos(w_)*math.sin(u),math.sin(w_),math.cos(w_)*math.cos(u)))

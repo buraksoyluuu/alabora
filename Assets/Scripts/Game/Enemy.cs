@@ -28,7 +28,7 @@ namespace Alabora
         Vector3 lastPos;
         float strikeT, deathT;
         float cooldown, windup, repath, knock, flatTime;
-        int lastFootShot = -1;
+        int lastFootShot = -1, engel; bool kalkanKirik;
         static PhysicsMaterial slick;
 
         public bool Sliding { get { return st == St.Slide; } }
@@ -96,7 +96,7 @@ namespace Alabora
             col.enabled = true;
             rig.Reset(Random.Range(0f, 6.28f));
             warn.SetActive(false);
-            rig.FootBroken(false);
+            rig.FootBroken(false); rig.ShieldBroken(false); engel = 0; kalkanKirik = false;
             gameObject.SetActive(true);
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.None;
@@ -261,7 +261,12 @@ namespace Alabora
         public HitKind TakeHit(Vector3 point, Vector3 dir, float damage, int shotId)
         {
             if (!Alive) return HitKind.None;
-            if (EnemyRules.ShieldBlocks(cfg, transform.forward, dir, st == St.Slide)) return HitKind.Blocked;
+            if (!kalkanKirik && EnemyRules.ShieldBlocks(cfg, transform.forward, dir, st == St.Slide))
+            {
+                if (++engel < g.yardim.KalkanDayanim) return HitKind.Blocked;
+                kalkanKirik = true; rig.ShieldBroken(true); g.fx.Burst(point, Pal.Metal, 8, 4f);
+                return HitKind.Blocked;
+            }
             if (cfg.footHitsNeeded > 0 && st != St.Slide && shotId != lastFootShot &&
                 EnemyRules.IsFootHit(cfg, point.y - transform.position.y))
             {

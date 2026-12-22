@@ -9,6 +9,7 @@ namespace Alabora
         public abstract void Flinch(Vector3 localDir, float amount);
         public abstract void Tick(PoseState st, float t, float speed, float maxSpeed, Vector2 slide, float dt);
         public virtual void FootBroken(bool v) { }
+        public virtual void ShieldBroken(bool v) { }
         public virtual Vector3 Muzzle(Transform t, float h) { return t.TransformPoint(new Vector3(0f, h * 0.55f, 0.6f)); }
     }
 
@@ -58,6 +59,8 @@ namespace Alabora
         }
 
         public override void FootBroken(bool v) { for (int i = 0; i < 2; i++) if (bot[i] != null) bot[i].SetActive(!v); }
+
+        public override void ShieldBroken(bool v) { if (kalkan != null) kalkan.SetActive(!v); }
 
         public override void Flinch(Vector3 d, float a) { sarsil = Vector2.ClampMagnitude(sarsil + new Vector2(d.x, d.z) * a, 1f); }
 

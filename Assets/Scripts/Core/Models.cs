@@ -204,8 +204,10 @@ namespace Alabora
         public void Basla(int index) { if (index != bolum) { bolum = index; seri = 0; } }
         public void Kaybetti() { seri = Math.Min(seri + 1, 4); }
         public void Kazandi() { seri = 0; }
-        /// <summary>Dusman hasari carpani: 1, 0.8, 0.62, 0.48, 0.38.</summary>
-        public float Hasar { get { return seri == 0 ? 1f : (seri == 1 ? 0.8f : (seri == 2 ? 0.62f : (seri == 3 ? 0.48f : 0.38f))); } }
+        /// <summary>Dusman hasari carpani: 1, 0.72, 0.52, 0.40, 0.32.</summary>
+        public float Hasar { get { return seri == 0 ? 1f : (seri == 1 ? 0.72f : (seri == 2 ? 0.52f : (seri == 3 ? 0.40f : 0.32f))); } }
+        /// <summary>Iki kez ust uste kaybedince kalkan cok sayida onden isabetle kirilir: egmeyi cozemeyen oyuncu da tikanmaz.</summary>
+        public int KalkanDayanim { get { return seri >= 2 ? Math.Max(8, 22 - seri * 4) : int.MaxValue; } }
         /// <summary>Saldiri uyarisi uzar: kacmaya zaman kalir.</summary>
         public float Uyari { get { return 1f + 0.15f * seri; } }
     }
