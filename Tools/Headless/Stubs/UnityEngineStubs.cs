@@ -55,6 +55,7 @@ namespace UnityEngine
         public string tag { get; set; }
         public T GetComponent<T>() { return default(T); }
         public T GetComponentInChildren<T>() { return default(T); }
+        public T GetComponentInParent<T>() { return default(T); }
         public T[] GetComponentsInChildren<T>(bool includeInactive) { return new T[0]; }
         public void SendMessage(string method, object value) { }
     }
@@ -215,8 +216,13 @@ namespace UnityEngine
     }
 
     public enum CameraClearFlags { Skybox = 1, SolidColor = 2, Depth = 3, Nothing = 4 }
+    public enum TextureFormat { RGB24 = 3 }
+    public class RenderTexture : Object { public RenderTexture(int w, int h, int d) { } public static RenderTexture active { get; set; } }
+    public class Texture2D : Object { public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public Color32[] GetPixels32() { return null; } }
+    public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D t) { return null; } }
     public class Camera : Behaviour
     {
+        public RenderTexture targetTexture { get; set; } public void Render() { }
         public CameraClearFlags clearFlags { get; set; } public Color backgroundColor { get; set; }
         public float fieldOfView { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; }
     }
@@ -290,6 +296,7 @@ namespace UnityEngine
     public enum RenderMode { ScreenSpaceOverlay, ScreenSpaceCamera, WorldSpace }
     public class Canvas : Behaviour
     {
+        public Camera worldCamera { get; set; } public float planeDistance { get; set; }
         public RenderMode renderMode { get; set; } public float scaleFactor { get; set; }
         public static void ForceUpdateCanvases() { }
     }

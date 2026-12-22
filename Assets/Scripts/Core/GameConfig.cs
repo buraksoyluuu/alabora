@@ -137,8 +137,8 @@ namespace Alabora
 
         public WeaponCfg[] weapons = new WeaponCfg[]
         {
-            new WeaponCfg { name = "Tabanca", damage = 25f, pellets = 1, shotsPerSecond = 4f, magazine = 12, reloadSeconds = 1.2f, spread = 0f, range = 60f },
-            new WeaponCfg { name = "Pompalı", damage = 10f, pellets = 8, shotsPerSecond = 1f, magazine = 5, reloadSeconds = 1.8f, spread = 4f, range = 25f },
+            new WeaponCfg { name = "Tabanca", damage = 25f, pellets = 1, shotsPerSecond = 4f, magazine = 12, reloadSeconds = 1.2f, spread = 0f, range = 20f },
+            new WeaponCfg { name = "Pompalı", damage = 10f, pellets = 8, shotsPerSecond = 1f, magazine = 5, reloadSeconds = 1.8f, spread = 4f, range = 12f },
         };
 
         public EnemyCfg[] enemies = new EnemyCfg[]

@@ -57,3 +57,4 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 42. Şimşek tek ve yumuşak darbedir, en sık 9 sn'de bir; "Ekran sarsıntısı" kapalıysa parlama, kamera ve silah salınımı olmaz.
 43. Finalde helikoptere binince 5 sn'lik kaçış sahnesi oynar, sonra "Kazandın" açılır. Platform döndürülmez; batma etkisi deniz yükseltilerek verilir.
 44. Işık gölgesi: tek kademe, 1024, 40 m; 4x MSAA. 60 FPS tutmazsa önce bunlar düşürülür (`ProjectSetup.TuneUrp`).
+45. Tabanca menzili 20 m, pompalı 12 m (ilk hâli 60/25 m idi). Gerçek Unity testinde bot düşmanları doğduğu anda vuruyordu, eğime gerek kalmıyordu.

@@ -56,6 +56,7 @@ jobs:
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions: { contents: write, actions: read, checks: write }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/cache@v4
@@ -63,9 +64,21 @@ jobs:
           path: Library
           key: Library-Test-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
           restore-keys: Library-Test-
+      - name: Lisans seri numarasi (unity-builder ile ayni yontem; dosya yontemi Unity 6 Personal'da calismiyor)
+        id: lic
+        env: { ULF: "${{ secrets.UNITY_LICENSE }}" }
+        run: |
+          python3 - <<'PY'
+          import base64, os, re
+          m = re.search(r'<DeveloperData Value="([^"]+)"', os.environ["ULF"])
+          if not m: raise SystemExit("::error::UNITY_LICENSE gecersiz: DeveloperData yok")
+          v = base64.b64decode(m.group(1)).decode("latin1")[4:]
+          print("::add-mask::" + v)
+          open(os.environ["GITHUB_OUTPUT"], "a").write("serial=" + v + "\n")
+          PY
       - uses: game-ci/unity-test-runner@v4
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ steps.lic.outputs.serial }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
@@ -83,6 +96,15 @@ jobs:
             test-artifacts
             TestSonuclari
           retention-days: 14
+      - name: Sonuclari ci-cikti-<dal> dalina yaz (ekran goruntuleri, bot.csv, test xml)
+        if: always()
+        run: |
+          sudo chown -R "$USER" test-artifacts TestSonuclari || true
+          rm -rf /tmp/out && mkdir -p /tmp/out && cp -r TestSonuclari /tmp/out/ || true
+          find test-artifacts -name '*.xml' -size -5M -exec cp {} /tmp/out/ \; || true
+          cd /tmp/out && git init -q && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "CI ${{ github.run_id }}" 
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/ci-cikti-${{ github.ref_name }}
 
   android:
     needs: tests
