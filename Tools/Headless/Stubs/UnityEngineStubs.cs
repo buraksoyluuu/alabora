@@ -4,8 +4,10 @@ using System.Collections.Generic;
 
 namespace UnityEngine
 {
+    public enum FindObjectsInactive { Exclude, Include } public enum FindObjectsSortMode { None, InstanceID }
     public class Object
     {
+        public static T[] FindObjectsByType<T>(FindObjectsInactive a, FindObjectsSortMode b) where T : Object { return new T[0]; }
         public string name { get; set; }
         public static void Destroy(Object o) { }
         public static void DontDestroyOnLoad(Object o) { }

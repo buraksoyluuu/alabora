@@ -10,6 +10,7 @@ namespace Alabora
         public static GameRoot I;
         public static bool BotMode;                 // testlerde otomatik oyuncu
         public static float SpeedMul = 1f;          // testlerde zaman hizlandirma
+        public static bool CizimKapali;             // paket denemesi: 3B cizim parca parca acilir
         public static ISaveStore StoreOverride;     // testlerde cihaz kaydina dokunmamak icin
 
         public GameConfig cfg;
@@ -61,6 +62,7 @@ namespace Alabora
             camGo.tag = "MainCamera";
             camGo.transform.SetParent(transform, false);
             cam = camGo.AddComponent<Camera>();
+            cam.enabled = !CizimKapali;
             camGo.AddComponent<AudioListener>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Pal.Sky;
@@ -83,6 +85,7 @@ namespace Alabora
 
             player = Child("Oyuncu").AddComponent<PlayerController>();
             player.Init(this, cam.transform);
+            player.gun.SetVisible(false);
             player.gameObject.SetActive(false);
 
             ui = gameObject.AddComponent<UIManager>();
@@ -177,7 +180,7 @@ namespace Alabora
             if (level != null) { level.Dispose(); level = null; }
             heli = null; director = null; Escaping = false;
             world.ResetState();
-            if (player != null) player.gameObject.SetActive(false);
+            if (player != null) { player.gameObject.SetActive(false); player.gun.SetVisible(false); }
         }
 
         bool TrySpawn(EnemyKind kind)
