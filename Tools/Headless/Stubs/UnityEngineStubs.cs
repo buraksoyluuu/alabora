@@ -234,7 +234,7 @@ namespace UnityEngine
     public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D t) { return null; } }
     public class Camera : Behaviour
     {
-        public RenderTexture targetTexture { get; set; } public void Render() { }
+        public bool allowMSAA { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { }
         public CameraClearFlags clearFlags { get; set; } public Color backgroundColor { get; set; }
         public float fieldOfView { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; }
     }
@@ -298,8 +298,10 @@ namespace UnityEngine
         public static event LogCallback logMessageReceived; public static bool isMobilePlatform { get; } public static void Quit(int code) { }
         public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
     }
+    public enum AnisotropicFiltering { Disable, Enable, ForceEnable }
     public static class QualitySettings
     {
+        public static AnisotropicFiltering anisotropicFiltering { get; set; }
         public static int vSyncCount { get; set; } public static string[] names { get; }
         public static Rendering.RenderPipelineAsset renderPipeline { get; set; }
         public static int GetQualityLevel() { return 0; } public static void SetQualityLevel(int i, bool applyExpensive) { }

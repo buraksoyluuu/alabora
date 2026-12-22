@@ -15,7 +15,7 @@ namespace Alabora
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
         {
-            if (Application.isEditor || Application.isMobilePlatform) return;
+            if (Application.isEditor) return;
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-smoke") < 0) return;
             Application.runInBackground = true;   // sanal ekranda pencere odagi yok
             GameRoot.CizimKapali = true;
@@ -74,15 +74,19 @@ namespace Alabora
                 string ad = hepsi[i].sharedMaterial != null ? hepsi[i].sharedMaterial.name : "yok"; if (!adlar.Contains(ad)) adlar.Add(ad);
             }
             g.cam.enabled = true;
-            float t = Time.realtimeSinceStartup; yield return null; yield return null; yield return null;
-            Debug.Log("[SMOKE] cizim bos " + ((Time.realtimeSinceStartup - t) * 333f).ToString("0") + " ms");
-            foreach (string ad in adlar)
+            string[] tur = { "yalin", "msaa", "aniso", "hepsi" };
+            for (int k = 0; k < 4; k++)
             {
-                Debug.Log("[SMOKE] cizim deneniyor " + ad);
-                for (int i = 0; i < hepsi.Length; i++) if (hepsi[i] != null && hepsi[i].sharedMaterial != null && hepsi[i].sharedMaterial.name == ad) hepsi[i].enabled = true;
-                yield return null; t = Time.realtimeSinceStartup; yield return null; yield return null; yield return null;
-                Debug.Log("[SMOKE] cizim " + ad + " " + ((Time.realtimeSinceStartup - t) * 333f).ToString("0") + " ms");
-                for (int i = 0; i < hepsi.Length; i++) if (hepsi[i] != null) hepsi[i].enabled = false;
+                g.cam.allowMSAA = k == 1 || k == 3; QualitySettings.anisotropicFiltering = k >= 2 ? AnisotropicFiltering.Enable : AnisotropicFiltering.Disable;
+                foreach (string ad in adlar)
+                {
+                    if (k > 0 && ad != "deniz" && ad != "asker3" && ad != "sabit" && ad != "guverte") continue;
+                    Debug.Log("[SMOKE] deneniyor " + tur[k] + " " + ad);
+                    for (int i = 0; i < hepsi.Length; i++) if (hepsi[i] != null && hepsi[i].sharedMaterial != null && hepsi[i].sharedMaterial.name == ad) hepsi[i].enabled = true;
+                    yield return null; float t = Time.realtimeSinceStartup; yield return null; yield return null; yield return null;
+                    Debug.Log("[SMOKE] cizim " + tur[k] + " " + ad + " " + ((Time.realtimeSinceStartup - t) * 333f).ToString("0") + " ms");
+                    for (int i = 0; i < hepsi.Length; i++) if (hepsi[i] != null) hepsi[i].enabled = false;
+                }
             }
             for (int i = 0; i < hepsi.Length; i++) if (hepsi[i] != null) hepsi[i].enabled = eski[i];
             g.PauseGame(); g.ToMenu(); yield return null;
