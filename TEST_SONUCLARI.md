@@ -1,7 +1,25 @@
 # Test sonuçları
 
+## Gerçek Unity (GitHub Actions, Unity 6000.0.58f2, 2026-12-22, `gorsel` a94a0be)
+| Denetim | Sonuç |
+|---|---|
+| Unity derleme hatası | 0 |
+| EditMode testleri | 28 / 28 geçti |
+| PlayMode testleri (fizik, NavMesh, geçişler, 7 ekran x 3 cihaz ölçüsü) | 7 / 7 geçti |
+| Bot, 6 bölüm x 10 tur | 60 tur kazanmayla bitti, takılma yok |
+| Android APK | üretildi |
+| iOS Xcode projesi | üretildi; Xcode'da imzalı derleme, App Store Connect kaydı olmadığı için yapılmadı |
+
+Bot bulgusu: tur başına denize düşen düşman ortalaması 0 ile 1,1 arasında ve bot neredeyse hiç can kaybetmiyor. Bu ayarla eğim kazanmak için gerekli değil.
+Görüntüler ve `bot.csv`: `ci-cikti-gorsel` dalı.
+
+---
+Aşağısı Unity'siz ön denetimdir.
+
+## Ön denetim (Unity'siz)
+
 Tarih: 2026-12-22. Ortam: Linux, .NET 8 SDK. **Unity ve Xcode yok.**
-Aşağıdakiler yalnızca `Tools/Headless/check.sh` çıktısıdır; Unity içinde hiçbir test çalıştırılmadı.
+Aşağıdakiler yalnızca `Tools/Headless/check.sh` çıktısıdır; gerçek Unity sonuçları yukarıdadır.
 
 ## 1. Derleme denetimi (Unity API taklitlerine karşı)
 Kapsam: `Assets/` altındaki 28 C# dosyasının tamamı (Core, Game, Editor, EditMode ve PlayMode testleri), C# 9.
@@ -57,7 +75,7 @@ Simulasyon: takilan tur = 0
 60 turun hepsi kazanma ya da kaybetmeyle bitti, takılan yok. Tur dökümü: `TestSonuclari/kural_simulasyonu.csv`.
 Not: Bot bu modelde hep kazanıyor; bu, gerçek oyunun zorluğu hakkında bir şey söylemez.
 
-## 4. Yazıldı ama çalıştırılmadı (Unity gerekir)
+## 4. PlayMode test listesi (gerçek Unity'de çalıştırıldı)
 `Assets/Tests/PlayMode/PlayTests.cs`:
 - `Bot_HerBolumu10KezOynar_Takilmaz`
 - `Egim_KosucuKayarDenizeDuser_OyuncuVeGeometriSabit`
