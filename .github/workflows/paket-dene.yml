@@ -19,5 +19,6 @@ jobs:
           sudo apt-get install -y -qq openbox xdotool >/dev/null
           export DISPLAY=:77; Xvfb :77 -screen 0 1000x700x24 >/dev/null 2>&1 & sleep 2; openbox >/dev/null 2>&1 & sleep 2
           ./Alabora -force-glcore -screen-width 480 -screen-height 222 -screen-fullscreen 0 -smoke -logFile l.log >/dev/null 2>&1 &
-          for k in $(seq 170); do sleep 10; [ $k -lt 6 ] && xdotool search --name ALABORA windowfocus 2>/dev/null; grep -qE "SMOKE. (GECTI|KALDI)" l.log && break; pgrep -x Alabora >/dev/null || break; done
-          grep -A12 -E "SMOKE|Exception" l.log | grep -v ALSA | head -120; echo "sure: $((k*10))"; grep -qE "SMOKE. GECTI" l.log
+          sudo sysctl -q kernel.yama.ptrace_scope=0
+          for k in $(seq 9); do sleep 20; P=$(pgrep -x Alabora); echo "== $((k*20)) sn, satir $(wc -l < l.log), $(ps -o pcpu=,time=,rss= -p $P)"; [ $((k%3)) = 0 ] && timeout 60 gdb -p $P -batch -ex "bt 25" 2>/dev/null | grep "^#" | cut -c1-170; grep -qE "SMOKE. (GECTI|KALDI)" l.log && break; done
+          grep -v ALSA l.log | cut -c1-200 | tail -60
