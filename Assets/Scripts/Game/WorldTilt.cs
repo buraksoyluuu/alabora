@@ -55,7 +55,7 @@ namespace Alabora
             Light l = lightGo.AddComponent<Light>();
             l.type = LightType.Directional;
             l.color = new Color(0.9f, 0.93f, 1f);
-            l.intensity = 1.15f;
+            l.intensity = 0.75f;
             l.shadows = LightShadows.Hard;
             l.shadowStrength = 0.65f;
             sun = l;
@@ -67,7 +67,7 @@ namespace Alabora
             RenderSettings.fogColor = Pal.Sky;
             RenderSettings.fogDensity = cfg.feel.fogDensity;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.45f, 0.48f, 0.55f);
+            RenderSettings.ambientLight = new Color(0.36f, 0.39f, 0.46f);
         }
 
         void BuildRain()
@@ -79,6 +79,7 @@ namespace Alabora
             for (int i = 0; i < n; i++)
             {
                 Vector3 p = new Vector3((float)r.NextDouble() * 30f - 15f, (float)r.NextDouble() * RainBox, (float)r.NextDouble() * 30f - 15f);
+                if (Mathf.Abs(p.x) < 2f && Mathf.Abs(p.z) < 2f) p.x += p.x < 0f ? -2f : 2f;   // kameraya yapisik kalin cizgi olmasin
                 const float w = 0.012f, h = 0.45f;
                 int b = i * 8;
                 v[b + 0] = p + new Vector3(-w, 0, 0); v[b + 1] = p + new Vector3(w, 0, 0);
@@ -160,7 +161,7 @@ namespace Alabora
             }
             if (thunderIn > 0f) { thunderIn -= dt; if (thunderIn <= 0f) g.audioHub.Play(Sfx.Thunder, 0.7f); }
             float k = Lightning.Curve(flashT) * cfg.feel.lightningStrength;
-            sun.intensity = 1.15f + k * 1.6f;
+            sun.intensity = 0.75f + k * 0.9f;
             Color sky = new Color(Pal.Sky.r + k * 0.35f, Pal.Sky.g + k * 0.35f, Pal.Sky.b + k * 0.38f);
             RenderSettings.fogColor = sky;
             g.cam.backgroundColor = sky;

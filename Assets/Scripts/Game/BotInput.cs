@@ -8,7 +8,7 @@ namespace Alabora
         readonly GameRoot g;
         Vector2 move, look, drag;
         bool tiltHeld;
-        float strafeSign = 1f, strafeTimer;
+        float strafeSign = 1f, strafeTimer, wobble;
 
         public BotInput(GameRoot root) { g = root; }
 
@@ -87,9 +87,12 @@ namespace Alabora
             Vector3 d = Quaternion.Inverse(g.world.Rotation) * (point - p.EyePos);
             if (d.sqrMagnitude < 1e-4f) return;
             d.Normalize();
-            float yawT = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-            float pitchT = -Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg;
-            float max = 420f * Mathf.Max(dt, 0.001f);
+            // Insan benzeri nisan: sinirli donus hizi ve gezen hata payi
+            wobble += dt;
+            float ex = Mathf.Sin(wobble * 1.7f) * 3f + Mathf.Sin(wobble * 4.3f) * 1.5f, ey = Mathf.Sin(wobble * 2.3f) * 2f;
+            float yawT = ex + Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            float pitchT = ey - Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg;
+            float max = 150f * Mathf.Max(dt, 0.001f);
             look = new Vector2(Mathf.Clamp(Mathf.DeltaAngle(p.yaw, yawT), -max, max),
                                Mathf.Clamp(pitchT - p.pitch, -max, max));
         }

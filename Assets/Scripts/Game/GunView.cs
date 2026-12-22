@@ -7,7 +7,7 @@ namespace Alabora
     {
         readonly Transform root;
         readonly Transform[] guns = new Transform[2], moving = new Transform[2];
-        readonly Vector3 rest = new Vector3(0.18f, -0.17f, 0.42f);
+        readonly Vector3 rest = new Vector3(0.17f, -0.17f, 0.46f);
         float recoil, raise = 1f, bob, move;
         int shown;
 
@@ -16,6 +16,7 @@ namespace Alabora
             root = new GameObject("Silah").transform;
             root.SetParent(cam, false);
             root.localPosition = rest;
+            root.localScale = Vector3.one * 0.85f;
             for (int i = 0; i < 2; i++)
             {
                 guns[i] = new GameObject(i == 0 ? "Tabanca" : "Pompali").transform; guns[i].SetParent(root, false);

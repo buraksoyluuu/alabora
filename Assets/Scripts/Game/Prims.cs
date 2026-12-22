@@ -91,7 +91,7 @@ namespace Alabora
             m = new Material(Base(unlit));
             m.color = c;
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", wet ? 0.82f : 0.08f);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", wet ? 0.6f : 0.08f);
             cache[key] = m;
             return m;
         }
