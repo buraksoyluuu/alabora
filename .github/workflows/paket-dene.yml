@@ -14,9 +14,10 @@ jobs:
         with: { name: linux-oyun, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}", path: o }
       - run: |
           sudo apt-get update -qq; sudo apt-get install -y -qq xvfb gdb libgl1-mesa-dri libglx-mesa0 libegl1 >/dev/null
-          chmod +x o/Alabora; cd o
+          set +e; chmod +x o/Alabora; cd o
           den() { echo "=== $1"; shift; timeout 900 "$@"; echo "cikis: $?"; grep -E "SMOKE|Exception|SIGSEGV" l.log | head -90; }
-          den "XDG x11 grafiksiz" env XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=GNOME ./Alabora -batchmode -nographics -smoke -logFile l.log
-          den "xvfb" env XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=GNOME xvfb-run -a -s "-screen 0 1280x592x24" ./Alabora -force-glcore -screen-width 1280 -screen-height 592 -screen-fullscreen 0 -smoke -logFile l.log
-          tail -30 l.log
-          echo "=== gdb"; timeout 300 gdb -batch -ex run -ex bt -ex "info registers rdi rsi" -ex "x/12i \$pc-20" --args ./Alabora -batchmode -nographics -smoke -logFile l.log 2>&1 | tail -40
+          echo "=== gdb"; timeout 300 gdb -batch -ex run -ex bt -ex "info registers rdi rsi" -ex "up" -ex "x/25i \$pc-70" --args ./Alabora -batchmode -nographics -smoke -logFile l.log 2>&1 | tail -45
+          den "smoke yok" ./Alabora -batchmode -nographics -quit -logFile l.log
+          den "stdout" ./Alabora -batchmode -nographics -smoke -logFile -
+          den "xvfb" xvfb-run -a -s "-screen 0 1280x592x24" ./Alabora -force-glcore -screen-width 1280 -screen-height 592 -screen-fullscreen 0 -smoke -logFile l.log
+          tail -30 l.log; cat Alabora_Data/app.info; cat Alabora_Data/boot.config; true
