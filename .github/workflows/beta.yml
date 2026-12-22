@@ -142,7 +142,7 @@ jobs:
           export DISPLAY=:77; Xvfb :77 -screen 0 1000x700x24 >/dev/null 2>&1 & 
           sleep 2; export DISPLAY=:77; openbox >/dev/null 2>&1 & 
           sleep 2; export DISPLAY=:77; set +e
-          build/StandaloneLinux64/Alabora -force-glcore -screen-width 480 -screen-height 222 -screen-fullscreen 0 -smoke -logFile smoke/oyun.log >/dev/null 2>&1 &
+          build/StandaloneLinux64/Alabora -force-glcore -screen-width 480 -screen-height 222 -screen-fullscreen 0 -smoke -logFile "$PWD/smoke/oyun.log" >/dev/null 2>&1 &
           for k in $(seq 170); do sleep 10; grep -qE "SMOKE. (GECTI|KALDI)" smoke/oyun.log && break; pgrep -x Alabora >/dev/null || break; done
           grep -A12 -E "SMOKE|Exception" smoke/oyun.log | grep -v ALSA | head -120
           grep -qE "SMOKE. GECTI" smoke/oyun.log || { echo "--- son satirlar"; tail -50 smoke/oyun.log; exit 1; }
@@ -151,7 +151,7 @@ jobs:
         with: { name: linux-oyun, path: build/StandaloneLinux64, retention-days: 3, if-no-files-found: ignore }
 
   android:
-    needs: [tests, paket]
+    needs: tests
     if: needs.tests.outputs.platforms == 'both' || needs.tests.outputs.platforms == 'android'
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -212,16 +212,32 @@ jobs:
           path: build/Android/*.${{ matrix.kind }}
           retention-days: 30
           if-no-files-found: error
+
+  # Kapi: APK emulatorde acilir, OYNA'ya gercekten dokunulur. Gecmeyen surum hicbir magazaya gitmez.
+  emu:
+    needs: android
+    permissions: { contents: write, actions: read }
+    uses: ./.github/workflows/emu.yml
+    with: { run_id: "${{ github.run_id }}" }
+
+  play:
+    needs: emu
+    if: inputs.aab || github.ref == 'refs/heads/release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: "al-android-aab-${{ github.run_number }}", path: build/Android }
       - name: Google Play dahili test
-        if: matrix.kind == 'aab'
         env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }
         run: |
-          if [ -z "$GOOGLE_PLAY_JSON" ]; then echo "GOOGLE_PLAY_JSON yok: AAB yalnizca artifact olarak kaldi"; exit 0; fi
+          if [ -z "$GOOGLE_PLAY_JSON" ]; then echo "::error::GOOGLE_PLAY_JSON yok"; exit 1; fi
           sudo gem install fastlane --no-document
           fastlane android internal
 
   ios:
-    needs: [tests, paket]
+    needs: tests
     if: (needs.tests.outputs.platforms == 'both' || needs.tests.outputs.platforms == 'ios') && inputs.ios_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -252,8 +268,8 @@ jobs:
         with: { name: ios-xcode, path: build/iOS, retention-days: 3, if-no-files-found: error }
 
   testflight:
-    needs: ios
-    if: always() && (needs.ios.result == 'success' || (needs.ios.result == 'skipped' && inputs.ios_run_id != ''))
+    needs: [ios, emu]
+    if: always() && needs.emu.result != 'failure' && (needs.ios.result == 'success' || (needs.ios.result == 'skipped' && inputs.ios_run_id != ''))
     runs-on: ${{ inputs.mac_runner || 'macos-latest' }}
     timeout-minutes: 90
     steps:

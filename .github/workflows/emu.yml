@@ -1,6 +1,9 @@
 name: Android emulator testi
 # Hazir APK'yi emulatore kurar, OYNA'ya gercekten dokunur, ekran goruntusu ve hata kaydi toplar -> emu-<no> dali
 on:
+  workflow_call:
+    inputs:
+      run_id: { required: true, type: string }
   workflow_dispatch:
     inputs:
       run_id: { description: "APK'nin uretildigi calisma", required: true, type: string }
@@ -44,3 +47,11 @@ jobs:
         run: |
           cd out && cat ozet.txt; grep -A8 Exception kayit.txt | head -40; git init -q && git checkout -q -b d && git config user.name ci && git config user.email ci@alabora
           git add -A && git commit -qm "emulator ${{ inputs.run_id }}" && git push -f -q https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} HEAD:emu-${{ github.run_number }}
+      - name: Karar
+        run: |
+          cd out; test -f 5_son.png || { echo "::error::emulator testi tamamlanmadi"; exit 1; }
+          if grep -qE "Exception|FATAL" kayit.txt; then echo "::error::oyun hata verdi"; exit 1; fi
+          if grep -q "kapanmis" ozet.txt; then echo "::error::oyun kapandi"; exit 1; fi
+          pip install -q pillow; python3 -c "
+          from PIL import Image, ImageChops, ImageStat
+          a=Image.open('1_menu.png').convert('RGB'); b=Image.open('3_oyun.png').convert('RGB'); d=sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3; print('menu-oyun farki', d); assert d>8, 'OYNA menuden cikmadi'"
