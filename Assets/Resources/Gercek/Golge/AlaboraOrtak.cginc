@@ -71,7 +71,7 @@ float Parla(float3 n, float3 v, float3 l, float r)
 void Isiklar(float3 p, float3 n, float3 v, float r, float lambaDif, float golge, out float3 dif, out float3 sp)
 {
     dif = 0; sp = 0;
-    for (int i = 0; i < 4; i++)
+    [unroll] for (int i = 0; i < 4; i++)
     {
         float3 L = _AlLamba[i].xyz - p; float d2 = dot(L, L); L *= rsqrt(d2);
         float k = smoothstep(_AlLambaYon[i].w, _AlLambaYon[i].w + 0.22, dot(-L, _AlLambaYon[i].xyz)) / d2;

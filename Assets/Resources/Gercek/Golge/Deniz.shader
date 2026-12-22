@@ -24,7 +24,7 @@ Shader "Alabora/Deniz"
             S2 vert(Gir v)
             {
                 S2 o; float3 q = v.vertex.xyz, a = q; float3 n = float3(0, 1, 0); float jk = 0, u = length(q.xz);
-                for (int i = 0; i < 8; i++)
+                [unroll] for (int i = 0; i < 8; i++)
                 {
                     float k = 6.2831853 / DAL[i].z, g = saturate(1.3 - u / (DAL[i].z * 22 + 40)), am = DAL[i].w * g;
                     float f = k * dot(DAL[i].xy, q.xz) - sqrt(9.81 * k) * _AlZaman.x, s = sin(f), c = cos(f);
