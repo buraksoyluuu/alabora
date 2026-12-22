@@ -282,6 +282,7 @@ namespace UnityEngine
     public static class SleepTimeout { public const int NeverSleep = -1, SystemSetting = -2; }
     public static class Screen
     {
+        public static void SetResolution(int w, int h, bool f) { }
         public static int width { get; } public static int height { get; } public static Rect safeArea { get; } public static int sleepTimeout { get; set; }
     }
     public static class SystemInfo { public static bool supportsAccelerometer { get; } public static bool supportsGyroscope { get; } }
@@ -303,6 +304,7 @@ namespace UnityEngine
     }
     public static class PlayerPrefs
     {
+        public static int GetInt(string k, int d) { return d; } public static void SetInt(string k, int v) { }
         public static string GetString(string k, string def) { return def; } public static void SetString(string k, string v) { } public static void Save() { }
     }
     public static class Debug { public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { } }

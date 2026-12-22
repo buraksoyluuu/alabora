@@ -88,6 +88,7 @@ namespace Alabora
             ui = gameObject.AddComponent<UIManager>();
             ui.Build(this);
 
+            gameObject.AddComponent<Kalite>();
             if (BotMode) { bot = new BotInput(this); input = bot; } else input = touch;
             ApplySettings();
             ui.Show(flow.Current);
