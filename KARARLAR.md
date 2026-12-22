@@ -58,3 +58,8 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 43. Finalde helikoptere binince 5 sn'lik kaçış sahnesi oynar, sonra "Kazandın" açılır. Platform döndürülmez; batma etkisi deniz yükseltilerek verilir.
 44. Işık gölgesi: tek kademe, 1024, 40 m; 4x MSAA. 60 FPS tutmazsa önce bunlar düşürülür (`ProjectSetup.TuneUrp`).
 45. Tabanca menzili 20 m, pompalı 12 m (ilk hâli 60/25 m idi). Gerçek Unity testinde bot düşmanları doğduğu anda vuruyordu, eğime gerek kalmıyordu.
+
+## OYNA hatası (0.1.0 (1))
+- Kök neden: mobil pakette motor kodu ayıklanınca kodla eklenen çarpıştırıcılar yok oluyordu, `Decor.Build` boş nesneye düşüyordu. Eski APK'da emülatörde birebir görüldü.
+- Çözüm: `stripEngineCode=false`, `link.xml`, çarpıştırıcılar açıkça ekleniyor.
+- Kural: APK emülatörde OYNA'ya basılıp geçmeden TestFlight'a ya da Google Play'e sürüm gitmez (`emu.yml`).
