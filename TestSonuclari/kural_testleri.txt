@@ -12,7 +12,7 @@ GECTI   Silah_Tabanca
 GECTI   Silah_Pompali
 GECTI   Hasar_KalkanOndenKorur
 GECTI   Oyuncu_CanVeYenilenme
-KALDI   Dusman_SayilarTasarimaUyar -> beklenen 25 ±0, gelen 20
+GECTI   Dusman_SayilarTasarimaUyar
 GECTI   Bolumler_DusmanSayilari
 GECTI   Dalga_AyniAndaEnFazla8_VeHepsiDogar
 GECTI   Dalga_DogamazsaTekrarDener
@@ -27,4 +27,4 @@ GECTI   Silah_GorunumuDinlenmedeSabit_DolumdaHareketli
 GECTI   Deniz_DalgaSinirli_GuverteyiAsmaz
 GECTI   Simsek_TekDarbe
 GECTI   Ses_HerSesAyriVeGecerli
-Kural testleri: 28 gecti, 1 kaldi
+Kural testleri: 29 gecti, 0 kaldi
