@@ -36,9 +36,16 @@ platform :ios do
     owner = Spaceship::ConnectAPI::User.all.find { |u| (u.roles || []).include?("ACCOUNT_HOLDER") }
     UI.user_error!("Hesap sahibi bulunamadi") unless owner
     if (group.fetch_beta_testers rescue []).none? { |t| t.email.to_s.casecmp?(owner.username) }
-      group.post_bulk_beta_tester_assignments(beta_testers: [{ email: owner.username, firstName: owner.first_name, lastName: owner.last_name }])
+body = { data: { type: "betaTesters",
+                       attributes: { email: owner.username, firstName: owner.first_name, lastName: owner.last_name },
+                       relationships: { betaGroups: { data: [{ type: "betaGroups", id: group.id }] } } } }
+      begin
+        Spaceship::ConnectAPI.client.test_flight_request_client.post("v1/betaTesters", body)
+      rescue => e
+        UI.important("Test eden eklenemedi: #{e.message[0, 300]}")
+      end
     end
-    UI.success("Grup hazir: #{group.name}, hesap sahibi eklendi")
+    UI.success("Grup: #{group.name}, test eden sayisi: #{(group.fetch_beta_testers rescue []).size}")
     Spaceship::ConnectAPI::Build.all(app_id: app.id, sort: "-uploadedDate", limit: 3).each { |b| UI.message("BUILD #{b.app_version} (#{b.version}) durum=#{b.processing_state} yuklenme=#{b.uploaded_date}") }
   end
 
