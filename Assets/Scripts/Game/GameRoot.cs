@@ -30,7 +30,7 @@ namespace Alabora
         public WaveDirector director;
         public float levelTime;
         public bool Escaping;
-        public int wins, losses;
+        public int wins, losses, fellCount;
 
         readonly Dictionary<EnemyKind, Stack<Enemy>> pool = new Dictionary<EnemyKind, Stack<Enemy>>();
         Transform enemyRoot;
@@ -207,7 +207,7 @@ namespace Alabora
             enemies.Remove(e);
             pool[e.kind].Push(e);
             if (director != null) director.OnDead();
-            if (fell) OnSplash(pos);
+            if (fell) { fellCount++; OnSplash(pos); }
             else fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f);
         }
 

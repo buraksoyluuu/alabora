@@ -62,13 +62,14 @@ namespace Alabora.Tests
         public IEnumerator Bot_HerBolumu10KezOynar_Takilmaz()
         {
             yield return Boot(true, 4f);
-            StringBuilder sb = new StringBuilder("bolum;tur;sonuc;oyun_suresi_sn\n");
+            StringBuilder sb = new StringBuilder("bolum;tur;sonuc;oyun_suresi_sn;denize_dusen;kalan_can\n");
             int n = g.cfg.levels.Length;
             for (int lv = 0; lv < n; lv++)
             {
                 for (int run = 0; run < 10; run++)
                 {
                     g.Play(lv);
+                    int fell0 = g.fellCount;
                     Assert.AreEqual(ScreenId.Game, g.flow.Current);
                     float t0 = Time.realtimeSinceStartup;
                     while (g.flow.Current == ScreenId.Game)
@@ -80,7 +81,8 @@ namespace Alabora.Tests
                     bool win = g.flow.Current == ScreenId.Win;
                     Assert.IsTrue(win || g.flow.Current == ScreenId.Lose);
                     sb.Append(lv + 1).Append(';').Append(run + 1).Append(';').Append(win ? "kazandi" : "kaybetti")
-                      .Append(';').Append(g.levelTime.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append('\n');
+                      .Append(';').Append(g.levelTime.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))
+                      .Append(';').Append(g.fellCount - fell0).Append(';').Append(Mathf.CeilToInt(g.player.health.Hp)).Append('\n');
                     g.ToMenu();
                     yield return null;
                 }
@@ -217,48 +219,126 @@ namespace Alabora.Tests
             g.Restart(); g.ForceLose(); yield return Shot(ScreenId.Lose);
         }
 
+        // Hedef olculer: iPhone 12, iPhone SE, uzun Android (pt; goruntu 2 kat)
+        static readonly Vector2[] Sizes = { new Vector2(844f, 390f), new Vector2(667f, 375f), new Vector2(915f, 412f) };
+
         IEnumerator Shot(ScreenId id)
         {
-            yield return null; yield return null;
-            Assert.AreEqual(id, g.flow.Current);
-            Canvas.ForceUpdateCanvases();
-            CheckLayout(id);
-            ScreenCapture.CaptureScreenshot(Path.Combine(OutDir, "ekran_" + id + ".png"));
-            yield return null; yield return null;
+            for (int i = 0; i < Sizes.Length; i++)
+            {
+                yield return null;
+                Assert.AreEqual(id, g.flow.Current);
+                yield return Capture("ekran_" + id + "_" + (int)Sizes[i].x + ".png", Sizes[i], () => CheckLayout(id));
+            }
         }
 
-        static Rect ScreenRect(RectTransform r)
+        /// <summary>Batch modda ekran yoktur: kamera ve arayuz bir dokuya cizilip PNG yazilir.</summary>
+        IEnumerator Capture(string file, Vector2 pt, System.Action check)
+        {
+            int w = (int)pt.x * 2, h = (int)pt.y * 2;
+            RenderTexture rt = new RenderTexture(w, h, 24);
+            Canvas cv = g.ui.canvas;
+            g.cam.targetTexture = rt;
+            cv.renderMode = RenderMode.ScreenSpaceCamera; cv.worldCamera = g.cam; cv.planeDistance = 0.06f;
+            yield return null; yield return null;
+            Canvas.ForceUpdateCanvases();
+            if (check != null) check();
+            g.cam.Render();
+            RenderTexture old = RenderTexture.active;
+            RenderTexture.active = rt;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0f, 0f, w, h), 0, 0); tex.Apply();
+            RenderTexture.active = old;
+            string path = Path.Combine(OutDir, file);
+            File.WriteAllBytes(path, ImageConversion.EncodeToPNG(tex));
+            Color32[] px = tex.GetPixels32();
+            bool flat = true;
+            for (int i = 1; i < px.Length && flat; i += 97) if (px[i].r != px[0].r || px[i].g != px[0].g || px[i].b != px[0].b) flat = false;
+            g.cam.targetTexture = null;
+            cv.renderMode = RenderMode.ScreenSpaceOverlay;
+            Object.Destroy(tex); Object.Destroy(rt);
+            Assert.IsFalse(flat, "bos goruntu: " + file);
+            yield return null;
+        }
+
+        // ---------- Oyun ici goruntuler (gozle kontrol icin) ----------
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Goruntu_OyunAnlari()
+        {
+            yield return Boot(false, 1f);
+            Vector2 pt = Sizes[0];
+            int[] levels = { 0, 2, 4 };
+            for (int k = 0; k < levels.Length; k++)
+            {
+                ScriptedInput inp = new ScriptedInput();
+                g.input = inp;
+                g.Play(levels[k]);
+                float end = g.levelTime + 60f;
+                Enemy near = null;
+                while (near == null && g.levelTime < end && g.flow.Current == ScreenId.Game)
+                {
+                    for (int i = 0; i < g.enemies.Count; i++)
+                        if ((g.enemies[i].transform.position - g.player.transform.position).magnitude < 12f) near = g.enemies[i];
+                    Face(near != null ? near : (g.enemies.Count > 0 ? g.enemies[0] : null));
+                    yield return null;
+                }
+                if (g.flow.Current != ScreenId.Game) { g.ToMenu(); yield return null; continue; }
+                yield return Capture("oyun_b" + (levels[k] + 1) + "_yakin.png", pt, null);
+                inp.tilt = true; inp.drag = new Vector2(18f, 0f);
+                yield return WaitReal(0.7f);
+                yield return Capture("oyun_b" + (levels[k] + 1) + "_egim.png", pt, null);
+                yield return WaitReal(0.8f);
+                yield return Capture("oyun_b" + (levels[k] + 1) + "_egim2.png", pt, null);
+                inp.tilt = false;
+                if (g.flow.Current == ScreenId.Game) g.PauseGame();
+                g.ToMenu(); yield return null;
+            }
+        }
+
+        void Face(Enemy e)
+        {
+            if (e == null) return;
+            Vector3 d = e.Center - g.player.EyePos;
+            g.player.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + 5f;   // nisan yardiminin disinda: ates etmesin
+            g.player.pitch = 4f;
+        }
+
+        Rect LocalRect(RectTransform r)
         {
             Vector3[] c = new Vector3[4];
             r.GetWorldCorners(c);
-            return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y);
+            Vector3 a = g.ui.canvas.transform.InverseTransformPoint(c[0]), b = g.ui.canvas.transform.InverseTransformPoint(c[2]);
+            return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
         }
 
         void CheckLayout(ScreenId id)
         {
             GameObject panel = g.ui.panels[id];
-            float sf = g.ui.canvas.scaleFactor;
-            Rect screen = new Rect(-1f, -1f, Screen.width + 2f, Screen.height + 2f);
+            Rect cr = ((RectTransform)g.ui.canvas.transform).rect;
+            Rect screen = new Rect(cr.x - 1f, cr.y - 1f, cr.width + 2f, cr.height + 2f);
             List<RectTransform> touch = new List<RectTransform>();
             foreach (Button b in panel.GetComponentsInChildren<Button>(false)) touch.Add((RectTransform)b.transform);
             if (id == ScreenId.Game) touch.Add(g.ui.hud.TiltRect);
             foreach (Slider s in panel.GetComponentsInChildren<Slider>(false)) touch.Add((RectTransform)s.transform);
             Assert.Greater(touch.Count, 0);
-
+            List<Rect> all = new List<Rect>(); List<string> names = new List<string>();
             for (int i = 0; i < touch.Count; i++)
             {
-                Rect a = ScreenRect(touch[i]);
-                string name = id + "/" + touch[i].name;
-                Assert.IsTrue(a.xMin >= screen.xMin && a.yMin >= screen.yMin && a.xMax <= screen.xMax && a.yMax <= screen.yMax, "ekrandan tasiyor: " + name);
-                Assert.IsTrue(a.width / sf >= 43.5f && a.height / sf >= 43.5f, "44 pt'den kucuk: " + name);
-                for (int k = i + 1; k < touch.Count; k++)
-                    Assert.IsFalse(a.Overlaps(ScreenRect(touch[k])), "ust uste: " + name + " / " + touch[k].name);
+                Rect a = LocalRect(touch[i]);
+                Assert.IsTrue(a.width >= 43.5f && a.height >= 43.5f, "44 pt'den kucuk: " + id + "/" + touch[i].name);
+                all.Add(a); names.Add(touch[i].name);
             }
             foreach (Text t in panel.GetComponentsInChildren<Text>(false))
             {
-                Rect a = ScreenRect(t.rectTransform);
-                Assert.IsTrue(a.xMin >= screen.xMin && a.yMin >= screen.yMin && a.xMax <= screen.xMax && a.yMax <= screen.yMax,
-                              "yazi ekrandan tasiyor: " + id + "/" + t.text);
+                if (t.text.Length == 0 || t.GetComponentInParent<Button>() != null || t.transform.parent == g.ui.hud.TiltRect) continue;
+                all.Add(LocalRect(t.rectTransform)); names.Add("yazi '" + t.text + "'");
+            }
+            for (int i = 0; i < all.Count; i++)
+            {
+                Rect a = all[i];
+                Assert.IsTrue(a.xMin >= screen.xMin && a.yMin >= screen.yMin && a.xMax <= screen.xMax && a.yMax <= screen.yMax, "ekrandan tasiyor: " + id + "/" + names[i]);
+                for (int k = i + 1; k < all.Count; k++) Assert.IsFalse(a.Overlaps(all[k]), "ust uste: " + id + "/" + names[i] + " / " + names[k]);
             }
         }
     }

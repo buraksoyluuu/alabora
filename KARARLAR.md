@@ -47,3 +47,4 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 34. İlk sürüm yalnız iPhone (Minik Fabrika'daki gibi; iPad testi ve ekran görüntüsü gerekmesin).
 35. Hattaki Apple kimlikleri (anahtar, issuer, ekip) dosyaya yazılmadı; depo değişkeninden okunur.
 36. Sürüm 0.1.0; derleme numarası çalıştırma numarasından gelir.
+37. Tabanca menzili 20 m, pompalı 12 m (ilk hâli 60/25 m idi). Gerçek Unity testinde bot düşmanları doğduğu anda vuruyordu, eğime gerek kalmıyordu.
