@@ -97,8 +97,17 @@ platform :android do
   lane :internal do
     aab = Dir[File.expand_path("../build/Android/*.aab", __dir__)].first
     UI.user_error!("AAB bulunamadi") unless aab
-    upload_to_play_store(package_name: ANDROID_ID, track: "internal", aab: aab,
-                         json_key_data: ENV.fetch("GOOGLE_PLAY_JSON"), release_status: "completed",
-                         skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true)
+    send = lambda do |status|
+      upload_to_play_store(package_name: ANDROID_ID, track: "internal", aab: aab,
+                           json_key_data: ENV.fetch("GOOGLE_PLAY_JSON"), release_status: status,
+                           skip_upload_metadata: true, skip_upload_images: true, skip_upload_screenshots: true)
+    end
+    begin
+      send.call("completed")
+    rescue => e
+      raise unless e.message.to_s.downcase.include?("draft")   # yeni uygulama: Play yalniz taslak surum kabul eder
+      UI.important("Uygulama taslak durumda; surum taslak olarak yukleniyor. Play Console'dan onaylanmali.")
+      send.call("draft")
+    end
   end
 end
