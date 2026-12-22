@@ -150,9 +150,18 @@ namespace Alabora
         {
             Transform p = Panel(ScreenId.Lose, "Kaybettin", Gercek.Var ? 0.6f : 0.9f);
             UIKit.LabelAt(p, "KAYBETTİN", 46, C, new Vector2(0f, 110f), new Vector2(360f, 60f)).color = Pal.Enemy;
-            loseInfo = UIKit.LabelAt(p, "Bölüm baştan başlar", 18, C, new Vector2(0f, 60f), new Vector2(400f, 28f));
+            loseInfo = UIKit.LabelAt(p, "Bölüm baştan başlar", 18, C, new Vector2(0f, 60f), new Vector2(520f, 28f));
             UIKit.Btn(p, "TEKRAR DENE", C, new Vector2(0f, 0f), BtnSize, Click(g.Restart));
             UIKit.Btn(p, "ANA MENÜ", C, new Vector2(0f, -58f), BtnSize, Click(g.ToMenu));
+        }
+
+        /// <summary>Kaybedene o anki eksigine gore tek satir yol gosterir.</summary>
+        string Ipucu()
+        {
+            if (g.egmeSayisi == 0) return "İpucu: EĞ'ye basılı tut, telefonu yatır; düşman denize kaysın";
+            if (g.level != null && g.levelIndex >= 2 && g.yardim.Seri % 2 == 1) return "İpucu: kalkan önden mermi geçirmez, EĞ ile devir";
+            if (g.levelIndex >= 4) return "İpucu: mıknatıslının ayaklarına ateş et, sonra EĞ";
+            return "İpucu: sandığın arkasına geç, canın dolsun";
         }
 
         static string OnOff(bool v) { return v ? "AÇIK" : "KAPALI"; }
@@ -197,7 +206,7 @@ namespace Alabora
                 nextBtn.gameObject.SetActive(!last);
                 winInfo.text = last ? "Helikoptere bindin. Oyunu bitirdin!" : (g.levelIndex + 1) + ". bölüm tamamlandı";
             }
-            else if (id == ScreenId.Lose) loseInfo.text = (g.levelIndex + 1) + ". bölüm baştan başlar";
+            else if (id == ScreenId.Lose) loseInfo.text = Ipucu();
         }
 
         void Update()

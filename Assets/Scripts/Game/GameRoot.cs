@@ -41,6 +41,8 @@ namespace Alabora
         float hitStop, cutT;
         readonly List<Enemy> dying = new List<Enemy>();
         public readonly Yardim yardim = new Yardim();
+        /// <summary>Bu bolumde kac kez egildi: hic egmeyene ogretici ipucu gosterilir.</summary>
+        public int egmeSayisi;
         public bool Cutscene;
         Vector3 cutFrom; Quaternion cutRot;
 
@@ -158,12 +160,12 @@ namespace Alabora
             player.gameObject.SetActive(true);
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
             world.ResetState();
-            levelTime = 0f; Escaping = false; hitStop = 0f;
+            levelTime = 0f; egmeSayisi = 0; Escaping = false; hitStop = 0f;
             bool firstShotgun = level.cfg.shotgun && (index == 0 || !cfg.levels[index - 1].shotgun);
             string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
-            if (index == 0) msg = "EĞ'ye basılı tut, telefonu yatır: düşmanı denize dök";
+            if (index == 0) msg = "Sol parmak yürür, sağ parmak bakar. Düşmana nişan al, silah kendi ateşler";
             else if (firstShotgun) msg = "Pompalı verildi! DEĞİŞTİR ile seç";
-            ui.hud.Message(msg, index == 0 ? 6f : 3f);
+            ui.hud.Message(msg, index == 0 ? 5.5f : 3f);
         }
 
         void UnloadLevel()
@@ -266,14 +268,16 @@ namespace Alabora
             if (hitStop > 0f) hitStop -= udt;
             ApplyTime();
             bool inGame = flow.Current == ScreenId.Game;
-            audioHub.Loop(Sfx.Rain, inGame ? 0.3f : 0.12f);
+            audioHub.Loop(Sfx.Rain, inGame ? 0.24f : 0.12f); audioHub.Loop(Sfx.Sea, inGame ? 0.5f : 0.35f);
             if (!inGame && level == null && Gercek.Var) MenuManzara(udt);
             if (!inGame || level == null) return;
 
             float dt = Time.deltaTime;
             if (Cutscene) { EscapeScene(dt, udt); return; }
             if (bot != null) bot.Tick(dt);
+            bool egik = world.tilt.Active;
             world.Tick(input, player.yaw, player.transform.position, udt);
+            if (world.tilt.Active && !egik) egmeSayisi++;
             player.Tick(input, dt);
             director.Tick(dt, TrySpawn);
             levelTime += dt;

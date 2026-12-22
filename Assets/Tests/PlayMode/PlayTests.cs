@@ -37,7 +37,9 @@ namespace Alabora.Tests
             GameRoot.SpeedMul = speed;
             store = new MemoryStore();
             GameRoot.StoreOverride = store;
+            QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;   // yazilimla cizen sunucuda cok yavas
             g = new GameObject("GameRoot").AddComponent<GameRoot>();
+            g.cam.allowMSAA = false;
             yield return null;
             if (!Directory.Exists(OutDir)) Directory.CreateDirectory(OutDir);
         }
@@ -239,7 +241,7 @@ namespace Alabora.Tests
         // ---------- Ekranlar: tasma, ust uste binme, 44 pt, goruntu ----------
 
         [UnityTest, Timeout(120000)]
-        public IEnumerator Ekranlar_TasmaVeUstUsteBinmeYok_GoruntuAlinir()
+        public IEnumerator A_Ekranlar_TasmaVeUstUsteBinmeYok_GoruntuAlinir()
         {
             yield return Boot(false, 1f);
             yield return Shot(ScreenId.MainMenu);
@@ -296,11 +298,11 @@ namespace Alabora.Tests
         // ---------- Oyun ici goruntuler (gozle kontrol icin) ----------
 
         [UnityTest, Timeout(600000)]
-        public IEnumerator Goruntu_OyunAnlari()
+        public IEnumerator A_Goruntu_OyunAnlari()
         {
             yield return Boot(false, 1f);
             Vector2 pt = Sizes[0];
-            int[] levels = { 0, 2, 4 };
+            int[] levels = { 0, 1, 2, 4, 5 };
             for (int k = 0; k < levels.Length; k++)
             {
                 ScriptedInput inp = new ScriptedInput();

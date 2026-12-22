@@ -157,7 +157,7 @@ namespace Alabora
                     if (ok)
                     {
                         if (cfg.ranged) { Vector3 m = rig.Muzzle(transform, cfg.height); g.fx.Tracer(m, p.AimPoint, Pal.Foam); g.fx.Flash(m); g.audioHub.Play(Sfx.Rifle, 0.45f); }
-                        p.Damage(cfg.damage * g.yardim.Hasar);
+                        p.Damage(cfg.damage * g.yardim.Hasar, transform.position);
                     }
                     cooldown = cfg.attackCooldown;
                     st = St.Walk;

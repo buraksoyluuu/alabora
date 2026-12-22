@@ -11,7 +11,8 @@ namespace Alabora
         Image vignette, cross, healthFill, energyFill, tiltImg, joyBase, joyKnob;
         Text tiltLabel, enemyText, messageText, ammoText, tiltText, healthText;
         Button swapBtn;
-        float flash, messageT;
+        float flash, messageT, isabetT, yonT, nabiz;
+        Image isabet, yon; Vector3 yonYer;
         int lastAmmo = -1, lastWeapon = -1, lastRemain = -1, lastHp = -1, lastAngle = -1;
         bool lastReload;
 
@@ -25,6 +26,13 @@ namespace Alabora
             vignette = UIKit.Box("Hasar", p, new Color(0.8f, 0f, 0f, 0f));
             UIKit.Stretch(vignette.rectTransform);
 
+            if (Gercek.Var)
+            {
+                Image k = UIKit.Box("Kenar", p, new Color(0f, 0f, 0f, 1f)); UIKit.Stretch(k.rectTransform); UIKit.Resim(k, "kenar");
+                isabet = UIKit.Box("Isabet", p, Color.white); UIKit.Place(isabet.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f)); UIKit.Resim(isabet, "isabet");
+                yon = UIKit.Box("HasarYonu", p, new Color(1f, 0.15f, 0.1f, 0f)); UIKit.Place(yon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 300f)); UIKit.Resim(yon, "yon");
+                isabet.gameObject.SetActive(false); yon.gameObject.SetActive(false);
+            }
             cross = UIKit.Box("Nisan", p, Color.white);
             UIKit.Place(cross.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 6f)); UIKit.Yuvarla(cross, true);
 
@@ -35,7 +43,7 @@ namespace Alabora
             healthText = UIKit.LabelAt(p, "100", 16, new Vector2(0f, 1f), new Vector2(194f, -12f), new Vector2(60f, 24f), TextAnchor.MiddleLeft);
 
             enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(150f, 26f));
-            messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(380f, 32f));
+            messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(520f, 32f));
 
             Button pause = UIKit.Btn(p, "II", new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(48f, 48f), g.PauseGame, 22);
             g.touch.blockers.Add((RectTransform)pause.transform);
@@ -74,11 +82,24 @@ namespace Alabora
 
         public void Message(string s, float seconds) { messageText.text = s; messageT = seconds; }
         public void DamageFlash() { flash = 1f; }
+        public void Isabet(bool kill) { isabetT = kill ? 0.32f : 0.14f; if (isabet != null) isabet.color = kill ? new Color(1f, 0.2f, 0.12f) : Color.white; }
+        public void DamageFrom(Vector3 p) { yonT = 1.1f; yonYer = p; }
 
         public void OnShown(bool visible)
         {
             if (!visible && joyBase != null) { joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false); }
             lastAmmo = lastWeapon = lastRemain = lastHp = lastAngle = -1;
+        }
+
+        /// <summary>Egmeyi denemeyen oyuncuya dugme nabiz gibi atar ve yazi cikar; bir kez egince susar.</summary>
+        void Ogret(float udt)
+        {
+            bool yakin = false;
+            for (int i = 0; i < g.enemies.Count; i++) if (g.enemies[i].Alive && (g.enemies[i].transform.position - g.player.transform.position).sqrMagnitude < 240f) yakin = true;
+            bool goster = g.egmeSayisi == 0 && g.levelTime > (g.levelIndex == 0 ? 6f : 14f) && yakin && g.world.energy.Value > 0.9f;
+            nabiz = goster ? nabiz + udt : 0f;
+            float k = goster ? 1f + 0.09f * Mathf.Sin(nabiz * 7f) : 1f; tiltImg.rectTransform.localScale = new Vector3(k, k, 1f);
+            if (goster && messageT < 0.3f) Message("EĞ'ye basılı tut, telefonu yatır: düşmanı denize dök", 1f);
         }
 
         public void Refresh()
@@ -87,6 +108,17 @@ namespace Alabora
             float udt = Time.unscaledDeltaTime;
 
             if (flash > 0f) flash = Mathf.Max(0f, flash - udt * 2f);
+            if (isabet != null)
+            {
+                isabetT -= udt; bool a = isabetT > 0f; if (isabet.gameObject.activeSelf != a) isabet.gameObject.SetActive(a);
+                yonT -= udt; a = yonT > 0f; if (yon.gameObject.activeSelf != a) yon.gameObject.SetActive(a);
+                if (a)
+                {
+                    Vector3 d = yonYer - pl.transform.position; yon.color = new Color(1f, 0.15f, 0.1f, Mathf.Clamp01(yonT) * 0.85f);
+                    yon.rectTransform.localRotation = Quaternion.Euler(0f, 0f, pl.yaw - Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
+                }
+            }
+            Ogret(udt);
             float low = 1f - pl.health.Ratio;
             vignette.color = new Color(0.8f, 0f, 0f, Mathf.Clamp01(flash * 0.4f + low * low * 0.25f));
 

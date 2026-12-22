@@ -92,7 +92,9 @@ namespace Alabora
             }
 
             float sp = new Vector2(delta.x, delta.z).magnitude / Mathf.Max(1e-4f, pc.speed * dt);
+            float once = stepPhase % Mathf.PI;
             stepPhase = Mathf.Repeat(stepPhase + dt * 9f * sp, Mathf.PI * 2f);
+            if (sp > 0.25f && stepPhase % Mathf.PI < once) g.audioHub.Play(Sfx.Step, 0.35f);
             stepAmp = Mathf.MoveTowards(stepAmp, g.save.shake ? Mathf.Clamp01(sp) : 0f, dt * 5f);
             UpdateCamera(dt);
             Vector3 o = cam.position, dir;
@@ -148,7 +150,7 @@ namespace Alabora
         {
             if (!w.Fire()) return;
             shotId++;
-            bool any = false, blocked = false;
+            bool any = false, blocked = false, oldu = false;
             Vector3 muzzle = gun.Muzzle;
             Vector3 side = Vector3.Cross(dir, Vector3.up);
             if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
@@ -168,13 +170,14 @@ namespace Alabora
                     {
                         HitKind r = e.TakeHit(h.point, d, w.cfg.damage, shotId);
                         if (r == HitKind.Blocked) { blocked = true; g.fx.Burst(h.point, Pal.Metal, 2, 3f); }
-                        else if (r != HitKind.None) { any = true; g.fx.Burst(h.point, Pal.Enemy, 3, 3f); }
+                        else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.fx.Burst(h.point, Pal.Enemy, 3, 3f); }
                     }
                     else g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f);
                 }
                 g.fx.Tracer(muzzle, end, Pal.Warn);
             }
             g.audioHub.Play(current == 1 ? Sfx.Shotgun : (current == 2 ? Sfx.Rifle : Sfx.Pistol), 0.9f);
+            if (any) g.ui.hud.Isabet(oldu);
             if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); g.HitStop(); }
             else if (blocked) g.audioHub.Play(Sfx.Block, 0.7f);
             if (w.Reloading) g.audioHub.Play(Sfx.Reload, 0.8f);
@@ -186,6 +189,8 @@ namespace Alabora
             kick = current == 1 ? 3.5f : (current == 2 ? 0.55f : 1.2f);
             shake = Mathf.Max(shake, current == 1 ? 0.5f : 0.12f);
         }
+
+        public void Damage(float amount, Vector3 from) { if (!health.Dead) g.ui.hud.DamageFrom(from); Damage(amount); }
 
         public void Damage(float amount)
         {

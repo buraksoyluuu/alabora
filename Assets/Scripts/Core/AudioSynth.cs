@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle }
+    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea }
 
     /// <summary>Butun sesler kodla uretilir, dis dosya yok.</summary>
     public static class AudioSynth
@@ -11,7 +11,7 @@ namespace Alabora
         public const int Rate = 22050;
         public static readonly int Count = Enum.GetValues(typeof(Sfx)).Length;
 
-        public static bool IsLoop(Sfx s) { return s == Sfx.Creak || s == Sfx.Heli || s == Sfx.Rain; }
+        public static bool IsLoop(Sfx s) { return s == Sfx.Creak || s == Sfx.Heli || s == Sfx.Rain || s == Sfx.Sea; }
 
         public static float[] Make(Sfx s)
         {
@@ -19,7 +19,9 @@ namespace Alabora
             switch (s)
             {
                 case Sfx.Pistol: return Shot(r, 0.16f, 900f, 28f, 0.9f);
-                case Sfx.Rifle: return Shot(r, 0.34f, 420f, 15f, 1f);
+                case Sfx.Rifle: return Rifle(r);
+                case Sfx.Step: return Step(r);
+                case Sfx.Sea: return Sea(r);
                 case Sfx.Shotgun: return Shot(r, 0.42f, 260f, 9f, 1f);
                 case Sfx.Hit: return Tone(0.07f, 1400f, 700f, 40f, 0.6f, r, 0.3f);
                 case Sfx.Block: return Tone(0.12f, 2600f, 2400f, 30f, 0.5f, r, 0.1f);
@@ -52,6 +54,48 @@ namespace Alabora
                 float thump = Mathf.Sin(6.2832f * (120f - 200f * t) * t) * Mathf.Exp(-t * decay * 1.5f);
                 d[i] = Mathf.Clamp((lp * 1.6f + thump * 0.7f) * Mathf.Exp(-t * decay) * gain, -1f, 1f);
             }
+            return d;
+        }
+
+        /// <summary>Tufek: catlak, govde gurlemesi ve acik denizde kuyruk.</summary>
+        static float[] Rifle(System.Random r)
+        {
+            int n = (int)(0.55f * Rate); float[] d = new float[n]; float l1 = 0f, l2 = 0f, ph = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate, x = N(r);
+                l1 += (x - l1) * 0.45f; l2 += (x - l2) * 0.06f; ph += 6.2832f * (46f + 110f * Mathf.Exp(-t * 26f)) / Rate;
+                float v = x * Mathf.Exp(-t * 210f) * 0.9f + l1 * Mathf.Exp(-t * 34f) * 1.5f + Mathf.Sin(ph) * Mathf.Exp(-t * 17f) * 1.1f + l2 * Mathf.Exp(-t * 7f) * 1.3f;
+                v *= 1.3f; d[i] = v / (1f + Mathf.Abs(v)) * Mathf.Min(1f, (n - i) / 400f) * 1.35f;
+                d[i] = Mathf.Clamp(d[i], -1f, 1f);
+            }
+            return d;
+        }
+
+        /// <summary>Islak metalde adim.</summary>
+        static float[] Step(System.Random r)
+        {
+            int n = (int)(0.16f * Rate); float[] d = new float[n]; float l = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate; l += (N(r) - l) * 0.25f;
+                d[i] = (l * Mathf.Exp(-t * 45f) * 1.2f + Mathf.Sin(6.2832f * 96f * t) * Mathf.Exp(-t * 38f) * 0.5f + Mathf.Sin(6.2832f * 612f * t) * Mathf.Exp(-t * 30f) * 0.08f) * 0.8f;
+                d[i] = Mathf.Clamp(d[i], -1f, 1f);
+            }
+            return d;
+        }
+
+        /// <summary>Kabaran deniz ve ruzgar dongusu; basi sonuna karistirilir ki dikis duyulmasin.</summary>
+        static float[] Sea(System.Random r)
+        {
+            int n = 6 * Rate, k = Rate / 2; float[] w = new float[n + k]; float a = 0f, b = 0f;
+            for (int i = 0; i < w.Length; i++)
+            {
+                float t = (float)i / Rate, x = N(r); a += (x - a) * 0.018f; b += (x - b) * 0.09f;
+                w[i] = a * (2.6f + 1.4f * Mathf.Sin(6.2832f * t / 6f)) + b * (0.35f + 0.3f * Mathf.Sin(6.2832f * t / 3f + 1f));
+            }
+            float[] d = new float[n];
+            for (int i = 0; i < n; i++) { float m = i < k ? (float)i / k : 1f; d[i] = Mathf.Clamp((w[i] * m + (i < k ? w[n + i] * (1f - m) : 0f)) * 0.9f, -1f, 1f); }
             return d;
         }
 

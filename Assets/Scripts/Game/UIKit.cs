@@ -63,6 +63,12 @@ namespace Alabora
             img.sprite = tam ? daire : kose; img.type = tam ? Image.Type.Simple : Image.Type.Sliced; img.pixelsPerUnitMultiplier = 1.4f;
         }
 
+        public static void Resim(Image img, string doku)
+        {
+            Texture2D t = Gercek.Doku(doku);
+            img.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect); img.type = Image.Type.Simple;
+        }
+
         public static Text Label(string name, Transform parent, string s, int size, Color c, TextAnchor align = TextAnchor.MiddleCenter)
         {
             RectTransform r = Rect(name, parent);

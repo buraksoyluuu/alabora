@@ -39,14 +39,14 @@ namespace Alabora
             GameRoot g = GameRoot.I;
             if (g == null) { Finish("GameRoot yok"); yield break; }
             Debug.Log("[SMOKE] basladi");
-            yield return Olc(g);
+            if (Application.isMobilePlatform) yield return Olc(g);   // masaustu sunucusunda ekran karti yok: orada yalniz kurallar denenir
             for (int lv = 0; lv < g.cfg.levels.Length; lv++)
             {
                 if (lv == 0) g.PlayLatest(); else g.Play(lv);
                 yield return null;
                 if (g.flow.Current != ScreenId.Game) { Finish("bolum " + (lv + 1) + " acilmadi"); yield break; }
                 float t0 = Time.realtimeSinceStartup; int kare = 0;
-                g.cam.enabled = true;
+                g.cam.enabled = Application.isMobilePlatform;
                 while (g.flow.Current == ScreenId.Game)
                 {
                     if (++kare == 12) g.cam.enabled = false;   // ilk kareler cizilir, kalani hizli gecer
