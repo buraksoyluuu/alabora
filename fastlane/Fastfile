@@ -35,7 +35,10 @@ platform :ios do
             app.create_beta_group(group_name: "Ekip", is_internal_group: true, has_access_to_all_builds: true)
     owner = Spaceship::ConnectAPI::User.all.find { |u| (u.roles || []).include?("ACCOUNT_HOLDER") }
     UI.user_error!("Hesap sahibi bulunamadi") unless owner
-    if (group.fetch_beta_testers rescue []).none? { |t| t.email.to_s.casecmp?(owner.username) }
+    in_group = lambda do
+      Spaceship::ConnectAPI.client.test_flight_request_client.get("v1/betaGroups/#{group.id}/betaTesters", { limit: 50 }).body["data"]
+    end
+    if in_group.call.none? { |t| t["attributes"]["email"].to_s.casecmp?(owner.username) }
 body = { data: { type: "betaTesters",
                        attributes: { email: owner.username, firstName: owner.first_name, lastName: owner.last_name },
                        relationships: { betaGroups: { data: [{ type: "betaGroups", id: group.id }] } } } }
@@ -45,7 +48,8 @@ body = { data: { type: "betaTesters",
         UI.important("Test eden eklenemedi: #{e.message[0, 300]}")
       end
     end
-    UI.success("Grup: #{group.name}, test eden sayisi: #{(group.fetch_beta_testers rescue []).size}")
+    list = in_group.call
+    UI.success("Grup: #{group.name}, test eden sayisi: #{list.size}, durum: #{list.map { |t| t["attributes"]["state"] || t["attributes"]["inviteType"] }.inspect}")
     Spaceship::ConnectAPI::Build.all(app_id: app.id, sort: "-uploadedDate", limit: 3).each { |b| UI.message("BUILD #{b.app_version} (#{b.version}) durum=#{b.processing_state} yuklenme=#{b.uploaded_date}") }
   end
 
