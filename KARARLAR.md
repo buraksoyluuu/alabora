@@ -63,3 +63,13 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Kök neden: mobil pakette motor kodu ayıklanınca kodla eklenen çarpıştırıcılar yok oluyordu, `Decor.Build` boş nesneye düşüyordu. Eski APK'da emülatörde birebir görüldü.
 - Çözüm: `stripEngineCode=false`, `link.xml`, çarpıştırıcılar açıkça ekleniyor.
 - Kural: APK emülatörde OYNA'ya basılıp geçmeden TestFlight'a ya da Google Play'e sürüm gitmez (`emu.yml`).
+
+## 0.2.0: gercekci gorunum
+- Butun bolumler 11 x 34 m tek platformda; isik ve golge onceden dokulara islenir, telefonda yalniz lamba parlamasi, fener ve namlu alevi canli hesaplanir. Her bolumun havasi ayridir.
+- Ana silah 20 mermili tufek; hedef nisandayken durbune gecer, egerken gecmez.
+- Yeni dusman: uzaktan ates eden asker (ates etmeden 0,7 sn once kirmizi parlar).
+- Ust uste kaybedene gorunmeyen yardim: hasar azalir, ayni anda gelen dusman azalir, ikinci kayiptan sonra kalkan 14 onden isabette kirilir. Kazaninca sifirlanir.
+- Egmeyi hic denemeyene dugme nabiz atar; kaybedince eksigine gore ipucu cikar.
+- Telefon yavaslarsa cozunurluk kendiliginden duser.
+- Prims ile kurulan eski gorunum, varliklar eksikse yedek olarak durur.
+
