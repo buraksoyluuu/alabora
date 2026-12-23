@@ -221,7 +221,7 @@ jobs:
     with: { run_id: "${{ github.run_id }}" }
 
   play:
-    needs: emu
+    needs: [emu, unity-tests]   # motor testleri gecmeden magazaya gitmez
     if: inputs.aab || github.ref == 'refs/heads/release'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -268,8 +268,8 @@ jobs:
         with: { name: ios-xcode, path: build/iOS, retention-days: 3, if-no-files-found: error }
 
   testflight:
-    needs: [ios, emu]
-    if: always() && needs.emu.result != 'failure' && (needs.ios.result == 'success' || (needs.ios.result == 'skipped' && inputs.ios_run_id != ''))
+    needs: [ios, emu, unity-tests]
+    if: always() && !cancelled() && needs.emu.result != 'failure' && needs.unity-tests.result != 'failure' && (needs.ios.result == 'success' || (needs.ios.result == 'skipped' && inputs.ios_run_id != ''))
     runs-on: ${{ inputs.mac_runner || 'macos-latest' }}
     timeout-minutes: 90
     steps:
