@@ -1,0 +1,169 @@
+tip;bolum;tur;sonuc;sure;denize;toplam;can
+13 yas acemi;1;1;1;42;4;12;100
+13 yas acemi;1;2;1;40;5;12;100
+13 yas acemi;1;3;1;43;4;12;91
+13 yas acemi;1;4;1;45;3;12;64
+13 yas acemi;2;1;1;62;9;18;100
+13 yas acemi;2;2;1;60;6;18;84
+13 yas acemi;2;3;1;62;3;18;73
+13 yas acemi;2;4;1;64;5;18;82
+13 yas acemi;3;1;1;69;8;18;82
+13 yas acemi;3;2;1;80;9;18;91
+13 yas acemi;3;3;1;73;7;18;82
+13 yas acemi;3;4;1;71;6;18;100
+13 yas acemi;4;1;1;74;7;20;43
+13 yas acemi;4;2;1;72;8;20;91
+13 yas acemi;4;3;0;74;8;17;0
+13 yas acemi;4;4;1;69;10;20;100
+13 yas acemi;5;1;1;80;6;20;100
+13 yas acemi;5;2;1;76;8;20;91
+13 yas acemi;5;3;1;76;8;20;96
+13 yas acemi;5;4;1;76;7;20;100
+13 yas acemi;6;1;0;92;7;23;0
+13 yas acemi;6;2;1;94;8;25;100
+13 yas acemi;6;3;1;106;8;25;100
+13 yas acemi;6;4;1;111;11;25;100
+13 yas heyecanli;1;1;1;44;3;12;100
+13 yas heyecanli;1;2;1;42;4;12;100
+13 yas heyecanli;1;3;1;42;5;12;91
+13 yas heyecanli;1;4;1;43;6;12;83
+13 yas heyecanli;2;1;1;65;7;18;46
+13 yas heyecanli;2;2;1;64;6;18;55
+13 yas heyecanli;2;3;1;61;8;18;100
+13 yas heyecanli;2;4;1;62;8;18;74
+13 yas heyecanli;3;1;1;72;9;18;91
+13 yas heyecanli;3;2;1;69;9;18;100
+13 yas heyecanli;3;3;1;69;4;18;91
+13 yas heyecanli;3;4;1;68;7;18;100
+13 yas heyecanli;4;1;1;68;9;20;100
+13 yas heyecanli;4;2;1;77;10;20;100
+13 yas heyecanli;4;3;1;70;9;20;83
+13 yas heyecanli;4;4;1;71;8;20;100
+13 yas heyecanli;5;1;1;77;7;20;100
+13 yas heyecanli;5;2;1;80;5;20;91
+13 yas heyecanli;5;3;1;77;10;20;100
+13 yas heyecanli;5;4;1;78;9;20;100
+13 yas heyecanli;6;1;1;101;6;25;100
+13 yas heyecanli;6;2;1;97;12;25;100
+13 yas heyecanli;6;3;1;95;7;25;100
+13 yas heyecanli;6;4;1;98;7;25;100
+16 yas hizli;1;1;1;39;3;12;91
+16 yas hizli;1;2;1;38;0;12;91
+16 yas hizli;1;3;1;40;3;12;100
+16 yas hizli;1;4;1;37;2;12;91
+16 yas hizli;2;1;1;56;2;18;91
+16 yas hizli;2;2;1;59;3;18;100
+16 yas hizli;2;3;1;61;1;18;82
+16 yas hizli;2;4;1;59;3;18;100
+16 yas hizli;3;1;1;68;4;18;100
+16 yas hizli;3;2;1;68;3;18;100
+16 yas hizli;3;3;1;70;5;18;100
+16 yas hizli;3;4;1;67;7;18;86
+16 yas hizli;4;1;1;69;8;20;100
+16 yas hizli;4;2;1;72;9;20;100
+16 yas hizli;4;3;1;75;7;20;82
+16 yas hizli;4;4;1;71;8;20;100
+16 yas hizli;5;1;1;77;4;20;91
+16 yas hizli;5;2;1;75;4;20;100
+16 yas hizli;5;3;1;75;7;20;100
+16 yas hizli;5;4;1;76;4;20;91
+16 yas hizli;6;1;1;97;7;25;100
+16 yas hizli;6;2;1;97;7;25;100
+16 yas hizli;6;3;1;94;4;25;100
+16 yas hizli;6;4;1;93;7;25;100
+Usta;1;1;1;38;1;12;91
+Usta;1;2;1;38;1;12;82
+Usta;1;3;1;38;1;12;100
+Usta;1;4;1;38;1;12;100
+Usta;2;1;1;57;1;18;100
+Usta;2;2;1;58;1;18;91
+Usta;2;3;1;56;1;18;91
+Usta;2;4;1;57;1;18;91
+Usta;3;1;1;67;2;18;100
+Usta;3;2;1;65;2;18;100
+Usta;3;3;1;65;5;18;100
+Usta;3;4;1;65;1;18;91
+Usta;4;1;1;71;2;20;100
+Usta;4;2;1;70;3;20;100
+Usta;4;3;1;69;4;20;100
+Usta;4;4;1;67;4;20;100
+Usta;5;1;1;76;3;20;82
+Usta;5;2;1;74;5;20;100
+Usta;5;3;1;73;2;20;100
+Usta;5;4;1;74;1;20;100
+Usta;6;1;1;93;3;25;100
+Usta;6;2;1;93;2;25;100
+Usta;6;3;1;93;2;25;100
+Usta;6;4;1;93;3;25;100
+Yetiskin ara sira;1;1;1;43;3;12;96
+Yetiskin ara sira;1;2;1;41;4;12;100
+Yetiskin ara sira;1;3;1;41;2;12;82
+Yetiskin ara sira;1;4;1;42;3;12;100
+Yetiskin ara sira;2;1;1;59;3;18;100
+Yetiskin ara sira;2;2;1;60;4;18;91
+Yetiskin ara sira;2;3;1;63;2;18;47
+Yetiskin ara sira;2;4;1;61;4;18;100
+Yetiskin ara sira;3;1;1;69;7;18;100
+Yetiskin ara sira;3;2;1;70;7;18;82
+Yetiskin ara sira;3;3;1;69;10;18;73
+Yetiskin ara sira;3;4;0;64;5;15;0
+Yetiskin ara sira;4;1;1;73;7;20;91
+Yetiskin ara sira;4;2;1;69;9;20;100
+Yetiskin ara sira;4;3;1;71;9;20;82
+Yetiskin ara sira;4;4;1;68;7;20;86
+Yetiskin ara sira;5;1;1;75;3;20;82
+Yetiskin ara sira;5;2;1;78;7;20;53
+Yetiskin ara sira;5;3;1;76;7;20;82
+Yetiskin ara sira;5;4;1;78;6;20;91
+Yetiskin ara sira;6;1;1;98;9;25;100
+Yetiskin ara sira;6;2;1;95;6;25;100
+Yetiskin ara sira;6;3;1;97;6;25;100
+Yetiskin ara sira;6;4;0;97;7;23;0
+Egmeyi kesfetmeyen;1;1;1;42;0;12;93
+Egmeyi kesfetmeyen;1;2;1;41;0;12;55
+Egmeyi kesfetmeyen;1;3;1;41;0;12;64
+Egmeyi kesfetmeyen;1;4;1;42;0;12;82
+Egmeyi kesfetmeyen;2;1;1;64;0;18;48
+Egmeyi kesfetmeyen;2;2;1;66;0;18;82
+Egmeyi kesfetmeyen;2;3;1;61;0;18;73
+Egmeyi kesfetmeyen;2;4;1;63;0;18;37
+Egmeyi kesfetmeyen;3;1;0;31;0;3;0
+Egmeyi kesfetmeyen;3;2;0;25;0;3;0
+Egmeyi kesfetmeyen;3;3;1;88;0;18;39
+Egmeyi kesfetmeyen;3;4;0;27;0;3;0
+Egmeyi kesfetmeyen;4;1;0;25;0;3;0
+Egmeyi kesfetmeyen;4;2;0;26;0;4;0
+Egmeyi kesfetmeyen;4;3;1;83;0;20;78
+Egmeyi kesfetmeyen;4;4;0;23;0;3;0
+Egmeyi kesfetmeyen;5;1;0;58;0;9;0
+Egmeyi kesfetmeyen;5;2;0;54;0;9;0
+Egmeyi kesfetmeyen;5;3;1;83;0;20;95
+Egmeyi kesfetmeyen;5;4;0;54;0;9;0
+Egmeyi kesfetmeyen;6;1;0;25;0;2;0
+Egmeyi kesfetmeyen;6;2;0;29;0;3;0
+Egmeyi kesfetmeyen;6;3;1;116;0;25;100
+Egmeyi kesfetmeyen;6;4;0;29;0;4;0
+Yalniz egen;1;1;1;44;10;12;100
+Yalniz egen;1;2;1;49;9;12;83
+Yalniz egen;1;3;1;45;9;12;100
+Yalniz egen;1;4;1;46;10;12;100
+Yalniz egen;2;1;1;73;14;18;58
+Yalniz egen;2;2;1;65;12;18;91
+Yalniz egen;2;3;1;66;14;18;100
+Yalniz egen;2;4;1;64;13;18;100
+Yalniz egen;3;1;1;74;12;18;83
+Yalniz egen;3;2;1;77;14;18;100
+Yalniz egen;3;3;1;83;17;18;100
+Yalniz egen;3;4;1;69;13;18;100
+Yalniz egen;4;1;1;76;15;20;100
+Yalniz egen;4;2;1;73;15;20;100
+Yalniz egen;4;3;1;73;18;20;100
+Yalniz egen;4;4;1;76;16;20;83
+Yalniz egen;5;1;0;78;6;16;0
+Yalniz egen;5;2;1;84;13;20;94
+Yalniz egen;5;3;0;48;5;9;0
+Yalniz egen;5;4;1;82;10;20;94
+Yalniz egen;6;1;0;103;11;19;0
+Yalniz egen;6;2;1;103;17;25;100
+Yalniz egen;6;3;1;93;18;25;100
+Yalniz egen;6;4;0;47;5;10;0
