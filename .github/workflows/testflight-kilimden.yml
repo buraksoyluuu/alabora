@@ -1,0 +1,21 @@
+# Kilim'in TestFlight testcilerini ALABORA'ya ekler (ekle=false iken yalniz sayar).
+name: TestFlight kilimden
+on:
+  workflow_dispatch:
+    inputs:
+      ekle: { description: "Gercekten ekle", type: boolean, default: false }
+permissions: { contents: read }
+jobs:
+  kilimden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo gem install fastlane --no-document
+      - run: fastlane ios kilimden
+        env:
+          EKLE: ${{ inputs.ekle }}
+          APPSTORE_KEY_ID: ${{ vars.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}

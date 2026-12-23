@@ -66,6 +66,48 @@ body = { data: { type: "betaTesters",
     end
   end
 
+  desc "Kilim'in TestFlight testcilerini ALABORA'ya da ekler. Depo herkese acik: gunluge ad ya da e-posta yazilmaz."
+  lane :kilimden do
+    asc_key
+    ekle = ENV["EKLE"] == "true"
+    c = Spaceship::ConnectAPI.client.test_flight_request_client
+    apps = Spaceship::ConnectAPI::App.all
+    apps.each { |a| UI.message("UYGULAMA #{a.bundle_id}") }
+    kilim = apps.find { |a| a.bundle_id != IOS_ID && (a.bundle_id + " " + a.name.to_s) =~ /kilim(?!games)/i }
+    UI.user_error!("Kilim uygulamasi bulunamadi") unless kilim
+    UI.message("KAYNAK #{kilim.bundle_id}")
+    hedef = apps.find { |a| a.bundle_id == IOS_ID }
+    uyeler = lambda { |gid| c.get("v1/betaGroups/#{gid}/betaTesters", { limit: 200 }).body["data"] }
+    ozet = lambda { |t| [/ensar/i, /mehmet/i].map { |r| t.any? { |x| (x["attributes"]["firstName"].to_s + " " + x["attributes"]["lastName"].to_s + " " + x["attributes"]["email"].to_s) =~ r } } }
+    kisiler = {}
+    kilim.get_beta_groups.each do |g|
+      t = uyeler.call(g.id)
+      UI.message("KILIM GRUBU dahili=#{g.is_internal_group} kisi=#{t.size} ensar/mehmet=#{ozet.call(t).inspect} durum=#{t.map { |x| x["attributes"]["state"] }.tally.inspect}")
+      t.each { |x| kisiler[x["attributes"]["email"].to_s.downcase] ||= [x, g.is_internal_group] }
+    end
+    gruplar = hedef.get_beta_groups
+    gruplar.each { |g| UI.message("ALABORA GRUBU dahili=#{g.is_internal_group} kisi=#{uyeler.call(g.id).size}") }
+    kullanici = Spaceship::ConnectAPI::User.all
+    UI.message("KULLANICI SAYISI #{kullanici.size}")
+    dahili = gruplar.find(&:is_internal_group)
+    var = uyeler.call(dahili.id).map { |x| x["attributes"]["email"].to_s.downcase }
+    kisiler.each_with_index do |(mail, (t, ic)), i|
+      u = kullanici.find { |k| k.username.to_s.casecmp?(mail) }
+      UI.message("KISI #{i + 1} kilimde_dahili=#{ic} ekip_uyesi=#{!u.nil?} tum_uygulamalar=#{u&.all_apps_visible} zaten=#{var.include?(mail)}")
+      next if !ekle || !ic || var.include?(mail)
+      begin
+        a = t["attributes"]
+        c.post("v1/betaTesters", { data: { type: "betaTesters", attributes: { email: a["email"], firstName: a["firstName"], lastName: a["lastName"] },
+                                           relationships: { betaGroups: { data: [{ type: "betaGroups", id: dahili.id }] } } } })
+        UI.success("KISI #{i + 1} eklendi")
+      rescue => e
+        UI.important("KISI #{i + 1} eklenemedi: #{e.message.gsub(/\S+@\S+/, "***")[0, 300]}")
+      end
+    end
+    son = uyeler.call(dahili.id)
+    UI.success("ALABORA dahili kisi=#{son.size} ensar/mehmet=#{ozet.call(son).inspect} durum=#{son.map { |x| x["attributes"]["state"] }.tally.inspect}")
+  end
+
   lane :beta do
     api_key, _key_path = asc_key
     setup_ci
