@@ -11,7 +11,7 @@ permissions: { contents: write, actions: read }
 jobs:
   emu:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -28,16 +28,16 @@ jobs:
           read W H < <(python3 -c "import struct; print(*struct.unpack('>II', open('out/1_menu.png','rb').read()[16:24]))"); echo "ekran $W x $H" > out/ozet.txt
           dok() { adb shell input tap $(python3 -c "print(int($1*$W), int($2*$H))"); }
           dok 0.5 0.526; sleep 25; cek 2_oyna; sleep 6; cek 3_oyun
-          adb shell input swipe $(python3 -c "print(int(.7*$W),int(.5*$H),int(.55*$W),int(.48*$H))") 500; sleep 4; cek 4_bakis
+          adb shell input swipe $(python3 -c "print(int(.7*$W),int(.5*$H),int(.55*$W),int(.48*$H))") 2500; sleep 5; cek 4_bakis
           # Gercek parmakla DURBUN ve ATES (yerler: yukseklik 390 pt kabul edilir)
           px() { python3 -c "s=$H/390; print(int($W-$1*s), int($H-$2*s))"; }
-          adb shell input tap $(px 183 65); sleep 1; A=$(px 79 91); adb shell input swipe $A $A 2500 & sleep 1; cek 4b_ates; wait %1; cek 4c_ates; adb shell input tap $(px 183 65); sleep 20; cek 5_son
+          adb shell input tap $(px 183 65); sleep 1; A=$(px 79 91); adb shell input swipe $A $A 2500 & sleep 1; cek 4b_ates; wait %1; cek 4c_ates; adb shell input swipe $(px 330 230) $(px 80 230) 300; sleep 4; cek 4d_hizli; adb shell input tap $(px 183 65); sleep 20; cek 5_son
           adb logcat -d > /tmp/l.txt; grep -E " Unity |AndroidRuntime|DEBUG  " /tmp/l.txt | tail -400 > out/kayit.txt
           grep -cE "Exception|FATAL" out/kayit.txt >> out/ozet.txt; adb shell pidof $PKG >> out/ozet.txt || echo "oyun kapanmis" >> out/ozet.txt
           # Ikinci acilis: her parcanin cizim suresi ve bot
           adb shell am force-stop $PKG; adb logcat -c; sleep 2
           ACT=$(adb shell cmd package resolve-activity --brief $PKG | tail -1 | tr -d '\r'); adb shell am start -n "$ACT" -e unity "-smoke" >> out/kurulum.txt 2>&1
-          for k in $(seq 40); do sleep 12; adb logcat -d | grep -qE "SMOKE. (GECTI|KALDI)" && break; done
+          for k in $(seq 75); do sleep 12; adb logcat -d | grep -qE "SMOKE. (GECTI|KALDI)" && break; done
           adb logcat -d | grep " Unity " | grep -E "SMOKE|Exception" | cut -c1-240 > out/parca.txt; cek 6_bot
           EOF
       - uses: reactivecircus/android-emulator-runner@v2
@@ -59,6 +59,7 @@ jobs:
           cd out; test -f 5_son.png || { echo "::error::emulator testi tamamlanmadi"; exit 1; }
           if grep -qE "Exception|FATAL" kayit.txt; then echo "::error::oyun hata verdi"; exit 1; fi
           if grep -q "kapanmis" ozet.txt; then echo "::error::oyun kapandi"; exit 1; fi
+          grep -q "SMOKE. GECTI" parca.txt || { echo "::error::bot butun bolumleri bitiremedi"; exit 1; }
           pip install -q pillow; python3 -c "
           from PIL import Image, ImageChops, ImageStat
           a=Image.open('1_menu.png').convert('RGB'); b=Image.open('3_oyun.png').convert('RGB'); d=sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3; print('menu-oyun farki', d); assert d>8, 'OYNA menuden cikmadi'"

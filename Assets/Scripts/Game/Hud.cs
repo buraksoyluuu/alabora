@@ -120,7 +120,7 @@ namespace Alabora
         static Image Alan(Transform tr, float x0, float x1, out Text yazi)
         {
             Image a = UIKit.Box("Alan", tr, new Color(1f, 1f, 1f, 0f)); RectTransform r = a.rectTransform; r.anchorMin = new Vector2(x0, 0f); r.anchorMax = new Vector2(x1, 0.8f); r.offsetMin = new Vector2(6f, 6f); r.offsetMax = new Vector2(-6f, 0f); UIKit.Yuvarla(a);
-            yazi = UIKit.LabelAt(a.transform, "", 26, new Vector2(0.5f, 0.78f), Vector2.zero, new Vector2(300f, 60f)); return a;
+            yazi = UIKit.LabelAt(a.transform, "", 26, new Vector2(x0 < 0.1f ? 0.55f : 0.45f, x0 < 0.1f ? 0.34f : 0.86f), Vector2.zero, new Vector2(300f, 60f)); return a;
         }
 
         /// <summary>Yurumeyi ve bakmayi yapana kadar alani gosterir; sonra kaybolur. Uzun sure bakmayana tek satir hatirlatir.</summary>

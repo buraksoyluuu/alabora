@@ -24,6 +24,7 @@ namespace Alabora
 
         const int None = -99;
         int joyId = None, aimId = None, tiltId = None, fireId = None, aimBtnId = None;
+        readonly HashSet<int> basili = new HashSet<int>();   // basisi islenmis parmaklar
         Vector2 fireLast, aimBtnLast; bool durbun; int ekranW;
         Vector2 joyOrigin, joyPos, aimLast, tiltOrigin, tiltPos, look;
         Vector3 gravity = new Vector3(0f, -1f, 0f);
@@ -81,7 +82,7 @@ namespace Alabora
 
         public void ResetTouches()
         {
-            joyId = aimId = tiltId = fireId = aimBtnId = None; durbun = false;
+            joyId = aimId = tiltId = fireId = aimBtnId = None; durbun = false; basili.Clear();
             look = Vector2.zero; swap = false; keyTilt = false;
         }
 
@@ -92,7 +93,7 @@ namespace Alabora
             if (a.sqrMagnitude > 0.01f) gravity = Vector3.Lerp(gravity, a, Mathf.Clamp01(12f * Time.unscaledDeltaTime));
 
             // Cozunurluk degisirse eski parmak konumlari gecersizdir
-            if (ekranW != Screen.width) { ekranW = Screen.width; joyId = aimId = tiltId = fireId = aimBtnId = None; }
+            if (ekranW != Screen.width) { ekranW = Screen.width; joyId = aimId = tiltId = fireId = aimBtnId = None; basili.Clear(); }
             // Bazi telefonlarda parmagin kalktigi bildirilmez: ekranda olmayan parmagin gorevi dusurulur, bakis kilitlenmez
             if (Input.touchCount > 0 || !Input.GetMouseButton(0)) { Dusur(ref joyId); Dusur(ref aimId); Dusur(ref tiltId); Dusur(ref fireId); Dusur(ref aimBtnId); }
 
@@ -139,6 +140,10 @@ namespace Alabora
 
         void Handle(int id, Vector2 p, TouchPhase phase)
         {
+            // Bolum acilirken ekranda duran ya da basisi kacirilan parmak: ilk goruldugu yerde basmis sayilir.
+            // (Eskiden kaldirip yeniden basana kadar yok sayiliyor, sag taraf "calismiyor" gorunuyordu.)
+            if ((phase == TouchPhase.Moved || phase == TouchPhase.Stationary) && !basili.Contains(id)) phase = TouchPhase.Began;
+            if (phase == TouchPhase.Began) basili.Add(id);
             if (phase == TouchPhase.Began)
             {
                 // Ayni numarayla yeni basis: eski gorev unutulur
@@ -167,6 +172,9 @@ namespace Alabora
             }
             else
             {
+                basili.Remove(id);
+                // Hizli kaydirma iki kareye sigarsa son hareket de sayilsin
+                if (id == aimId) look += (p - aimLast) / PtScale; else if (id == fireId) look += (p - fireLast) / PtScale; else if (id == aimBtnId) look += (p - aimBtnLast) / PtScale;
                 if (id == joyId) joyId = None;
                 if (id == aimId) aimId = None;
                 if (id == tiltId) tiltId = None;
