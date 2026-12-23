@@ -17,6 +17,8 @@ namespace Alabora
         bool ConsumeSwap();
         bool Fire { get; }   // ates dugmesi basili
         bool Aim { get; }    // durbun acik
+        bool ConsumeJump();
+        bool Crouch { get; } // comelme acik
     }
 
     public static class Layers

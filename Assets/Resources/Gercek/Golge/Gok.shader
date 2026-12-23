@@ -21,7 +21,7 @@ Shader "Alabora/Gok"
             float4 frag(G2 i) : SV_Target
             {
                 float3 c = HdrAc(T2L(_Gok, Pano(normalize(i.d)), 0).rgb);
-                c = lerp(c, _AlSis.rgb, 0.55) + _AlSis.a * 1.2;
+                c = lerp(c, _AlSis.rgb, _AlKopukRenk.w) + _AlSis.a * 1.2;
                 return Cik(c, 1);
             }
             ENDHLSL

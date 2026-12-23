@@ -16,13 +16,14 @@ namespace Alabora
         public void Leave() { flyT = 0f; }
         const float Yon = 90f;   // burun +X'e: acik yan kapi oyuncuya bakar, kuyruk denizin ustunde kalir
 
-        public static Helicopter Create(Transform parent, Vector3 pad, float descendSeconds)
+        public static Helicopter Create(Transform parent, Vector3 pad, float descendSeconds, bool pist = true)
         {
             GameObject go = new GameObject("Helikopter");
             go.transform.SetParent(parent, false);
             Helicopter h = go.AddComponent<Helicopter>();
             h.pad = pad; h.duration = Mathf.Max(0.5f, descendSeconds); h.gercek = Gercek.Var;
             if (h.gercek) h.KurGercek(parent); else h.KurSade(parent);
+            if (!pist) { h.Sus(parent); h.transform.localPosition = pad; h.transform.localRotation = Quaternion.Euler(0f, Yon, 0f); return h; }
             h.Yerles(0f);
             return h;
         }
@@ -46,6 +47,10 @@ namespace Alabora
             Transform pist = Gercek.Dortgen("Pist", parent, "pist", false, new Color(0.52f, 0.42f, 0.14f, 1f)).transform;
             pist.localPosition = pad + Vector3.up * 0.03f; pist.localRotation = Quaternion.Euler(90f, 0f, 0f); pist.localScale = Vector3.one * 7f;
         }
+
+        /// <summary>Yalniz tepeden gecis: pist ve golge olmasin.</summary>
+        void Sus(Transform parent) { Transform p = parent.Find("Pist"); if (p != null) p.gameObject.SetActive(false); if (golge != null) { golge.gameObject.SetActive(false); golge = null; } gecis = true; }
+        bool gecis;
 
         static void Isik(Transform tr, Vector3 p, Color c, float yanip)
         {
@@ -81,7 +86,7 @@ namespace Alabora
         void Wind(float dt)
         {
             GameRoot g = GameRoot.I;
-            if (g == null || g.level == null || transform.position.y > 11f || dt <= 0f || flyT > 3f) return;
+            if (gecis || g == null || g.level == null || transform.position.y > 11f || dt <= 0f || flyT > 3f) return;
             for (int i = 0; i < g.level.props.Count; i++)
             {
                 LooseProp lp = g.level.props[i];

@@ -17,6 +17,7 @@ namespace Alabora
         public readonly List<LooseProp> props = new List<LooseProp>();
         public Vector3 playerStart;
         public Vector3 heliPad;
+        public readonly List<Vector3> nests = new List<Vector3>();   // nisanci kuleleri
 
         public void Dispose()
         {
@@ -124,7 +125,9 @@ namespace Alabora
         {
             sources.Add(BoxSource(Collide(root, "Guverte", new Vector3(0f, -0.5f, 0f), new Vector3(rt.halfW * 2f, 1f, rt.halfL * 2f)), Vector3.one, 0));
             List<Vector3> placed = new List<Vector3>();
-            foreach (float[] k in Gercek.Satirlar("kutu"))
+            bool ada = rt.cfg.mekan == 1 && GercekDunya.AdaVar; string dosya = ada ? "ada_sahne" : "sahne";
+            foreach (float[] k in Gercek.Satirlar("yuva", dosya)) rt.nests.Add(new Vector3(k[0], k[1], k[2]));
+            foreach (float[] k in Gercek.Satirlar("kutu", dosya))
             {
                 Vector3 p = new Vector3(k[0], k[1], k[2]);
                 sources.Add(BoxSource(Collide(root, "Siper", p, new Vector3(k[3], k[4], k[5])), Vector3.one, 1));
@@ -137,7 +140,7 @@ namespace Alabora
                 {
                     Vector3 p = new Vector3(Range(rng, -rt.halfW + 1.3f, rt.halfW - 1.3f), 0.6f, Range(rng, -rt.halfL + 9f, rt.halfL - 6f));
                     if (TooClose(placed, p, 1.9f)) continue;
-                    placed.Add(p); rt.barrels.Add(Barrel.Create(root, p)); break;
+                    placed.Add(p); rt.barrels.Add(Barrel.Create(root, p, ada && i % 3 != 2)); break;
                 }
             for (int i = 0; i < 4; i++)
             {

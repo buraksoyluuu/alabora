@@ -26,8 +26,8 @@ namespace Alabora
         public AskerRig(EnemyKind kind, EnemyCfg c, Transform root)
         {
             model = new GameObject("Model").transform; model.SetParent(root, false);
-            float s = kind == EnemyKind.Miknatisli ? 1.1f : (kind == EnemyKind.Kalkanli ? 1.04f : 1f);
-            model.localScale = kind == EnemyKind.Miknatisli ? new Vector3(1.2f, s, 1.2f) : Vector3.one * s;
+            float s = kind == EnemyKind.Kaptan ? 1.16f : kind == EnemyKind.Miknatisli ? 1.1f : (kind == EnemyKind.Kalkanli ? 1.04f : 1f);
+            model.localScale = kind == EnemyKind.Miknatisli || kind == EnemyKind.Kaptan ? new Vector3(s + 0.1f, s, s + 0.1f) : Vector3.one * s;
             o = Gercek.Govde("asker", "asker_anim", model, Gercek.Asker((int)kind));
             GameObject g = Gercek.Dortgen("Golge", root, "leke", false, new Color(0f, 0f, 0f, 0.62f));
             golge = g.transform; golge.localRotation = Quaternion.Euler(90f, 0f, 0f); golge.localScale = new Vector3(1.25f, 1.25f, 1f); golge.localPosition = new Vector3(0f, 0.02f, 0f);
@@ -39,7 +39,7 @@ namespace Alabora
                 kalkan.transform.localPosition = new Vector3(0.03f, 1.0f, 0.66f); kalkan.transform.localRotation = Quaternion.Euler(-4f, 6f, 0f);
                 o.kemik[o.set.kemik - 1].localScale = Vector3.zero;   // kalkanlida tufek yok
             }
-            if (kind == EnemyKind.Miknatisli)
+            if (kind == EnemyKind.Miknatisli || kind == EnemyKind.Kaptan)
                 for (int i = 0; i < 2; i++)
                 {
                     bot[i] = Gercek.Dortgen("BotIsigi", root, "isilti", true, new Color(0.25f, 0.65f, 1f, 1f));

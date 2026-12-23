@@ -26,7 +26,7 @@ Shader "Alabora/Deniz"
                 S2 o; float3 q = v.vertex.xyz, a = q; float3 n = float3(0, 1, 0); float jk = 0, u = length(q.xz);
                 [unroll] for (int i = 0; i < 8; i++)
                 {
-                    float k = 6.2831853 / DAL[i].z, g = saturate(1.3 - u / (DAL[i].z * 22 + 40)), am = DAL[i].w * g;
+                    float k = 6.2831853 / DAL[i].z, g = saturate(1.3 - u / (DAL[i].z * 22 + 40)), am = DAL[i].w * g * _AlDeniz.w;
                     float f = k * dot(DAL[i].xy, q.xz) - sqrt(9.81 * k) * _AlZaman.x, s = sin(f), c = cos(f);
                     a.y += am * s; a.xz += DAL[i].xy * am * 0.9 * c;
                     n.xz -= DAL[i].xy * am * k * c; jk += am * k * s;
@@ -43,11 +43,11 @@ Shader "Alabora/Deniz"
                 float3 n = normalize(float3(i.n.x + a.x * 0.55 * ya, 1, i.n.z + a.y * 0.55 * ya));
                 float3 R = reflect(-vl, n); R.y = abs(R.y);
                 float f = 0.02 + 0.98 * Fres(dot(n, vl));
-                float3 c = float3(0.008, 0.026, 0.032) + float3(0.01, 0.05, 0.05) * saturate(i.k * 0.8 + 0.15);
+                float3 c = _AlDeniz.rgb + _AlDenizTepe.rgb * saturate(i.k * 0.8 + 0.15);
                 c = lerp(c, HdrAc(T2L(_Gok, Pano(R), 3).rgb) * 0.95, saturate(f));
                 float kp = T2(_Kopuk, i.l.xz * 0.16 + a * 0.05).r * 0.65 + T2(_Kopuk, i.l.zx * 0.047 - t * 0.004).r * 0.5;
                 float w = smoothstep(0.72, 1.02, kp + saturate(i.k * 1.5 - 0.12) * 0.55);
-                c = lerp(c, float3(0.34, 0.39, 0.42), w * 0.85 * saturate(1.2 - d / 260));
+                c = lerp(c, _AlKopukRenk.rgb, w * 0.85 * _AlDenizTepe.w * saturate(1.2 - d / 260));
                 float3 dif, sp; Isiklar(i.p, normalize(mul((float3x3)unity_ObjectToWorld, n)), v, 0.2, 0.3, 0.6, dif, sp);
                 c += sp * 0.03 + dif * 0.02;
                 c = lerp(Sisle(c, d), _AlSis.rgb * 1.12 + _AlSis.a, smoothstep(60, 620, d) * 0.8);

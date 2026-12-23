@@ -46,11 +46,13 @@ namespace Alabora
             return m > max ? raw * (max / m) : raw;
         }
 
-        public void Update(Vector2 raw, float dt)
+        /// <summary>dis: denizin kendi yatirisi (derece); oyuncunun egimine eklenir.</summary>
+        public void Update(Vector2 raw, float dt, Vector2 dis = default(Vector2))
         {
             if (c.invertRoll) raw.x = -raw.x;
             if (c.invertPitch) raw.y = -raw.y;
             Target = Active ? Shape(raw, c.deadZone, c.maxAngle) : Vector2.zero;
+            Target = Vector2.ClampMagnitude(Target + dis, c.maxAngle);
             // Yumusak varis: hizli kalkar, hedefe yaklasinca yavaslar; ekran sarsilmaz
             Vector2 v = Target - Current;
             if (v.magnitude < 0.05f) { Current = Target; return; }
@@ -137,6 +139,7 @@ namespace Alabora
             }
             return Active;
         }
+        public void Ekle(float pay) { if (pay > 0f) { Value = Mathf.Min(1f, Value + pay); locked = false; } }
     }
 
     public class WeaponModel
@@ -194,16 +197,17 @@ namespace Alabora
         readonly PlayerCfg c;
         public float Hp;
         public float SinceDamage;
+        public float Toplam;   // bolumde alinan toplam hasar
 
         public HealthModel(PlayerCfg cfg) { c = cfg; Hp = cfg.hp; SinceDamage = 999f; }
         public bool Dead { get { return Hp <= 0f; } }
         public float Ratio { get { return Mathf.Clamp01(Hp / c.hp); } }
-        public void Reset() { Hp = c.hp; SinceDamage = 999f; }
+        public void Reset() { Hp = c.hp; SinceDamage = 999f; Toplam = 0f; }
 
         public void Damage(float d)
         {
             if (Dead) return;
-            Hp = Mathf.Max(0f, Hp - d);
+            Hp = Mathf.Max(0f, Hp - d); Toplam += d;
             SinceDamage = 0f;
         }
 
@@ -278,6 +282,9 @@ namespace Alabora
         public float Uyari { get { return 1f + 0.15f * seri; } }
     }
 
+    /// <summary>Usta zorlugu: gizli yardim yok, dusman sert, hizli ve isabetli; can gec dolar.</summary>
+    public static class UstaKurali { public const float Hasar = 1.7f, Uyari = 0.72f, Aralik = 0.6f, CanGecikme = 8f, IsabetEk = 0.12f; }
+
     /// <summary>Can cubugu: %45'e kadar yesil, %25'e kadar turuncu, altinda kirmizi ve ekran kenari kanlanir.</summary>
     public static class CanGosterge
     {
@@ -288,11 +295,48 @@ namespace Alabora
     /// <summary>Art arda denize dokme zinciri: her yeni dusus sureyi tazeler.</summary>
     public class Zincir
     {
-        public const float Sure = 4f;
+        public const float Sure = 6f;
         public int Sayi, EnIyi; float kalan;
         public void Reset() { Sayi = EnIyi = 0; kalan = 0f; }
         public int Dustu() { Sayi = kalan > 0f ? Sayi + 1 : 1; kalan = Sure; EnIyi = Math.Max(EnIyi, Sayi); return Sayi; }
         public void Tick(float dt) { if (kalan > 0f) { kalan -= dt; if (kalan <= 0f) Sayi = 0; } }
+    }
+
+    /// <summary>
+    /// Denizin kendi yatirisi: belli araliklarla buyuk dalga vurur. Once ters yana hafif cekilir (uyari), sonra tepe yapar.
+    /// Oyuncu ayni anda ayni yone egerse dusmanlar toplu halde denize gider.
+    /// </summary>
+    public class DalgaModel
+    {
+        public const float Uyari = 1.7f, Vurus = 1.7f, Tepe = 12f, Cekilme = 3.5f;
+        readonly float aralik; readonly System.Random r; float t;
+        public float Yon = 1f; public int Sayi;
+        public bool Uyariyor { get { return aralik > 0f && t >= 0f && t < Uyari; } }
+        public bool Vuruyor { get { return aralik > 0f && t >= Uyari && t < Uyari + Vurus; } }
+        public DalgaModel(float aralik, int tohum) { this.aralik = aralik; r = new System.Random(tohum); t = -aralik * 0.7f; Yon = r.NextDouble() < 0.5 ? -1f : 1f; }
+
+        /// <summary>Saga (+x) derece. uyariBasladi: bu adimda uyari yeni basladi.</summary>
+        public float Tick(float dt, out bool uyariBasladi)
+        {
+            uyariBasladi = false; if (aralik <= 0f) return 0f;
+            float once = t; t += dt;
+            if (once < 0f && t >= 0f) { uyariBasladi = true; Sayi++; }
+            if (t < 0f) return 0f;
+            if (t < Uyari) return -Yon * Cekilme * Mathf.Sin(Mathf.PI * t / Uyari);
+            if (t < Uyari + Vurus) return Yon * Tepe * Mathf.Min(1f, 1.35f * Mathf.Sin(Mathf.PI * (t - Uyari) / Vurus));
+            t = -aralik * (0.85f + 0.3f * (float)r.NextDouble()); Yon = r.NextDouble() < 0.6 ? -Yon : Yon; return 0f;
+        }
+    }
+
+    /// <summary>Bolum sonu yildizi: bitirmek, az hasar almak, dusmani denize dokmek.</summary>
+    public static class Yildiz
+    {
+        public const float DenizPayi = 0.4f;
+        /// <summary>Kalabalik bolumde sinir da genisler.</summary>
+        public static float HasarSiniri(int toplam) { return 40f + 3f * toplam; }
+        public static bool AzHasar(float hasar, int toplam) { return hasar <= HasarSiniri(toplam); }
+        public static bool CokDeniz(int denize, int toplam) { return toplam > 0 && denize >= Mathf.CeilToInt(toplam * DenizPayi); }
+        public static int Hesap(float hasar, int denize, int toplam) { return 1 + (AzHasar(hasar, toplam) ? 1 : 0) + (CokDeniz(denize, toplam) ? 1 : 0); }
     }
 
     /// <summary>Dalga ve dogma sirasi. Ayni anda en fazla maxAlive dusman.</summary>
@@ -306,8 +350,10 @@ namespace Alabora
         public int Alive, Killed, Spawned;
         public readonly int Total;
 
-        public WaveDirector(LevelCfg level, int maxAliveEnemies)
+        readonly float aralikK;
+        public WaveDirector(LevelCfg level, int maxAliveEnemies, float aralikCarpani = 1f)
         {
+            aralikK = aralikCarpani;
             lv = level; maxAlive = maxAliveEnemies; Total = level.Total;
             NextWave();
         }
@@ -323,6 +369,8 @@ namespace Alabora
             if (wave >= lv.waves.Length) return;
             WaveCfg w = lv.waves[wave];
             int r = w.runners, s = w.shields, m = w.magnets, a = w.soldiers;
+            for (int i = 0; i < w.nisanci; i++) queue.Add(EnemyKind.Nisanci);
+            for (int i = 0; i < w.kaptan; i++) queue.Add(EnemyKind.Kaptan);
             while (r + s + m + a > 0)
             {
                 if (r > 0) { queue.Add(EnemyKind.Kosucu); r--; }
@@ -347,7 +395,7 @@ namespace Alabora
                 if (spawn(queue[0]))
                 {
                     queue.RemoveAt(0); Alive++; Spawned++;
-                    timer = lv.waves[wave].interval;
+                    timer = lv.waves[wave].interval * aralikK;
                 }
                 else timer = 0.5f;
             }

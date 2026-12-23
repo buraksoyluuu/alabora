@@ -1,10 +1,11 @@
 import sys,math,numpy as np,cv2; sys.path.insert(0,'/tmp/as'); import pv; from pv import *
 LAM=[list(map(float,l.split()[1:])) for l in open(R+'sahne.txt') if l.startswith('lamba')]
+NF,KF,YK,ZK=31,25,.037,0.
 SIS=(.133,.164,.186)
 class Sahne:
     def __init__(s,w=1280,h=592):
         s.c=Cizer(w,h); s.ag={k:ag(k) for k in('sabit','guverte','asker','kol','tufek','sarjor','pompali','varil')}; s.ha=Har('asker_anim'); s.hk=Har('kol_anim')
-        s.c.g.update(_AlTon=[1,1,1,0],_AlLamba=[[*l[:3],1] for l in LAM],_AlLambaYon=[[*l[3:7]] for l in LAM],_AlLambaRenk=[[*l[7:10],0] for l in LAM],_AlSis=[*SIS,0],_AlZaman=[3.3,0,0,0],_AlAlev=[0,0,0,0])
+        s.c.g.update(_AlTon=[1,1,1,0],_AlLamba=[[*l[:3],1] for l in LAM],_AlLambaYon=[[*l[3:7]] for l in LAM],_AlLambaRenk=[[*l[7:10],0] for l in LAM],_AlSis=[*SIS,0],_AlZaman=[3.3,0,0,0],_AlAlev=[0,0,0,0],_AlGok=[1,1,1,.66],_AlYer=[1,1,1,0],_AlDeniz=[.008,.026,.032,1],_AlDenizTepe=[.01,.05,.05,1],_AlKopukRenk=[.34,.39,.42,.55])
         a,b=32,16; V=[];T=[]
         for j in range(b+1):
             for i in range(a+1): u=i*2*math.pi/a; w_=(j/b-.5)*math.pi; V.append((math.cos(w_)*math.sin(u),math.sin(w_),math.cos(w_)*math.cos(u)))
@@ -33,7 +34,7 @@ class Sahne:
         fn=p+R3@np.array([.12,-.1,.6]); s.c.g.update(_AlFener=[*fn,9],_AlFenerYon=[*(R3[:,2]),0],_AlZaman=[t,0,0,0])
         kol_=None
         if kolgor:
-            a,b=46+(31-46)*ads,38.5+(25-38.5)*ads; ol=math.tan(math.radians(a/2))/math.tan(math.radians(b/2)); MK=s.hk.mat(*kol); KM=cam@E(p=(0,.037*ads,0)); G=KM@MK[-2]
+            a,b=46+(NF-46)*ads,38.5+(KF-38.5)*ads; ol=math.tan(math.radians(a/2))/math.tan(math.radians(b/2)); MK=s.hk.mat(*kol); MK[:25]=MK[:25]*(0 if silah=='tabanca' else 1)+(np.diag([0,0,0,1]) if silah=='tabanca' else 0); KM=cam@E(p=(0,YK*ads,ZK*ads)); G=KM@MK[-2]
             mz=np.linalg.inv(cam)@G@np.array([0,.066,.62,1]); mz[:2]*=ol; mw=cam@mz; s.c.g['_AlAlev']=[*mw[:3],alev]
         c.ciz('Gok',s.kub,q@E(s=(900,)*3),{'_Gok':doku('gok.jpg')},derin=False)
         c.ciz('Deniz',s.den,q@E(p=(0,-8,0)),{'_Gok':doku('gok.jpg'),'_Kopuk':doku('kopuk.png'),'_Dalga':doku('dalga.png')})
@@ -54,7 +55,7 @@ class Sahne:
         if kolgor:
             c.ciz('Canli',deri(s.ag['kol'],s.hk,MK),KM,{'_Renk':doku('kol_renk.jpg'),'_Normal':doku('kol_normal.jpg'),'_Puruz':doku('kol_puruz.jpg')},{'_Ayar':[.9,.04,1,ol],'_Boya':[1.1,1.1,1.1,1]})
             u={'_Ayar':[1,.09,1,ol],'_Boya':[1.25,1.25,1.25,1]}
-            for n in(['tufek','sarjor'] if silah=='tufek' else ['pompali']): tn='tufek' if n!='pompali' else n; c.ciz('Canli',s.ag[n][:4],G,{'_Renk':doku(tn+'_renk.jpg'),'_Normal':dn,'_Puruz':doku(tn+'_puruz.jpg')},u)
+            for n in(['tufek','sarjor'] if silah=='tufek' else [silah]): tn='tufek' if n=='sarjor' else n; c.ciz('Canli',s.ag[n][:4],G,{'_Renk':doku(tn+'_renk.jpg'),'_Normal':dn,'_Puruz':doku(tn+'_puruz.jpg')},u)
             if alev: M2=cam.copy(); M2[:3,3]=mw[:3]; s.dort(M2@E(s=(.16 if ads>.5 else .42,)*3),'alev.png',1,(1,1,1,1),0,.25)
         return c.al()
 if __name__=='__main__':

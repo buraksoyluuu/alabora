@@ -222,9 +222,9 @@ namespace Alabora.Tests
         public void Bolumler_DusmanSayilari()
         {
             GameConfig c = Cfg();
-            Assert.AreEqual(6, c.levels.Length);
+            Assert.AreEqual(12, c.levels.Length);
             // kosucu, kalkanli, miknatisli, asker
-            int[][] want = { new[] { 3, 0, 0, 9 }, new[] { 9, 0, 0, 9 }, new[] { 6, 5, 0, 7 }, new[] { 8, 5, 0, 7 }, new[] { 6, 2, 3, 9 }, new[] { 10, 5, 3, 7 } };
+            int[][] want = { new[] { 3, 0, 0, 9 }, new[] { 9, 0, 0, 9 }, new[] { 6, 5, 0, 7 }, new[] { 8, 5, 0, 7 }, new[] { 6, 2, 3, 9 }, new[] { 9, 4, 3, 6 } };
             int before = 0;
             for (int i = 0; i < 6; i++)
             {
@@ -238,6 +238,79 @@ namespace Alabora.Tests
             Assert.IsTrue(c.levels[3].shotgun);
             Assert.AreEqual(3, c.levels[5].waves.Length);
             Assert.IsTrue(c.levels[5].helicopter);
+        }
+
+        [Test]
+        public void Ada_HerBolumGecerli_GiderekKalabalik()
+        {
+            GameConfig c = Cfg();
+            for (int i = 6; i < 12; i++)
+            {
+                LevelCfg l = c.levels[i]; Assert.AreEqual(1, l.mekan); Assert.IsTrue(l.barrels >= 3, "patlayan varil");
+                foreach (WaveCfg w in l.waves) Assert.IsTrue(w.nisanci <= 2, "iki kule var");
+            }
+            Assert.IsTrue(c.levels[11].iskele); Assert.AreEqual(1, c.levels[11].waves[2].kaptan);
+        }
+
+        [Test]
+        public void Techizat_SozVerir_KalicidirVeSinirlidir()
+        {
+            Assert.AreEqual(12, Techizat.Tablo.Length); MemoryStore st = new MemoryStore(); SaveData s = SaveData.Load(st, 12);
+            Assert.AreEqual(2, Techizat.Siradaki(0)); Assert.AreEqual(0, Techizat.Bekleyen(s)); Donanim d = Donanim.Hesapla(0, s.guc, true); Assert.AreEqual(1, d.Adet); Assert.AreEqual(2, d.Sonraki(2));
+            for (int i = 0; i < 12; i++) { s.CompleteLevel(i, 12); s.YildizVer(i, 1); }
+            Assert.AreEqual(12, Techizat.Biten(s)); Assert.AreEqual(-1, Techizat.Siradaki(12)); int hak = Techizat.Bekleyen(s); Assert.AreEqual(6, hak);
+            for (int i = 0; i < hak; i++) { Guc[] k = Techizat.Kartlar(s); Assert.IsTrue(k[0] != k[1] && k[1] != k[2] && k[0] != k[2]); Assert.IsTrue(Techizat.Sec(s, k[i % 3])); }
+            Assert.IsFalse(Techizat.Sec(s, Guc.Denge), "hak bitti"); s.Store(st); SaveData r = SaveData.Load(st, 12); int t = 0; foreach (int x in r.guc) t += x; Assert.AreEqual(6, t); Assert.AreEqual(0, Techizat.Bekleyen(r));
+            d = Donanim.Hesapla(12, r.guc, true); Assert.AreEqual(4, d.Adet); Assert.IsTrue(d.delici && d.can >= 25f); int c = 2; for (int i = 0; i < 4; i++) c = d.Sonraki(c); Assert.AreEqual(2, c, "dort basista basa doner");
+            Assert.AreEqual(27f, d.Silah(Cfg().weapons[2], 2).damage, 1e-3f); Assert.AreEqual(20f, Cfg().weapons[2].damage, 1e-3f, "asil sayi bozulmaz");
+        }
+
+        [Test]
+        public void Atis_HareketEdenZorVurulur_MenzilAcilir()
+        {
+            float dur = AtisKurali.Sans(13f, 0f, false, false), kos = AtisKurali.Sans(13f, 1f, false, false); Assert.IsTrue(dur > 0.6f && kos < dur * 0.5f, dur + " " + kos);
+            Assert.Less(AtisKurali.Sans(13f, 0f, true, false), dur); Assert.Less(AtisKurali.Sans(13f, 0f, false, true), dur); Assert.Less(AtisKurali.Sans(20f, 0f, false, false), dur);
+            Assert.AreEqual(0f, AtisKurali.EkMenzil(0, 0), 1e-4f); Assert.Greater(AtisKurali.EkMenzil(10, 0), 4f); Assert.IsTrue(AtisKurali.EkMenzil(40, 11) <= 9f);
+        }
+
+        [Test]
+        public void Gorev_Puan_Sonsuz()
+        {
+            GameConfig c = Cfg(); foreach (LevelCfg l in c.levels)
+            {
+                int n = 0; foreach (WaveCfg w in l.waves) n += w.nisanci;
+                if (l.hedef == Hedef.NisanciAvi) Assert.IsTrue(n >= l.hedefSayi); if (l.hedef == Hedef.DenizeDok) Assert.IsTrue(l.Total >= l.hedefSayi + 6, "gorev icin yeterli dusman");
+            }
+            Puan p = new Puan(); Assert.AreEqual(100, p.Ekle(100)); p.Tick(1f); Assert.AreEqual(200, p.Ekle(100)); for (int i = 0; i < 6; i++) p.Ekle(100); Assert.AreEqual(5, p.Carpan); p.Tick(Puan.Sure + 0.1f); Assert.AreEqual(1, p.Carpan);
+            Assert.IsTrue(Puan.Taban(EnemyKind.Asker, true, false, true) > Puan.Taban(EnemyKind.Asker, false, true, false));
+            WaveCfg[] d = c.Bolum(GameConfig.SonsuzNo).waves; for (int i = 6; i < d.Length; i++) { Assert.IsTrue(d[i].Total > d[i - 6].Total, "dalga " + i); Assert.IsTrue(d[i].nisanci <= 2); }
+            MemoryStore st = new MemoryStore(); SaveData s = SaveData.Load(st, 12); Assert.IsTrue(s.RekorMu(12, 5400)); Assert.IsFalse(s.RekorMu(12, 300)); s.usta = true; s.YildizVer(3, 2); s.Store(st); SaveData r = SaveData.Load(st, 12); Assert.AreEqual(5400, r.rekor[12]); Assert.IsTrue(r.usta); Assert.AreEqual(2, r.YildizAl(3)); r.usta = false; Assert.AreEqual(0, r.YildizAl(3));
+        }
+
+        [Test]
+        public void DenizDalgasi_UyarirVurur_SinirIcinde_TekliArali()
+        {
+            DalgaModel d = new DalgaModel(10f, 4); int uyari = 0; float enCok = 0f, t = 0f; bool vurdu = false;
+            while (t < 120f)
+            {
+                bool u; float a = d.Tick(0.02f, out u); t += 0.02f; if (u) uyari++;
+                if (d.Uyariyor) Assert.IsTrue(Mathf.Abs(a) < 8f, "uyari evresinde kimse kaymaz");
+                if (d.Vuruyor && Mathf.Abs(a) > 8f) { vurdu = true; Assert.IsTrue(a * d.Yon > 0f); }
+                enCok = Mathf.Max(enCok, Mathf.Abs(a));
+            }
+            Assert.IsTrue(vurdu); Assert.IsTrue(uyari >= 7 && uyari <= 12, "" + uyari); Assert.AreEqual(DalgaModel.Tepe, enCok, 0.2f);
+            bool x; DalgaModel yok = new DalgaModel(0f, 1); for (int i = 0; i < 2000; i++) Assert.AreEqual(0f, yok.Tick(0.05f, out x), 0f);
+            TiltModel m = new TiltModel(Cfg().tilt); for (int i = 0; i < 200; i++) m.Update(Vector2.zero, 0.02f, new Vector2(12f, 0f)); Assert.AreEqual(12f, m.Angle, 0.2f);
+            m.Begin(Vector3.down); for (int i = 0; i < 200; i++) m.Update(new Vector2(18f, 0f), 0.02f, new Vector2(12f, 0f)); Assert.AreEqual(18f, m.Angle, 0.2f);
+        }
+
+        [Test]
+        public void Yildiz_VeKayit()
+        {
+            Assert.AreEqual(3, Yildiz.Hesap(50f, 10, 20)); Assert.AreEqual(3, Yildiz.Hesap(130f, 14, 33), "kalabalik bolumde sinir genis"); Assert.AreEqual(1, Yildiz.Hesap(200f, 2, 20)); Assert.AreEqual(2, Yildiz.Hesap(200f, 8, 20));
+            MemoryStore st = new MemoryStore(); SaveData s = SaveData.Load(st, 12); s.YildizVer(0, 2); s.YildizVer(0, 1); s.YildizVer(7, 3); s.Store(st);
+            SaveData r = SaveData.Load(st, 12); Assert.AreEqual(2, r.YildizAl(0)); Assert.AreEqual(3, r.YildizAl(7)); Assert.AreEqual(5, r.ToplamYildiz);
+            Assert.AreEqual(7, SaveData.Parse("v=1;unlocked=6", 12).unlocked, "eski surumde sona gelen adaya gecebilir"); Assert.AreEqual(6, SaveData.Parse("unlocked=6;yildiz=333330", 12).unlocked);
         }
 
         [Test]
@@ -337,7 +410,7 @@ namespace Alabora.Tests
         {
             Zincir z = new Zincir();
             Assert.AreEqual(1, z.Dustu()); z.Tick(1f); Assert.AreEqual(2, z.Dustu()); z.Tick(3.9f); Assert.AreEqual(3, z.Dustu());
-            z.Tick(4.1f); Assert.AreEqual(1, z.Dustu()); Assert.AreEqual(3, z.EnIyi);
+            z.Tick(Zincir.Sure + 0.1f); Assert.AreEqual(1, z.Dustu()); Assert.AreEqual(3, z.EnIyi);
         }
 
         [Test]

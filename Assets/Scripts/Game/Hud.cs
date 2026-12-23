@@ -26,9 +26,13 @@ namespace Alabora
 
         public RectTransform TiltRect { get { return tiltImg.rectTransform; } }
         /// <summary>Ham dokunusla okunan dugmeler (Unity Button degil).</summary>
-        public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform }; } }
+        public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform, ziplaImg.rectTransform, comelImg.rectTransform }; } }
         bool bakDendi;
         Image hedefZemin, hedefDolgu; float hedefT, hedefOran;
+        Text puanText, puanArti; float puanT;
+        public void PuanGoster(int p, int carpan) { puanArti.text = "+" + p; puanT = 0.8f; }
+        Image bossZemin, bossDolgu; Text bossAd;
+        Image ziplaImg, comelImg; Text swapYazi;
         Image atesImg, durbunImg, mermiImg;
 
         public void Build(GameRoot root, Canvas cv, Transform canvasRoot)
@@ -67,9 +71,13 @@ namespace Alabora
             UIKit.Stretch(healthFill.rectTransform);
             healthText = UIKit.LabelAt(p, "100", 16, new Vector2(0f, 1f), new Vector2(212f, -12f), new Vector2(40f, 24f), TextAnchor.MiddleLeft);
 
-            enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(150f, 26f));
+            enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(158f, 26f));
+            puanText = UIKit.LabelAt(p, "", 19, new Vector2(1f, 1f), new Vector2(-72f, -12f), new Vector2(130f, 24f), TextAnchor.MiddleRight); puanText.color = new Color(1f, 0.86f, 0.35f);
+            puanArti = UIKit.LabelAt(p, "", 20, new Vector2(0.5f, 0.5f), new Vector2(92f, 6f), new Vector2(110f, 26f), TextAnchor.MiddleLeft); puanArti.color = new Color(1f, 0.86f, 0.35f);
             messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(520f, 32f));
 
+            bossZemin = UIKit.Box("KaptanCani", p, new Color(0f, 0f, 0f, 0.65f)); UIKit.Place(bossZemin.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(280f, 10f));
+            bossDolgu = UIKit.Box("Dolgu", bossZemin.transform, new Color(0.95f, 0.18f, 0.12f)); UIKit.Stretch(bossDolgu.rectTransform); bossAd = UIKit.Label("Ad", bossZemin.transform, "KAPTAN", 13, Color.white); UIKit.Place(bossAd.rectTransform, new Vector2(0f, 0.5f), new Vector2(-62f, 0f), new Vector2(58f, 18f)); bossZemin.gameObject.SetActive(false);
             buyuk = UIKit.LabelAt(p, "", 40, new Vector2(0.5f, 0.5f), new Vector2(0f, 82f), new Vector2(420f, 54f)); buyuk.color = new Color(1f, 0.86f, 0.35f);
             ders = UIKit.LabelAt(p, "", 44, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(560f, 60f)); ders.color = new Color(1f, 0.86f, 0.35f);
             dersAlt = UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(560f, 36f));
@@ -79,10 +87,11 @@ namespace Alabora
 
             // Sag basparmak: ates ve durbun. Ikisi de suruklenince bakar.
             atesImg = Ham(p, "ATEŞ", new Vector2(-34f, 34f), 112f, 26); durbunImg = Ham(p, "DÜRBÜN", new Vector2(-16f, 156f), 84f, 17);
+            ziplaImg = Ham(p, "ZIPLA", new Vector2(-110f, 152f), 60f, 15); comelImg = Ham(p, "ÇÖMEL", new Vector2(-176f, 152f), 60f, 15); g.touch.jumpButton = ziplaImg.rectTransform; g.touch.crouchButton = comelImg.rectTransform;
             g.touch.fireButton = atesImg.rectTransform; g.touch.aimButton = durbunImg.rectTransform;
 
             // EG dugmesi solda: egerken sag el nisan alip ates edebilir. Ham dokunusla okunur (basili tutma + surukleme)
-            tiltImg = UIKit.Box("EG", p, Pal.UiButton); UIKit.Yuvarla(tiltImg, true);
+            tiltImg = UIKit.Box("EG", p, Pal.UiButton); UIKit.Yuvarla(tiltImg, true); if (Gercek.Var) UIKit.Resim(tiltImg, "dugme");
             UIKit.Place(tiltImg.rectTransform, Vector2.zero, new Vector2(50f, 128f), new Vector2(104f, 104f));
             tiltLabel = UIKit.Label("Yazi", tiltImg.transform, "EĞ", 34, Color.white);
             UIKit.Stretch(tiltLabel.rectTransform);
@@ -92,7 +101,7 @@ namespace Alabora
             UIKit.Stretch(energyFill.rectTransform);
             tiltText = UIKit.LabelAt(p, "", 14, Vector2.zero, new Vector2(50f, 252f), new Vector2(104f, 18f));
 
-            swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-158f, 88f), new Vector2(104f, 48f), g.touch.PressSwap, 16);
+            swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-158f, 88f), new Vector2(104f, 48f), g.touch.PressSwap, 15); swapYazi = swapBtn.GetComponentInChildren<Text>(); swapBtn.targetGraphic.color = new Color(0f, 0f, 0f, 0.5f);
             g.touch.blockers.Add((RectTransform)swapBtn.transform);
             // Mermi: silahin ustune binmesin diye dugmenin yukarisinda; dokununca doldurur
             Button mermi = UIKit.Btn(p, "", new Vector2(1f, 0f), new Vector2(-158f, 30f), new Vector2(118f, 52f), () => g.player.Yenile(), 18); mermiImg = (Image)mermi.targetGraphic;
@@ -117,7 +126,7 @@ namespace Alabora
 
         static Image Ham(Transform p, string ad, Vector2 yer, float boy, int punto)
         {
-            Image i = UIKit.Box(ad, p, Pal.UiButton); UIKit.Yuvarla(i, true); UIKit.Place(i.rectTransform, new Vector2(1f, 0f), yer, new Vector2(boy, boy));
+            Image i = UIKit.Box(ad, p, Pal.UiButton); UIKit.Yuvarla(i, true); if (Gercek.Var) UIKit.Resim(i, "dugme"); UIKit.Place(i.rectTransform, new Vector2(1f, 0f), yer, new Vector2(boy, boy));
             UIKit.Stretch(UIKit.Label("Yazi", i.transform, ad, punto, Color.white).rectTransform); return i;
         }
 
@@ -148,6 +157,8 @@ namespace Alabora
             if (kucuk) kucukAra = 4f;
             buyuk.resizeTextMaxSize = kucuk ? 24 : 40; buyuk.text = s; buyukT = sure + BuyukSure;
         }
+        /// <summary>Buyuk dalga: vuracagi yon oyuncunun bakisina gore yazilir.</summary>
+        public void DalgaUyari(float yon) { float a = Mathf.DeltaAngle(g.player.yaw, yon > 0f ? 90f : -90f); Buyuk(Mathf.Abs(Mathf.Abs(a) - 90f) > 55f ? "DALGA GELİYOR" : (a > 0f ? "DALGA  >>>" : "<<<  DALGA"), 1.7f); }
         public void DamageFlash() { flash = 1f; }
         public void Isabet(bool kill) { isabetT = kill ? 0.32f : 0.14f; if (isabet != null) isabet.color = kill ? new Color(1f, 0.2f, 0.12f) : Color.white; }
         /// <summary>Vurulan dusmanin kalan cani, nisanin hemen altinda kisa sure gorunur.</summary>
@@ -234,35 +245,32 @@ namespace Alabora
             if (hp != lastHp) { lastHp = hp; healthText.text = hp.ToString(); }
 
             energyFill.rectTransform.anchorMax = new Vector2(g.world.energy.Value, 1f);
-            tiltLabel.color = g.world.tilt.Active ? Pal.Gun : Color.white;
+            tiltLabel.color = Color.white;
             tiltImg.color = g.world.tilt.Active ? Color.white : (g.world.energy.Value > 0.05f ? Pal.UiButton : Pal.UiDim);
             bool ates = g.touch.Fire && !GameRoot.BotMode, nis = g.touch.Aim;
-            Color ac = ates ? new Color(1f, 0.45f, 0.2f, 1f) : Pal.UiButton; ac.a = ates ? 1f : 0.78f; atesImg.color = ac;
-            durbunImg.color = nis ? new Color(0.25f, 0.6f, 0.85f, 0.95f) : new Color(0.24f, 0.30f, 0.36f, 0.88f);
+            Color ac = ates ? new Color(1f, 0.45f, 0.2f, 1f) : Pal.UiButton; ac.a = ates ? 1f : 0.92f; atesImg.color = ac;
+            durbunImg.color = nis ? new Color(0.25f, 0.6f, 0.85f, 0.95f) : new Color(0.44f, 0.52f, 0.60f, 0.9f);
+            comelImg.color = pl.Comelik ? new Color(0.25f, 0.6f, 0.85f, 0.95f) : new Color(0.44f, 0.52f, 0.60f, 0.9f); ziplaImg.color = pl.Havada ? new Color(0.25f, 0.6f, 0.85f, 0.95f) : new Color(0.44f, 0.52f, 0.60f, 0.9f);
             if (durbunImg.gameObject.activeSelf != (pl.current != 1)) durbunImg.gameObject.SetActive(pl.current != 1);
             int ang = Mathf.RoundToInt(g.world.tilt.Angle);
             if (ang != lastAngle) { lastAngle = ang; tiltText.text = ang > 0 ? "EĞİM " + ang + "°" : ""; }
 
-            cross.color = pl.OnTarget ? (Gercek.Var ? new Color(1f, 0.12f, 0.08f) : Pal.Warn) : new Color(1f, 1f, 1f, 0.8f);
+            float cb = nis && pl.current != 1 ? 8f : 6f; if (cross.rectTransform.sizeDelta.x != cb) cross.rectTransform.sizeDelta = new Vector2(cb, cb);
+            cross.color = pl.OnTarget || (nis && pl.current != 1) ? (Gercek.Var ? new Color(1f, 0.12f, 0.08f) : Pal.Warn) : new Color(1f, 1f, 1f, 0.8f);
 
             WeaponModel w = pl.Weapon;
             if (w.Ammo != lastAmmo || pl.current != lastWeapon || w.Reloading != lastReload)
             {
                 lastAmmo = w.Ammo; lastWeapon = pl.current; lastReload = w.Reloading;
-                ammoText.text = w.cfg.name + "  " + w.Ammo + "/" + w.cfg.magazine + "\n" + (w.Reloading ? "DOLUYOR" : (w.Ammo < w.cfg.magazine ? "DOLDUR" : "DOLU"));
+                swapYazi.text = "DEĞİŞTİR\n" + g.cfg.weapons[pl.donanim.Sonraki(pl.current)].name; ammoText.text = w.cfg.name + "  " + w.Ammo + "/" + w.cfg.magazine + "\n" + (w.Reloading ? "DOLUYOR" : (w.Ammo < w.cfg.magazine ? "DOLDUR" : "DOLU"));
                 bool az = !w.Reloading && w.Ammo * 4 <= w.cfg.magazine; mermiImg.color = az ? Pal.UiButton : new Color(0f, 0f, 0f, 0.5f);
             }
             if (swapBtn.gameObject.activeSelf != pl.hasShotgun) swapBtn.gameObject.SetActive(pl.hasShotgun);
 
-            int remain = g.director != null ? g.director.Remaining : 0;
-            if (remain != lastRemain)
-            {
-                lastRemain = remain;
-                enemyText.text = g.director != null && g.director.WaveCount > 1
-                    ? "Dalga " + Mathf.Min(g.director.WaveIndex + 1, g.director.WaveCount) + "/" + g.director.WaveCount + "  Düşman: " + remain
-                    : "Düşman: " + remain;
-            }
-
+            string hy = g.director != null && g.level != null ? g.HedefYazi() : ""; if (enemyText.text != hy) enemyText.text = hy;
+            string py = g.puan.Toplam.ToString() + (g.puan.Carpan > 1 ? "  x" + g.puan.Carpan : ""); if (puanText.text != py) puanText.text = py;
+            if (puanT > 0f) { puanT -= udt; if (puanT <= 0f) puanArti.text = ""; }
+            bool bs = g.boss != null && g.boss.Alive; if (bossZemin.gameObject.activeSelf != bs) bossZemin.gameObject.SetActive(bs); if (bs) bossDolgu.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(g.boss.hp / g.boss.cfg.hp), 1f);
             if (messageT > 0f) { messageT -= udt; if (messageT <= 0f) messageText.text = ""; }
 
             TouchInput ti = g.touch;

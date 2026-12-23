@@ -22,6 +22,11 @@ float4 _AlAlev;          // namlu alevi konumu, siddet
 float4 _AlSis;           // renk, simsek katkisi
 float4 _AlZaman;         // x: sn
 float4 _AlTon;           // bolumun havasi (isik carpani)
+float4 _AlGok;           // canlilarin gokten aldigi isik carpani, w: sis yogunlugu
+float4 _AlYer;           // yerden yansiyan isik carpani
+float4 _AlDeniz;         // denizin derin rengi, w: dalga yuksekligi carpani
+float4 _AlDenizTepe;     // dalga tepesinin rengi, w: kopuk miktari
+float4 _AlKopukRenk;
 TEX(_AlOrtam)
 
 float3 Ac(float3 c) { return c * c * (c * 0.305306011 + 0.682171111) + c * 0.012522878; }
@@ -48,7 +53,7 @@ float4 Cik(float3 c, float a)
 
 float3 Sisle(float3 c, float d)
 {
-    float k = pow(saturate((d - 5.0) / 170.0), 0.8) * 0.66;
+    float k = pow(saturate((d - 5.0) / 170.0), 0.8) * _AlGok.w;
     return lerp(c, _AlSis.rgb + _AlSis.a, k);
 }
 

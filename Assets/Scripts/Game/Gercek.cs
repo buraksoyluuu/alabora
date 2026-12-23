@@ -176,7 +176,7 @@ namespace Alabora
             Material m = Malzeme("asker" + tur, "Canli", "_Renk", "asker_renk", "_Normal", "asker_normal");
             m.SetTexture("_Puruz", Texture2D.whiteTexture);
             m.SetVector("_Ayar", new Vector4(0.68f, 0.03f, 0.8f, 1f));
-            Color[] boya = { new Color(3.4f, 2.3f, 1.4f), new Color(2.1f, 2.2f, 2.5f), new Color(1.6f, 1.6f, 1.7f), new Color(2.6f, 2.6f, 2.5f) };
+            Color[] boya = { new Color(3.4f, 2.3f, 1.4f), new Color(2.1f, 2.2f, 2.5f), new Color(1.6f, 1.6f, 1.7f), new Color(2.6f, 2.6f, 2.5f), new Color(1.5f, 2.3f, 1.2f), new Color(3.6f, 1.15f, 0.8f) };
             m.SetColor("_Boya", boya[tur]);
             return m;
         }
@@ -240,10 +240,10 @@ namespace Alabora
         }
 
         /// <summary>sahne.txt: "kutu x y z gx gy gz" ve "lamba px py pz dx dy dz kos r g b" satirlari.</summary>
-        public static List<float[]> Satirlar(string tur)
+        public static List<float[]> Satirlar(string tur, string dosya = "sahne")
         {
             List<float[]> l = new List<float[]>();
-            foreach (string s in Resources.Load<TextAsset>(Kok + "sahne").text.Split('\n'))
+            foreach (string s in Resources.Load<TextAsset>(Kok + dosya).text.Split('\n'))
             {
                 string[] p = s.Trim().Split(' ');
                 if (p[0] != tur) continue;

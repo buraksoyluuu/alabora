@@ -202,6 +202,17 @@ namespace Alabora
             Quad(a, Kivilcim, "isilti", true, 2.1f, 2.1f, 0.09f);
         }
 
+        /// <summary>Varil patlamasi: ates topu, kivilcim, duman, basinc halkasi.</summary>
+        public void Patla(Vector3 p)
+        {
+            if (!real) { Burst(p, Pal.Warn, 14, 7f); return; }
+            Item f = Quad(p + Vector3.up * 0.4f, AtesTopu, "isilti", true, 6.5f, 6.5f, 0.22f); f.buyume = 14f; f = Quad(p + Vector3.up * 0.5f, Kivilcim, "isilti", true, 3.6f, 3.6f, 0.5f); f.buyume = 4f;
+            for (int i = 0; i < 18; i++) { Item q = Quad(p, Kivilcim, "isilti", true, 0.12f, 0.12f, Random.Range(0.35f, 0.8f)); Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) + 0.25f; q.vel = d * Random.Range(5f, 12f); q.gravity = true; }
+            for (int i = 0; i < 13; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y); Item q = Quad(p + d * 1.1f, i < 5 ? AtesDuman : KaraDuman, "leke", false, 1.9f, 1.9f, Random.Range(0.5f, 1.2f)); q.vel = d * 1.8f + Vector3.up * 1.6f; q.buyume = 2.2f; }
+            if (GercekDunya.Acik) { GercekDunya.I.alev = 26f; GercekDunya.I.alevYer = p + Vector3.up * 0.8f; }
+        }
+        static readonly Color AtesTopu = new Color(1f, 0.62f, 0.25f, 1f), AtesDuman = new Color(0.55f, 0.20f, 0.06f, 0.55f), KaraDuman = new Color(0.05f, 0.045f, 0.04f, 0.6f);
+
         public void Burst(Vector3 p, Color c, int count, float speed)
         {
             if (real)

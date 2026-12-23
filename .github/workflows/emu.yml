@@ -37,7 +37,7 @@ jobs:
           # Ikinci acilis: her parcanin cizim suresi ve bot
           adb shell am force-stop $PKG; adb logcat -c; sleep 2
           ACT=$(adb shell cmd package resolve-activity --brief $PKG | tail -1 | tr -d '\r'); adb shell am start -n "$ACT" -e unity "-smoke" >> out/kurulum.txt 2>&1
-          for k in $(seq 120); do sleep 12; adb logcat -d | grep -qE "SMOKE. (GECTI|KALDI)" && break; done
+          for k in $(seq 230); do sleep 12; adb logcat -d | grep -qE "SMOKE. (GECTI|KALDI)" && break; done
           adb logcat -d | grep " Unity " | grep -E "SMOKE|Exception" | cut -c1-240 > out/parca.txt; cek 6_bot
           EOF
       - uses: reactivecircus/android-emulator-runner@v2

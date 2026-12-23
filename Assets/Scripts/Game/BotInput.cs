@@ -25,6 +25,8 @@ namespace Alabora
         public bool Fire { get { return g.player != null && g.player.OnTarget && fark <= 0f; } }
         public bool Aim { get { return nisan; } }
         public bool ConsumeSwap() { return false; }
+        public bool ConsumeJump() { return false; }
+        public bool Crouch { get { return false; } }
 
         public void Tick(float dt)
         {
@@ -38,7 +40,7 @@ namespace Alabora
             {
                 Enemy e = g.enemies[i];
                 if (!e.Alive) continue;
-                float d = (e.transform.position - pos).sqrMagnitude;
+                float d = (e.transform.position - pos).sqrMagnitude; if (e.cfg.yuvada) d *= 0.35f;
                 if (d < best) { best = d; target = e; }
             }
 
@@ -72,7 +74,7 @@ namespace Alabora
 
                 // Egim: enerji doluyken baslat, bitene kadar tut. En yakin dusmani yakin kenara dogru dok.
                 egKarar -= dt;
-                if (!tiltHeld && egKarar <= 0f && fark <= 0f && g.world.energy.Value > 0.95f && dist < 16f)
+                if (!tiltHeld && egKarar <= 0f && fark <= 0f && g.world.energy.Value > 0.95f && dist < 16f || (!tiltHeld && egKarar <= 0f && target.cfg.yuvada && g.world.energy.Value > 0.95f))
                 {
                     egKarar = 1.5f; tiltHeld = Random.value < Kisi.egme; yon = Random.value < Kisi.yanlis ? -1f : 1f;
                 }
