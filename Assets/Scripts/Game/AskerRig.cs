@@ -33,14 +33,11 @@ namespace Alabora
             golge = g.transform; golge.localRotation = Quaternion.Euler(90f, 0f, 0f); golge.localScale = new Vector3(1.25f, 1.25f, 1f); golge.localPosition = new Vector3(0f, 0.02f, 0f);
             if (kind == EnemyKind.Kalkanli)
             {
-                kalkan = new GameObject("Kalkan"); kalkan.transform.SetParent(model, false); kalkan.transform.localPosition = new Vector3(0.02f, 1.02f, 0.62f);
-                for (int i = -1; i <= 1; i++)
-                {
-                    GameObject p = Prims.Make(PrimitiveType.Cube, "Levha", kalkan.transform, new Vector3(i * 0.2f, 0f, -Mathf.Abs(i) * 0.045f), new Vector3(0.215f, 1.25f, 0.025f), Pal.Gun);
-                    p.transform.localRotation = Quaternion.Euler(0f, i * 24f, 0f);
-                }
-                Prims.Make(PrimitiveType.Cube, "Cam", kalkan.transform, new Vector3(0f, 0.38f, 0.008f), new Vector3(0.2f, 0.14f, 0.025f), Pal.Metal);
-                Prims.Make(PrimitiveType.Cube, "Serit", kalkan.transform, new Vector3(0f, -0.2f, 0.01f), new Vector3(0.2f, 0.05f, 0.025f), Pal.Warn);
+                Material m = Gercek.Malzeme("kalkan", "Canli", "_Renk", "kalkan_renk", "_Normal", "duz_normal", "_Puruz", "kalkan_puruz");
+                m.SetVector("_Ayar", new Vector4(1f, 0.07f, 1f, 1f)); m.SetColor("_Boya", new Color(1.5f, 1.5f, 1.5f));
+                kalkan = Gercek.Koy("kalkan", model, m);
+                kalkan.transform.localPosition = new Vector3(0.03f, 1.0f, 0.66f); kalkan.transform.localRotation = Quaternion.Euler(-4f, 6f, 0f);
+                o.kemik[o.set.kemik - 1].localScale = Vector3.zero;   // kalkanlida tufek yok
             }
             if (kind == EnemyKind.Miknatisli)
                 for (int i = 0; i < 2; i++)

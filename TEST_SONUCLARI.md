@@ -85,3 +85,16 @@ Not: Bot bu modelde hep kazanıyor; bu, gerçek oyunun zorluğu hakkında bir ş
 - `Ekranlar_TasmaVeUstUsteBinmeYok_GoruntuAlinir`
 
 Çalıştırma komutları `README.md` içinde.
+
+## 0.2.0: oyuncu tipi botlar (gercek Unity, tip basina bolum basina 4 oyun)
+```
+tip                     B1            B2            B3            B4            B5            B6        
+8 yas acemi          4/4  30s d39% 4/4  47s d20% 2/4  52s d42% 3/4  70s d36% 2/4  61s d27% 1/4  85s d31%
+10 yas heyecanli     4/4  26s d32% 4/4  45s d14% 3/4  49s d46% 3/4  59s d43% 4/4  66s d37% 2/4 103s d29%
+12 yas hizli         4/4  24s d10% 4/4  42s d 6% 4/4  49s d29% 3/4  55s d19% 4/4  62s d12% 4/4  98s d12%
+15 yas usta          4/4  23s d10% 4/4  39s d 2% 4/4  52s d20% 4/4  55s d10% 4/4  61s d10% 4/4  96s d16%
+Yetiskin ara sira    4/4  26s d 3% 4/4  43s d10% 3/4  55s d37% 4/4  64s d31% 3/4  62s d18% 2/4  79s d24%
+Egmeyi kesfetmeyen   4/4  26s d 0% 4/4  45s d 0% 1/4  34s d 0% 1/4  35s d 0% 1/4  57s d 0% 1/4  47s d 0%
+Yalniz egen          4/4  33s d57% 4/4  47s d58% 3/4  53s d69% 1/4  54s d62% 2/4  67s d51% 1/4  80s d50%
+```
+kazanma/oyun, ortalama sure, denize dokulen dusman payi. Botlar oynayis bicimini taklit eder; begeniyi olcmez.
