@@ -263,6 +263,15 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void Pompali_AskerinAtesMesafesineYetisir()
+        {
+            GameConfig c = Cfg(); WeaponCfg p = c.weapons[1];
+            Assert.Greater(p.range, c.Enemy(EnemyKind.Asker).attackRange * 1.5f, "asker ates ederken pompali da ulasmali");
+            Assert.AreEqual(1f, WeaponModel.MesafeCarpani(p, 8f), 1e-4f); Assert.AreEqual(0.35f, WeaponModel.MesafeCarpani(p, 30f), 1e-3f);
+            Assert.Less(WeaponModel.MesafeCarpani(p, 20f), 1f); Assert.AreEqual(1f, WeaponModel.MesafeCarpani(c.weapons[2], 30f), 1e-4f);
+        }
+
+        [Test]
         public void Can_RenkVeEkranEsikleri()
         {
             Assert.AreEqual(0, CanGosterge.Kademe(0.46f)); Assert.AreEqual(1, CanGosterge.Kademe(0.45f)); Assert.AreEqual(1, CanGosterge.Kademe(0.26f)); Assert.AreEqual(2, CanGosterge.Kademe(0.25f));
@@ -279,12 +288,12 @@ namespace Alabora.Tests
         }
 
         [Test]
-        public void Silah_HedefYokken_YarimSarjorTazelenir()
+        public void Silah_DoldurmaOyuncuda_YalnizSonMermilerdeKendiliginden()
         {
             WeaponModel w = new WeaponModel(Cfg().weapons[2]);
             Assert.IsFalse(w.TazeleGerek(5f), "dolu sarjor");
-            w.Ammo = 8; Assert.IsFalse(w.TazeleGerek(0.2f), "hedef yeni kayboldu"); Assert.IsTrue(w.TazeleGerek(1f));
-            w.StartReload(); Assert.IsFalse(w.TazeleGerek(1f), "zaten doluyor");
+            w.Ammo = 8; Assert.IsFalse(w.TazeleGerek(9f), "8 mermi varken karar oyuncunun"); w.Ammo = 3; Assert.IsFalse(w.TazeleGerek(1f), "hedef yeni kayboldu"); Assert.IsTrue(w.TazeleGerek(3f));
+            w.StartReload(); Assert.IsFalse(w.TazeleGerek(3f), "zaten doluyor");
             w.Doldur(); Assert.AreEqual(20, w.Ammo); Assert.IsFalse(w.Reloading);
         }
 

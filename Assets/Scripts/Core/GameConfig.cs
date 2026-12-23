@@ -50,6 +50,7 @@ namespace Alabora
         public float reloadSeconds = 1.2f;
         public float spread = 0f;   // derece
         public float range = 60f;
+        public float fullDamageRange = 0f;   // >0 ise bu mesafeden sonra hasar azalir
         public float hipSpread = 0f;   // durbunsuz atista sapma, derece
     }
 
@@ -142,7 +143,7 @@ namespace Alabora
         public WeaponCfg[] weapons = new WeaponCfg[]
         {
             new WeaponCfg { name = "Tabanca", damage = 25f, pellets = 1, shotsPerSecond = 4f, magazine = 12, reloadSeconds = 1.2f, spread = 0f, range = 20f },
-            new WeaponCfg { name = "Pompalı", damage = 14f, pellets = 8, shotsPerSecond = 1f, magazine = 5, reloadSeconds = 1.8f, spread = 3f, range = 12f },
+            new WeaponCfg { name = "Pompalı", damage = 14f, pellets = 8, shotsPerSecond = 1f, magazine = 5, reloadSeconds = 1.8f, spread = 3f, range = 30f, fullDamageRange = 11f },
             new WeaponCfg { name = "Tüfek", damage = 20f, pellets = 1, shotsPerSecond = 6f, magazine = 20, reloadSeconds = 2f, spread = 0f, range = 32f, hipSpread = 1f },
         };
 

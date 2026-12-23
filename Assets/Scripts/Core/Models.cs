@@ -106,6 +106,13 @@ namespace Alabora
         public bool CanFire { get { return Ammo > 0 && Cooldown <= 0f && ReloadLeft <= 0f; } }
         public float ShotDamage { get { return cfg.damage * cfg.pellets; } }
 
+        /// <summary>Uzaklikla azalan hasar: tam menzile kadar 1, menzil sonunda 0,35.</summary>
+        public static float MesafeCarpani(WeaponCfg c, float d)
+        {
+            if (c.fullDamageRange <= 0f || d <= c.fullDamageRange) return 1f;
+            return Mathf.Lerp(1f, 0.35f, Mathf.Clamp01((d - c.fullDamageRange) / Mathf.Max(0.01f, c.range - c.fullDamageRange)));
+        }
+
         public void Reset() { Ammo = cfg.magazine; ReloadLeft = 0f; Cooldown = 0f; }
 
         public bool Fire()
@@ -117,8 +124,8 @@ namespace Alabora
             return true;
         }
 
-        /// <summary>Hedef yokken yarim sarjor kendiliginden tazelenir; oyuncu tek mermiyle dolasmaz.</summary>
-        public bool TazeleGerek(float hedefsizSure) { return ReloadLeft <= 0f && Ammo <= cfg.magazine / 2 && hedefsizSure > 0.9f; }
+        /// <summary>Doldurma oyuncunundur. Yalniz son birkac mermi kaldiysa ve bir suredir hedef yoksa kendiliginden dolar.</summary>
+        public bool TazeleGerek(float hedefsizSure) { return ReloadLeft <= 0f && Ammo <= Math.Max(1, cfg.magazine * 3 / 20) && hedefsizSure > 2.5f; }
         public void Doldur() { Ammo = cfg.magazine; ReloadLeft = 0f; }
 
         public void StartReload() { if (ReloadLeft <= 0f && Ammo < cfg.magazine) ReloadLeft = cfg.reloadSeconds; }

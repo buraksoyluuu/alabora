@@ -26,7 +26,7 @@ namespace Alabora
         public RectTransform TiltRect { get { return tiltImg.rectTransform; } }
         /// <summary>Ham dokunusla okunan dugmeler (Unity Button degil).</summary>
         public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform }; } }
-        Image atesImg, durbunImg;
+        Image atesImg, durbunImg, mermiImg;
 
         public void Build(GameRoot root, Canvas cv, Transform canvasRoot)
         {
@@ -88,7 +88,7 @@ namespace Alabora
             swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-146f, 110f), new Vector2(96f, 48f), g.touch.PressSwap, 16);
             g.touch.blockers.Add((RectTransform)swapBtn.transform);
             // Mermi: silahin ustune binmesin diye dugmenin yukarisinda; dokununca doldurur
-            Button mermi = UIKit.Btn(p, "", new Vector2(1f, 0f), new Vector2(-20f, 162f), new Vector2(100f, 46f), () => g.player.Yenile(), 18);
+            Button mermi = UIKit.Btn(p, "", new Vector2(1f, 0f), new Vector2(-20f, 160f), new Vector2(118f, 52f), () => g.player.Yenile(), 18); mermiImg = (Image)mermi.targetGraphic;
             mermi.targetGraphic.color = new Color(0f, 0f, 0f, 0.45f); ammoText = mermi.GetComponentInChildren<Text>();
             g.touch.blockers.Add((RectTransform)mermi.transform);
 
@@ -210,7 +210,8 @@ namespace Alabora
             if (w.Ammo != lastAmmo || pl.current != lastWeapon || w.Reloading != lastReload)
             {
                 lastAmmo = w.Ammo; lastWeapon = pl.current; lastReload = w.Reloading;
-                ammoText.text = w.cfg.name + "\n" + (w.Reloading ? "DOLUYOR" : w.Ammo + " / " + w.cfg.magazine);
+                ammoText.text = w.cfg.name + "  " + w.Ammo + "/" + w.cfg.magazine + "\n" + (w.Reloading ? "DOLUYOR" : (w.Ammo < w.cfg.magazine ? "DOLDUR" : "DOLU"));
+                bool az = !w.Reloading && w.Ammo * 4 <= w.cfg.magazine; mermiImg.color = az ? Pal.UiButton : new Color(0f, 0f, 0f, 0.5f);
             }
             if (swapBtn.gameObject.activeSelf != pl.hasShotgun) swapBtn.gameObject.SetActive(pl.hasShotgun);
 
