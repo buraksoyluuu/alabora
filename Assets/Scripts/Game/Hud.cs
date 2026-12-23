@@ -29,6 +29,7 @@ namespace Alabora
         public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform }; } }
         bool bakDendi;
         Image hedefZemin, hedefDolgu; float hedefT, hedefOran;
+        Image bossZemin, bossDolgu; Text bossAd;
         Image atesImg, durbunImg, mermiImg;
 
         public void Build(GameRoot root, Canvas cv, Transform canvasRoot)
@@ -70,6 +71,8 @@ namespace Alabora
             enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(150f, 26f));
             messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(520f, 32f));
 
+            bossZemin = UIKit.Box("KaptanCani", p, new Color(0f, 0f, 0f, 0.65f)); UIKit.Place(bossZemin.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(280f, 10f));
+            bossDolgu = UIKit.Box("Dolgu", bossZemin.transform, new Color(0.95f, 0.18f, 0.12f)); UIKit.Stretch(bossDolgu.rectTransform); bossZemin.gameObject.SetActive(false);
             buyuk = UIKit.LabelAt(p, "", 40, new Vector2(0.5f, 0.5f), new Vector2(0f, 82f), new Vector2(420f, 54f)); buyuk.color = new Color(1f, 0.86f, 0.35f);
             ders = UIKit.LabelAt(p, "", 44, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(560f, 60f)); ders.color = new Color(1f, 0.86f, 0.35f);
             dersAlt = UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(560f, 36f));
@@ -148,6 +151,8 @@ namespace Alabora
             if (kucuk) kucukAra = 4f;
             buyuk.resizeTextMaxSize = kucuk ? 24 : 40; buyuk.text = s; buyukT = sure + BuyukSure;
         }
+        /// <summary>Buyuk dalga: vuracagi yon oyuncunun bakisina gore yazilir.</summary>
+        public void DalgaUyari(float yon) { float a = Mathf.DeltaAngle(g.player.yaw, yon > 0f ? 90f : -90f); Buyuk(Mathf.Abs(Mathf.Abs(a) - 90f) > 55f ? "DALGA GELİYOR" : (a > 0f ? "DALGA  >>>" : "<<<  DALGA"), 1.7f); }
         public void DamageFlash() { flash = 1f; }
         public void Isabet(bool kill) { isabetT = kill ? 0.32f : 0.14f; if (isabet != null) isabet.color = kill ? new Color(1f, 0.2f, 0.12f) : Color.white; }
         /// <summary>Vurulan dusmanin kalan cani, nisanin hemen altinda kisa sure gorunur.</summary>
@@ -263,6 +268,7 @@ namespace Alabora
                     : "Düşman: " + remain;
             }
 
+            bool bs = g.boss != null && g.boss.Alive; if (bossZemin.gameObject.activeSelf != bs) bossZemin.gameObject.SetActive(bs); if (bs) bossDolgu.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(g.boss.hp / g.boss.cfg.hp), 1f);
             if (messageT > 0f) { messageT -= udt; if (messageT <= 0f) messageText.text = ""; }
 
             TouchInput ti = g.touch;

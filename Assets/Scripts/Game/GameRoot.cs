@@ -35,7 +35,7 @@ namespace Alabora
 
         readonly Dictionary<EnemyKind, Stack<Enemy>> pool = new Dictionary<EnemyKind, Stack<Enemy>>();
         Transform enemyRoot;
-        Helicopter heli;
+        Helicopter heli; Iskele iskele; float introT;
         BotInput bot;
         ISaveStore store;
         float hitStop, cutT;
@@ -159,6 +159,7 @@ namespace Alabora
             UnloadLevel();
             levelIndex = index; yardim.Basla(index);
             world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
+            world.dalga = new DalgaModel(cfg.levels[index].dalgaAralik, cfg.levels[index].seed + yardim.Seri); introT = 0f;
             level = LevelBuilder.Build(cfg, cfg.levels[index]);
             director = new WaveDirector(level.cfg, Mathf.Max(3, cfg.feel.maxAliveEnemies - yardim.Seri * 2));
             player.gameObject.SetActive(true);
@@ -169,7 +170,30 @@ namespace Alabora
             string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
             if (index == 0) msg = "Sol parmak yürür, sağ parmak bakar. ATEŞ'e basılı tut, DÜRBÜN yakınlaştırır";
             else if (firstShotgun) msg = "Pompalı verildi! DEĞİŞTİR ile seç";
-            ui.hud.Message(msg, index == 0 ? 5.5f : 3f);
+            string yeni = BolumNotu(index); if (yeni != null) msg = yeni;
+            ui.hud.Message(msg, index == 0 ? 5.5f : (yeni != null ? 5f : 3f));
+            if (index > 0 && level.cfg.mekan != cfg.levels[index - 1].mekan) AdaGirisi();
+        }
+
+        /// <summary>Adada her bolum yeni bir seyi tek satirla tanitir.</summary>
+        static string BolumNotu(int i)
+        {
+            switch (i)
+            {
+                case 6: return "Kırmızı varile ateş et, patlasın! Gemi dalgayla kendiliğinden yatar";
+                case 7: return "Nişancı! Lazerden kaç ya da EĞ: tutunurken tek kurşun yeter";
+                case 8: return "Pusu: düşman iki uçtan da geliyor, arkanı kolla";
+                case 9: return "Muson: dalgalar sık vuruyor, EĞ ile aynı yöne yatır";
+                case 11: return "Kaptan burada. Ayaklarını vur, sonra denize dök";
+                default: return null;
+            }
+        }
+
+        /// <summary>Adaya ilk varis: birakan helikopter tepeden gecip uzaklasir.</summary>
+        void AdaGirisi()
+        {
+            if (BotMode || !Gercek.Var) return;
+            Helicopter h = Helicopter.Create(level.root.transform, new Vector3(1.5f, 5f, -6f), 1f, false); h.Leave(); introT = 7f;
         }
 
         void UnloadLevel()
@@ -179,13 +203,13 @@ namespace Alabora
                 enemies[i].Despawn();
                 pool[enemies[i].kind].Push(enemies[i]);
             }
-            enemies.Clear();
+            enemies.Clear(); boss = null;
             for (int i = dying.Count - 1; i >= 0; i--) { dying[i].Despawn(); pool[dying[i].kind].Push(dying[i]); }
             dying.Clear();
             fx.Clear();
             Cutscene = false;
             if (level != null) { level.Dispose(); level = null; }
-            heli = null; director = null; Escaping = false;
+            heli = null; iskele = null; director = null; Escaping = false;
             world.ResetState();
             if (player != null) { player.gameObject.SetActive(false); player.gun.SetVisible(false); }
         }
@@ -194,12 +218,34 @@ namespace Alabora
         {
             Vector3 pp = player.transform.position;
             Vector3 pos;
-            if (!PickSpawn(level.spawns, pp, out pos) && !PickSpawn(level.backSpawns, pp, out pos)) return false;
+            if (cfg.Enemy(kind).yuvada) { if (!YuvaSec(out pos)) return false; }
+            else
+            {
+                bool arka = level.cfg.pusu && director.Spawned % 2 == 1;
+                if (!PickSpawn(arka ? level.backSpawns : level.spawns, pp, out pos) && !PickSpawn(arka ? level.spawns : level.backSpawns, pp, out pos)) return false;
+            }
             Enemy e = pool[kind].Count > 0 ? pool[kind].Pop() : Enemy.Create(this, kind, enemyRoot);
             e.Spawn(pos, pp);
             enemies.Add(e);
+            if (kind == EnemyKind.Kaptan) { ui.hud.Buyuk("KAPTAN GELDİ", 2f); audioHub.Play(Sfx.Thunder, 0.6f); boss = e; }
+            if (kind == EnemyKind.Nisanci) ui.hud.Buyuk("NİŞANCI KULEDE", 1.4f);
             if (kind == EnemyKind.Miknatisli && !miknatisDendi) { miknatisDendi = true; ui.hud.Message("Mıknatıslı eğimde kaymaz! Önce ayağındaki mavi ışığı vur", 6f); }
             return true;
+        }
+
+        public Enemy boss;
+        /// <summary>Bos kule: olu ya da baska nisanci yoksa.</summary>
+        bool YuvaSec(out Vector3 pos)
+        {
+            pos = Vector3.zero; int n = level.nests.Count; if (n == 0) { pos = new Vector3(level.halfW - 0.8f, 0f, level.halfL - 2f); return true; }
+            int b = Random.Range(0, n);
+            for (int k = 0; k < n; k++)
+            {
+                Vector3 y = level.nests[(b + k) % n]; bool dolu = false;
+                for (int i = 0; i < enemies.Count; i++) if (enemies[i].Alive && enemies[i].cfg.yuvada && (enemies[i].transform.position - y).sqrMagnitude < 4f) dolu = true;
+                if (!dolu) { pos = y; return true; }
+            }
+            return false;
         }
 
         bool PickSpawn(List<Vector3> list, Vector3 playerPos, out Vector3 pos)
@@ -223,7 +269,7 @@ namespace Alabora
 
         public void OnEnemyDead(Enemy e, bool fell, bool corpse, Vector3 pos)
         {
-            enemies.Remove(e);
+            enemies.Remove(e); if (e == boss) { boss = null; ui.hud.Buyuk(fell ? "KAPTAN DENİZDE!" : "KAPTAN DÜŞTÜ", 2.4f); if (SpeedMul <= 1.01f) agirT = 1.2f; }
             if (corpse) dying.Add(e); else pool[e.kind].Push(e);
             if (director != null) director.OnDead();
             if (fell)
@@ -231,7 +277,7 @@ namespace Alabora
                 fellCount++; bolumDenize++; OnSplash(pos);
                 // Denize dokmek odullu: sarjor dolar, biraz can gelir; zincir kisa agir cekim yapar
                 int z = zincir.Dustu(); player.Weapon.Doldur(); player.health.Heal(10f);
-                ui.hud.Buyuk(z > 1 ? "DENİZE x" + z : "DENİZE!", 1.2f);
+                if (e.kind != EnemyKind.Kaptan) ui.hud.Buyuk(z > 1 ? "DENİZE x" + z : "DENİZE!", 1.2f);
                 if (z > 1 && SpeedMul <= 1.01f) agirT = 0.4f;
             }
             else fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f);
@@ -282,7 +328,8 @@ namespace Alabora
             if (agirT > 0f) agirT -= udt;
             ApplyTime();
             bool inGame = flow.Current == ScreenId.Game;
-            audioHub.Loop(Sfx.Rain, inGame ? 0.24f : 0.12f); audioHub.Loop(Sfx.Sea, inGame ? 0.5f : 0.35f);
+            bool yag = !GercekDunya.Acik || GercekDunya.I.Yagiyor, adada = GercekDunya.Acik && GercekDunya.I.AdaDa;
+            audioHub.Loop(Sfx.Rain, !yag ? 0f : (inGame ? 0.24f : 0.12f)); audioHub.Loop(Sfx.Sea, (inGame ? 0.5f : 0.35f) * (adada ? 0.6f : 1f)); audioHub.Loop(Sfx.Orman, adada ? (yag ? 0.15f : 0.42f) : 0f);
             if (!inGame && level == null && Gercek.Var) MenuManzara(udt);
             if (!inGame || level == null) return;
 
@@ -300,11 +347,22 @@ namespace Alabora
                 if (i < enemies.Count) enemies[i].Tick(dt);
 
             audioHub.Loop(Sfx.Creak, world.tilt.Angle / cfg.tilt.maxAngle * 0.6f);
-            audioHub.Loop(Sfx.Heli, Escaping ? 0.6f : 0f);
+            if (introT > 0f) introT -= dt;
+            audioHub.Loop(Sfx.Heli, Escaping && heli != null ? 0.6f : Mathf.Clamp01(introT / 5f) * 0.6f);
 
             if (player.health.Dead) { Lose(); return; }
             if (director.Cleared)
             {
+                if (level.cfg.iskele)
+                {
+                    if (!Escaping) { Escaping = true; iskele = Iskele.Create(level.root.transform, level.halfL); level.heliPad = iskele.yer; ui.hud.Message("İskele indi: ormana koş!", 999f); }
+                    else if (iskele != null && iskele.Indi)
+                    {
+                        Vector3 d = player.transform.position - iskele.yer; d.y = 0f;
+                        if (d.magnitude <= 2.2f) { BeginEscape(); return; }
+                    }
+                    ui.hud.Refresh(); return;
+                }
                 if (!level.cfg.helicopter) { Win(); return; }
                 if (!Escaping)
                 {
@@ -328,7 +386,7 @@ namespace Alabora
             if (!world.tilt.Active || world.tilt.Angle < 10f) return;
             for (int i = 0; i < enemies.Count; i++)
                 if (enemies[i].Alive && enemies[i].cfg.footHitsNeeded > enemies[i].footHits && (enemies[i].transform.position - player.transform.position).sqrMagnitude < 300f)
-                { miknatisT = 12f; ui.hud.Message("Mıknatıslı tutunuyor: ayağına ateş et", 2.5f); return; }
+                { miknatisT = 12f; ui.hud.Message(enemies[i].cfg.name + " tutunuyor: ayağına ateş et", 2.5f); return; }
         }
 
         void DersTick(float udt)
@@ -350,7 +408,7 @@ namespace Alabora
         void MenuManzara(float udt)
         {
             if (!GercekDunya.Acik) world.Gercekci(true);
-            GercekDunya.I.Hava(0);
+            GercekDunya.I.Hava(save.unlocked > 6 ? 6 : 0);
             menuT += udt;
             world.pivot.rotation = Quaternion.Euler(Mathf.Sin(menuT * 0.31f) * 2f, 0f, Mathf.Sin(menuT * 0.23f) * 6f);
             cam.fieldOfView = 44f;
@@ -363,6 +421,7 @@ namespace Alabora
             cutFrom = cam.transform.position; cutRot = cam.transform.rotation;
             player.gun.SetVisible(false);
             ui.hud.OnShown(false); ui.hud.gameObject.SetActive(false);
+            if (iskele != null) return;
             Helicopter.AdaGoster(level.root.transform, level.heliPad, cfg.feel.seaLevel);
             heli.Leave();
         }
@@ -370,6 +429,7 @@ namespace Alabora
         /// <summary>Kisa kacis: kamera geri cekilir, helikopter uzaklasir, deniz platformu yutar.</summary>
         void EscapeScene(float dt, float udt)
         {
+            if (iskele != null) { OrmanaGecis(dt, udt); return; }
             cutT += dt;
             if (ui.hud.gameObject.activeSelf) ui.hud.gameObject.SetActive(false);
             float k = Mathf.Clamp01(cutT / cfg.feel.escapeSeconds), e = Mathf.Clamp01(cutT / 1.6f);
@@ -388,10 +448,27 @@ namespace Alabora
             if (cutT >= cfg.feel.escapeSeconds) Win();
         }
 
+        /// <summary>Ada sonu: kamera iskeleden gecer, on parcanin ustunden ormana yukselir.</summary>
+        void OrmanaGecis(float dt, float udt)
+        {
+            cutT += dt; if (ui.hud.gameObject.activeSelf) ui.hud.gameObject.SetActive(false);
+            world.Tick(null, 0f, cam.transform.position, udt); const float Sure = 7f;
+            Vector3[] y = { cutFrom, new Vector3(0f, 1.8f, 17.5f), new Vector3(1.6f, 3.4f, 22.5f), new Vector3(3.5f, 9f, 31f), new Vector3(0f, 17f, 42f) };
+            float k = Mathf.Clamp01(cutT / Sure); k = k * k * (3f - 2f * k); float u = k * (y.Length - 1); int i = Mathf.Min((int)u, y.Length - 2); u -= i;
+            Vector3 a = y[Mathf.Max(0, i - 1)], b = y[i], c = y[i + 1], d = y[Mathf.Min(y.Length - 1, i + 2)];
+            cam.transform.position = 0.5f * (2f * b + (c - a) * u + (2f * a - 5f * b + 4f * c - d) * (u * u) + (3f * b - a - 3f * c + d) * (u * u * u));
+            cam.transform.rotation = Quaternion.Slerp(cutRot, Quaternion.Euler(Mathf.Lerp(0f, 7f, k), Mathf.Lerp(0f, 14f, k), 0f), Mathf.Clamp01(cutT / 1.4f));
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 62f, Mathf.Clamp01(dt * 2f));
+            if (cutT >= Sure) Win();
+        }
+
+        public bool levelCfgHeli { get { return cfg.levels[levelIndex].helicopter; } }
+        public int sonYildiz;
         void Win()
         {
             wins++; yardim.Kazandi();
             save.CompleteLevel(levelIndex, cfg.levels.Length);
+            sonYildiz = Yildiz.Hesap(player.health.Toplam, bolumDenize, level.cfg.Total); save.YildizVer(levelIndex, sonYildiz);
             save.Store(store);
             audioHub.Play(Sfx.Win, 0.9f);
             flow.Go(ScreenId.Win);

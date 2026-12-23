@@ -160,7 +160,11 @@ namespace Alabora
                     raw = karar.Tick(ham, () => { Vector3 l = Quaternion.Euler(0f, -yaw, 0f) * KenarYonu(focus); Vector2 k = new Vector2(l.x, l.z); if (cfg.tilt.invertRoll) k.x = -k.x; if (cfg.tilt.invertPitch) k.y = -k.y; return k; }, cfg.tilt, unscaledDt);
                 }
             }
-            tilt.Update(raw, unscaledDt);
+            // Buyuk dalga: gemi kendiliginden yatar; oyun durunca o da durur
+            bool uyari; float da = input != null && dalga != null ? dalga.Tick(Time.deltaTime, out uyari) : DalgaYok(out uyari);
+            if (uyari) { GameRoot.I.audioHub.Play(Sfx.Dalga, 1f); GameRoot.I.ui.hud.DalgaUyari(dalga.Yon); }
+            Vector3 dl = Quaternion.Euler(0f, -yaw, 0f) * new Vector3(da, 0f, 0f);
+            tilt.Update(raw, unscaledDt, new Vector2(dl.x, dl.z));
 
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);
             Apply(q * Vector3.right, q * Vector3.forward);
@@ -174,6 +178,10 @@ namespace Alabora
             Vector3 local = pivot.InverseTransformPoint(focus);
             rain.localPosition = new Vector3(local.x, local.y - 4f - rainScroll, local.z);
         }
+
+        /// <summary>Bolumun deniz dalgasi (yoksa null).</summary>
+        public DalgaModel dalga;
+        static float DalgaYok(out bool uyari) { uyari = false; return 0f; }
 
         static Vector3 KenarYonu(Vector3 oyuncu)
         {
@@ -189,7 +197,8 @@ namespace Alabora
         void Weather(float dt)
         {
             GameRoot g = GameRoot.I;
-            flashT += dt; nextFlash -= dt;
+            flashT += dt; if (gercek != null && !gercek.Yagiyor) { gercek.simsek = 0f; return; }
+            nextFlash -= dt;
             if (nextFlash <= 0f)
             {
                 nextFlash = Random.Range(cfg.feel.lightningMin, cfg.feel.lightningMax);

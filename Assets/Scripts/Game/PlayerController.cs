@@ -185,6 +185,7 @@ namespace Alabora
         {
             if (!w.Fire()) return;
             shotId++;
+            Barrel vurulan = null;
             bool any = false, blocked = false, oldu = false, kafa = false;
             Vector3 muzzle = gun.Muzzle;
             Vector3 side = Vector3.Cross(dir, Vector3.up);
@@ -208,7 +209,7 @@ namespace Alabora
                         if (r == HitKind.Blocked) { blocked = true; g.fx.Burst(h.point, Pal.Metal, 2, 3f); }
                         else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.cfg.hp); kafa |= e.SonKafa && r == HitKind.Kill; g.fx.Kan_(h.point, d, h.distance, e.SonKafa || r == HitKind.Kill); }
                     }
-                    else g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f);
+                    else { g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f); Barrel vr = h.collider.GetComponentInParent<Barrel>(); if (vr != null && vr != vurulan) { vurulan = vr; vr.Vur(); } }
                 }
                 g.fx.Tracer(muzzle, end, Pal.Warn);
             }
@@ -226,6 +227,8 @@ namespace Alabora
             kick = current == 1 ? 3.5f : (current == 2 ? 0.55f : 1.2f);
             shake = Mathf.Max(shake, current == 1 ? 0.5f : 0.12f);
         }
+
+        public void Sars(float v) { shake = Mathf.Max(shake, v); }
 
         public void Damage(float amount, Vector3 from) { if (!health.Dead) g.ui.hud.DamageFrom(from); Damage(amount); }
 

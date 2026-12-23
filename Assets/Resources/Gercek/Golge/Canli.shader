@@ -29,7 +29,7 @@ Shader "Alabora/Canli"
                 float3 n = HaritaNormal(normalize(i.n), i.p, i.uv, (T2(_Normal, i.uv).xyz * 2 - 1) * float3(_Ayar.z, _Ayar.z, 1)), dif, sp;
                 float r = saturate(pz.r * _Ayar.x), ao = pz.g;
                 Isiklar(i.p, n, v, max(r, 0.2), 1, 1, dif, sp);
-                float3 gok = lerp(float3(0.055, 0.046, 0.038), float3(0.24, 0.285, 0.32), n.y * 0.5 + 0.5) + _AlSis.a * 0.5;
+                float3 gok = lerp(float3(0.055, 0.046, 0.038) * _AlYer.rgb, float3(0.24, 0.285, 0.32) * _AlGok.rgb, n.y * 0.5 + 0.5) + _AlSis.a * 0.5;
                 float f = _Ayar.y + (1 - r) * 0.55 * Fres(dot(n, v));
                 float3 c = alb * (gok * ao + dif * (0.4 + 0.6 * ao)) + (Ortam(reflect(-v, n), max(r, 0.25)) * ao + sp) * f;
                 return Cik(Sisle(c, d), 1);

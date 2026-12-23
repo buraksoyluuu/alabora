@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum EnemyKind { Kosucu = 0, Kalkanli = 1, Miknatisli = 2, Asker = 3 }
+    public enum EnemyKind { Kosucu = 0, Kalkanli = 1, Miknatisli = 2, Asker = 3, Nisanci = 4, Kaptan = 5 }
     public enum WeaponKind { Tabanca = 0, Pompali = 1, Tufek = 2 }
 
     [Serializable]
@@ -77,6 +77,8 @@ namespace Alabora
         public float height = 1.8f;
         public float radius = 0.35f;
         public float footZone = 0.3f;        // boyun bu orani "ayak" sayilir
+        public bool yuvada = false;          // kulede durur, yurumez
+        public int seri = 1;                 // bir saldirida atis sayisi
     }
 
     [Serializable]
@@ -86,12 +88,13 @@ namespace Alabora
         public int shields;
         public int magnets;
         public int soldiers;
+        public int nisanci, kaptan;
         public float interval = 5f;
         public float firstDelay = 1.5f;
         public WaveCfg() { }
         public WaveCfg(int r, int s, int m, float interval) { runners = r; shields = s; magnets = m; this.interval = interval; }
         public WaveCfg(int r, int s, int m, int soldiers, float interval, float firstDelay) { runners = r; shields = s; magnets = m; this.soldiers = soldiers; this.interval = interval; this.firstDelay = firstDelay; }
-        public int Total { get { return runners + shields + magnets + soldiers; } }
+        public int Total { get { return runners + shields + magnets + soldiers + nisanci + kaptan; } }
     }
 
     [Serializable]
@@ -107,6 +110,11 @@ namespace Alabora
         public bool helicopter = false;
         public float hareket = 0f;   // 0: sakin, 1: tam hareketli dusman (yana kacis, zikzak, siperden sipere)
         public int seed = 1;
+        public int mekan = 0;          // 0: platform, 1: karaya oturmus gemi (ada)
+        public float dalgaAralik = 0f; // >0: bu kadar saniyede bir buyuk dalga gemiyi kendiliginden yatirir
+        public bool yagmur = true;
+        public bool pusu = false;      // dusman iki uctan gelir
+        public bool iskele = false;    // bitince on parcaya iskele iner, oyuncu ormana gecer
         public int Total { get { int t = 0; for (int i = 0; i < waves.Length; i++) t += waves[i].Total; return t; } }
     }
 
@@ -161,6 +169,12 @@ namespace Alabora
                            slideAngle = 0f, footHitsNeeded = 2, slideAngleAfterFoot = 8f, height = 2.0f, radius = 0.55f },
             new EnemyCfg { name = "Asker", hp = 100f, speed = 3.8f, damage = 9f, attackRange = 13f, attackCooldown = 1.6f, warnTime = 0.7f, ranged = true,
                            slideAngle = 8f, height = 1.8f, radius = 0.35f },
+            // Nisanci: kulede, lazeriyle izler. Egince tutunur, nisani bozulur; tutunurken tek isabet onu denize dusurur.
+            new EnemyCfg { name = "Nişancı", hp = 60f, speed = 0f, damage = 30f, attackRange = 60f, attackCooldown = 2.4f, warnTime = 2.6f, ranged = true,
+                           slideAngle = 0f, height = 1.8f, radius = 0.45f, yuvada = true },
+            // Kaptan: bes ayak isabetine kadar guverteye tutunur, yarisinda ofkelenir
+            new EnemyCfg { name = "Kaptan", hp = 620f, speed = 2.6f, damage = 7f, attackRange = 14f, attackCooldown = 2.2f, warnTime = 0.9f, ranged = true,
+                           slideAngle = 0f, footHitsNeeded = 5, slideAngleAfterFoot = 9f, height = 2.1f, radius = 0.5f, seri = 3 },
         };
 
         // Butun bolumler ayni 11 x 34 m platformda gecer. WaveCfg: kosucu, kalkanli, miknatisli, asker, aralik, ilk bekleme
@@ -178,6 +192,19 @@ namespace Alabora
                            waves = new[] { new WaveCfg(3, 0, 1, 2, 4f, 2f), new WaveCfg(3, 1, 2, 4, 3.5f, 2.5f), new WaveCfg(0, 1, 0, 3, 3f, 2.5f) } },
             new LevelCfg { title = "Kaçış", width = 11f, length = 34f, barrels = 3, shotgun = true, helicopter = true, hareket = 1f, seed = 66,
                            waves = new[] { new WaveCfg(3, 1, 1, 2, 3.5f, 2f), new WaveCfg(3, 2, 1, 2, 3.5f, 2.5f), new WaveCfg(4, 2, 1, 3, 3f, 2.5f) } },
+            // ---- 2. kisim: ADA. Her bolum tek yeni sey ogretir, sonra birlestirir.
+            new LevelCfg { title = "Enkaz", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 3, shotgun = true, hareket = 0.9f, dalgaAralik = 15f, seed = 77,
+                           waves = new[] { new WaveCfg(3, 0, 0, 2, 3f, 3.5f), new WaveCfg(4, 0, 0, 3, 2.5f, 2.5f), new WaveCfg(4, 1, 0, 3, 2.2f, 2.5f) } },
+            new LevelCfg { title = "Gözcü", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 3, shotgun = true, hareket = 0.9f, seed = 88,
+                           waves = new[] { new WaveCfg(2, 0, 0, 2, 3f, 3f) { nisanci = 1 }, new WaveCfg(4, 0, 0, 3, 2.5f, 2.5f) { nisanci = 1 }, new WaveCfg(4, 1, 0, 3, 2.2f, 2.5f) { nisanci = 2 } } },
+            new LevelCfg { title = "Pusu", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 4, shotgun = true, hareket = 1f, pusu = true, seed = 99,
+                           waves = new[] { new WaveCfg(5, 0, 0, 2, 2.5f, 2.5f), new WaveCfg(4, 2, 0, 3, 2.5f, 2.5f), new WaveCfg(5, 1, 0, 2, 2f, 2.5f) { nisanci = 1 } } },
+            new LevelCfg { title = "Muson", width = 11f, length = 34f, mekan = 1, yagmur = true, barrels = 3, shotgun = true, hareket = 1f, dalgaAralik = 9f, seed = 110,
+                           waves = new[] { new WaveCfg(3, 1, 1, 3, 2.5f, 2.5f), new WaveCfg(4, 2, 1, 3, 2.2f, 2.5f), new WaveCfg(5, 2, 0, 3, 2f, 2.5f) } },
+            new LevelCfg { title = "Kuşatma", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 5, shotgun = true, hareket = 1f, pusu = true, dalgaAralik = 16f, seed = 121,
+                           waves = new[] { new WaveCfg(4, 1, 0, 3, 2.2f, 2.5f) { nisanci = 1 }, new WaveCfg(5, 2, 1, 3, 2f, 2.5f), new WaveCfg(5, 2, 1, 3, 1.8f, 2.5f) { nisanci = 2 } } },
+            new LevelCfg { title = "Kaptan", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 4, shotgun = true, hareket = 1f, dalgaAralik = 18f, iskele = true, seed = 132,
+                           waves = new[] { new WaveCfg(4, 1, 0, 3, 2.2f, 2.5f), new WaveCfg(4, 1, 1, 3, 2.2f, 2.5f) { nisanci = 1 }, new WaveCfg(6, 1, 0, 3, 4f, 3f) { kaptan = 1 } } },
         };
 
         public EnemyCfg Enemy(EnemyKind k) { return enemies[(int)k]; }

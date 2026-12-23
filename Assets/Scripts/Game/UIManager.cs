@@ -18,7 +18,9 @@ namespace Alabora
         Rect lastSafe;
         readonly List<Button> levelButtons = new List<Button>();
         readonly List<Text> levelLabels = new List<Text>();
-        Text winInfo, loseInfo;
+        Text winInfo, loseInfo; readonly Image[] winYildiz = new Image[3]; readonly List<Image[]> bolumYildiz = new List<Image[]>(); Text toplamYildiz;
+        static readonly Color YildizDolu = new Color(1f, 0.80f, 0.22f), YildizBos = new Color(1f, 1f, 1f, 0.18f);
+        static Image YildizKoy(Transform p, Vector2 yer, float boy) { Image i = UIKit.Box("Yildiz", p, YildizBos); UIKit.Place(i.rectTransform, C, yer, new Vector2(boy, boy)); if (Gercek.Var) UIKit.Resim(i, "yildiz"); return i; }
         Button nextBtn, hapticBtn, sensorBtn, shakeBtn, otoBtn;
         Slider sensSlider, volSlider;
 
@@ -91,13 +93,17 @@ namespace Alabora
             Transform p = Panel(ScreenId.LevelSelect, "BolumSecimi", Gercek.Var ? 0.62f : 1f);
             UIKit.LabelAt(p, "BÖLÜM SEÇ", 30, Top, new Vector2(0f, -16f), new Vector2(300f, 44f));
             UIKit.Btn(p, "GERİ", TopLeft, new Vector2(16f, -16f), new Vector2(96f, 44f), Click(g.ToMenu), 18);
+            UIKit.LabelAt(p, "PLATFORM", 17, C, new Vector2(0f, 92f), new Vector2(300f, 22f)).color = Pal.UiButton; UIKit.LabelAt(p, "ADA", 17, C, new Vector2(0f, -34f), new Vector2(300f, 22f)).color = Pal.UiButton;
+            toplamYildiz = UIKit.LabelAt(p, "", 18, new Vector2(1f, 1f), new Vector2(-16f, -20f), new Vector2(130f, 30f), TextAnchor.MiddleRight); toplamYildiz.color = YildizDolu;
             int n = g.cfg.levels.Length;
             for (int i = 0; i < n; i++)
             {
                 int index = i;
-                int col = i % 3, row = i / 3;
-                Button b = UIKit.Btn(p, "", C, new Vector2((col - 1) * 146f, 30f - row * 100f), new Vector2(132f, 86f),
+                int col = i % 6, row = i / 6;
+                Button b = UIKit.Btn(p, "", C, new Vector2((col - 2.5f) * 104f, 36f - row * 126f), new Vector2(96f, 84f),
                                      Click(() => g.Play(index)), 16);
+                RectTransform yz = b.GetComponentInChildren<Text>().rectTransform; yz.offsetMin = new Vector2(5f, 24f);
+                Image[] ys = new Image[3]; for (int k = 0; k < 3; k++) ys[k] = YildizKoy(b.transform, new Vector2((k - 1) * 20f, -29f), 16f); bolumYildiz.Add(ys);
                 levelButtons.Add(b);
                 levelLabels.Add(b.GetComponentInChildren<Text>());
             }
@@ -142,11 +148,12 @@ namespace Alabora
         void BuildWin()
         {
             Transform p = Panel(ScreenId.Win, "Kazandin", Gercek.Var ? 0.55f : 0.9f);
-            UIKit.LabelAt(p, "KAZANDIN!", 46, C, new Vector2(0f, 120f), new Vector2(360f, 60f)).color = Pal.UiButton;
-            winInfo = UIKit.LabelAt(p, "", 18, C, new Vector2(0f, 70f), new Vector2(560f, 28f));
-            nextBtn = UIKit.Btn(p, "SONRAKİ BÖLÜM", C, new Vector2(0f, 12f), BtnSize, Click(g.NextLevel));
-            UIKit.Btn(p, "TEKRAR OYNA", C, new Vector2(0f, -46f), BtnSize, Click(g.Restart));
-            UIKit.Btn(p, "ANA MENÜ", C, new Vector2(0f, -104f), BtnSize, Click(g.ToMenu));
+            UIKit.LabelAt(p, "KAZANDIN!", 46, C, new Vector2(0f, 142f), new Vector2(360f, 56f)).color = Pal.UiButton;
+            for (int i = 0; i < 3; i++) winYildiz[i] = YildizKoy(p, new Vector2((i - 1) * 50f, 92f), 42f);
+            winInfo = UIKit.LabelAt(p, "", 18, C, new Vector2(0f, 46f), new Vector2(600f, 40f));
+            nextBtn = UIKit.Btn(p, "SONRAKİ BÖLÜM", C, new Vector2(0f, -6f), BtnSize, Click(g.NextLevel));
+            UIKit.Btn(p, "TEKRAR OYNA", C, new Vector2(0f, -64f), BtnSize, Click(g.Restart));
+            UIKit.Btn(p, "ANA MENÜ", C, new Vector2(0f, -122f), BtnSize, Click(g.ToMenu));
         }
 
         void BuildLose()
@@ -163,6 +170,8 @@ namespace Alabora
         {
             if (g.egmeSayisi == 0) return "İpucu: EĞ'ye basılı tut, telefonu yatır; düşman denize kaysın";
             if (g.level != null && g.levelIndex >= 2 && g.yardim.Seri % 2 == 1) return "İpucu: kalkan önden mermi geçirmez, EĞ ile devir";
+            if (g.levelIndex == 11) return "İpucu: Kaptan'ın ayaklarına ateş et; dalgayla aynı anda EĞ";
+            if (g.level != null && g.level.nests.Count > 0 && g.yardim.Seri % 2 == 0) return "İpucu: lazer üzerine gelince yana koş; kırmızı varilleri kalabalığa patlat";
             if (g.levelIndex >= 4) return "İpucu: mıknatıslının ayaklarına ateş et, sonra EĞ";
             return "İpucu: sandığın arkasına geç, canın dolsun";
         }
@@ -199,15 +208,20 @@ namespace Alabora
                     bool open = g.save.IsUnlocked(i);
                     levelButtons[i].interactable = open;
                     levelButtons[i].targetGraphic.color = open ? Pal.UiButton : Pal.UiDim;
+                    int yi = g.save.YildizAl(i); for (int k = 0; k < 3; k++) { bolumYildiz[i][k].color = k < yi ? YildizDolu : YildizBos; bolumYildiz[i][k].gameObject.SetActive(open); }
                     levelLabels[i].text = (i + 1) + "\n" + (open ? g.cfg.levels[i].title : "KİLİTLİ");
                 }
             }
+            if (id == ScreenId.LevelSelect) toplamYildiz.text = g.save.ToplamYildiz + " / " + g.cfg.levels.Length * 3;
             else if (id == ScreenId.Settings) RefreshSettings();
             else if (id == ScreenId.Win)
             {
                 bool last = g.levelIndex >= g.cfg.levels.Length - 1;
                 nextBtn.gameObject.SetActive(!last);
-                winInfo.text = last ? "Platformdan kurtuldun!   Sıradaki durak: ADA (çok yakında)" : (g.levelIndex + 1) + ". bölüm tamamlandı   ·   " + Mathf.RoundToInt(g.levelTime) + " sn   ·   denize dökülen " + g.bolumDenize;
+                for (int k = 0; k < 3; k++) winYildiz[k].color = k < g.sonYildiz ? YildizDolu : YildizBos;
+                bool az = Yildiz.AzHasar(g.player.health.Toplam), cok = Yildiz.CokDeniz(g.bolumDenize, g.level != null ? g.level.cfg.Total : 0);
+                string eksik = az && cok ? "Üç yıldız! Kusursuz" : (!cok ? "Yıldız için: düşmanların en az %40'ını denize dök" : "Yıldız için: daha az hasar al");
+                winInfo.text = (last ? "Kaptan yenildi!   Sıradaki durak: ORMAN (çok yakında)" : (g.levelCfgHeli ? "Platformdan kurtuldun!   Sıradaki durak: ADA" : Mathf.RoundToInt(g.levelTime) + " sn   ·   denize dökülen " + g.bolumDenize)) + "\n" + eksik;
             }
             else if (id == ScreenId.Lose) loseInfo.text = Ipucu();
         }

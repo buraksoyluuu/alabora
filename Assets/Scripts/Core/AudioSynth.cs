@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea }
+    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama }
 
     /// <summary>Butun sesler kodla uretilir, dis dosya yok.</summary>
     public static class AudioSynth
@@ -11,7 +11,7 @@ namespace Alabora
         public const int Rate = 22050;
         public static readonly int Count = Enum.GetValues(typeof(Sfx)).Length;
 
-        public static bool IsLoop(Sfx s) { return s == Sfx.Creak || s == Sfx.Heli || s == Sfx.Rain || s == Sfx.Sea; }
+        public static bool IsLoop(Sfx s) { return s == Sfx.Creak || s == Sfx.Heli || s == Sfx.Rain || s == Sfx.Sea || s == Sfx.Orman; }
 
         public static float[] Make(Sfx s)
         {
@@ -22,6 +22,9 @@ namespace Alabora
                 case Sfx.Rifle: return Rifle(r);
                 case Sfx.Step: return Step(r);
                 case Sfx.Sea: return Sea(r);
+                case Sfx.Orman: return Orman(r);
+                case Sfx.Dalga: return DalgaSesi(r);
+                case Sfx.Patlama: return Patlama(r);
                 case Sfx.Shotgun: return Shot(r, 0.42f, 260f, 9f, 1f);
                 case Sfx.Hit: return Tone(0.07f, 1400f, 700f, 40f, 0.6f, r, 0.3f);
                 case Sfx.Block: return Tone(0.12f, 2600f, 2400f, 30f, 0.5f, r, 0.1f);
@@ -96,6 +99,52 @@ namespace Alabora
             }
             float[] d = new float[n];
             for (int i = 0; i < n; i++) { float m = i < k ? (float)i / k : 1f; d[i] = Mathf.Clamp((w[i] * m + (i < k ? w[n + i] * (1f - m) : 0f)) * 0.9f, -1f, 1f); }
+            return d;
+        }
+
+        /// <summary>Orman: agustos bocegi ve seyrek kus sesleri, 8 sn dongu.</summary>
+        static float[] Orman(System.Random r)
+        {
+            int n = 8 * Rate; float[] d = new float[n]; float a = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate, z = 0.5f + 0.5f * Mathf.Sin(6.2832f * t / 4f), c = Mathf.Max(0f, Mathf.Sin(6.2832f * 11f * t)); a += (N(r) - a) * 0.12f;
+                d[i] = Mathf.Sin(6.2832f * 4300f * t) * c * c * 0.05f * z + Mathf.Sin(6.2832f * 3650f * t) * Mathf.Max(0f, Mathf.Sin(6.2832f * 7.5f * t)) * 0.035f * (1f - z) + a * 0.06f;
+            }
+            for (int k = 0; k < 9; k++)
+            {
+                float t0 = 0.3f + k * 0.83f + (float)r.NextDouble() * 0.3f, f = 1500f + 1500f * (float)r.NextDouble(), g = 0.10f + 0.12f * (float)r.NextDouble(); int hece = 2 + r.Next(4);
+                for (int h = 0; h < hece; h++)
+                {
+                    int b = (int)((t0 + h * 0.11f) * Rate), m = (int)(0.085f * Rate); float ph = 0f;
+                    for (int i = 0; i < m && b + i < n; i++) { float u = (float)i / m; ph += 6.2832f * (f + 700f * Mathf.Sin(u * 3.1416f + h)) / Rate; d[b + i] += Mathf.Sin(ph) * Mathf.Sin(u * 3.1416f) * g; }
+                }
+            }
+            return d;
+        }
+
+        /// <summary>Yaklasan buyuk dalga: govdenin iniltisi ve kabaran ugultu.</summary>
+        static float[] DalgaSesi(System.Random r)
+        {
+            int n = (int)(3.4f * Rate); float[] d = new float[n]; float a = 0f, ph = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate, u = t / 3.4f, z = Mathf.Sin(3.1416f * u); a += (N(r) - a) * (0.02f + 0.16f * u * u);
+                ph += 6.2832f * (58f + 26f * Mathf.Sin(t * 2.1f)) / Rate; float v = a * 3.4f * z * z + (Mathf.Sin(ph) + 0.5f * Mathf.Sin(ph * 2.01f)) * 0.3f * Mathf.Sin(3.1416f * Mathf.Min(1f, u * 1.9f));
+                d[i] = Mathf.Clamp(v / (1f + Mathf.Abs(v)) * 1.3f, -1f, 1f);
+            }
+            return d;
+        }
+
+        static float[] Patlama(System.Random r)
+        {
+            int n = (int)(1.3f * Rate); float[] d = new float[n]; float l1 = 0f, l2 = 0f, ph = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate, x = N(r); l1 += (x - l1) * 0.3f; l2 += (x - l2) * 0.035f; ph += 6.2832f * (30f + 80f * Mathf.Exp(-t * 14f)) / Rate;
+                float v = l1 * Mathf.Exp(-t * 16f) * 2.2f + l2 * Mathf.Exp(-t * 3.2f) * 4.5f + Mathf.Sin(ph) * Mathf.Exp(-t * 6f) * 1.6f;
+                d[i] = Mathf.Clamp(v / (1f + Mathf.Abs(v)) * 1.4f * Mathf.Min(1f, (n - i) / 1200f), -1f, 1f);
+            }
             return d;
         }
 

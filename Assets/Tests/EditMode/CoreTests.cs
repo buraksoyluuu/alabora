@@ -222,7 +222,7 @@ namespace Alabora.Tests
         public void Bolumler_DusmanSayilari()
         {
             GameConfig c = Cfg();
-            Assert.AreEqual(6, c.levels.Length);
+            Assert.AreEqual(12, c.levels.Length);
             // kosucu, kalkanli, miknatisli, asker
             int[][] want = { new[] { 3, 0, 0, 9 }, new[] { 9, 0, 0, 9 }, new[] { 6, 5, 0, 7 }, new[] { 8, 5, 0, 7 }, new[] { 6, 2, 3, 9 }, new[] { 10, 5, 3, 7 } };
             int before = 0;
@@ -238,6 +238,44 @@ namespace Alabora.Tests
             Assert.IsTrue(c.levels[3].shotgun);
             Assert.AreEqual(3, c.levels[5].waves.Length);
             Assert.IsTrue(c.levels[5].helicopter);
+        }
+
+        [Test]
+        public void Ada_HerBolumGecerli_GiderekKalabalik()
+        {
+            GameConfig c = Cfg(); int once = 0;
+            for (int i = 6; i < 12; i++)
+            {
+                LevelCfg l = c.levels[i]; Assert.AreEqual(1, l.mekan); Assert.IsTrue(l.barrels >= 3, "patlayan varil"); Assert.IsTrue(l.iskele || l.Total >= once, "bolum " + (i + 1)); once = l.Total;
+                foreach (WaveCfg w in l.waves) Assert.IsTrue(w.nisanci <= 2, "iki kule var");
+            }
+            Assert.IsTrue(c.levels[11].iskele); Assert.AreEqual(1, c.levels[11].waves[2].kaptan);
+        }
+
+        [Test]
+        public void DenizDalgasi_UyarirVurur_SinirIcinde_TekliArali()
+        {
+            DalgaModel d = new DalgaModel(10f, 4); int uyari = 0; float enCok = 0f, t = 0f; bool vurdu = false;
+            while (t < 120f)
+            {
+                bool u; float a = d.Tick(0.02f, out u); t += 0.02f; if (u) uyari++;
+                if (d.Uyariyor) Assert.IsTrue(Mathf.Abs(a) < 8f, "uyari evresinde kimse kaymaz");
+                if (d.Vuruyor && Mathf.Abs(a) > 8f) { vurdu = true; Assert.IsTrue(a * d.Yon > 0f); }
+                enCok = Mathf.Max(enCok, Mathf.Abs(a));
+            }
+            Assert.IsTrue(vurdu); Assert.IsTrue(uyari >= 7 && uyari <= 12, "" + uyari); Assert.AreEqual(DalgaModel.Tepe, enCok, 0.2f);
+            bool x; DalgaModel yok = new DalgaModel(0f, 1); for (int i = 0; i < 2000; i++) Assert.AreEqual(0f, yok.Tick(0.05f, out x), 0f);
+            TiltModel m = new TiltModel(Cfg().tilt); for (int i = 0; i < 200; i++) m.Update(Vector2.zero, 0.02f, new Vector2(12f, 0f)); Assert.AreEqual(12f, m.Angle, 0.2f);
+            m.Begin(Vector3.down); for (int i = 0; i < 200; i++) m.Update(new Vector2(18f, 0f), 0.02f, new Vector2(12f, 0f)); Assert.AreEqual(18f, m.Angle, 0.2f);
+        }
+
+        [Test]
+        public void Yildiz_VeKayit()
+        {
+            Assert.AreEqual(3, Yildiz.Hesap(50f, 10, 20)); Assert.AreEqual(1, Yildiz.Hesap(200f, 2, 20)); Assert.AreEqual(2, Yildiz.Hesap(200f, 8, 20));
+            MemoryStore st = new MemoryStore(); SaveData s = SaveData.Load(st, 12); s.YildizVer(0, 2); s.YildizVer(0, 1); s.YildizVer(7, 3); s.Store(st);
+            SaveData r = SaveData.Load(st, 12); Assert.AreEqual(2, r.YildizAl(0)); Assert.AreEqual(3, r.YildizAl(7)); Assert.AreEqual(5, r.ToplamYildiz);
+            Assert.AreEqual(7, SaveData.Parse("v=1;unlocked=6", 12).unlocked, "eski surumde sona gelen adaya gecebilir"); Assert.AreEqual(6, SaveData.Parse("unlocked=6;yildiz=333330", 12).unlocked);
         }
 
         [Test]

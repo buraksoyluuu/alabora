@@ -27,6 +27,7 @@ namespace Alabora
         public bool haptics = true;
         public bool sensor = true;
         public bool shake = true;
+        public int[] yildiz = new int[0];   // bolum basina en iyi yildiz
         public bool autoFire = false;    // hedefe gelince silah kendi ateslesin mi
 
         public string Serialize()
@@ -38,12 +39,12 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0");
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz);
         }
 
         public static SaveData Parse(string s, int levelCount)
         {
-            SaveData d = new SaveData();
+            SaveData d = new SaveData(); d.yildiz = new int[Mathf.Max(1, levelCount)]; bool eski = true;
             if (string.IsNullOrEmpty(s)) return d;
             CultureInfo ci = CultureInfo.InvariantCulture;
             string[] parts = s.Split(';');
@@ -61,9 +62,11 @@ namespace Alabora
                     case "haptics": d.haptics = v == "1"; break;
                     case "sensor": d.sensor = v == "1"; break;
                     case "oto": d.autoFire = v == "1"; break;
+                    case "yildiz": eski = false; for (int k2 = 0; k2 < v.Length && k2 < d.yildiz.Length; k2++) d.yildiz[k2] = Mathf.Clamp(v[k2] - '0', 0, 3); break;
                     case "shake": d.shake = v == "1"; break;
                 }
             }
+            if (eski && d.unlocked == 6) d.unlocked = 7;   // ada gelmeden once son bolume ulasmis oyuncu adaya gecebilsin
             d.unlocked = Mathf.Clamp(d.unlocked, 1, Mathf.Max(1, levelCount));
             d.sensitivity = Mathf.Clamp(d.sensitivity, 0.3f, 2f);
             d.volume = Mathf.Clamp01(d.volume);
@@ -84,6 +87,10 @@ namespace Alabora
         {
             unlocked = Mathf.Clamp(Mathf.Max(unlocked, levelIndex + 2), 1, levelCount);
         }
+
+        public void YildizVer(int levelIndex, int n) { if (levelIndex >= 0 && levelIndex < yildiz.Length) yildiz[levelIndex] = Mathf.Max(yildiz[levelIndex], n); }
+        public int YildizAl(int i) { return i >= 0 && i < yildiz.Length ? yildiz[i] : 0; }
+        public int ToplamYildiz { get { int t = 0; for (int i = 0; i < yildiz.Length; i++) t += yildiz[i]; return t; } }
 
         public bool IsUnlocked(int levelIndex) { return levelIndex < unlocked; }
     }
