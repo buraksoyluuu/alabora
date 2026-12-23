@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Alabora
@@ -50,9 +51,18 @@ namespace Alabora
                 alev[i] = Gercek.Dortgen("Alev", cam, "alev", true, new Color(1f, 1f, 1f, 1f), i * 0.25f, i * 0.25f + 0.25f);
                 alev[i].SetActive(false);
             }
+            kolR = kok.GetComponentInChildren<SkinnedMeshRenderer>(); if (kolR != null) { ikiKol = kolR.sharedMesh; tekKol = SolsuzKol(ikiKol); }
             o.Gec("bos", 0f, true); o.Ilerle(0f, 1f);
             sarjorBag = Quaternion.Inverse(o.kemik[nSilah].localRotation) * (o.kemik[nSarjor].localPosition - o.kemik[nSilah].localPosition);
             sarjorBagQ = Quaternion.Inverse(o.kemik[nSarjor].localRotation) * o.kemik[nSilah].localRotation;
+        }
+
+        readonly SkinnedMeshRenderer kolR; readonly Mesh ikiKol, tekKol;
+        static Mesh SolsuzKol(Mesh m)
+        {
+            Mesh y = Object.Instantiate(m); BoneWeight[] w = m.boneWeights; int[] t = m.triangles; List<int> k = new List<int>(t.Length);
+            for (int i = 0; i < t.Length; i += 3) if (w[t[i]].boneIndex0 >= SolKemik && w[t[i + 1]].boneIndex0 >= SolKemik && w[t[i + 2]].boneIndex0 >= SolKemik) { k.Add(t[i]); k.Add(t[i + 1]); k.Add(t[i + 2]); }
+            y.triangles = k.ToArray(); y.name = "tekKol"; return y;
         }
 
         // Kollar kendi gorus acisiyla cizilir; namlu ucunun ekrandaki yeri buna gore bulunur
@@ -82,7 +92,7 @@ namespace Alabora
         {
             silah = i; pompa = i == 1; kalk = 0f; for (int k = 0; k < 4; k++) silahlar[k].gameObject.SetActive(k == i); sarjor.gameObject.SetActive(i == 2);
             nisanFov = GameRoot.I != null && GameRoot.I.cfg != null ? GameRoot.I.cfg.weapons[i].gorus : 24f;
-            for (int k = 0; k < SolKemik; k++) o.kemik[k].localScale = i == 0 ? Vector3.zero : Vector3.one;   // tabanca tek elle tutulur
+            if (kolR != null) kolR.sharedMesh = i == 0 ? tekKol : ikiKol;   // tabanca tek elle tutulur
         }
 
         public override void Bak(Vector2 hiz, float dt)

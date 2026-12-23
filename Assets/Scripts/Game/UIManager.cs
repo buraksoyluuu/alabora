@@ -217,7 +217,7 @@ namespace Alabora
         /// <summary>Kaybedene o anki eksigine gore tek satir yol gosterir.</summary>
         string Ipucu()
         {
-            if (g.egmeSayisi == 0) return "İpucu: EĞ'ye basılı tut, telefonu yatır; düşman denize kaysın";
+            if (g.egmeSayisi == 0) return "İpucu: EĞ'ye basılı tut, telefonu yatır (yatırmasan da olur); düşman denize kaysın";
             if (g.level != null && g.levelIndex >= 2 && g.yardim.Seri % 2 == 1) return "İpucu: kalkan önden mermi geçirmez, EĞ ile devir";
             if (g.levelIndex == 11) return "İpucu: Kaptan'ın ayaklarına ateş et; dalgayla aynı anda EĞ";
             if (g.level != null && g.level.nests.Count > 0 && g.yardim.Seri % 2 == 0) return "İpucu: lazer üzerine gelince yana koş; kırmızı varilleri kalabalığa patlat";

@@ -223,7 +223,7 @@ namespace Alabora
                     {
                         HitKind r = e.TakeHit(h.point, d, w.cfg.damage * WeaponModel.MesafeCarpani(w.cfg, h.distance), shotId, w.cfg.kafa);
                         if (r == HitKind.Blocked) { blocked = true; g.fx.Burst(h.point, Pal.Metal, 2, 3f); }
-                        else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.cfg.hp); kafa |= e.SonKafa && r == HitKind.Kill; g.fx.Kan_(h.point, d, h.distance, e.SonKafa || r == HitKind.Kill); }
+                        else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.hpMax); kafa |= e.SonKafa && r == HitKind.Kill; g.fx.Kan_(h.point, d, h.distance, e.SonKafa || r == HitKind.Kill); }
                     }
                     else { g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f); Barrel vr = h.collider.GetComponentInParent<Barrel>(); if (vr != null && vr != vurulan) { vurulan = vr; vr.Vur(); } }
                 }

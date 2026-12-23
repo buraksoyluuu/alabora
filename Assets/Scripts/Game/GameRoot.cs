@@ -45,7 +45,10 @@ namespace Alabora
         public int egmeSayisi, bolumDenize;
         public bool Usta { get { return save.usta; } }
         public bool Sonsuz { get { return levelIndex == GameConfig.SonsuzNo; } }
-        public readonly Puan puan = new Puan(); public int EgimNo, avlanan, sonToplam; public bool ArtArdaEgim, rekorOldu; float sonEgim; bool tutunduDendi; int sonDalga;
+        public readonly Puan puan = new Puan(); public int EgimNo, avlanan, sonToplam; public bool ArtArdaEgim, rekorOldu; int artArda;
+        /// <summary>Ust uste ikinci egiste %60, ucuncude %80.</summary>
+        public float TutunmaSansi { get { return artArda >= 2 ? 0.8f : 0.6f; } }
+        float sonEgim; bool tutunduDendi; int sonDalga;
         public void TutunduSoyle() { if (tutunduDendi) return; tutunduDendi = true; ui.hud.Message("Tutundular! Vurunca bırakırlar ya da dalgayı bekle", 4f); }
         public void SonsuzOyna() { if (save.unlocked > 6 || BotMode) Play(GameConfig.SonsuzNo); }
 
@@ -77,7 +80,7 @@ namespace Alabora
         void SonsuzTick()
         {
             if (!Sonsuz || director.WaveIndex == sonDalga) return;
-            sonDalga = director.WaveIndex; ui.hud.Buyuk("DALGA " + (sonDalga + 1), 1.2f); if (sonDalga % 2 == 1) return;
+            sonDalga = director.WaveIndex; director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + sonDalga / 2); ui.hud.Buyuk("DALGA " + (sonDalga + 1), 1.2f); if (sonDalga % 2 == 1) return;
             int acik = 0; for (int i = 0; i < level.barrels.Count; i++) if (level.barrels[i].gameObject.activeSelf) acik++;
             for (int i = acik; i < 5; i++)
                 for (int d = 0; d < 12; d++)
@@ -88,7 +91,9 @@ namespace Alabora
                 }
         }
 
-        public float HasarK { get { return Usta ? UstaKurali.Hasar : yardim.Hasar; } }
+        public float HasarK { get { return (Usta ? UstaKurali.Hasar : yardim.Hasar) * (Sonsuz && director != null ? 1f + 0.12f * director.WaveIndex : 1f); } }
+        /// <summary>Sonsuz modda dusman giderek dayaniklilasir.</summary>
+        public float CanK { get { return Sonsuz && director != null ? 1f + 0.07f * director.WaveIndex : 1f; } }
         public float UyariK { get { return Usta ? UstaKurali.Uyari : yardim.Uyari; } }
         public void ZorlukDegis() { save.usta = !save.usta; save.Store(store); ui.Show(flow.Current); }
         public readonly Zincir zincir = new Zincir();
@@ -220,7 +225,8 @@ namespace Alabora
             kartGecildi = false; karartildi = false; karartT = 0f; Isit();
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
             world.EgimSuresi(player.donanim.egimSure); world.ResetState();
-            levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0; miknatisDendi = false; miknatisT = 0f;
+            bool egmedi = yardim.Seri > 0 && egmeSayisi == 0; levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0 && !egmedi;   // hic egmeden kaybedene ders yeniden verilir
+            miknatisDendi = false; miknatisT = 0f;
             string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
             if (index == 0) msg = "Sol parmak yürür, sağ parmak bakar. ATEŞ'e basılı tut, DÜRBÜN yakınlaştırır";
             string yeni = BolumNotu(index); if (yeni != null) msg = yeni;
@@ -236,7 +242,7 @@ namespace Alabora
             {
                 case 1: return "Görev: 8 düşmanı DENİZE DÖK. Dalga gelince aynı yöne EĞ";
                 case 2: return "Kalkan önden mermi geçirmez: EĞ ile devir. ÇÖMEL ve siper al";
-                case 3: return "Pompalı sende! DEĞİŞTİR ile seç";
+                case 3: return "Pompalı sende! Görev: karanlıkta 45 saniye HAYATTA KAL";
                 case 5: return "Keskin tabanca sende: kafadan tek kurşun";
                 case 6: return "Hafif makineli sende! Kırmızı varile ateş et, patlasın";
                 case 7: return "Görev: 4 NİŞANCI. Lazerden kaç, EĞ: tutunurken tek kurşun";
@@ -400,7 +406,7 @@ namespace Alabora
             bool egik = world.tilt.Active;
             Karart(dt);
             world.Tick(input, player.yaw, player.transform.position, udt);
-            if (world.tilt.Active && !egik) { egmeSayisi++; EgimNo++; ArtArdaEgim = (levelIndex >= 4 || Usta) && levelTime - sonEgim < 8f; }
+            if (world.tilt.Active && !egik) { egmeSayisi++; EgimNo++; bool ard = levelTime - sonEgim < 9f; artArda = ard ? artArda + 1 : 0; ArtArdaEgim = (levelIndex >= 4 || Usta) && ard; }
             if (world.tilt.Active) sonEgim = levelTime;
             puan.Tick(udt); SonsuzTick();
             zincir.Tick(udt); DersTick(udt);
@@ -484,7 +490,7 @@ namespace Alabora
         void Karart(float dt)
         {
             if (!level.cfg.karartma || !GercekDunya.Acik) return;
-            if (!karartildi && director.WaveIndex >= 1) { karartildi = true; karartT = 16f; GercekDunya.I.karart = 1f; ui.hud.Buyuk("IŞIKLAR KESİLDİ", 1.8f); audioHub.Play(Sfx.Block, 0.8f); audioHub.Play(Sfx.Dalga, 0.5f); }
+            if (!karartildi && levelTime > 9f) { karartildi = true; karartT = 99f; GercekDunya.I.karart = 1f; ui.hud.Buyuk("IŞIKLAR KESİLDİ", 1.8f); audioHub.Play(Sfx.Block, 0.8f); audioHub.Play(Sfx.Dalga, 0.5f); }
             if (karartT > 0f) { karartT -= dt; if (karartT <= 0f) GercekDunya.I.karart = 0f; }
         }
 

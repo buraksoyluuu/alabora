@@ -13,7 +13,7 @@ namespace Alabora
     {
         public EnemyKind kind;
         public EnemyCfg cfg;
-        public float hp;
+        public float hp, hpMax = 1f;
         public int footHits;
         public bool Alive;
 
@@ -90,7 +90,7 @@ namespace Alabora
         {
             Vector3 f = lookAt - pos; f.y = 0f;
             transform.SetPositionAndRotation(pos, f.sqrMagnitude > 0.01f ? Quaternion.LookRotation(f) : Quaternion.identity);
-            hp = cfg.hp; footHits = 0; lastFootShot = -1;
+            hpMax = cfg.hp * g.CanK; hp = hpMax; footHits = 0; lastFootShot = -1;
             cooldown = 0.5f; windup = 0f; repath = 0f; knock = 0f; flatTime = 0f;
             seriKalan = 0; lazerT = 0f; ofkeli = tutunuyor = varildan = false; tutunKal = 0f; egimNo = -1; tutunT = 0f; lazerYer = lookAt; strikeT = 0f; deathT = 0f; lastPos = pos; yavas = uyariEk = taktikT = sikisT = yerdeT = 0f; kacisT = Random.Range(0.6f, 1.8f); faz = Random.Range(0f, 6.28f); kaciyor = false; agent.speed = cfg.speed;
             transform.localScale = Vector3.one;
@@ -153,7 +153,7 @@ namespace Alabora
             if (slide && knock <= 0f && (kind == EnemyKind.Asker || kind == EnemyKind.Kosucu) && g.EgimNo != egimNo)
             {
                 egimNo = g.EgimNo;
-                if (g.ArtArdaEgim && Random.value < 0.4f) { tutunKal = 1.8f; warn.SetActive(false); if (st == St.Windup) st = St.Walk; if (agent.isOnNavMesh) agent.isStopped = true; g.TutunduSoyle(); }
+                if (g.ArtArdaEgim && !g.world.dalga.Vuruyor && Random.value < g.TutunmaSansi) { tutunKal = 1.8f; warn.SetActive(false); if (st == St.Windup) st = St.Walk; if (agent.isOnNavMesh) agent.isStopped = true; g.TutunduSoyle(); }
             }
             if (tutunKal > 0f)
             {
@@ -455,7 +455,7 @@ namespace Alabora
             if (cfg.yuvada) { hp -= hasar; if (hp <= 0f) Die(false); return; }
             if (kind == EnemyKind.Kaptan) hasar *= 0.8f;
             if (cfg.frontShield && !kalkanKirik) { kalkanKirik = true; rig.ShieldBroken(true); }
-            bool tutun = cfg.footHitsNeeded > footHits; hp -= hasar; g.ui.hud.HedefCan(hp / cfg.hp);
+            bool tutun = cfg.footHitsNeeded > footHits; hp -= hasar; g.ui.hud.HedefCan(hp / hpMax);
             if (hp <= 0f && (tutun || st == St.Slide)) { Die(false); return; }
             if (tutun) { yavas = 1f; return; }
             if (hp <= 0f) hp = 1f;   // olumcul patlama govdeyi savurur; denize dusmezse yerde kalir
@@ -491,12 +491,12 @@ namespace Alabora
                 if (footHits == cfg.footHitsNeeded) { rig.FootBroken(true); g.audioHub.Play(Sfx.Block, 0.9f); }
             }
             if (st != St.Slide && EnemyRules.IsHeadHit(cfg, point.y - transform.position.y)) { SonKafa = true; damage *= kind == EnemyKind.Kaptan ? Mathf.Min(1.5f, kafa) : kafa; }
-            if (tutunKal > 0f) { tutunKal = 0f; g.ui.hud.Buyuk("BIRAKTI!", 0.6f, true); }
+            if (tutunKal > 0f) { tutunKal = 0f; g.puan.Toplam += 100; g.ui.hud.PuanGoster(100, 1); g.ui.hud.Buyuk("BIRAKTI!", 0.6f, true); }
             rig.Flinch(transform.InverseTransformDirection(dir), damage * 0.04f);
             yavas = 0.35f;
             if (st == St.Windup && uyariEk > 0f) { windup += 0.1f; uyariEk -= 0.1f; }   // ates altinda nisani bozulur
             hp -= damage;
-            if (kind == EnemyKind.Kaptan && !ofkeli && hp > 0f && hp < cfg.hp * 0.5f) { ofkeli = true; cooldown = 0f; g.ui.hud.Buyuk("KAPTAN ÖFKELENDİ", 1.6f); g.audioHub.Play(Sfx.Thunder, 0.5f); }
+            if (kind == EnemyKind.Kaptan && !ofkeli && hp > 0f && hp < hpMax * 0.5f) { ofkeli = true; cooldown = 0f; g.ui.hud.Buyuk("KAPTAN ÖFKELENDİ", 1.6f); g.audioHub.Play(Sfx.Thunder, 0.5f); }
             if (hp <= 0f) { Die(false); return HitKind.Kill; }
             return HitKind.Hit;
         }

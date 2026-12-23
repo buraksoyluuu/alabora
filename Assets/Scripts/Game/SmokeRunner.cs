@@ -39,9 +39,10 @@ namespace Alabora
             GameRoot g = GameRoot.I;
             if (g == null) { Finish("GameRoot yok"); yield break; }
             Debug.Log("[SMOKE] basladi");
-            if (Application.isMobilePlatform) yield return Olc(g);   // masaustu sunucusunda ekran karti yok: orada yalniz kurallar denenir
+            if (Application.isMobilePlatform) yield return Olc(g, 0);   // masaustu sunucusunda ekran karti yok: orada yalniz kurallar denenir
             for (int lv = 0; lv < g.cfg.levels.Length; lv++)
             {
+                if (lv == 6 && Application.isMobilePlatform) yield return Olc(g, 6);   // adanin parcalari da tek tek olculur
                 if (lv == 0) g.PlayLatest(); else g.Play(lv);
                 yield return null;
                 if (g.flow.Current != ScreenId.Game) { Finish("bolum " + (lv + 1) + " acilmadi"); yield break; }
@@ -49,7 +50,8 @@ namespace Alabora
                 g.cam.enabled = Application.isMobilePlatform;
                 while (g.flow.Current == ScreenId.Game)
                 {
-                    if (++kare == 12) g.cam.enabled = false;   // ilk kareler cizilir, kalani hizli gecer
+                    if (++kare <= 12) t0 = Time.realtimeSinceStartup;   // yazilimla cizen emulator dokulari dakikalarca acar: sure ilk cizimlerden sonra baslar
+                    if (kare == 12) g.cam.enabled = false;   // ilk kareler cizilir, kalani hizli gecer
                     if (firstError != null) { Finish("hata"); yield break; }
                     if (Time.realtimeSinceStartup - t0 > 240f) { Finish("bolum " + (lv + 1) + " takildi"); yield break; }
                     yield return null;
@@ -62,9 +64,9 @@ namespace Alabora
         }
 
         /// <summary>Her malzemeyi tek basina cizdirip suresini yazar: takilan ya da agir parca hemen gorunur.</summary>
-        IEnumerator Olc(GameRoot g)
+        IEnumerator Olc(GameRoot g, int bolum)
         {
-            g.Play(0); yield return null; g.player.gun.SetVisible(true);
+            float acilis = Time.realtimeSinceStartup; g.Play(bolum); yield return null; g.player.gun.SetVisible(true);
             for (int i = 0; i < 200 && g.enemies.Count == 0; i++) yield return null;
             Renderer[] hepsi = FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             System.Collections.Generic.List<string> adlar = new System.Collections.Generic.List<string>(); bool[] eski = new bool[hepsi.Length];
@@ -73,9 +75,10 @@ namespace Alabora
                 eski[i] = hepsi[i].enabled; hepsi[i].enabled = false;
                 string ad = hepsi[i].sharedMaterial != null ? hepsi[i].sharedMaterial.name : "yok"; if (!adlar.Contains(ad)) adlar.Add(ad);
             }
+            Debug.Log("[SMOKE] bolum " + (bolum + 1) + " acilis " + (Time.realtimeSinceStartup - acilis).ToString("0") + " sn");
             g.cam.enabled = true;
             string[] tur = { "yalin", "msaa", "aniso", "hepsi" };
-            for (int k = 0; k < 4; k++)
+            for (int k = 0; k < (bolum == 0 ? 4 : 1); k++)
             {
                 g.cam.allowMSAA = k == 1 || k == 3; QualitySettings.anisotropicFiltering = k >= 2 ? AnisotropicFiltering.Enable : AnisotropicFiltering.Disable;
                 foreach (string ad in adlar)

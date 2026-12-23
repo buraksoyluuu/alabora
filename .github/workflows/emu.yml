@@ -11,11 +11,11 @@ permissions: { contents: write, actions: read }
 jobs:
   emu:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 140
     steps:
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; pip install -q pillow
       - uses: actions/download-artifact@v5
         with: { pattern: "al-android-apk-*", merge-multiple: true, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}", path: apk }
       - run: |
@@ -27,7 +27,12 @@ jobs:
           for k in $(seq 100); do sleep 8; cek 1_menu; [ $(stat -c %s out/1_menu.png) -gt 60000 ] && break; done; sleep 6; cek 1_menu; echo "menu $((k*8)) sn"
           read W H < <(python3 -c "import struct; print(*struct.unpack('>II', open('out/1_menu.png','rb').read()[16:24]))"); echo "ekran $W x $H" > out/ozet.txt
           dok() { adb shell input tap $(python3 -c "print(int($1*$W), int($2*$H))"); }
-          dok 0.5 0.526; sleep 25; cek 2_oyna; sleep 6; cek 3_oyun
+          dok 0.5 0.526; sleep 25; cek 2_oyna; cp out/1_menu.png out/m.png
+          # Yazilimla cizen emulator dokulari dakikalarca acar: ekran menuden belirgin ayrilana kadar bekle
+          for k in $(seq 75); do sleep 8; cek 3_oyun; python3 -c "
+          from PIL import Image, ImageChops, ImageStat
+          import sys
+          a=Image.open('out/m.png').convert('RGB'); b=Image.open('out/3_oyun.png').convert('RGB'); m=sum(ImageStat.Stat(b).mean)/3; d=sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3; sys.exit(0 if d>8 and m>12 else 1)" && break; done; echo "oyun acilis $((k*8)) sn"; rm -f out/m.png; sleep 6; cek 3_oyun
           adb shell input swipe $(python3 -c "print(int(.7*$W),int(.5*$H),int(.55*$W),int(.48*$H))") 2500; sleep 5; cek 4_bakis
           # Gercek parmakla DURBUN ve ATES (yerler: yukseklik 390 pt kabul edilir)
           px() { python3 -c "s=$H/390; print(int($W-$1*s), int($H-$2*s))"; }

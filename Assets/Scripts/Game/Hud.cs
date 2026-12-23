@@ -270,7 +270,7 @@ namespace Alabora
             string hy = g.director != null && g.level != null ? g.HedefYazi() : ""; if (enemyText.text != hy) enemyText.text = hy;
             string py = g.puan.Toplam.ToString() + (g.puan.Carpan > 1 ? "  x" + g.puan.Carpan : ""); if (puanText.text != py) puanText.text = py;
             if (puanT > 0f) { puanT -= udt; if (puanT <= 0f) puanArti.text = ""; }
-            bool bs = g.boss != null && g.boss.Alive; if (bossZemin.gameObject.activeSelf != bs) bossZemin.gameObject.SetActive(bs); if (bs) bossDolgu.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(g.boss.hp / g.boss.cfg.hp), 1f);
+            bool bs = g.boss != null && g.boss.Alive; if (bossZemin.gameObject.activeSelf != bs) bossZemin.gameObject.SetActive(bs); if (bs) bossDolgu.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(g.boss.hp / g.boss.hpMax), 1f);
             if (messageT > 0f) { messageT -= udt; if (messageT <= 0f) messageText.text = ""; }
 
             TouchInput ti = g.touch;

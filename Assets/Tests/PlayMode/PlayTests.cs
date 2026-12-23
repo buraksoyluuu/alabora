@@ -295,7 +295,7 @@ namespace Alabora.Tests
             yon = kp.Center - g.player.EyePos; g.player.yaw = Mathf.Atan2(yon.x, yon.z) * Mathf.Rad2Deg + 5f; g.player.pitch = 1f; yield return null; yield return Capture("ada_7_kaptan.png", pt, null);
             inp.tilt = true; yield return Bekle(() => g.world.tilt.Angle > 15f, 3f); yield return WaitReal(0.4f); Assert.IsFalse(kp.Sliding, "kaptan once tutunur"); inp.tilt = false; yield return WaitReal(0.5f);
             float h0 = kp.hp; for (int i = 0; i < 5; i++) kp.TakeHit(kp.Feet, -kp.transform.forward, 5f, 100 + i);
-            Assert.IsTrue(kp.hp < h0 - 80f && kp.footHits == 0, "yari candan once sendeler, birakmaz"); for (int i = 0; i < 60 && kp.hp > kp.cfg.hp * 0.5f; i++) kp.TakeHit(kp.Center, -kp.transform.forward, 20f, 200 + i);
+            Assert.IsTrue(kp.hp < h0 - 80f && kp.footHits == 0, "yari candan once sendeler, birakmaz"); for (int i = 0; i < 60 && kp.hp > kp.hpMax * 0.5f; i++) kp.TakeHit(kp.Center, -kp.transform.forward, 20f, 200 + i);
             Assert.IsTrue(kp.Alive); g.player.health.Reset(); for (int i = 0; i < 5; i++) kp.TakeHit(kp.Feet, -kp.transform.forward, 5f, 300 + i);
             g.world.energy.Reset(); inp.tilt = true; yield return Bekle(() => { g.player.health.Reset(); return !kp.Alive; }, 12f); inp.tilt = false; Assert.IsFalse(kp.Alive, "kaptan denize dusmeli " + kp.transform.position);
             GameRoot.SpeedMul = 4f; yield return Bekle(() => { g.player.health.Reset(); Temizle(); return g.Escaping; }, 120f); GameRoot.SpeedMul = 1f; Assert.IsTrue(g.Escaping);

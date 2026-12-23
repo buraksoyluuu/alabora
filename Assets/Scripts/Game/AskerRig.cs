@@ -26,7 +26,7 @@ namespace Alabora
         public AskerRig(EnemyKind kind, EnemyCfg c, Transform root)
         {
             model = new GameObject("Model").transform; model.SetParent(root, false);
-            float s = kind == EnemyKind.Kaptan ? 1.16f : kind == EnemyKind.Miknatisli ? 1.1f : (kind == EnemyKind.Kalkanli ? 1.04f : 1f);
+            float s = kind == EnemyKind.Kaptan ? 1.28f : kind == EnemyKind.Miknatisli ? 1.1f : (kind == EnemyKind.Kalkanli ? 1.04f : 1f);
             model.localScale = kind == EnemyKind.Miknatisli || kind == EnemyKind.Kaptan ? new Vector3(s + 0.1f, s, s + 0.1f) : Vector3.one * s;
             o = Gercek.Govde("asker", "asker_anim", model, Gercek.Asker((int)kind));
             GameObject g = Gercek.Dortgen("Golge", root, "leke", false, new Color(0f, 0f, 0f, 0.62f));

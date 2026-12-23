@@ -189,7 +189,7 @@ namespace Alabora
                            slideAngle = 0f, height = 1.8f, radius = 0.45f, yuvada = true },
             // Kaptan: bes ayak isabetine kadar guverteye tutunur, yarisinda ofkelenir
             new EnemyCfg { name = "Kaptan", hp = 620f, speed = 2.6f, damage = 7f, attackRange = 14f, attackCooldown = 2.2f, warnTime = 0.9f, ranged = true,
-                           slideAngle = 0f, footHitsNeeded = 5, slideAngleAfterFoot = 9f, height = 2.1f, radius = 0.5f, seri = 3 },
+                           slideAngle = 0f, footHitsNeeded = 5, slideAngleAfterFoot = 9f, height = 2.3f, radius = 0.55f, seri = 3 },
         };
 
         // Butun bolumler ayni 11 x 34 m platformda gecer. WaveCfg: kosucu, kalkanli, miknatisli, asker, aralik, ilk bekleme
@@ -201,10 +201,10 @@ namespace Alabora
                            waves = new[] { new WaveCfg(3, 0, 0, 2, 3.5f, 2f), new WaveCfg(4, 0, 0, 3, 3f, 2.5f), new WaveCfg(2, 0, 0, 4, 2.5f, 2.5f) } },
             new LevelCfg { title = "Kalkanlar", width = 11f, length = 34f, barrels = 1, hareket = 0.85f, seed = 33,
                            waves = new[] { new WaveCfg(2, 2, 0, 1, 4f, 2f), new WaveCfg(2, 2, 0, 3, 3.5f, 2.5f), new WaveCfg(2, 1, 0, 3, 3f, 2.5f) } },
-            new LevelCfg { title = "Karartma", width = 11f, length = 34f, barrels = 3, karartma = true, shotgun = true, hareket = 0.9f, seed = 44,
-                           waves = new[] { new WaveCfg(4, 1, 0, 2, 3.5f, 2f), new WaveCfg(4, 3, 0, 2, 3f, 2.5f), new WaveCfg(0, 1, 0, 3, 3f, 2.5f) } },
+            new LevelCfg { title = "Karartma", width = 11f, length = 34f, barrels = 3, karartma = true, hedef = Hedef.HayattaKal, hedefSayi = 45, shotgun = true, hareket = 0.9f, seed = 44,
+                           waves = new[] { new WaveCfg(4, 1, 0, 2, 2.4f, 2f), new WaveCfg(4, 3, 0, 2, 2f, 1.5f), new WaveCfg(4, 1, 0, 3, 1.6f, 1.5f) } },
             new LevelCfg { title = "Mıknatıs", width = 11f, length = 34f, barrels = 3, dalgaAralik = 20f, shotgun = true, hareket = 1f, seed = 55,
-                           waves = new[] { new WaveCfg(3, 0, 1, 2, 4f, 2f), new WaveCfg(3, 1, 2, 4, 3.5f, 2.5f), new WaveCfg(0, 1, 0, 3, 3f, 2.5f) } },
+                           waves = new[] { new WaveCfg(2, 0, 1, 2, 3.5f, 2f), new WaveCfg(2, 1, 1, 3, 3f, 2.5f), new WaveCfg(0, 1, 0, 2, 3f, 2.5f) } },
             new LevelCfg { title = "Kaçış", width = 11f, length = 34f, barrels = 3, shotgun = true, helicopter = true, hareket = 1f, seed = 66,
                            waves = new[] { new WaveCfg(3, 1, 1, 2, 3.5f, 2f), new WaveCfg(3, 1, 1, 2, 3.5f, 2.5f), new WaveCfg(3, 2, 1, 2, 3f, 2.5f) } },
             // ---- 2. kisim: ADA. Her bolum tek yeni sey ogretir, sonra birlestirir.

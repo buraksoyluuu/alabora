@@ -343,7 +343,8 @@ namespace Alabora
     public class WaveDirector
     {
         readonly LevelCfg lv;
-        readonly int maxAlive;
+        int maxAlive;
+        public int EnCokCanli { set { maxAlive = value; } }
         readonly List<EnemyKind> queue = new List<EnemyKind>();
         int wave = -1;
         float timer;

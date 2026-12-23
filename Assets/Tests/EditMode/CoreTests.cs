@@ -224,14 +224,12 @@ namespace Alabora.Tests
             GameConfig c = Cfg();
             Assert.AreEqual(12, c.levels.Length);
             // kosucu, kalkanli, miknatisli, asker
-            int[][] want = { new[] { 3, 0, 0, 9 }, new[] { 9, 0, 0, 9 }, new[] { 6, 5, 0, 7 }, new[] { 8, 5, 0, 7 }, new[] { 6, 2, 3, 9 }, new[] { 9, 4, 3, 6 } };
-            int before = 0;
+            int[][] want = { new[] { 3, 0, 0, 9 }, new[] { 9, 0, 0, 9 }, new[] { 6, 5, 0, 7 }, new[] { 12, 5, 0, 7 }, new[] { 4, 2, 2, 7 }, new[] { 9, 4, 3, 6 } };
             for (int i = 0; i < 6; i++)
             {
                 int r = 0, s = 0, m = 0, a = 0;
                 foreach (WaveCfg w in c.levels[i].waves) { r += w.runners; s += w.shields; m += w.magnets; a += w.soldiers; }
                 Assert.AreEqual(want[i][0], r); Assert.AreEqual(want[i][1], s); Assert.AreEqual(want[i][2], m); Assert.AreEqual(want[i][3], a);
-                Assert.IsTrue(c.levels[i].Total >= before, "sonraki bolum daha kalabalik"); before = c.levels[i].Total;
             }
             Assert.Greater(c.levels[1].barrels, 0);
             Assert.IsFalse(c.levels[2].shotgun);
