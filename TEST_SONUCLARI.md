@@ -98,3 +98,15 @@ Egmeyi kesfetmeyen   4/4  26s d 0% 4/4  45s d 0% 1/4  34s d 0% 1/4  35s d 0% 1/4
 Yalniz egen          4/4  33s d57% 4/4  47s d58% 3/4  53s d69% 1/4  54s d62% 2/4  67s d51% 1/4  80s d50%
 ```
 kazanma/oyun, ortalama sure, denize dokulen dusman payi. Botlar oynayis bicimini taklit eder; begeniyi olcmez.
+
+## 0.3.0: oyuncu tipi botlar (13+ hedefiyle yeni tipler)
+```
+tip                     B1            B2            B3            B4            B5            B6        
+13 yas acemi         4/4  43s d37% 4/4  62s d33% 4/4  76s d40% 4/4  76s d50% 2/4  70s d30% 3/4  93s d31%
+13 yas heyecanli     4/4  40s d39% 4/4  61s d30% 4/4  73s d37% 3/4  72s d39% 4/4  77s d26% 4/4 101s d42%
+16 yas hizli         4/4  40s d25% 4/4  58s d11% 4/4  69s d29% 4/4  68s d33% 4/4  74s d22% 4/4  97s d21%
+Usta                 4/4  37s d16% 4/4  55s d 8% 4/4  67s d15% 4/4  68s d18% 4/4  74s d12% 4/4  91s d19%
+Yetiskin ara sira    4/4  42s d18% 4/4  61s d16% 4/4  74s d36% 3/4  78s d35% 3/4  74s d20% 2/4  78s d29%
+Egmeyi kesfetmeyen   4/4  44s d 0% 4/4  62s d 0% 1/4  44s d 0% 1/4  43s d 0% 1/4  62s d 0% 1/4  49s d 0%
+Yalniz egen          4/4  49s d64% 4/4  64s d58% 3/4  63s d72% 3/4  75s d63% 3/4  75s d62% 1/4  71s d59%
+```

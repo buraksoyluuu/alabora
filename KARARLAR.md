@@ -73,3 +73,11 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Telefon yavaslarsa cozunurluk kendiliginden duser.
 - Prims ile kurulan eski gorunum, varliklar eksikse yedek olarak durur.
 
+
+## 0.3.0: telefon kayitlarindan cikan duzeltmeler
+- Ates ve durbun oyuncuda (sagda); otomatik ates Ayarlar'da, kapali gelir. EG solda: egerken sag el nisan alir.
+- Bolum acilirken ekranda duran parmak yok sayilmaz; hizli kaydirma da sayilir.
+- Sarjoru oyuncu doldurur (mermi kutusu); bos sarjor ve son 3 mermide 2,5 sn hedefsizlik kendiliginden doldurur.
+- Pompali: 14 x 8 hasar, 30 m menzil, 11 m sonrasi azalan hasar (once 10 x 8 ve 12 m idi; asker 13 m'den ates ettigi icin ulasmiyordu).
+- Can cubugu %45 ustu yesil, %25 ustu turuncu, alti kirmizi; ekran kenari yalniz %25 altinda kanlanir.
+- Hedef kitle 13+: kan yerine toz, asker ates edince yer degistirir, denize dokmek sarjor ve can verir.
