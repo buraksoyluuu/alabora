@@ -78,7 +78,7 @@ namespace Alabora
             it.vel = Vector3.zero; it.gravity = it.bounce = false; it.buyume = 0f; it.life = life; it.t.gameObject.SetActive(true); active.Add(it); return it;
         }
 
-        static readonly Color Iz = new Color(1f, 0.78f, 0.42f, 0.9f), Kivilcim = new Color(1f, 0.7f, 0.3f, 1f), Pirinc = new Color(0.50f, 0.36f, 0.15f), Kan = new Color(0.30f, 0.29f, 0.27f, 0.5f), Duman = new Color(0.42f, 0.44f, 0.46f, 0.16f), Su = new Color(0.60f, 0.67f, 0.72f, 0.38f);
+        static readonly Color Iz = new Color(1f, 0.78f, 0.42f, 0.9f), Kivilcim = new Color(1f, 0.7f, 0.3f, 1f), DusmanIz = new Color(1f, 0.42f, 0.2f, 1f), Pirinc = new Color(0.50f, 0.36f, 0.15f), Kan = new Color(0.30f, 0.29f, 0.27f, 0.5f), Duman = new Color(0.42f, 0.44f, 0.46f, 0.16f), Su = new Color(0.60f, 0.67f, 0.72f, 0.38f);
 
         /// <summary>Dusman namlusunda kisa parlama.</summary>
         public void Flash(Vector3 p) { if (real) Quad(p, Kivilcim, "isilti", true, 1.5f, 1.5f, 0.05f); }
@@ -168,6 +168,17 @@ namespace Alabora
             it.t.SetPositionAndRotation((a + b) * 0.5f, Quaternion.LookRotation(v / len));
             it.t.localScale = new Vector3(0.025f, 0.025f, len);
             it.vel = Vector3.zero; it.gravity = false; it.life = 0.06f;
+        }
+
+        /// <summary>Dusman atisi: namluda belirgin alev ve oyuncunun yanindan gecen kizil iz; kimin ates ettigi gorunsun.</summary>
+        public void DusmanAtisi(Vector3 a, Vector3 hedef)
+        {
+            Transform c = GameRoot.I.cam.transform; Vector3 b = hedef + c.right * (Vector3.Dot(a - hedef, c.right) >= 0f ? 0.55f : -0.55f) + c.up * 0.1f;
+            if (!real) { Tracer(a, b, Pal.Foam); return; }
+            Vector3 v = b - a; float len = v.magnitude; if (len < 0.05f) return;
+            Item q = Quad((a + b) * 0.5f, DusmanIz, "cizgi", true, 0.11f, len, 0.11f); Vector3 y = Vector3.ProjectOnPlane(q.t.position - c.position, v / len);
+            q.t.rotation = Quaternion.LookRotation(y.sqrMagnitude > 1e-4f ? y : Vector3.up, v / len);
+            Quad(a, Kivilcim, "isilti", true, 2.1f, 2.1f, 0.09f);
         }
 
         public void Burst(Vector3 p, Color c, int count, float speed)

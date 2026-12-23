@@ -155,8 +155,9 @@ namespace Alabora.Tests
             WeaponCfg c = Cfg().weapons[1];
             WeaponModel w = new WeaponModel(c);
             Assert.AreEqual(8, c.pellets);
-            Assert.AreEqual(10f, c.damage, 1e-4f);
-            Assert.AreEqual(80f, w.ShotDamage, 1e-4f);
+            Assert.AreEqual(14f, c.damage, 1e-4f);
+            Assert.AreEqual(112f, w.ShotDamage, 1e-4f);
+            Assert.Greater(w.ShotDamage, Cfg().Enemy(EnemyKind.Asker).hp, "yakindan tam isabet askeri tek atista durdurur (oyuncu istegi)");
             Assert.AreEqual(5, w.Ammo);
             Assert.IsTrue(w.Fire());
             Assert.IsFalse(w.Fire());                        // saniyede 1 atis
@@ -259,6 +260,14 @@ namespace Alabora.Tests
                 Assert.AreEqual(c.levels[li].Total, d.Killed);
                 Assert.IsTrue(maxAlive <= 8);
             }
+        }
+
+        [Test]
+        public void Can_RenkVeEkranEsikleri()
+        {
+            Assert.AreEqual(0, CanGosterge.Kademe(0.46f)); Assert.AreEqual(1, CanGosterge.Kademe(0.45f)); Assert.AreEqual(1, CanGosterge.Kademe(0.26f)); Assert.AreEqual(2, CanGosterge.Kademe(0.25f));
+            Assert.AreEqual(0f, CanGosterge.Kan(0.3f), 0f); Assert.AreEqual(0f, CanGosterge.Kan(0f), 0f);
+            Assert.Greater(CanGosterge.Kan(0.24f), 0.2f); Assert.Greater(CanGosterge.Kan(0.05f), CanGosterge.Kan(0.2f));
         }
 
         [Test]

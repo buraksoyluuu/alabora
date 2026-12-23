@@ -223,6 +223,13 @@ namespace Alabora
         public float Uyari { get { return 1f + 0.15f * seri; } }
     }
 
+    /// <summary>Can cubugu: %45'e kadar yesil, %25'e kadar turuncu, altinda kirmizi ve ekran kenari kanlanir.</summary>
+    public static class CanGosterge
+    {
+        public static int Kademe(float oran) { return oran > 0.45f ? 0 : (oran > 0.25f ? 1 : 2); }
+        public static float Kan(float oran) { return oran > 0.25f || oran <= 0f ? 0f : 0.35f + 0.5f * (1f - oran / 0.25f); }
+    }
+
     /// <summary>Art arda denize dokme zinciri: her yeni dusus sureyi tazeler.</summary>
     public class Zincir
     {

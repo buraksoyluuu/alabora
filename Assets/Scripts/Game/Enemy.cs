@@ -171,7 +171,7 @@ namespace Alabora
                     bool ok = cfg.ranged ? (d <= cfg.attackRange * 1.1f && HasLos(p)) : d <= cfg.attackRange * 1.3f;
                     if (ok)
                     {
-                        if (cfg.ranged) { Vector3 m = rig.Muzzle(transform, cfg.height); g.fx.Tracer(m, p.AimPoint, Pal.Foam); g.fx.Flash(m); g.audioHub.PlayUzak(Sfx.Rifle, d); }
+                        if (cfg.ranged) { Vector3 m = rig.Muzzle(transform, cfg.height); g.fx.DusmanAtisi(m, p.EyePos); g.audioHub.PlayUzak(Sfx.Rifle, d); }
                         p.Damage(cfg.damage * g.yardim.Hasar, transform.position);
                     }
                     cooldown = cfg.attackCooldown;

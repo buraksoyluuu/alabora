@@ -54,11 +54,11 @@ namespace Alabora
             cross = UIKit.Box("Nisan", tr, Color.white);
             UIKit.Place(cross.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 6f)); UIKit.Yuvarla(cross, true);
 
-            Image hb = UIKit.Box("CanZemin", p, new Color(0f, 0f, 0f, 0.5f));
-            UIKit.Place(hb.rectTransform, new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(170f, 16f));
+            Image hb = UIKit.Box("CanZemin", p, new Color(0f, 0f, 0f, 0.6f));
+            UIKit.Place(hb.rectTransform, new Vector2(0f, 1f), new Vector2(16f, -14f), new Vector2(190f, 20f));
             healthFill = UIKit.Box("CanDolgu", hb.transform, new Color(0.3f, 0.9f, 0.35f));
             UIKit.Stretch(healthFill.rectTransform);
-            healthText = UIKit.LabelAt(p, "100", 16, new Vector2(0f, 1f), new Vector2(194f, -12f), new Vector2(60f, 24f), TextAnchor.MiddleLeft);
+            healthText = UIKit.LabelAt(p, "100", 16, new Vector2(0f, 1f), new Vector2(212f, -12f), new Vector2(40f, 24f), TextAnchor.MiddleLeft);
 
             enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(150f, 26f));
             messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(520f, 32f));
@@ -185,8 +185,10 @@ namespace Alabora
                 buyukT -= udt; if (buyukT <= 0f) buyuk.text = "";
                 Color bc = buyuk.color; bc.a = Mathf.Clamp01(buyukT / BuyukSure); buyuk.color = bc;
             }
-            float low = 1f - pl.health.Ratio;
-            vignette.color = new Color(0.8f, 0f, 0f, Mathf.Clamp01(Gercek.Var ? flash * 0.85f + low * low * 0.7f : flash * 0.4f + low * low * 0.25f));
+            float oran = pl.health.Ratio, kan = CanGosterge.Kan(oran); int kd = CanGosterge.Kademe(oran);
+            if (kan > 0f) kan += 0.12f * Mathf.Sin(Time.realtimeSinceStartup * 6f);   // nabiz
+            healthFill.color = kd == 0 ? new Color(0.3f, 0.9f, 0.35f) : (kd == 1 ? new Color(1f, 0.58f, 0.12f) : new Color(1f, 0.16f, 0.12f));
+            vignette.color = new Color(0.8f, 0f, 0f, Mathf.Clamp01(Gercek.Var ? flash * 0.75f + kan : flash * 0.4f + kan * 0.3f));
 
             healthFill.rectTransform.anchorMax = new Vector2(pl.health.Ratio, 1f);
             int hp = Mathf.CeilToInt(pl.health.Hp);
