@@ -302,7 +302,7 @@ namespace Alabora.Tests
         {
             yield return Boot(false, 1f);
             Vector2 pt = Sizes[0];
-            int[] levels = { 0, 1, 2, 4, 5 };
+            int[] levels = { 0, 1, 2, 3, 4, 5 }; bool ders = false;
             for (int k = 0; k < levels.Length; k++)
             {
                 ScriptedInput inp = new ScriptedInput();
@@ -315,6 +315,12 @@ namespace Alabora.Tests
                     for (int i = 0; i < g.enemies.Count; i++)
                         if ((g.enemies[i].transform.position - g.player.transform.position).magnitude < 12f) near = g.enemies[i];
                     Face(near != null ? near : (g.enemies.Count > 0 ? g.enemies[0] : null));
+                    if (g.Ders)
+                    {
+                        ders = true; yield return WaitReal(0.5f); yield return Capture("oyun_ders.png", pt, null);
+                        inp.tilt = true; yield return WaitReal(0.3f); yield return Capture("oyun_ders2.png", pt, null);
+                        Assert.IsFalse(g.Ders, "egince ders biter"); inp.tilt = false; yield return WaitReal(0.6f);
+                    }
                     yield return null;
                 }
                 if (g.flow.Current != ScreenId.Game) { g.ToMenu(); yield return null; continue; }
@@ -328,6 +334,7 @@ namespace Alabora.Tests
                 if (g.flow.Current == ScreenId.Game) g.PauseGame();
                 g.ToMenu(); yield return null;
             }
+            Assert.IsTrue(ders, "1. bolumde egme dersi cikmali");
         }
 
         void Face(Enemy e)

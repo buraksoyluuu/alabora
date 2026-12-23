@@ -81,7 +81,7 @@ void Isiklar(float3 p, float3 n, float3 v, float r, float lambaDif, float golge,
         sp += c * Parla(n, v, L, r) * golge;
     }
     float3 F = _AlFener.xyz - p; float f2 = dot(F, F); F *= rsqrt(f2);
-    float fk = _AlFener.w * smoothstep(0.955, 0.995, dot(-F, _AlFenerYon.xyz)) / max(f2, 1.0);
+    float fk = _AlFener.w * smoothstep(0.93, 1.0, dot(-F, _AlFenerYon.xyz)) * smoothstep(1.0, 20.0, f2) / max(f2, 1.0);   // yakin duvarda parlak daire olmasin
     dif += float3(0.9, 0.95, 1.0) * fk * saturate(dot(n, F)); sp += float3(0.9, 0.95, 1.0) * fk * Parla(n, v, F, r);
     float3 A = _AlAlev.xyz - p; float a2 = dot(A, A) + 0.05; A *= rsqrt(a2);
     float ak = _AlAlev.w / a2;

@@ -223,7 +223,7 @@ namespace Alabora.Tests
             GameConfig c = Cfg();
             Assert.AreEqual(6, c.levels.Length);
             // kosucu, kalkanli, miknatisli, asker
-            int[][] want = { new[] { 1, 0, 0, 6 }, new[] { 7, 0, 0, 5 }, new[] { 4, 4, 0, 4 }, new[] { 8, 4, 0, 4 }, new[] { 6, 1, 3, 6 }, new[] { 10, 5, 3, 7 } };
+            int[][] want = { new[] { 3, 0, 0, 9 }, new[] { 9, 0, 0, 9 }, new[] { 6, 5, 0, 7 }, new[] { 8, 5, 0, 7 }, new[] { 6, 2, 3, 9 }, new[] { 10, 5, 3, 7 } };
             int before = 0;
             for (int i = 0; i < 6; i++)
             {
@@ -259,6 +259,33 @@ namespace Alabora.Tests
                 Assert.AreEqual(c.levels[li].Total, d.Killed);
                 Assert.IsTrue(maxAlive <= 8);
             }
+        }
+
+        [Test]
+        public void Zincir_SuresiDolunca_Sifirlanir()
+        {
+            Zincir z = new Zincir();
+            Assert.AreEqual(1, z.Dustu()); z.Tick(1f); Assert.AreEqual(2, z.Dustu()); z.Tick(3.9f); Assert.AreEqual(3, z.Dustu());
+            z.Tick(4.1f); Assert.AreEqual(1, z.Dustu()); Assert.AreEqual(3, z.EnIyi);
+        }
+
+        [Test]
+        public void Silah_HedefYokken_YarimSarjorTazelenir()
+        {
+            WeaponModel w = new WeaponModel(Cfg().weapons[2]);
+            Assert.IsFalse(w.TazeleGerek(5f), "dolu sarjor");
+            w.Ammo = 8; Assert.IsFalse(w.TazeleGerek(0.2f), "hedef yeni kayboldu"); Assert.IsTrue(w.TazeleGerek(1f));
+            w.StartReload(); Assert.IsFalse(w.TazeleGerek(1f), "zaten doluyor");
+            w.Doldur(); Assert.AreEqual(20, w.Ammo); Assert.IsFalse(w.Reloading);
+        }
+
+        [Test]
+        public void KafaVurusu_YalnizUstBolge_VeCanSiniri()
+        {
+            GameConfig c = Cfg(); EnemyCfg a = c.Enemy(EnemyKind.Asker);
+            Assert.IsTrue(EnemyRules.IsHeadHit(a, 1.65f)); Assert.IsFalse(EnemyRules.IsHeadHit(a, 1.2f));
+            HealthModel h = new HealthModel(c.player); h.Damage(5f); h.Heal(10f); Assert.AreEqual(100f, h.Hp, 1e-3f);
+            h.Damage(200f); h.Heal(10f); Assert.IsTrue(h.Dead, "olu oyuncu iyilesmez");
         }
 
         [Test]

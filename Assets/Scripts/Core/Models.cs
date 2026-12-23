@@ -117,6 +117,10 @@ namespace Alabora
             return true;
         }
 
+        /// <summary>Hedef yokken yarim sarjor kendiliginden tazelenir; oyuncu tek mermiyle dolasmaz.</summary>
+        public bool TazeleGerek(float hedefsizSure) { return ReloadLeft <= 0f && Ammo <= cfg.magazine / 2 && hedefsizSure > 0.9f; }
+        public void Doldur() { Ammo = cfg.magazine; ReloadLeft = 0f; }
+
         public void StartReload() { if (ReloadLeft <= 0f && Ammo < cfg.magazine) ReloadLeft = cfg.reloadSeconds; }
 
         /// <summary>true donerse dolum bu karede bitti.</summary>
@@ -151,6 +155,8 @@ namespace Alabora
             SinceDamage = 0f;
         }
 
+        public void Heal(float v) { if (!Dead) Hp = Mathf.Min(c.hp, Hp + v); }
+
         public void Tick(float dt)
         {
             if (Dead) return;
@@ -179,6 +185,11 @@ namespace Alabora
             enemyForward.y = 0f; shotDir.y = 0f;
             if (enemyForward.sqrMagnitude < 1e-6f || shotDir.sqrMagnitude < 1e-6f) return false;
             return Vector3.Angle(enemyForward, -shotDir) < c.shieldHalfAngle;
+        }
+
+        public static bool IsHeadHit(EnemyCfg c, float heightFromGround)
+        {
+            return heightFromGround >= c.height * 0.84f;
         }
 
         public static bool IsFootHit(EnemyCfg c, float heightFromGround)
@@ -210,6 +221,16 @@ namespace Alabora
         public int KalkanDayanim { get { return seri >= 2 ? Math.Max(8, 22 - seri * 4) : int.MaxValue; } }
         /// <summary>Saldiri uyarisi uzar: kacmaya zaman kalir.</summary>
         public float Uyari { get { return 1f + 0.15f * seri; } }
+    }
+
+    /// <summary>Art arda denize dokme zinciri: her yeni dusus sureyi tazeler.</summary>
+    public class Zincir
+    {
+        public const float Sure = 4f;
+        public int Sayi, EnIyi; float kalan;
+        public void Reset() { Sayi = EnIyi = 0; kalan = 0f; }
+        public int Dustu() { Sayi = kalan > 0f ? Sayi + 1 : 1; kalan = Sure; EnIyi = Math.Max(EnIyi, Sayi); return Sayi; }
+        public void Tick(float dt) { if (kalan > 0f) { kalan -= dt; if (kalan <= 0f) Sayi = 0; } }
     }
 
     /// <summary>Dalga ve dogma sirasi. Ayni anda en fazla maxAlive dusman.</summary>

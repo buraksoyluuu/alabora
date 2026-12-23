@@ -43,6 +43,10 @@ namespace Alabora
         public readonly Yardim yardim = new Yardim();
         /// <summary>Bu bolumde kac kez egildi: hic egmeyene ogretici ipucu gosterilir.</summary>
         public int egmeSayisi, bolumDenize;
+        public readonly Zincir zincir = new Zincir();
+        /// <summary>Egme dersi: 1. bolumde dusman yaklasinca zaman agirlasir ve oyuncu ilk kez eger.</summary>
+        public bool Ders { get { return dersT > 0f; } }
+        float dersT, agirT; bool dersOldu;
         public bool Cutscene;
         Vector3 cutFrom; Quaternion cutRot;
 
@@ -160,7 +164,7 @@ namespace Alabora
             player.gameObject.SetActive(true);
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
             world.ResetState();
-            levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f;
+            levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0;
             bool firstShotgun = level.cfg.shotgun && (index == 0 || !cfg.levels[index - 1].shotgun);
             string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
             if (index == 0) msg = "Sol parmak yürür, sağ parmak bakar. Düşmana nişan al, silah kendi ateşler";
@@ -221,7 +225,14 @@ namespace Alabora
             enemies.Remove(e);
             if (corpse) dying.Add(e); else pool[e.kind].Push(e);
             if (director != null) director.OnDead();
-            if (fell) { fellCount++; bolumDenize++; OnSplash(pos); }
+            if (fell)
+            {
+                fellCount++; bolumDenize++; OnSplash(pos);
+                // Denize dokmek odullu: sarjor dolar, biraz can gelir; zincir kisa agir cekim yapar
+                int z = zincir.Dustu(); player.Weapon.Doldur(); player.health.Heal(10f);
+                ui.hud.Buyuk(z > 1 ? "DENİZE x" + z : "DENİZE!", 1.2f);
+                if (z > 1 && SpeedMul <= 1.01f) agirT = 0.4f;
+            }
             else fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f);
         }
 
@@ -258,6 +269,7 @@ namespace Alabora
         {
             bool inGame = flow.Current == ScreenId.Game;
             float s = TimeRule.Scale(!inGame, hitStop > 0f, world.tilt.Active, cfg.tilt.timeScale) * SpeedMul;
+            if (inGame && Ders && !world.tilt.Active) s *= 0.08f; else if (inGame && agirT > 0f) s *= 0.4f;
             Time.timeScale = s;
             Time.fixedDeltaTime = 0.02f * Mathf.Clamp(s, 0.25f, 1f);
         }
@@ -266,6 +278,7 @@ namespace Alabora
         {
             float udt = Time.unscaledDeltaTime;
             if (hitStop > 0f) hitStop -= udt;
+            if (agirT > 0f) agirT -= udt;
             ApplyTime();
             bool inGame = flow.Current == ScreenId.Game;
             audioHub.Loop(Sfx.Rain, inGame ? 0.24f : 0.12f); audioHub.Loop(Sfx.Sea, inGame ? 0.5f : 0.35f);
@@ -278,6 +291,7 @@ namespace Alabora
             bool egik = world.tilt.Active;
             world.Tick(input, player.yaw, player.transform.position, udt);
             if (world.tilt.Active && !egik) egmeSayisi++;
+            zincir.Tick(udt); DersTick(udt);
             player.Tick(input, dt);
             director.Tick(dt, TrySpawn);
             levelTime += dt;
@@ -304,6 +318,19 @@ namespace Alabora
                 }
             }
             ui.hud.Refresh();
+        }
+
+        void DersTick(float udt)
+        {
+            if (egmeSayisi > 0) { dersT = 0f; dersOldu = true; return; }
+            if (dersT > 0f) { dersT -= udt; return; }
+            if (dersOldu || BotMode || levelTime < 3f) return;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Vector3 v = enemies[i].transform.position - player.transform.position; v.y = 0f;
+                if (!enemies[i].Alive || v.magnitude > 15f || Vector3.Angle(Quaternion.Euler(0f, player.yaw, 0f) * Vector3.forward, v) > 30f) continue;
+                dersOldu = true; dersT = 9f; return;
+            }
         }
 
         float menuT;

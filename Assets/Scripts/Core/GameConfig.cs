@@ -160,15 +160,15 @@ namespace Alabora
         public LevelCfg[] levels = new LevelCfg[]
         {
             new LevelCfg { title = "Baskın", width = 11f, length = 34f, seed = 11,
-                           waves = new[] { new WaveCfg(0, 0, 0, 3, 3.5f, 2f), new WaveCfg(1, 0, 0, 3, 3f, 2.5f) } },
+                           waves = new[] { new WaveCfg(0, 0, 0, 3, 3.5f, 2f), new WaveCfg(1, 0, 0, 3, 3f, 2.5f), new WaveCfg(2, 0, 0, 3, 2.5f, 2.5f) } },
             new LevelCfg { title = "Kayan Variller", width = 11f, length = 34f, barrels = 5, seed = 22,
-                           waves = new[] { new WaveCfg(3, 0, 0, 2, 3.5f, 2f), new WaveCfg(4, 0, 0, 3, 3f, 2.5f) } },
+                           waves = new[] { new WaveCfg(3, 0, 0, 2, 3.5f, 2f), new WaveCfg(4, 0, 0, 3, 3f, 2.5f), new WaveCfg(2, 0, 0, 4, 2.5f, 2.5f) } },
             new LevelCfg { title = "Kalkanlar", width = 11f, length = 34f, barrels = 1, seed = 33,
-                           waves = new[] { new WaveCfg(2, 2, 0, 1, 4f, 2f), new WaveCfg(2, 2, 0, 3, 3.5f, 2.5f) } },
+                           waves = new[] { new WaveCfg(2, 2, 0, 1, 4f, 2f), new WaveCfg(2, 2, 0, 3, 3.5f, 2.5f), new WaveCfg(2, 1, 0, 3, 3f, 2.5f) } },
             new LevelCfg { title = "Pompalı", width = 11f, length = 34f, barrels = 2, shotgun = true, seed = 44,
-                           waves = new[] { new WaveCfg(4, 1, 0, 2, 3.5f, 2f), new WaveCfg(4, 3, 0, 2, 3f, 2.5f) } },
+                           waves = new[] { new WaveCfg(4, 1, 0, 2, 3.5f, 2f), new WaveCfg(4, 3, 0, 2, 3f, 2.5f), new WaveCfg(0, 1, 0, 3, 3f, 2.5f) } },
             new LevelCfg { title = "Mıknatıs", width = 11f, length = 34f, barrels = 2, shotgun = true, seed = 55,
-                           waves = new[] { new WaveCfg(3, 0, 1, 2, 4f, 2f), new WaveCfg(3, 1, 2, 4, 3.5f, 2.5f) } },
+                           waves = new[] { new WaveCfg(3, 0, 1, 2, 4f, 2f), new WaveCfg(3, 1, 2, 4, 3.5f, 2.5f), new WaveCfg(0, 1, 0, 3, 3f, 2.5f) } },
             new LevelCfg { title = "Kaçış", width = 11f, length = 34f, barrels = 3, shotgun = true, helicopter = true, seed = 66,
                            waves = new[] { new WaveCfg(3, 1, 1, 2, 3.5f, 2f), new WaveCfg(3, 2, 1, 2, 3.5f, 2.5f), new WaveCfg(4, 2, 1, 3, 3f, 2.5f) } },
         };

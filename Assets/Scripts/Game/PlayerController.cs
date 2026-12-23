@@ -20,7 +20,7 @@ namespace Alabora
         GameObject flash;
         float flashT, vy, shake, kick, stepPhase, stepAmp;
         float halfW = 3f, halfL = 10f;
-        int shotId;
+        int shotId; float hedefsiz, sonAci = 90f;
 
         /// <summary>Ana silah: gercekci gorunumde tufek, sade gorunumde tabanca.</summary>
         int Main { get { return Gercek.Var ? 2 : 0; } }
@@ -66,6 +66,12 @@ namespace Alabora
 
             // Bakis
             Vector2 look = inp.ConsumeLook();
+            // Nisan surtunmesi: hedefin yanindan gecerken parmak yavaslar. Bosta yururken bakis ufka doner.
+            if (!GameRoot.BotMode)
+            {
+                if (sonAci < 7f) look *= 0.62f;
+                else if (look.sqrMagnitude < 1e-4f && inp.Move.sqrMagnitude > 0.1f && !g.world.tilt.Active && Mathf.Abs(pitch) > 6f) pitch = Mathf.MoveTowards(pitch, 0f, 28f * dt);
+            }
             yaw = Mathf.Repeat(yaw + look.x, 360f);
             pitch = Mathf.Clamp(pitch + look.y, -pc.pitchLimit, pc.pitchLimit);
 
@@ -99,11 +105,20 @@ namespace Alabora
             UpdateCamera(dt);
             Vector3 o = cam.position, dir;
             OnTarget = FindTarget(o, cam.forward, w.cfg.range, out dir);
+            hedefsiz = OnTarget ? 0f : hedefsiz + dt;
+            if (w.TazeleGerek(hedefsiz)) Yenile();
             gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, OnTarget && current != 1 && !g.world.tilt.Active, dt);
             if (gun.Fov > 0f) g.cam.fieldOfView = gun.Fov;
             if (OnTarget && w.CanFire) Shoot(w, o, dir);
 
             if (flashT > 0f) { flashT -= Time.unscaledDeltaTime; if (flashT <= 0f) flash.SetActive(false); }
+        }
+
+        /// <summary>Sarjoru elle ya da kendiliginden tazele.</summary>
+        public void Yenile()
+        {
+            WeaponModel w = Weapon; if (w.Reloading || w.Ammo >= w.cfg.magazine) return;
+            w.StartReload(); g.audioHub.Play(Sfx.Reload, 0.8f);
         }
 
         void UpdateCamera(float dt)
@@ -119,9 +134,9 @@ namespace Alabora
         /// <summary>Nisan dusmandaysa ya da 3 derece icindeyse hedef vardir.</summary>
         bool FindTarget(Vector3 o, Vector3 f, float range, out Vector3 dir)
         {
-            dir = f;
+            dir = f; sonAci = 90f;
             RaycastHit h;
-            if (Physics.Raycast(o, f, out h, range, Layers.ShotMask) && h.collider.GetComponent<Enemy>() != null) return true;
+            if (Physics.Raycast(o, f, out h, range, Layers.ShotMask) && h.collider.GetComponent<Enemy>() != null) { sonAci = 0f; return true; }
             float best = g.cfg.feel.aimAssistDegrees;
             bool found = false;
             for (int i = 0; i < g.enemies.Count; i++)
@@ -134,7 +149,7 @@ namespace Alabora
                     Vector3 v = (k == 0 ? e.Center : e.Feet) - o;
                     float dist = v.magnitude;
                     if (dist > range || dist < 0.01f) continue;
-                    float ang = Vector3.Angle(f, v);
+                    float ang = Vector3.Angle(f, v); if (ang < sonAci) sonAci = ang;
                     if (ang >= best) continue;
                     Vector3 d = v / dist;
                     if (Physics.Raycast(o, d, out h, dist + 0.5f, Layers.ShotMask) && h.collider.gameObject == e.gameObject)
@@ -150,7 +165,7 @@ namespace Alabora
         {
             if (!w.Fire()) return;
             shotId++;
-            bool any = false, blocked = false, oldu = false;
+            bool any = false, blocked = false, oldu = false, kafa = false;
             Vector3 muzzle = gun.Muzzle;
             Vector3 side = Vector3.Cross(dir, Vector3.up);
             if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
@@ -170,7 +185,7 @@ namespace Alabora
                     {
                         HitKind r = e.TakeHit(h.point, d, w.cfg.damage, shotId);
                         if (r == HitKind.Blocked) { blocked = true; g.fx.Burst(h.point, Pal.Metal, 2, 3f); }
-                        else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.fx.Burst(h.point, Pal.Enemy, 3, 3f); }
+                        else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; kafa |= e.SonKafa && r == HitKind.Kill; g.fx.Burst(h.point, Pal.Enemy, 3, 3f); }
                     }
                     else g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f);
                 }
@@ -178,6 +193,7 @@ namespace Alabora
             }
             g.audioHub.Play(current == 1 ? Sfx.Shotgun : (current == 2 ? Sfx.Rifle : Sfx.Pistol), 0.9f);
             if (any) g.ui.hud.Isabet(oldu);
+            if (kafa && current != 1) g.ui.hud.Buyuk("TAM İSABET", 0.9f);
             if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); g.HitStop(); }
             else if (blocked) g.audioHub.Play(Sfx.Block, 0.7f);
             if (w.Reloading) g.audioHub.Play(Sfx.Reload, 0.8f);

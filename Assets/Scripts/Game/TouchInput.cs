@@ -46,7 +46,7 @@ namespace Alabora
         public Vector2 ConsumeLook()
         {
             float k = cfg.player.lookDegPerPt * (save != null ? save.sensitivity : 1f);
-            Vector2 v = new Vector2(look.x * k, -look.y * k);
+            Vector2 v = new Vector2(look.x * k, -look.y * k * 0.7f);
             look = Vector2.zero;
             return v;
         }

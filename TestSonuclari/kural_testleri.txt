@@ -15,6 +15,9 @@ GECTI   Oyuncu_CanVeYenilenme
 GECTI   Dusman_SayilarTasarimaUyar
 GECTI   Bolumler_DusmanSayilari
 GECTI   Dalga_AyniAndaEnFazla8_VeHepsiDogar
+GECTI   Zincir_SuresiDolunca_Sifirlanir
+GECTI   Silah_HedefYokken_YarimSarjorTazelenir
+GECTI   KafaVurusu_YalnizUstBolge_VeCanSiniri
 GECTI   Dalga_DogamazsaTekrarDener
 GECTI   Yardim_SeriKaybettikceKolaylasir_KazanincaSifirlanir
 GECTI   Kayit_YazOku
@@ -27,4 +30,4 @@ GECTI   Silah_GorunumuDinlenmedeSabit_DolumdaHareketli
 GECTI   Deniz_DalgaSinirli_GuverteyiAsmaz
 GECTI   Simsek_TekDarbe
 GECTI   Ses_HerSesAyriVeGecerli
-Kural testleri: 29 gecti, 0 kaldi
+Kural testleri: 32 gecti, 0 kaldi

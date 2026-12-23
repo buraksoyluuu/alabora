@@ -29,6 +29,7 @@ namespace Alabora
         float strikeT, deathT;
         float cooldown, windup, repath, knock, flatTime;
         int lastFootShot = -1, engel; bool kalkanKirik;
+        float yavas, uyariEk, taktikT; Vector3 taktikP;
         static PhysicsMaterial slick;
 
         public bool Sliding { get { return st == St.Slide; } }
@@ -91,7 +92,7 @@ namespace Alabora
             transform.SetPositionAndRotation(pos, f.sqrMagnitude > 0.01f ? Quaternion.LookRotation(f) : Quaternion.identity);
             hp = cfg.hp; footHits = 0; lastFootShot = -1;
             cooldown = 0.5f; windup = 0f; repath = 0f; knock = 0f; flatTime = 0f;
-            strikeT = 0f; deathT = 0f; lastPos = pos;
+            strikeT = 0f; deathT = 0f; lastPos = pos; yavas = uyariEk = taktikT = 0f; agent.speed = cfg.speed;
             transform.localScale = Vector3.one;
             col.enabled = true;
             rig.Reset(Random.Range(0f, 6.28f));
@@ -134,12 +135,24 @@ namespace Alabora
             float d = to.magnitude;
             if (st == St.Walk)
             {
-                repath -= dt;
-                if (repath <= 0f && agent.isOnNavMesh) { agent.SetDestination(p.transform.position); repath = 0.25f; }
+                repath -= dt; if (yavas > 0f) yavas -= dt;
+                agent.speed = yavas > 0f ? cfg.speed * 0.4f : cfg.speed;   // isabet alan sendeler
+                if (taktikT > 0f)
+                {
+                    taktikT -= dt; Vector3 k = taktikP - transform.position; k.y = 0f;
+                    if (k.sqrMagnitude < 0.6f) taktikT = Mathf.Min(taktikT, 0.35f);
+                    if (taktikT <= 0f) repath = 0f;
+                }
+                if (repath <= 0f && agent.isOnNavMesh)
+                {
+                    bool yer = taktikT > 0f;
+                    agent.stoppingDistance = yer ? 0.3f : (cfg.ranged ? cfg.attackRange * 0.8f : cfg.attackRange * 0.7f);
+                    agent.SetDestination(yer ? taktikP : p.transform.position); repath = 0.25f;
+                }
                 if (d <= cfg.attackRange && cooldown <= 0f && (!cfg.ranged || HasLos(p)))
                 {
                     // Her saldiridan once isik ve ses uyarisi
-                    st = St.Windup; windup = cfg.warnTime * g.yardim.Uyari;
+                    st = St.Windup; windup = cfg.warnTime * g.yardim.Uyari; uyariEk = 0.3f; taktikT = 0f;
                     if (agent.isOnNavMesh) agent.isStopped = true;
                     warn.SetActive(true);
                     g.audioHub.Play(Sfx.Warn, 0.6f);
@@ -162,8 +175,27 @@ namespace Alabora
                     cooldown = cfg.attackCooldown;
                     st = St.Walk;
                     if (agent.isOnNavMesh) agent.isStopped = false;
+                    if (kind == EnemyKind.Asker) YerDegistir(p);
                 }
             }
+        }
+
+        /// <summary>Asker ates ettikten sonra yerinde durmaz: siperin arkasina ya da oyuncunun yanina gecer.</summary>
+        void YerDegistir(PlayerController p)
+        {
+            Vector3 o = p.transform.position, v = transform.position - o; v.y = 0f;
+            float a0 = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, enIyi = float.MinValue; NavMeshHit hit; bool var = false;
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (a0 + (i % 2 == 0 ? 1f : -1f) * Random.Range(20f, 75f)) * Mathf.Deg2Rad, r = Random.Range(7f, 12f);
+                Vector3 q = o + new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r);
+                if (Mathf.Abs(q.x) > g.level.halfW - 0.8f || Mathf.Abs(q.z) > g.level.halfL - 0.8f) continue;
+                if (!NavMesh.SamplePosition(q, out hit, 1f, NavMesh.AllAreas)) continue;
+                bool siper = Physics.Linecast(hit.position + Vector3.up * 0.9f, p.AimPoint, Layers.LevelMask);
+                float puan = (siper ? 6f : 0f) - (hit.position - transform.position).magnitude * 0.6f + Random.value * 2f;
+                if (puan > enIyi) { enIyi = puan; taktikP = hit.position; var = true; }
+            }
+            if (var) { taktikT = 2.4f; repath = 0f; }
         }
 
         bool HasLos(PlayerController p)
@@ -258,8 +290,12 @@ namespace Alabora
             if (st == St.Walk || st == St.Windup) EnterSlide(push);
         }
 
+        /// <summary>Son isabet kafaya mi geldi (yalniz elle nisan alinca olur; yardimli atis govdeye gider).</summary>
+        public bool SonKafa;
+
         public HitKind TakeHit(Vector3 point, Vector3 dir, float damage, int shotId)
         {
+            SonKafa = false;
             if (!Alive) return HitKind.None;
             if (!kalkanKirik && EnemyRules.ShieldBlocks(cfg, transform.forward, dir, st == St.Slide))
             {
@@ -274,7 +310,10 @@ namespace Alabora
                 footHits++;
                 if (footHits == cfg.footHitsNeeded) { rig.FootBroken(true); g.audioHub.Play(Sfx.Block, 0.9f); }
             }
-            rig.Flinch(transform.InverseTransformDirection(dir), damage * 0.03f);
+            if (st != St.Slide && EnemyRules.IsHeadHit(cfg, point.y - transform.position.y)) { SonKafa = true; damage *= 2f; }
+            rig.Flinch(transform.InverseTransformDirection(dir), damage * 0.04f);
+            yavas = 0.35f;
+            if (st == St.Windup && uyariEk > 0f) { windup += 0.1f; uyariEk -= 0.1f; }   // ates altinda nisani bozulur
             hp -= damage;
             if (hp <= 0f) { Die(false); return HitKind.Kill; }
             return HitKind.Hit;

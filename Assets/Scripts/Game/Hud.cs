@@ -12,7 +12,9 @@ namespace Alabora
         Text tiltLabel, enemyText, messageText, ammoText, tiltText, healthText;
         Button swapBtn;
         float flash, messageT, isabetT, yonT, nabiz;
-        Image isabet, yon; Vector3 yonYer;
+        Image isabet, yon, karart; Vector3 yonYer;
+        readonly Image[] oklar = new Image[3]; readonly float[] okA = new float[3], okD = new float[3];
+        Text buyuk, ders, dersAlt; float buyukT; const float BuyukSure = 0.25f;
         int lastAmmo = -1, lastWeapon = -1, lastRemain = -1, lastHp = -1, lastAngle = -1;
         bool lastReload;
 
@@ -31,13 +33,19 @@ namespace Alabora
             // Tam ekran katmani: nisan noktasi ekranin tam ortasinda olmali, centikli telefonda guvenli alana gore kaymamali
             RectTransform tr = UIKit.Rect("TamEkran", canvasRoot); UIKit.Stretch(tr); tr.SetAsFirstSibling(); tam = tr.gameObject;
             vignette = UIKit.Box("Hasar", tr, new Color(0.8f, 0f, 0f, 0f));
-            UIKit.Stretch(vignette.rectTransform);
+            UIKit.Stretch(vignette.rectTransform); if (Gercek.Var) UIKit.Resim(vignette, "kenar");
+            karart = UIKit.Box("Karart", tr, new Color(0f, 0f, 0f, 0f)); UIKit.Stretch(karart.rectTransform);
 
             if (Gercek.Var)
             {
                 Image k = UIKit.Box("Kenar", tr, new Color(0f, 0f, 0f, 1f)); UIKit.Stretch(k.rectTransform); UIKit.Resim(k, "kenar");
                 isabet = UIKit.Box("Isabet", tr, Color.white); UIKit.Place(isabet.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f)); UIKit.Resim(isabet, "isabet");
                 yon = UIKit.Box("HasarYonu", tr, new Color(1f, 0.15f, 0.1f, 0f)); UIKit.Place(yon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 300f)); UIKit.Resim(yon, "yon");
+                for (int i = 0; i < 3; i++)
+                {
+                    oklar[i] = UIKit.Box("DusmanYonu", tr, new Color(1f, 0.62f, 0.15f, 0.6f)); UIKit.Place(oklar[i].rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(215f, 215f));
+                    UIKit.Resim(oklar[i], "yon"); oklar[i].gameObject.SetActive(false);
+                }
                 isabet.gameObject.SetActive(false); yon.gameObject.SetActive(false);
             }
             cross = UIKit.Box("Nisan", tr, Color.white);
@@ -51,6 +59,10 @@ namespace Alabora
 
             enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(150f, 26f));
             messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(520f, 32f));
+
+            buyuk = UIKit.LabelAt(p, "", 40, new Vector2(0.5f, 0.5f), new Vector2(0f, 82f), new Vector2(420f, 54f)); buyuk.color = Pal.UiButton;
+            ders = UIKit.LabelAt(p, "", 44, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(560f, 60f)); ders.color = Pal.UiButton;
+            dersAlt = UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(560f, 36f));
 
             Button pause = UIKit.Btn(p, "II", new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(48f, 48f), g.PauseGame, 22);
             g.touch.blockers.Add((RectTransform)pause.transform);
@@ -68,10 +80,10 @@ namespace Alabora
 
             swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-134f, 20f), new Vector2(96f, 52f), g.touch.PressSwap, 16);
             g.touch.blockers.Add((RectTransform)swapBtn.transform);
-            Image ab = UIKit.Box("MermiZemin", p, new Color(0f, 0f, 0f, 0.45f));
-            UIKit.Yuvarla(ab);
-            UIKit.Place(ab.rectTransform, new Vector2(1f, 0f), new Vector2(-134f, 76f), new Vector2(96f, 40f));
-            ammoText = UIKit.LabelAt(p, "", 16, new Vector2(1f, 0f), new Vector2(-134f, 76f), new Vector2(96f, 40f));
+            // Mermi: silahin ustune binmesin diye dugmenin yukarisinda; dokununca doldurur
+            Button mermi = UIKit.Btn(p, "", new Vector2(1f, 0f), new Vector2(-20f, 162f), new Vector2(100f, 46f), () => g.player.Yenile(), 18);
+            mermi.targetGraphic.color = new Color(0f, 0f, 0f, 0.45f); ammoText = mermi.GetComponentInChildren<Text>();
+            g.touch.blockers.Add((RectTransform)mermi.transform);
 
             // Joystick gorseli tuvalin kokune baglanir (ekran pikselinden cevrilir)
             joyBase = UIKit.Box("JoystickTaban", canvasRoot, new Color(1f, 1f, 1f, 0.15f));
@@ -88,12 +100,14 @@ namespace Alabora
         }
 
         public void Message(string s, float seconds) { messageText.text = s; messageT = seconds; }
+        public void Buyuk(string s, float sure) { buyuk.text = s; buyukT = sure + BuyukSure; }
         public void DamageFlash() { flash = 1f; }
         public void Isabet(bool kill) { isabetT = kill ? 0.32f : 0.14f; if (isabet != null) isabet.color = kill ? new Color(1f, 0.2f, 0.12f) : Color.white; }
         public void DamageFrom(Vector3 p) { yonT = 1.1f; yonYer = p; }
 
         public void OnShown(bool visible)
         {
+            if (!visible && buyuk != null) { buyukT = 0f; buyuk.text = ders.text = dersAlt.text = ""; karart.color = new Color(0f, 0f, 0f, 0f); flash = 0f; }
             if (!visible && joyBase != null) { joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false); }
             lastAmmo = lastWeapon = lastRemain = lastHp = lastAngle = -1;
         }
@@ -104,9 +118,36 @@ namespace Alabora
             bool yakin = false;
             for (int i = 0; i < g.enemies.Count; i++) if (g.enemies[i].Alive && (g.enemies[i].transform.position - g.player.transform.position).sqrMagnitude < 240f) yakin = true;
             bool goster = g.egmeSayisi == 0 && g.levelTime > (g.levelIndex == 0 ? 6f : 14f) && yakin && g.world.energy.Value > 0.9f;
+            // Ders: ekran kararir, ne yapilacagi ortada yazar. Ilk egiste "simdi yatir" adimi da gosterilir.
+            bool sensor = g.touch.UseSensor, bas = g.Ders && !g.world.tilt.Active, yatir = !GameRoot.BotMode && g.levelIndex == 0 && g.egmeSayisi == 1 && g.world.tilt.Active && g.world.tilt.Angle < 7f;
+            karart.color = new Color(0f, 0f, 0f, Mathf.MoveTowards(karart.color.a, bas ? 0.5f : 0f, udt * 3f));
+            string b1 = bas ? "EĞ'E BASILI TUT" : (yatir ? (sensor ? "ŞİMDİ TELEFONU YATIR" : "PARMAĞINI KAYDIR") : ""), b2 = bas ? "Platform yatar, düşman denize kayar" : (yatir ? "Sağa, sola ya da ileri" : "");
+            if (ders.text != b1) { ders.text = b1; dersAlt.text = b2; }
+            if (bas) { goster = true; messageT = Mathf.Max(messageT, 0.31f); if (messageText.text != "") messageText.text = ""; }
             nabiz = goster ? nabiz + udt : 0f;
-            float k = goster ? 1f + 0.09f * Mathf.Sin(nabiz * 7f) : 1f; tiltImg.rectTransform.localScale = new Vector3(k, k, 1f);
+            float k = goster ? 1f + (bas ? 0.2f : 0.09f) * Mathf.Sin(nabiz * 7f) : 1f; tiltImg.rectTransform.localScale = new Vector3(k, k, 1f);
             if (goster && messageT < 0.3f) Message("EĞ'ye basılı tut, telefonu yatır: düşmanı denize dök", 1f);
+        }
+
+        /// <summary>Gorus disindaki en yakin uc dusmanin yonu, nisanin cevresinde turuncu yay.</summary>
+        void Oklar(PlayerController pl)
+        {
+            if (oklar[0] == null) return;
+            for (int i = 0; i < 3; i++) okD[i] = float.MaxValue;
+            for (int i = 0; i < g.enemies.Count; i++)
+            {
+                Enemy e = g.enemies[i]; if (!e.Alive) continue;
+                Vector3 v = e.transform.position - pl.transform.position; float a = Mathf.DeltaAngle(pl.yaw, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg), d = v.sqrMagnitude;
+                if (Mathf.Abs(a) < 38f) continue;
+                for (int k = 0; k < 3; k++) if (d < okD[k]) { for (int m = 2; m > k; m--) { okD[m] = okD[m - 1]; okA[m] = okA[m - 1]; } okD[k] = d; okA[k] = a; break; }
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                bool a = okD[i] < 900f; if (oklar[i].gameObject.activeSelf != a) oklar[i].gameObject.SetActive(a);
+                if (!a) continue;
+                oklar[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, -okA[i]);
+                oklar[i].color = new Color(1f, 0.62f, 0.15f, Mathf.Lerp(0.75f, 0.25f, Mathf.Sqrt(okD[i]) / 25f));
+            }
         }
 
         public void Refresh()
@@ -125,9 +166,14 @@ namespace Alabora
                     yon.rectTransform.localRotation = Quaternion.Euler(0f, 0f, pl.yaw - Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
                 }
             }
-            Ogret(udt);
+            Ogret(udt); Oklar(pl);
+            if (buyukT > 0f)
+            {
+                buyukT -= udt; if (buyukT <= 0f) buyuk.text = "";
+                Color bc = buyuk.color; bc.a = Mathf.Clamp01(buyukT / BuyukSure); buyuk.color = bc;
+            }
             float low = 1f - pl.health.Ratio;
-            vignette.color = new Color(0.8f, 0f, 0f, Mathf.Clamp01(flash * 0.4f + low * low * 0.25f));
+            vignette.color = new Color(0.8f, 0f, 0f, Mathf.Clamp01(Gercek.Var ? flash * 0.85f + low * low * 0.7f : flash * 0.4f + low * low * 0.25f));
 
             healthFill.rectTransform.anchorMax = new Vector2(pl.health.Ratio, 1f);
             int hp = Mathf.CeilToInt(pl.health.Hp);

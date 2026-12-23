@@ -78,7 +78,7 @@ namespace Alabora
             it.vel = Vector3.zero; it.gravity = it.bounce = false; it.buyume = 0f; it.life = life; it.t.gameObject.SetActive(true); active.Add(it); return it;
         }
 
-        static readonly Color Iz = new Color(1f, 0.78f, 0.42f, 0.9f), Kivilcim = new Color(1f, 0.7f, 0.3f, 1f), Kan = new Color(0.20f, 0.02f, 0.02f, 0.75f), Duman = new Color(0.42f, 0.44f, 0.46f, 0.16f), Su = new Color(0.60f, 0.67f, 0.72f, 0.38f);
+        static readonly Color Iz = new Color(1f, 0.78f, 0.42f, 0.9f), Kivilcim = new Color(1f, 0.7f, 0.3f, 1f), Pirinc = new Color(0.50f, 0.36f, 0.15f), Kan = new Color(0.30f, 0.29f, 0.27f, 0.5f), Duman = new Color(0.42f, 0.44f, 0.46f, 0.16f), Su = new Color(0.60f, 0.67f, 0.72f, 0.38f);
 
         /// <summary>Dusman namlusunda kisa parlama.</summary>
         public void Flash(Vector3 p) { if (real) Quad(p, Kivilcim, "isilti", true, 1.5f, 1.5f, 0.05f); }
@@ -127,9 +127,10 @@ namespace Alabora
         /// <summary>Firlayan bos kovan; guvertede seker.</summary>
         public void Shell(Vector3 p, Vector3 vel, bool big)
         {
-            Item it = Get(big ? Pal.Enemy : Pal.Lamp, false);
+            Item it = real ? Get(Pirinc, true) : Get(big ? Pal.Enemy : Pal.Lamp, false);
             it.t.SetPositionAndRotation(p, Random.rotation);
             it.t.localScale = big ? new Vector3(0.03f, 0.03f, 0.075f) : new Vector3(0.016f, 0.016f, 0.036f);
+            if (real) it.t.localScale = big ? new Vector3(0.012f, 0.012f, 0.032f) : new Vector3(0.006f, 0.006f, 0.02f);
             it.vel = vel; it.gravity = true; it.bounce = true; it.life = 1.4f;
         }
 
