@@ -51,6 +51,19 @@ body = { data: { type: "betaTesters",
     list = in_group.call
     UI.success("Grup: #{group.name}, test eden sayisi: #{list.size}, durum: #{list.map { |t| t["attributes"]["state"] || t["attributes"]["inviteType"] }.inspect}")
     Spaceship::ConnectAPI::Build.all(app_id: app.id, sort: "-uploadedDate", limit: 3).each { |b| UI.message("BUILD #{b.app_version} (#{b.version}) durum=#{b.processing_state} yuklenme=#{b.uploaded_date}") }
+    # Tani: Apple'in yukleme sonucu, hata nedenleri, derlemenin test durumu ve gruptaki derlemeler
+    c = Spaceship::ConnectAPI.client.test_flight_request_client
+    { "YUKLEME" => ["v1/apps/#{app.id}/buildUploads", { limit: 5 }],
+      "DERLEME" => ["v1/builds", { "filter[app]" => app.id, sort: "-uploadedDate", limit: 3, include: "buildBetaDetail,preReleaseVersion" }],
+      "GRUPTA" => ["v1/betaGroups/#{group.id}/builds", { limit: 5 }],
+      "GRUP" => ["v1/betaGroups/#{group.id}", {}] }.each do |ad, (yol, par)|
+      begin
+        g = c.get(yol, par).body
+        ([g["data"]].flatten + (g["included"] || [])).compact.each { |d| UI.message("#{ad} #{d["type"]} #{(d["attributes"] || {}).reject { |k, _| k =~ /icon|link|url/i }.to_json}") }
+      rescue => e
+        UI.important("#{ad} okunamadi: #{e.message[0, 300]}")
+      end
+    end
   end
 
   lane :beta do
