@@ -10,7 +10,7 @@ namespace Alabora
     {
         public const float Kos = 2.1f, Bin = 0.85f, Otur = 0.9f, Icerde = 5.2f, Dis = 3.9f, Sure = Kos + Bin + Otur + Icerde + Dis;
         Helicopter heli; Oynatici o; Transform model, golge; Vector3 pad; float t; bool kalkti, bindi, adim; float adimT;
-        static readonly Vector3 Koltuk = new Vector3(0.32f, 0.20f, -0.74f), Esik = new Vector3(0.55f, 0.70f, 0.05f);
+        static readonly Vector3 Koltuk = new Vector3(0.32f, 0.11f, -0.74f), Esik = new Vector3(0.55f, 0.70f, 0.05f);
 
         public static KacisSahnesi Kur(Transform kok, Helicopter h)
         {
