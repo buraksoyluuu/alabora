@@ -72,6 +72,15 @@ body = { data: { type: "betaTesters",
     project = Dir[File.expand_path("../build/iOS/**/Unity-iPhone.xcodeproj", __dir__)].first
     UI.user_error!("Xcode projesi bulunamadi") unless project
     build = latest_testflight_build_number(api_key: api_key, app_identifier: IOS_ID, initial_build_number: 0) + 1
+    build = [build, ENV["GITHUB_RUN_NUMBER"].to_i].max   # Apple'in reddettigi numara yeniden kullanilmasin
+    # Oyun kamera kullanmaz: Unity'nin kamera kodunu derleme disi birak. Aciklama metni yine de bulunsun (Apple 90683).
+    kok = File.dirname(project)
+    on_islem = File.join(kok, "Classes", "Preprocessor.h")
+    eski = File.read(on_islem)
+    yeni = eski.gsub(/^(\s*#define\s+UNITY_USES_WEBCAM)\s+1/, '\\1 0')
+    UI.message("Kamera kodu kapatildi: #{eski != yeni}")
+    File.write(on_islem, yeni)
+    sh("plutil", "-replace", "NSCameraUsageDescription", "-string", "ALABORA kamerayi kullanmaz.", File.join(kok, "Info.plist"))
     increment_build_number(xcodeproj: project, build_number: build)
     team = ENV.fetch("APPLE_TEAM_ID")
     keychain = File.expand_path("~/Library/Keychains/fastlane_tmp_keychain-db")
@@ -102,6 +111,19 @@ body = { data: { type: "betaTesters",
       sleep(30)
       retry
     end
+    # Yukleme basarili gorunup sonra reddedilebilir: Apple'in son kararini bekle
+    c = Spaceship::ConnectAPI.client.test_flight_request_client
+    app = Spaceship::ConnectAPI::App.find(IOS_ID)
+    sonuc = nil
+    60.times do
+      d = c.get("v1/apps/#{app.id}/buildUploads", { limit: 10 }).body["data"].map { |x| x["attributes"] }.find { |x| x["cfBundleVersion"].to_s == build.to_s }
+      sonuc = d && d["state"]
+      break if sonuc && %w[COMPLETE FAILED].include?(sonuc["state"])
+      sleep(20)
+    end
+    UI.user_error!("Apple surumu reddetti: #{sonuc["errors"].to_json}") if sonuc && sonuc["state"] == "FAILED"
+    UI.user_error!("Apple 20 dakikada sonuc vermedi: #{sonuc.to_json}") unless sonuc && sonuc["state"] == "COMPLETE"
+    UI.success("APPLE KABUL ETTI: derleme #{build}")
   end
 end
 
