@@ -19,6 +19,14 @@ jobs:
       - uses: actions/download-artifact@v5
         with: { pattern: "al-android-apk-*", merge-multiple: true, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}", path: apk }
       - run: |
+          # Menu: BOLUMLER ve AYARLAR dugmelerinin turuncusu gorunuyor mu (sallanan kamera kare farkini yaniltiyor)
+          cat > menu.py <<'EOF'
+          def menude(im):
+              W, H = im.size
+              def tur(x, y):
+                  r, g, b = im.getpixel((int(x*W), int(y*H))); return r > 170 and 70 < g < 160 and b < 90
+              return sum(tur(x, y) for x in (0.44, 0.47) for y in (0.68, 0.835)) >= 3
+          EOF
           cat > run.sh <<'EOF'
           APK=$(find apk -name "*.apk" | head -1); PKG=com.kilimgames.alabora; mkdir -p out
           adb install -r -g "$APK" > out/kurulum.txt 2>&1
@@ -27,12 +35,13 @@ jobs:
           for k in $(seq 100); do sleep 8; cek 1_menu; [ $(stat -c %s out/1_menu.png) -gt 60000 ] && break; done; sleep 6; cek 1_menu; echo "menu $((k*8)) sn"
           read W H < <(python3 -c "import struct; print(*struct.unpack('>II', open('out/1_menu.png','rb').read()[16:24]))"); echo "ekran $W x $H" > out/ozet.txt
           dok() { adb shell input tap $(python3 -c "print(int($1*$W), int($2*$H))"); }
-          dok 0.5 0.526; sleep 25; cek 2_oyna; cp out/1_menu.png out/m.png
+          dok 0.5 0.526; sleep 25; cek 2_oyna; date +%T
           # Yazilimla cizen emulator dokulari dakikalarca acar: ekran menuden belirgin ayrilana kadar bekle
           for k in $(seq 75); do sleep 8; cek 3_oyun; python3 -c "
-          from PIL import Image, ImageChops, ImageStat
           import sys
-          a=Image.open('out/m.png').convert('RGB'); b=Image.open('out/3_oyun.png').convert('RGB'); m=sum(ImageStat.Stat(b).mean)/3; d=sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3; sys.exit(0 if d>8 and m>12 else 1)" && break; done; echo "oyun acilis $((k*8)) sn"; rm -f out/m.png; sleep 6; cek 3_oyun
+          sys.path.insert(0,'.'); from menu import menude
+          from PIL import Image, ImageStat
+          b=Image.open('out/3_oyun.png').convert('RGB'); m=sum(ImageStat.Stat(b).mean)/3; sys.exit(0 if not menude(b) and m>12 else 1)" && break; done; echo "oyun acilis $((k*8)) sn" | tee -a out/ozet.txt; sleep 6; cek 3_oyun
           adb shell input swipe $(python3 -c "print(int(.7*$W),int(.5*$H),int(.55*$W),int(.48*$H))") 2500; sleep 5; cek 4_bakis
           # Gercek parmakla DURBUN ve ATES (yerler: yukseklik 390 pt kabul edilir)
           px() { python3 -c "s=$H/390; print(int($W-$1*s), int($H-$2*s))"; }
@@ -66,5 +75,9 @@ jobs:
           if grep -q "kapanmis" ozet.txt; then echo "::error::oyun kapandi"; exit 1; fi
           grep -q "SMOKE. GECTI" parca.txt || { echo "::error::bot butun bolumleri bitiremedi"; exit 1; }
           pip install -q pillow; python3 -c "
-          from PIL import Image, ImageChops, ImageStat
-          a=Image.open('1_menu.png').convert('RGB'); b=Image.open('3_oyun.png').convert('RGB'); d=sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3; print('menu-oyun farki', d); assert d>8, 'OYNA menuden cikmadi'"
+          import sys; sys.path.insert(0,'..')
+          from menu import menude
+          from PIL import Image
+          assert menude(Image.open('1_menu.png').convert('RGB')), 'menu taninmadi'
+          assert not menude(Image.open('3_oyun.png').convert('RGB')), 'OYNA menuden cikmadi'
+          print('OYNA calisti')"
