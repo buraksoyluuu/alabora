@@ -139,6 +139,7 @@ namespace Alabora
             }
             return Active;
         }
+        public void Ekle(float pay) { if (pay > 0f) { Value = Mathf.Min(1f, Value + pay); locked = false; } }
     }
 
     public class WeaponModel
@@ -291,7 +292,7 @@ namespace Alabora
     /// <summary>Art arda denize dokme zinciri: her yeni dusus sureyi tazeler.</summary>
     public class Zincir
     {
-        public const float Sure = 4f;
+        public const float Sure = 6f;
         public int Sayi, EnIyi; float kalan;
         public void Reset() { Sayi = EnIyi = 0; kalan = 0f; }
         public int Dustu() { Sayi = kalan > 0f ? Sayi + 1 : 1; kalan = Sure; EnIyi = Math.Max(EnIyi, Sayi); return Sayi; }
@@ -327,10 +328,12 @@ namespace Alabora
     /// <summary>Bolum sonu yildizi: bitirmek, az hasar almak, dusmani denize dokmek.</summary>
     public static class Yildiz
     {
-        public const float HasarSiniri = 90f, DenizPayi = 0.4f;
-        public static bool AzHasar(float hasar) { return hasar <= HasarSiniri; }
+        public const float DenizPayi = 0.4f;
+        /// <summary>Kalabalik bolumde sinir da genisler.</summary>
+        public static float HasarSiniri(int toplam) { return 40f + 3f * toplam; }
+        public static bool AzHasar(float hasar, int toplam) { return hasar <= HasarSiniri(toplam); }
         public static bool CokDeniz(int denize, int toplam) { return toplam > 0 && denize >= Mathf.CeilToInt(toplam * DenizPayi); }
-        public static int Hesap(float hasar, int denize, int toplam) { return 1 + (AzHasar(hasar) ? 1 : 0) + (CokDeniz(denize, toplam) ? 1 : 0); }
+        public static int Hesap(float hasar, int denize, int toplam) { return 1 + (AzHasar(hasar, toplam) ? 1 : 0) + (CokDeniz(denize, toplam) ? 1 : 0); }
     }
 
     /// <summary>Dalga ve dogma sirasi. Ayni anda en fazla maxAlive dusman.</summary>

@@ -28,6 +28,7 @@ namespace Alabora
         public bool sensor = true;
         public bool shake = true;
         public int[] yildiz = new int[0];   // bolum basina en iyi yildiz
+        public int[] guc = new int[Techizat.GucSayisi];   // secilen gelistirmeler
         public bool autoFire = false;    // hedefe gelince silah kendi ateslesin mi
 
         public string Serialize()
@@ -39,7 +40,7 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz);
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";guc=" + string.Concat(guc);
         }
 
         public static SaveData Parse(string s, int levelCount)
@@ -63,6 +64,7 @@ namespace Alabora
                     case "sensor": d.sensor = v == "1"; break;
                     case "oto": d.autoFire = v == "1"; break;
                     case "yildiz": eski = false; for (int k2 = 0; k2 < v.Length && k2 < d.yildiz.Length; k2++) d.yildiz[k2] = Mathf.Clamp(v[k2] - '0', 0, 3); break;
+                    case "guc": for (int k3 = 0; k3 < v.Length && k3 < d.guc.Length; k3++) d.guc[k3] = Mathf.Clamp(v[k3] - '0', 0, Techizat.EnCok); break;
                     case "shake": d.shake = v == "1"; break;
                 }
             }
@@ -95,19 +97,20 @@ namespace Alabora
         public bool IsUnlocked(int levelIndex) { return levelIndex < unlocked; }
     }
 
-    public enum ScreenId { MainMenu, LevelSelect, Settings, Game, Pause, Win, Lose }
+    public enum ScreenId { MainMenu, LevelSelect, Settings, Game, Pause, Win, Lose, Gelistir }
 
     /// <summary>Ekran gecisleri. Izin verilmeyen gecis reddedilir.</summary>
     public class ScreenFlow
     {
         static readonly Dictionary<ScreenId, ScreenId[]> allowed = new Dictionary<ScreenId, ScreenId[]>
         {
-            { ScreenId.MainMenu, new[] { ScreenId.LevelSelect, ScreenId.Settings, ScreenId.Game } },
+            { ScreenId.MainMenu, new[] { ScreenId.LevelSelect, ScreenId.Settings, ScreenId.Game, ScreenId.Gelistir } },
             { ScreenId.LevelSelect, new[] { ScreenId.MainMenu, ScreenId.Game } },
             { ScreenId.Settings, new ScreenId[0] },
+            { ScreenId.Gelistir, new ScreenId[0] },
             { ScreenId.Game, new[] { ScreenId.Pause, ScreenId.Win, ScreenId.Lose } },
             { ScreenId.Pause, new[] { ScreenId.Game, ScreenId.Settings, ScreenId.MainMenu } },
-            { ScreenId.Win, new[] { ScreenId.Game, ScreenId.MainMenu, ScreenId.LevelSelect } },
+            { ScreenId.Win, new[] { ScreenId.Game, ScreenId.MainMenu, ScreenId.LevelSelect, ScreenId.Gelistir } },
             { ScreenId.Lose, new[] { ScreenId.Game, ScreenId.MainMenu } },
         };
 
@@ -120,7 +123,7 @@ namespace Alabora
         public bool Go(ScreenId to)
         {
             if (!CanGo(to)) return false;
-            if (to == ScreenId.Settings) settingsReturn = Current;
+            if (to == ScreenId.Settings || to == ScreenId.Gelistir) settingsReturn = Current;
             Current = to;
             if (Changed != null) Changed(to);
             return true;
@@ -129,7 +132,7 @@ namespace Alabora
         /// <summary>Ayarlar ekranindan geldigi yere doner.</summary>
         public bool Back()
         {
-            if (Current != ScreenId.Settings) return false;
+            if (Current != ScreenId.Settings && Current != ScreenId.Gelistir) return false;
             Current = settingsReturn;
             if (Changed != null) Changed(Current);
             return true;

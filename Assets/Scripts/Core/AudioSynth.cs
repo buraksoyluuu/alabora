@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama }
+    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama, Vizilti, Hafif, Odul }
 
     /// <summary>Butun sesler kodla uretilir, dis dosya yok.</summary>
     public static class AudioSynth
@@ -29,7 +29,10 @@ namespace Alabora
                 case Sfx.Hit: return Tone(0.07f, 1400f, 700f, 40f, 0.6f, r, 0.3f);
                 case Sfx.Block: return Tone(0.12f, 2600f, 2400f, 30f, 0.5f, r, 0.1f);
                 case Sfx.Fall: return Tone(0.45f, 700f, 180f, 5f, 0.5f, r, 0.05f);
-                case Sfx.Splash: return NoiseBurst(r, 0.6f, 0.08f, 5f, 0.8f);
+                case Sfx.Splash: return SuSesi(r);
+                case Sfx.Vizilti: return Vizilti(r);
+                case Sfx.Hafif: return Shot(r, 0.13f, 1500f, 34f, 0.8f);
+                case Sfx.Odul: return Melody(new[] { 659f, 784f, 988f, 1319f, 1568f }, 0.09f);
                 case Sfx.Creak: return Creak(r, 1.2f);
                 case Sfx.Warn: return Beeps(0.3f, 1760f, 2);
                 case Sfx.Reload: return Clicks(r, 0.3f, new[] { 0.02f, 0.2f });
@@ -39,7 +42,7 @@ namespace Alabora
                 case Sfx.Win: return Melody(new[] { 523f, 659f, 784f, 1047f }, 0.14f);
                 case Sfx.Lose: return Melody(new[] { 392f, 330f, 262f, 196f }, 0.2f);
                 case Sfx.Heli: return Heli(r, 1.0f);
-                case Sfx.Thunder: return Thunder(r, 2.4f);
+                case Sfx.Thunder: return Thunder(r, 4.5f);
                 default: return RainLoop(r, 2.0f);
             }
         }
@@ -133,6 +136,27 @@ namespace Alabora
                 ph += 6.2832f * (58f + 26f * Mathf.Sin(t * 2.1f)) / Rate; float v = a * 3.4f * z * z + (Mathf.Sin(ph) + 0.5f * Mathf.Sin(ph * 2.01f)) * 0.3f * Mathf.Sin(3.1416f * Mathf.Min(1f, u * 1.9f));
                 d[i] = Mathf.Clamp(v / (1f + Mathf.Abs(v)) * 1.3f, -1f, 1f);
             }
+            return d;
+        }
+
+        /// <summary>Suya dusme: once tok bir 'plop', sonra kopuk hisirtisi. Silah sesine benzemesin diye ani catlak yok.</summary>
+        static float[] SuSesi(System.Random r)
+        {
+            int n = (int)(0.9f * Rate); float[] d = new float[n]; float a = 0f, ph = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / Rate; a += (N(r) - a) * (0.10f + 0.10f * Mathf.Min(1f, t * 5f)); ph += 6.2832f * (95f + 170f * t) / Rate;
+                float v = Mathf.Sin(ph) * Mathf.Min(1f, t * 45f) * Mathf.Exp(-t * 11f) * 0.7f + a * 1.7f * Mathf.Min(1f, t * 9f) * Mathf.Exp(-t * 5f);
+                d[i] = Mathf.Clamp(v * Mathf.Min(1f, (n - i) / 900f), -1f, 1f);
+            }
+            return d;
+        }
+
+        /// <summary>Yanindan gecen mermi.</summary>
+        static float[] Vizilti(System.Random r)
+        {
+            int n = (int)(0.17f * Rate); float[] d = new float[n]; float ph = 0f;
+            for (int i = 0; i < n; i++) { float u = (float)i / n; ph += 6.2832f * Mathf.Lerp(2900f, 900f, u) / Rate; d[i] = (Mathf.Sin(ph) * 0.35f + N(r) * 0.25f) * Mathf.Sin(3.1416f * Mathf.Sqrt(u)) * 0.8f; }
             return d;
         }
 
@@ -245,7 +269,7 @@ namespace Alabora
                 float t = (float)i / Rate;
                 a += (N(r) - a) * 0.03f; b += (a - b) * 0.05f;
                 float roll = 0.6f + 0.4f * Mathf.Sin(t * 9f) * Mathf.Sin(t * 5.3f);
-                d[i] = Mathf.Clamp(b * 14f * roll * Mathf.Min(1f, t * 8f) * Mathf.Exp(-t * 1.6f), -1f, 1f);
+                d[i] = Mathf.Clamp(b * 14f * roll * Mathf.Clamp01(t * 1.1f) * Mathf.Clamp01(t * 1.1f) * Mathf.Exp(-t * 0.9f) * Mathf.Min(1f, (n - i) / 6000f), -1f, 1f);
             }
             return d;
         }

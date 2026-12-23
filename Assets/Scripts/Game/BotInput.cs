@@ -25,6 +25,8 @@ namespace Alabora
         public bool Fire { get { return g.player != null && g.player.OnTarget && fark <= 0f; } }
         public bool Aim { get { return nisan; } }
         public bool ConsumeSwap() { return false; }
+        public bool ConsumeJump() { return false; }
+        public bool Crouch { get { return false; } }
 
         public void Tick(float dt)
         {

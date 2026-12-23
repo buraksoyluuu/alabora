@@ -8,7 +8,12 @@ namespace Alabora
         public HealthModel health;
         public WeaponModel[] weapons;
         public int current;
-        public bool hasShotgun;
+        public bool hasShotgun;      // birden cok silah var: DEGISTIR gorunur
+        public Donanim donanim = Donanim.Hesapla(0, new int[Techizat.GucSayisi], true);
+        public bool Comelik, Havada; float boy = 1f;   // 1: ayakta, 0: comelik
+        /// <summary>Yatay hiz, tam kosunun payi.</summary>
+        public float Hiz01 { get { return Mathf.Clamp01(hizi.magnitude / pc.speed); } }
+        public Vector3 Hizi { get { return hizi; } }
         public float yaw, pitch;
         public bool OnTarget;
 
@@ -27,8 +32,8 @@ namespace Alabora
         /// <summary>Ana silah: gercekci gorunumde tufek, sade gorunumde tabanca.</summary>
         int Main { get { return Gercek.Var ? 2 : 0; } }
         public WeaponModel Weapon { get { return weapons[current]; } }
-        public Vector3 EyePos { get { return transform.position + Vector3.up * pc.eyeHeight; } }
-        public Vector3 AimPoint { get { return transform.position + Vector3.up * (pc.height * 0.6f); } }
+        public Vector3 EyePos { get { return transform.position + Vector3.up * Mathf.Lerp(pc.comelikGoz, pc.eyeHeight, boy); } }
+        public Vector3 AimPoint { get { return transform.position + Vector3.up * (pc.height * 0.6f * Mathf.Lerp(0.62f, 1f, boy)); } }
 
         public void Init(GameRoot root, Transform camera)
         {
@@ -49,7 +54,9 @@ namespace Alabora
 
         public void Place(Vector3 pos, float startYaw, float levelHalfW, float levelHalfL, bool shotgun)
         {
-            halfW = levelHalfW; halfL = levelHalfL; hasShotgun = shotgun;
+            halfW = levelHalfW; halfL = levelHalfL; donanim = g.Donanimim(shotgun); hasShotgun = donanim.Adet > 1; Comelik = Havada = false; boy = 1f; Boyla();
+            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can; health = new HealthModel(kc);
+            for (int i = 0; i < weapons.Length; i++) weapons[i] = new WeaponModel(donanim.Silah(g.cfg.weapons[i], i));
             cc.enabled = false;
             transform.SetPositionAndRotation(pos, Quaternion.identity);
             cc.enabled = true;
@@ -68,11 +75,12 @@ namespace Alabora
             health.Tick(dt);
 
             // Bakis
+            WeaponModel w0 = Weapon;
             Vector2 look = inp.ConsumeLook();
             // Nisan surtunmesi: hedefin yanindan gecerken parmak yavaslar. Bosta yururken bakis ufka doner.
             if (!GameRoot.BotMode)
             {
-                if (nisanli) look *= 0.75f;
+                if (nisanli) look *= Mathf.Lerp(0.45f, 0.9f, Mathf.InverseLerp(20f, 40f, w0.cfg.gorus));
                 if (sonAci < 4f) look *= 0.85f;
                 else if (look.sqrMagnitude < 1e-4f && inp.Move.sqrMagnitude > 0.1f && !g.world.tilt.Active && Mathf.Abs(pitch) > 6f) pitch = Mathf.MoveTowards(pitch, 0f, 28f * dt);
             }
@@ -84,8 +92,12 @@ namespace Alabora
 
             // Hareket: kenardan dusmez (KARARLAR.md), egimde kaymaz
             Vector2 m = Vector2.ClampMagnitude(inp.Move, 1f);
-            Vector3 wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y) * pc.speed;
-            vy = cc.isGrounded ? -1f : vy - 9.81f * dt;
+            bool istek = inp.Crouch; if (Comelik && !istek && Physics.Raycast(transform.position + Vector3.up * 0.9f, Vector3.up, 0.95f, Layers.LevelMask)) istek = true;
+            Comelik = istek; float b0 = boy; boy = Mathf.MoveTowards(boy, Comelik ? 0f : 1f, dt * 6.5f); if (b0 != boy) Boyla();
+            Vector3 wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y) * (pc.speed * Weapon.cfg.kosu * (Comelik ? pc.comelikHiz : 1f));
+            bool yerde = cc.isGrounded; if (yerde && Havada && vy < -2f) { g.audioHub.Play(Sfx.Step, 0.7f); shake = Mathf.Max(shake, 0.15f); }
+            Havada = !yerde && vy > -8f && Havada; vy = yerde ? -1f : vy - 12.5f * dt;
+            if (inp.ConsumeJump() && yerde) { vy = pc.ziplama; Havada = true; g.audioHub.Play(Sfx.Step, 0.5f); }
             hizi = Vector3.MoveTowards(hizi, wish, pc.speed * dt / (wish.sqrMagnitude > hizi.sqrMagnitude ? 0.05f : 0.04f));   // kisa hizlanma: ani atlama yok
             toplamYol += hizi.magnitude * dt;
             Vector3 delta = (hizi + Vector3.up * vy) * dt;
@@ -100,7 +112,7 @@ namespace Alabora
             if (w.Tick(dt)) g.audioHub.Play(Sfx.Click, 0.7f);
             if (inp.ConsumeSwap() && hasShotgun)
             {
-                current = current == 1 ? Main : 1;
+                current = donanim.Sonraki(current);
                 gun.Swap(current);
                 g.audioHub.Play(Sfx.Swap, 0.8f);
                 w = Weapon;
@@ -127,6 +139,7 @@ namespace Alabora
         }
 
         bool nisanli;
+        void Boyla() { cc.height = Mathf.Lerp(1.05f, pc.height, boy); cc.center = new Vector3(0f, cc.height * 0.5f, 0f); }
         bool YakinDusman(float m)
         {
             for (int i = 0; i < g.enemies.Count; i++) if (g.enemies[i].Alive && (g.enemies[i].transform.position - transform.position).sqrMagnitude < m * m) return true;
@@ -205,7 +218,7 @@ namespace Alabora
                     Enemy e = h.collider.GetComponent<Enemy>();
                     if (e != null)
                     {
-                        HitKind r = e.TakeHit(h.point, d, w.cfg.damage * WeaponModel.MesafeCarpani(w.cfg, h.distance), shotId);
+                        HitKind r = e.TakeHit(h.point, d, w.cfg.damage * WeaponModel.MesafeCarpani(w.cfg, h.distance), shotId, w.cfg.kafa);
                         if (r == HitKind.Blocked) { blocked = true; g.fx.Burst(h.point, Pal.Metal, 2, 3f); }
                         else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.cfg.hp); kafa |= e.SonKafa && r == HitKind.Kill; g.fx.Kan_(h.point, d, h.distance, e.SonKafa || r == HitKind.Kill); }
                     }
@@ -213,10 +226,10 @@ namespace Alabora
                 }
                 g.fx.Tracer(muzzle, end, Pal.Warn);
             }
-            g.audioHub.Play(current == 1 ? Sfx.Shotgun : (current == 2 ? Sfx.Rifle : Sfx.Pistol), 0.9f);
+            g.audioHub.Play(current == 1 ? Sfx.Shotgun : (current == 2 ? Sfx.Rifle : (current == 3 ? Sfx.Hafif : Sfx.Pistol)), current == 3 ? 0.75f : 0.9f);
             if (any) g.ui.hud.Isabet(oldu);
             if (kafa && current != 1) g.ui.hud.Buyuk("TAM İSABET", 0.6f, true);
-            if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); g.HitStop(); }
+            if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); if (oldu) g.HitStop(); }   // seri ateste her isabette durmak takilma gibi geliyordu
             else if (blocked) g.audioHub.Play(Sfx.Block, 0.7f);
             if (w.Reloading) g.audioHub.Play(Sfx.Reload, 0.8f);
             gun.Fire();
@@ -224,7 +237,7 @@ namespace Alabora
             flash.transform.position = muzzle;
             flash.transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(0f, 90f));
             if (!Gercek.Var) { flash.SetActive(true); flashT = 0.04f; }
-            kick = current == 1 ? 3.5f : (current == 2 ? 0.55f : 1.2f);
+            kick = current == 1 ? 3.5f : (current == 2 ? 0.55f : (current == 3 ? 0.35f : 1.2f));
             shake = Mathf.Max(shake, current == 1 ? 0.5f : 0.12f);
         }
 
@@ -238,7 +251,7 @@ namespace Alabora
             health.Damage(amount);
             shake = 1f;
             g.audioHub.Play(Sfx.Hurt, 0.9f);
-            g.Haptic();
+            g.Haptic(1);
             g.ui.hud.DamageFlash();
         }
     }

@@ -67,7 +67,7 @@ namespace UnityEngine
     public class MonoBehaviour : Behaviour { }
 
     public class Transform : Component
-    { public Transform Find(string n) { return null; }
+    { public Transform Find(string n) { return null; } public void SetAsLastSibling() { }
         public Vector3 position { get; set; }
         public Quaternion rotation { get; set; }
         public Vector3 localPosition { get; set; }
@@ -159,6 +159,7 @@ namespace UnityEngine
         public static Vector3 gravity { get; set; }
         public static bool Raycast(Vector3 o, Vector3 d, out RaycastHit hit, float max, int mask) { hit = default(RaycastHit); return false; }
         public static void IgnoreLayerCollision(int a, int b, bool ignore) { }
+        public static bool Raycast(Vector3 o, Vector3 d, float m, int mask) { return false; }
         public static bool Linecast(Vector3 a, Vector3 b, int mask) { return false; }
         public static bool Linecast(Vector3 a, Vector3 b, out RaycastHit h, int mask) { h = new RaycastHit(); return false; }
     }
@@ -271,7 +272,7 @@ namespace UnityEngine
 
     public enum TouchPhase { Began, Moved, Stationary, Ended, Canceled }
     public struct Touch { public int fingerId { get; set; } public Vector2 position { get; set; } public TouchPhase phase { get; set; } }
-    public enum KeyCode { LeftControl, F, None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
+    public enum KeyCode { V, C, LeftControl, F, None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
 
     public static class Input
     {

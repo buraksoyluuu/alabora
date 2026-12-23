@@ -58,6 +58,7 @@ public static class Program
 
     public static int Main(string[] args)
     {
+        if (args.Length > 1 && args[0] == "sesler") { foreach (Sfx x in Enum.GetValues(typeof(Sfx))) { float[] d = AudioSynth.Make(x); byte[] b = new byte[d.Length * 4]; Buffer.BlockCopy(d, 0, b, 0, b.Length); File.WriteAllBytes(Path.Combine(args[1], x + ".f32"), b); } return 0; }
         string outDir = args.Length > 0 ? args[0] : "TestSonuclari";
         Directory.CreateDirectory(outDir);
         if (args.Length > 1 && args[1] == "--poz") { DumpPoses(Path.Combine(outDir, "pozlar.txt")); return 0; }

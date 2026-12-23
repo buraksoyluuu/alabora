@@ -1,0 +1,120 @@
+using System;
+using UnityEngine;
+
+namespace Alabora
+{
+    public enum Odul { Gelistirme, Pompali, Tabanca, Hafif, Yelek, DeliciMermi, KaptanTufegi }
+    public enum Guc { Denge, Sarjor, Zirh, Barut, Eldiven, Akinti }
+
+    /// <summary>
+    /// Ilerledikce verilen soz: her bolumun sonunda belli bir odul var. Silah ve techizat kalici acilir,
+    /// "gelistirme" ise uc karttan birini sectirir. Hepsi yalniz oynayarak kazanilir.
+    /// </summary>
+    public static class Techizat
+    {
+        public static readonly Odul[] Tablo =
+        {
+            Odul.Gelistirme, Odul.Gelistirme, Odul.Pompali, Odul.Gelistirme, Odul.Tabanca, Odul.Hafif,
+            Odul.Gelistirme, Odul.Yelek, Odul.Gelistirme, Odul.DeliciMermi, Odul.Gelistirme, Odul.KaptanTufegi
+        };
+        public const int GucSayisi = 6, EnCok = 2;
+
+        public static string Ad(Odul o)
+        {
+            switch (o)
+            {
+                case Odul.Pompali: return "POMPALI";
+                case Odul.Tabanca: return "KESKİN TABANCA";
+                case Odul.Hafif: return "HAFİF MAKİNELİ";
+                case Odul.Yelek: return "ÇELİK YELEK";
+                case Odul.DeliciMermi: return "DELİCİ MERMİ";
+                case Odul.KaptanTufegi: return "KAPTAN'IN TÜFEĞİ";
+                default: return "GELİŞTİRME";
+            }
+        }
+
+        public static string Aciklama(Odul o)
+        {
+            switch (o)
+            {
+                case Odul.Pompali: return "Yakında tek atış";
+                case Odul.Tabanca: return "Kafadan tek kurşun, çok hızlı dolar";
+                case Odul.Hafif: return "Saniyede 12 mermi, elinde daha hızlı koşarsın";
+                case Odul.Yelek: return "+25 can";
+                case Odul.DeliciMermi: return "Kalkan 5 isabette kırılır";
+                case Odul.KaptanTufegi: return "Tüfek hasarı 20 yerine 27";
+                default: return "Üç karttan birini seç";
+            }
+        }
+
+        public static string Ad(Guc g) { return new[] { "DENGE", "GENİŞ ŞARJÖR", "ZIRH", "BARUT", "HIZLI EL", "AKINTI" }[(int)g]; }
+        public static string Aciklama(Guc g)
+        {
+            return new[] { "EĞ 1 saniye daha uzun sürer", "Bütün silahlarda %30 fazla mermi", "+20 can", "Varil daha geniş ve daha güçlü patlar", "Şarjör %25 hızlı dolar, silah çabuk değişir", "Denize dökünce enerjinin dörtte biri geri gelir" }[(int)g];
+        }
+
+        /// <summary>Bitirilmis bolum sayisi.</summary>
+        public static int Biten(SaveData s) { return s.YildizAl(Tablo.Length - 1) > 0 ? Tablo.Length : Mathf.Clamp(s.unlocked - 1, 0, Tablo.Length - 1); }
+        public static bool Var(Odul o, int biten) { for (int i = 0; i < biten && i < Tablo.Length; i++) if (Tablo[i] == o) return true; return false; }
+        public static int KartHakki(int biten) { int n = 0; for (int i = 0; i < biten && i < Tablo.Length; i++) if (Tablo[i] == Odul.Gelistirme) n++; return n; }
+        public static int Bekleyen(SaveData s) { int n = KartHakki(Biten(s)); for (int i = 0; i < s.guc.Length; i++) n -= s.guc[i]; return Mathf.Max(0, n); }
+        /// <summary>Siradaki buyuk odulun bolumu (0 tabanli); kalmadiysa -1.</summary>
+        public static int Siradaki(int biten) { for (int i = biten; i < Tablo.Length; i++) if (Tablo[i] != Odul.Gelistirme) return i; return -1; }
+
+        /// <summary>Bu secimde gosterilecek uc kart: hep ayni secimde ayni kartlar, dolmus olan gelmez.</summary>
+        public static Guc[] Kartlar(SaveData s)
+        {
+            int top = 0; for (int i = 0; i < s.guc.Length; i++) top += s.guc[i];
+            Guc[] r = new Guc[3]; int n = 0;
+            for (int k = 0; k < GucSayisi && n < 3; k++) { int g = (top * 2 + k) % GucSayisi; if (s.guc[g] < EnCok) r[n++] = (Guc)g; }
+            return r;
+        }
+        public static bool Sec(SaveData s, Guc g) { if (Bekleyen(s) <= 0 || s.guc[(int)g] >= EnCok) return false; s.guc[(int)g]++; return true; }
+    }
+
+    /// <summary>Bir bolumde gecerli donanim: acik silahlar ve secilen gelistirmelerin sayisal etkisi.</summary>
+    public class Donanim
+    {
+        public readonly bool[] silah = new bool[4];   // 0 tabanca, 1 pompali, 2 tufek, 3 hafif makineli
+        public float can, egimSure, sarjor = 1f, dolum = 1f, patlamaAlan, patlamaHasar = 1f, enerjiIade, tufekHasar;
+        public bool delici;
+
+        public static Donanim Hesapla(int biten, int[] guc, bool anaTufek)
+        {
+            Donanim d = new Donanim(); d.silah[anaTufek ? 2 : 0] = true;
+            d.silah[1] = Techizat.Var(Odul.Pompali, biten); if (anaTufek) { d.silah[0] = Techizat.Var(Odul.Tabanca, biten); d.silah[3] = Techizat.Var(Odul.Hafif, biten); }
+            d.can = (Techizat.Var(Odul.Yelek, biten) ? 25f : 0f) + 20f * guc[(int)Guc.Zirh];
+            d.egimSure = guc[(int)Guc.Denge]; d.sarjor = 1f + 0.3f * guc[(int)Guc.Sarjor]; d.dolum = Mathf.Pow(0.75f, guc[(int)Guc.Eldiven]);
+            d.patlamaAlan = guc[(int)Guc.Barut]; d.patlamaHasar = 1f + 0.3f * guc[(int)Guc.Barut]; d.enerjiIade = 0.25f * guc[(int)Guc.Akinti];
+            d.delici = Techizat.Var(Odul.DeliciMermi, biten); d.tufekHasar = Techizat.Var(Odul.KaptanTufegi, biten) ? 7f : 0f; return d;
+        }
+
+        /// <summary>Botlar icin: hak edilen kartlari sirayla secilmis sayar.</summary>
+        public static int[] SirayaGore(int hak) { int[] g = new int[Techizat.GucSayisi]; for (int i = 0; i < hak; i++) g[i % g.Length]++; return g; }
+
+        public WeaponCfg Silah(WeaponCfg c, int i)
+        {
+            WeaponCfg w = c.Kopya(); w.magazine = Mathf.RoundToInt(c.magazine * sarjor); w.reloadSeconds = c.reloadSeconds * dolum; if (i == 2) w.damage += tufekHasar; return w;
+        }
+        /// <summary>Degistir dugmesi: acik silahlar arasinda sirayla gecer.</summary>
+        public int Sonraki(int i)
+        {
+            int[] sira = { 2, 1, 3, 0 }; int k = Array.IndexOf(sira, i);
+            for (int a = 1; a <= 4; a++) { int n = sira[(k + a) % 4]; if (silah[n]) return n; }
+            return i;
+        }
+        public int Adet { get { int n = 0; for (int i = 0; i < 4; i++) if (silah[i]) n++; return n; } }
+    }
+
+    /// <summary>Uzaktan atesin isabet sansi: yana kosan, comelen, ziplayan oyuncu daha zor vurulur.</summary>
+    public static class AtisKurali
+    {
+        public static float Sans(float mesafe, float yanHiz01, bool comelik, bool havada)
+        {
+            float s = Mathf.Clamp(0.92f - 0.018f * Mathf.Max(0f, mesafe - 4f), 0.45f, 0.92f);
+            s *= Mathf.Lerp(1f, 0.38f, Mathf.Clamp01(yanHiz01)); if (comelik) s *= 0.68f; if (havada) s *= 0.5f; return s;
+        }
+        /// <summary>Bolum ilerledikce asker daha uzaktan ates eder: besinci dususten sonra acilir.</summary>
+        public static float EkMenzil(int oldurulen, int bolum) { return Mathf.Clamp((oldurulen - 4) * 0.8f, 0f, 7f) + Mathf.Min(2f, bolum * 0.25f); }
+    }
+}

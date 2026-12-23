@@ -253,6 +253,27 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void Techizat_SozVerir_KalicidirVeSinirlidir()
+        {
+            Assert.AreEqual(12, Techizat.Tablo.Length); MemoryStore st = new MemoryStore(); SaveData s = SaveData.Load(st, 12);
+            Assert.AreEqual(2, Techizat.Siradaki(0)); Assert.AreEqual(0, Techizat.Bekleyen(s)); Donanim d = Donanim.Hesapla(0, s.guc, true); Assert.AreEqual(1, d.Adet); Assert.AreEqual(2, d.Sonraki(2));
+            for (int i = 0; i < 12; i++) { s.CompleteLevel(i, 12); s.YildizVer(i, 1); }
+            Assert.AreEqual(12, Techizat.Biten(s)); Assert.AreEqual(-1, Techizat.Siradaki(12)); int hak = Techizat.Bekleyen(s); Assert.AreEqual(6, hak);
+            for (int i = 0; i < hak; i++) { Guc[] k = Techizat.Kartlar(s); Assert.IsTrue(k[0] != k[1] && k[1] != k[2] && k[0] != k[2]); Assert.IsTrue(Techizat.Sec(s, k[i % 3])); }
+            Assert.IsFalse(Techizat.Sec(s, Guc.Denge), "hak bitti"); s.Store(st); SaveData r = SaveData.Load(st, 12); int t = 0; foreach (int x in r.guc) t += x; Assert.AreEqual(6, t); Assert.AreEqual(0, Techizat.Bekleyen(r));
+            d = Donanim.Hesapla(12, r.guc, true); Assert.AreEqual(4, d.Adet); Assert.IsTrue(d.delici && d.can >= 25f); int c = 2; for (int i = 0; i < 4; i++) c = d.Sonraki(c); Assert.AreEqual(2, c, "dort basista basa doner");
+            Assert.AreEqual(27f, d.Silah(Cfg().weapons[2], 2).damage, 1e-3f); Assert.AreEqual(20f, Cfg().weapons[2].damage, 1e-3f, "asil sayi bozulmaz");
+        }
+
+        [Test]
+        public void Atis_HareketEdenZorVurulur_MenzilAcilir()
+        {
+            float dur = AtisKurali.Sans(13f, 0f, false, false), kos = AtisKurali.Sans(13f, 1f, false, false); Assert.IsTrue(dur > 0.6f && kos < dur * 0.5f, dur + " " + kos);
+            Assert.Less(AtisKurali.Sans(13f, 0f, true, false), dur); Assert.Less(AtisKurali.Sans(13f, 0f, false, true), dur); Assert.Less(AtisKurali.Sans(20f, 0f, false, false), dur);
+            Assert.AreEqual(0f, AtisKurali.EkMenzil(0, 0), 1e-4f); Assert.Greater(AtisKurali.EkMenzil(10, 0), 4f); Assert.IsTrue(AtisKurali.EkMenzil(40, 11) <= 9f);
+        }
+
+        [Test]
         public void DenizDalgasi_UyarirVurur_SinirIcinde_TekliArali()
         {
             DalgaModel d = new DalgaModel(10f, 4); int uyari = 0; float enCok = 0f, t = 0f; bool vurdu = false;
@@ -272,7 +293,7 @@ namespace Alabora.Tests
         [Test]
         public void Yildiz_VeKayit()
         {
-            Assert.AreEqual(3, Yildiz.Hesap(50f, 10, 20)); Assert.AreEqual(1, Yildiz.Hesap(200f, 2, 20)); Assert.AreEqual(2, Yildiz.Hesap(200f, 8, 20));
+            Assert.AreEqual(3, Yildiz.Hesap(50f, 10, 20)); Assert.AreEqual(3, Yildiz.Hesap(130f, 14, 33), "kalabalik bolumde sinir genis"); Assert.AreEqual(1, Yildiz.Hesap(200f, 2, 20)); Assert.AreEqual(2, Yildiz.Hesap(200f, 8, 20));
             MemoryStore st = new MemoryStore(); SaveData s = SaveData.Load(st, 12); s.YildizVer(0, 2); s.YildizVer(0, 1); s.YildizVer(7, 3); s.Store(st);
             SaveData r = SaveData.Load(st, 12); Assert.AreEqual(2, r.YildizAl(0)); Assert.AreEqual(3, r.YildizAl(7)); Assert.AreEqual(5, r.ToplamYildiz);
             Assert.AreEqual(7, SaveData.Parse("v=1;unlocked=6", 12).unlocked, "eski surumde sona gelen adaya gecebilir"); Assert.AreEqual(6, SaveData.Parse("unlocked=6;yildiz=333330", 12).unlocked);
@@ -375,7 +396,7 @@ namespace Alabora.Tests
         {
             Zincir z = new Zincir();
             Assert.AreEqual(1, z.Dustu()); z.Tick(1f); Assert.AreEqual(2, z.Dustu()); z.Tick(3.9f); Assert.AreEqual(3, z.Dustu());
-            z.Tick(4.1f); Assert.AreEqual(1, z.Dustu()); Assert.AreEqual(3, z.EnIyi);
+            z.Tick(Zincir.Sure + 0.1f); Assert.AreEqual(1, z.Dustu()); Assert.AreEqual(3, z.EnIyi);
         }
 
         [Test]

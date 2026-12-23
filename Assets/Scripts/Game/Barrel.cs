@@ -75,12 +75,12 @@ namespace Alabora
         void Patla()
         {
             GameRoot g = GameRoot.I; patlar = false; fitil = -1f; Vector3 p = transform.position; gameObject.SetActive(false);
-            const float R = 4.2f; g.fx.Patla(p); g.audioHub.Play(Sfx.Patlama, 1f); g.player.Sars(1.3f); g.Haptic(); int n = 0;
+            float R = 4.2f + g.player.donanim.patlamaAlan, HK = g.player.donanim.patlamaHasar; g.fx.Patla(p); g.audioHub.Play(Sfx.Patlama, 1f); g.player.Sars(1.3f); g.Haptic(2); int n = 0;
             for (int i = g.enemies.Count - 1; i >= 0; i--)
             {
                 if (i >= g.enemies.Count) continue; Enemy e = g.enemies[i]; if (!e.Alive) continue;
                 Vector3 v = e.Center - p; float d = v.magnitude; if (d > R) continue;
-                v.y = 0f; e.Savrul(v.normalized * Mathf.Lerp(11f, 5f, d / R) + Vector3.up * 3.5f, Mathf.Lerp(150f, 45f, d / R)); n++;
+                v.y = 0f; e.Savrul(v.normalized * Mathf.Lerp(11f, 5f, d / R) + Vector3.up * 3.5f, Mathf.Lerp(150f, 45f, d / R) * HK); n++;
             }
             if (n > 1) g.ui.hud.Buyuk("PATLAMA x" + n, 1.1f);
             float od = (g.player.AimPoint - p).magnitude; if (od < 3f) g.player.Damage(Mathf.Lerp(30f, 10f, od / 3f) * g.yardim.Hasar, p);
@@ -94,7 +94,8 @@ namespace Alabora
             if (fitil >= 0f) { fitil -= Time.deltaTime; if (fitil < 0f) { Patla(); return; } }
             if (g.world.HeightAboveSea(transform.position) < 0f || transform.position.y < -60f)
             {
-                g.OnSplash(transform.position);
+                // Varil dususu sessizdir ve telefonu titretmez: bosuna gelen ses ve titresim buradandi
+                g.fx.Splash(transform.position, -g.world.GravityDir, 0.6f); g.audioHub.Play(Sfx.Splash, 0.16f);
                 gameObject.SetActive(false);
             }
         }

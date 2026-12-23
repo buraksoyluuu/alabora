@@ -179,6 +179,8 @@ namespace Alabora
             rain.localPosition = new Vector3(local.x, local.y - 4f - rainScroll, local.z);
         }
 
+        /// <summary>Gelistirme: EG suresi uzar.</summary>
+        public void EgimSuresi(float ek) { TiltCfg t = cfg.tilt.Kopya(); t.useSeconds += ek; energy = new EnergyModel(t); }
         /// <summary>Bolumun deniz dalgasi (yoksa null).</summary>
         public DalgaModel dalga;
         static float DalgaYok(out bool uyari) { uyari = false; return 0f; }
@@ -205,7 +207,7 @@ namespace Alabora
                 thunderIn = Random.Range(0.7f, 2f);
                 flashT = g.save.shake ? 0f : 99f;   // sarsinti kapaliysa parlama da yok, yalniz gok gurultusu
             }
-            if (thunderIn > 0f) { thunderIn -= dt; if (thunderIn <= 0f) g.audioHub.Play(Sfx.Thunder, 0.7f); }
+            if (thunderIn > 0f) { thunderIn -= dt; if (thunderIn <= 0f) g.audioHub.Play(Sfx.Thunder, 0.32f); }
             float k = Lightning.Curve(flashT) * cfg.feel.lightningStrength;
             if (gercek != null) { gercek.simsek = k; return; }
             sun.intensity = 0.75f + k * 0.9f;

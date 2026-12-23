@@ -60,8 +60,52 @@ namespace Alabora
             hud.Build(g, canvas, cgo.transform);
             panels[ScreenId.Game] = hudRt.gameObject;
 
-            BuildMenu(); BuildLevelSelect(); BuildSettings(); BuildPause(); BuildWin(); BuildLose();
+            BuildMenu(); BuildLevelSelect(); BuildSettings(); BuildPause(); BuildWin(); BuildLose(); BuildGelistir();
+            ortu = UIKit.Box("Ortu", canvas.transform, Color.black, true); UIKit.Stretch(ortu.rectTransform); ortu.gameObject.SetActive(false);
             ApplySafeArea();
+        }
+
+        Image ortu;
+        /// <summary>Bolum acilirken birkac kare: ilk cizimler bunun altinda yapilir.</summary>
+        public void Ortu(bool v) { if (ortu == null) return; ortu.gameObject.SetActive(v); if (v) ortu.transform.SetAsLastSibling(); }
+
+        // ---------- Odul ve gelistirme ----------
+
+        class OdulKutu { public Text ust, ad, acik; public Image resim; public GameObject[] hepsi; }
+        OdulKutu winOdul, winSiradaki, menuSiradaki; Button menuGelistir, winNext; readonly Text[] kartAd = new Text[3], kartAcik = new Text[3]; readonly Button[] kartlar = new Button[3]; Text kartKalan;
+
+        OdulKutu Odul_(Transform p, float x, float y)
+        {
+            OdulKutu o = new OdulKutu();
+            o.ust = UIKit.LabelAt(p, "", 14, C, new Vector2(x, y), new Vector2(190f, 20f)); o.ust.color = YildizDolu;
+            o.resim = UIKit.Box("OdulResim", p, Color.white); UIKit.Place(o.resim.rectTransform, C, new Vector2(x, y - 40f), new Vector2(128f, 58f)); o.resim.preserveAspect = true;
+            o.ad = UIKit.LabelAt(p, "", 19, C, new Vector2(x, y - 82f), new Vector2(190f, 24f)); o.acik = UIKit.LabelAt(p, "", 13, C, new Vector2(x, y - 113f), new Vector2(190f, 36f)); return o;
+        }
+        static string Resim_(Odul o) { return o == Odul.Pompali ? "resim_pompali" : o == Odul.Tabanca ? "resim_tabanca" : o == Odul.Hafif ? "resim_hafif" : o == Odul.KaptanTufegi ? "resim_tufek" : null; }
+        static void Doldur(OdulKutu k, int bolum, string ust, string acik)
+        {
+            bool v = bolum >= 0; k.ust.text = v ? ust : ""; Odul o = v ? Techizat.Tablo[bolum] : Odul.Gelistirme; k.ad.text = v ? Techizat.Ad(o) : ""; k.acik.text = v ? acik : "";
+            string r = v ? Resim_(o) : null; k.resim.gameObject.SetActive(v && Gercek.Var); if (v && Gercek.Var) { UIKit.Resim(k.resim, r ?? "yildiz"); k.resim.color = r == null ? YildizDolu : (o == Odul.KaptanTufegi ? new Color(1f, 0.82f, 0.45f) : Color.white); }
+        }
+
+        void BuildGelistir()
+        {
+            Transform p = Panel(ScreenId.Gelistir, "Gelistir", Gercek.Var ? 0.7f : 1f);
+            UIKit.LabelAt(p, "GELİŞTİRME SEÇ", 30, Top, new Vector2(0f, -16f), new Vector2(320f, 44f)).color = Pal.UiButton;
+            kartKalan = UIKit.LabelAt(p, "", 16, Top, new Vector2(0f, -62f), new Vector2(420f, 22f));
+            UIKit.Btn(p, "SONRA", TopLeft, new Vector2(16f, -16f), new Vector2(96f, 44f), Click(g.Back), 18);
+            for (int i = 0; i < 3; i++)
+            {
+                int k = i; kartlar[i] = UIKit.Btn(p, "", C, new Vector2((i - 1) * 204f, -28f), new Vector2(188f, 176f), Click(() => g.KartSec(k)), 15);
+                RectTransform r = kartlar[i].GetComponentInChildren<Text>().rectTransform; r.offsetMin = new Vector2(12f, 12f); r.offsetMax = new Vector2(-12f, -70f); kartAcik[i] = kartlar[i].GetComponentInChildren<Text>();
+                kartAd[i] = UIKit.Label("Ad", kartlar[i].transform, "", 21, Color.white); UIKit.Place(kartAd[i].rectTransform, Top, new Vector2(0f, -22f), new Vector2(164f, 34f));
+            }
+        }
+
+        void GelistirDoldur()
+        {
+            int n = Techizat.Bekleyen(g.save); Guc[] k = Techizat.Kartlar(g.save); kartKalan.text = n > 1 ? n + " seçim hakkın var, seçtiğin kalıcı" : "Seçtiğin kalıcı olarak sende kalır";
+            for (int i = 0; i < 3; i++) { kartAd[i].text = Techizat.Ad(k[i]); kartAcik[i].text = Techizat.Aciklama(k[i]) + (g.save.guc[(int)k[i]] > 0 ? "\n(2. kademe)" : ""); }
         }
 
         Transform Panel(ScreenId id, string name, float alpha)
@@ -86,6 +130,7 @@ namespace Alabora
             UIKit.Btn(p, "OYNA", C, new Vector2(0f, -10f), BtnSize, Click(g.PlayLatest));
             UIKit.Btn(p, "BÖLÜMLER", C, new Vector2(0f, -70f), BtnSize, Click(g.OpenLevelSelect));
             UIKit.Btn(p, "AYARLAR", C, new Vector2(0f, -130f), BtnSize, Click(g.OpenSettings));
+            menuSiradaki = Odul_(p, 230f, 44f); menuGelistir = UIKit.Btn(p, "", C, new Vector2(-230f, -70f), new Vector2(180f, 50f), Click(g.OpenGelistir), 17);
         }
 
         void BuildLevelSelect()
@@ -103,6 +148,7 @@ namespace Alabora
                 Button b = UIKit.Btn(p, "", C, new Vector2((col - 2.5f) * 104f, 36f - row * 126f), new Vector2(96f, 84f),
                                      Click(() => g.Play(index)), 16);
                 RectTransform yz = b.GetComponentInChildren<Text>().rectTransform; yz.offsetMin = new Vector2(5f, 24f);
+                string rs = i < Techizat.Tablo.Length ? Resim_(Techizat.Tablo[i]) : null; if (rs != null && Gercek.Var) { Image ri = UIKit.Box("Odul", b.transform, new Color(1f, 1f, 1f, 0.9f)); UIKit.Place(ri.rectTransform, new Vector2(1f, 1f), new Vector2(-4f, -3f), new Vector2(40f, 18f)); UIKit.Resim(ri, rs); ri.preserveAspect = true; }
                 Image[] ys = new Image[3]; for (int k = 0; k < 3; k++) ys[k] = YildizKoy(b.transform, new Vector2((k - 1) * 20f, -29f), 16f); bolumYildiz.Add(ys);
                 levelButtons.Add(b);
                 levelLabels.Add(b.GetComponentInChildren<Text>());
@@ -151,6 +197,7 @@ namespace Alabora
             UIKit.LabelAt(p, "KAZANDIN!", 46, C, new Vector2(0f, 142f), new Vector2(360f, 56f)).color = Pal.UiButton;
             for (int i = 0; i < 3; i++) winYildiz[i] = YildizKoy(p, new Vector2((i - 1) * 50f, 92f), 42f);
             winInfo = UIKit.LabelAt(p, "", 18, C, new Vector2(0f, 46f), new Vector2(600f, 40f));
+            winOdul = Odul_(p, 230f, 8f); winSiradaki = Odul_(p, -230f, 8f);
             nextBtn = UIKit.Btn(p, "SONRAKİ BÖLÜM", C, new Vector2(0f, -6f), BtnSize, Click(g.NextLevel));
             UIKit.Btn(p, "TEKRAR OYNA", C, new Vector2(0f, -64f), BtnSize, Click(g.Restart));
             UIKit.Btn(p, "ANA MENÜ", C, new Vector2(0f, -122f), BtnSize, Click(g.ToMenu));
@@ -214,13 +261,20 @@ namespace Alabora
             }
             if (id == ScreenId.LevelSelect) toplamYildiz.text = g.save.ToplamYildiz + " / " + g.cfg.levels.Length * 3;
             else if (id == ScreenId.Settings) RefreshSettings();
+            else if (id == ScreenId.Gelistir) GelistirDoldur();
+            else if (id == ScreenId.MainMenu)
+            {
+                int s = Techizat.Siradaki(Techizat.Biten(g.save)), b = Techizat.Bekleyen(g.save); Doldur(menuSiradaki, s, "SIRADAKİ ÖDÜL", s < 0 ? "" : (s + 1) + ". bölümün sonunda");
+                menuGelistir.gameObject.SetActive(b > 0); menuGelistir.GetComponentInChildren<Text>().text = "GELİŞTİRME (" + b + ")";
+            }
             else if (id == ScreenId.Win)
             {
                 bool last = g.levelIndex >= g.cfg.levels.Length - 1;
-                nextBtn.gameObject.SetActive(!last);
+                nextBtn.gameObject.SetActive(!last); nextBtn.GetComponentInChildren<Text>().text = !GameRoot.BotMode && Techizat.Bekleyen(g.save) > 0 ? "ÖDÜLÜNÜ SEÇ" : "SONRAKİ BÖLÜM";
+                Doldur(winOdul, g.kazanilan, "KAZANDIN", g.kazanilan < 0 ? "" : Techizat.Aciklama(Techizat.Tablo[g.kazanilan])); int sr = Techizat.Siradaki(Techizat.Biten(g.save)); Doldur(winSiradaki, sr, "SIRADAKİ ÖDÜL", sr < 0 ? "" : (sr + 1) + ". bölümün sonunda");
                 for (int k = 0; k < 3; k++) winYildiz[k].color = k < g.sonYildiz ? YildizDolu : YildizBos;
-                bool az = Yildiz.AzHasar(g.player.health.Toplam), cok = Yildiz.CokDeniz(g.bolumDenize, g.level != null ? g.level.cfg.Total : 0);
-                string eksik = az && cok ? "Üç yıldız! Kusursuz" : (!cok ? "Yıldız için: düşmanların en az %40'ını denize dök" : "Yıldız için: daha az hasar al");
+                int tp = g.level != null ? g.level.cfg.Total : 0; bool az = Yildiz.AzHasar(g.player.health.Toplam, tp), cok = Yildiz.CokDeniz(g.bolumDenize, tp);
+                string eksik = az && cok ? "Üç yıldız! Kusursuz" : (!cok ? "Yıldız için: düşmanların en az %40'ını denize dök" : "Yıldız için: en fazla " + Mathf.RoundToInt(Yildiz.HasarSiniri(tp)) + " hasar al");
                 winInfo.text = (last ? "Kaptan yenildi!   Sıradaki durak: ORMAN (çok yakında)" : (g.levelCfgHeli ? "Platformdan kurtuldun!   Sıradaki durak: ADA" : Mathf.RoundToInt(g.levelTime) + " sn   ·   denize dökülen " + g.bolumDenize)) + "\n" + eksik;
             }
             else if (id == ScreenId.Lose) loseInfo.text = Ipucu();

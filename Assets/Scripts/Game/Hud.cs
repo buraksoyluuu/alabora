@@ -26,10 +26,11 @@ namespace Alabora
 
         public RectTransform TiltRect { get { return tiltImg.rectTransform; } }
         /// <summary>Ham dokunusla okunan dugmeler (Unity Button degil).</summary>
-        public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform }; } }
+        public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform, ziplaImg.rectTransform, comelImg.rectTransform }; } }
         bool bakDendi;
         Image hedefZemin, hedefDolgu; float hedefT, hedefOran;
         Image bossZemin, bossDolgu; Text bossAd;
+        Image ziplaImg, comelImg; Text swapYazi;
         Image atesImg, durbunImg, mermiImg;
 
         public void Build(GameRoot root, Canvas cv, Transform canvasRoot)
@@ -82,10 +83,11 @@ namespace Alabora
 
             // Sag basparmak: ates ve durbun. Ikisi de suruklenince bakar.
             atesImg = Ham(p, "ATEŞ", new Vector2(-34f, 34f), 112f, 26); durbunImg = Ham(p, "DÜRBÜN", new Vector2(-16f, 156f), 84f, 17);
+            ziplaImg = Ham(p, "ZIPLA", new Vector2(-110f, 152f), 60f, 15); comelImg = Ham(p, "ÇÖMEL", new Vector2(-176f, 152f), 60f, 15); g.touch.jumpButton = ziplaImg.rectTransform; g.touch.crouchButton = comelImg.rectTransform;
             g.touch.fireButton = atesImg.rectTransform; g.touch.aimButton = durbunImg.rectTransform;
 
             // EG dugmesi solda: egerken sag el nisan alip ates edebilir. Ham dokunusla okunur (basili tutma + surukleme)
-            tiltImg = UIKit.Box("EG", p, Pal.UiButton); UIKit.Yuvarla(tiltImg, true);
+            tiltImg = UIKit.Box("EG", p, Pal.UiButton); UIKit.Yuvarla(tiltImg, true); if (Gercek.Var) UIKit.Resim(tiltImg, "dugme");
             UIKit.Place(tiltImg.rectTransform, Vector2.zero, new Vector2(50f, 128f), new Vector2(104f, 104f));
             tiltLabel = UIKit.Label("Yazi", tiltImg.transform, "EĞ", 34, Color.white);
             UIKit.Stretch(tiltLabel.rectTransform);
@@ -95,7 +97,7 @@ namespace Alabora
             UIKit.Stretch(energyFill.rectTransform);
             tiltText = UIKit.LabelAt(p, "", 14, Vector2.zero, new Vector2(50f, 252f), new Vector2(104f, 18f));
 
-            swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-158f, 88f), new Vector2(104f, 48f), g.touch.PressSwap, 16);
+            swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-158f, 88f), new Vector2(104f, 48f), g.touch.PressSwap, 15); swapYazi = swapBtn.GetComponentInChildren<Text>();
             g.touch.blockers.Add((RectTransform)swapBtn.transform);
             // Mermi: silahin ustune binmesin diye dugmenin yukarisinda; dokununca doldurur
             Button mermi = UIKit.Btn(p, "", new Vector2(1f, 0f), new Vector2(-158f, 30f), new Vector2(118f, 52f), () => g.player.Yenile(), 18); mermiImg = (Image)mermi.targetGraphic;
@@ -120,7 +122,7 @@ namespace Alabora
 
         static Image Ham(Transform p, string ad, Vector2 yer, float boy, int punto)
         {
-            Image i = UIKit.Box(ad, p, Pal.UiButton); UIKit.Yuvarla(i, true); UIKit.Place(i.rectTransform, new Vector2(1f, 0f), yer, new Vector2(boy, boy));
+            Image i = UIKit.Box(ad, p, Pal.UiButton); UIKit.Yuvarla(i, true); if (Gercek.Var) UIKit.Resim(i, "dugme"); UIKit.Place(i.rectTransform, new Vector2(1f, 0f), yer, new Vector2(boy, boy));
             UIKit.Stretch(UIKit.Label("Yazi", i.transform, ad, punto, Color.white).rectTransform); return i;
         }
 
@@ -239,11 +241,12 @@ namespace Alabora
             if (hp != lastHp) { lastHp = hp; healthText.text = hp.ToString(); }
 
             energyFill.rectTransform.anchorMax = new Vector2(g.world.energy.Value, 1f);
-            tiltLabel.color = g.world.tilt.Active ? Pal.Gun : Color.white;
+            tiltLabel.color = Color.white;
             tiltImg.color = g.world.tilt.Active ? Color.white : (g.world.energy.Value > 0.05f ? Pal.UiButton : Pal.UiDim);
             bool ates = g.touch.Fire && !GameRoot.BotMode, nis = g.touch.Aim;
-            Color ac = ates ? new Color(1f, 0.45f, 0.2f, 1f) : Pal.UiButton; ac.a = ates ? 1f : 0.78f; atesImg.color = ac;
-            durbunImg.color = nis ? new Color(0.25f, 0.6f, 0.85f, 0.95f) : new Color(0.24f, 0.30f, 0.36f, 0.88f);
+            Color ac = ates ? new Color(1f, 0.45f, 0.2f, 1f) : Pal.UiButton; ac.a = ates ? 1f : 0.92f; atesImg.color = ac;
+            durbunImg.color = nis ? new Color(0.25f, 0.6f, 0.85f, 0.95f) : new Color(0.44f, 0.52f, 0.60f, 0.9f);
+            comelImg.color = pl.Comelik ? new Color(0.25f, 0.6f, 0.85f, 0.95f) : new Color(0.44f, 0.52f, 0.60f, 0.9f); ziplaImg.color = pl.Havada ? new Color(0.25f, 0.6f, 0.85f, 0.95f) : new Color(0.44f, 0.52f, 0.60f, 0.9f);
             if (durbunImg.gameObject.activeSelf != (pl.current != 1)) durbunImg.gameObject.SetActive(pl.current != 1);
             int ang = Mathf.RoundToInt(g.world.tilt.Angle);
             if (ang != lastAngle) { lastAngle = ang; tiltText.text = ang > 0 ? "EĞİM " + ang + "°" : ""; }
@@ -254,7 +257,7 @@ namespace Alabora
             if (w.Ammo != lastAmmo || pl.current != lastWeapon || w.Reloading != lastReload)
             {
                 lastAmmo = w.Ammo; lastWeapon = pl.current; lastReload = w.Reloading;
-                ammoText.text = w.cfg.name + "  " + w.Ammo + "/" + w.cfg.magazine + "\n" + (w.Reloading ? "DOLUYOR" : (w.Ammo < w.cfg.magazine ? "DOLDUR" : "DOLU"));
+                swapYazi.text = "DEĞİŞTİR\n" + g.cfg.weapons[pl.donanim.Sonraki(pl.current)].name; ammoText.text = w.cfg.name + "  " + w.Ammo + "/" + w.cfg.magazine + "\n" + (w.Reloading ? "DOLUYOR" : (w.Ammo < w.cfg.magazine ? "DOLDUR" : "DOLU"));
                 bool az = !w.Reloading && w.Ammo * 4 <= w.cfg.magazine; mermiImg.color = az ? Pal.UiButton : new Color(0f, 0f, 0f, 0.5f);
             }
             if (swapBtn.gameObject.activeSelf != pl.hasShotgun) swapBtn.gameObject.SetActive(pl.hasShotgun);

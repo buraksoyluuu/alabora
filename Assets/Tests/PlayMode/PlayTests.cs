@@ -20,10 +20,13 @@ namespace Alabora.Tests
         public bool UseSensor { get { return sensor; } }
         public Vector3 DeviceGravity { get { return yer; } }
         public Vector2 TiltDrag { get { return drag; } }
-        public bool ConsumeSwap() { return false; }
+        public bool swap; public bool ConsumeSwap() { bool z = swap; swap = false; return z; }
         public bool fire, aim;
         public bool Fire { get { return fire; } }
         public bool Aim { get { return aim; } }
+        public bool jump, crouch;
+        public bool ConsumeJump() { bool j = jump; jump = false; return j; }
+        public bool Crouch { get { return crouch; } }
     }
 
     /// <summary>Gercek Unity fizigi, NavMesh ve arayuz uzerinde calisan testler.</summary>
@@ -170,6 +173,28 @@ namespace Alabora.Tests
             Assert.AreEqual(0f, Vector3.Angle(Vector3.down, Physics.gravity), 0.5f);
         }
 
+        /// <summary>Comelme siperde korur, ziplama yukseltir, tavan yoksa kalkar; silahlar sirayla gecer.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator Oyuncu_ComelirZiplarSilahDegistirir()
+        {
+            yield return Boot(false, 1f); ScriptedInput inp = new ScriptedInput(); g.input = inp; g.Play(6); yield return WaitReal(1f); Vector2 pt = Sizes[0];
+            float y0 = g.player.EyePos.y, enUst = 0f, end = Time.realtimeSinceStartup + 1.4f; inp.jump = true;
+            while (Time.realtimeSinceStartup < end) { enUst = Mathf.Max(enUst, g.player.EyePos.y - y0); yield return null; }
+            Assert.IsTrue(enUst > 0.6f && enUst < 1.3f, "ziplama " + enUst); Assert.Less(Mathf.Abs(g.player.EyePos.y - y0), 0.08f, "geri inmeli");
+            inp.crouch = true; yield return WaitReal(0.5f); Assert.Less(g.player.EyePos.y, 1.05f); Assert.IsTrue(g.player.Comelik);
+            g.player.Place(new Vector3(3.4f, 0.05f, -8.5f), 0f, g.level.halfW, g.level.halfL, true); yield return WaitReal(0.5f);   // kum torbasi z = -7,6
+            Assert.IsTrue(Physics.Linecast(new Vector3(3.4f, 1.0f, 6f), g.player.AimPoint, Layers.LevelMask), "comelince siper korur"); yield return Capture("oyuncu_comelik.png", pt, null);
+            inp.crouch = false; yield return WaitReal(0.5f); Assert.IsFalse(Physics.Linecast(new Vector3(3.4f, 1.0f, 6f), g.player.AimPoint, Layers.LevelMask), "ayakta gorunur");
+            Assert.AreEqual(4, g.player.donanim.Adet, "adada dort silah"); g.player.Place(new Vector3(0f, 0.05f, -8f), 0f, g.level.halfW, g.level.halfL, true);
+            string[] ad = { "tabanca", "pompali", "tufek", "hafif" };
+            for (int i = 0; i < 4; i++)
+            {
+                inp.swap = true; yield return WaitReal(0.6f); int c = g.player.current; yield return Capture("silah_" + ad[c] + ".png", pt, null);
+                if (c != 1) { inp.aim = true; yield return WaitReal(0.5f); yield return Capture("silah_" + ad[c] + "_nisan.png", pt, null); inp.aim = false; }
+                int m = g.player.Weapon.Ammo; inp.fire = true; yield return WaitReal(0.3f); inp.fire = false; Assert.Less(g.player.Weapon.Ammo, m, ad[c]); yield return WaitReal(0.3f);
+            }
+        }
+
         /// <summary>Son bolum: helikopter iner, oyuncu biner, kacis sahnesi oynar. Goruntuler gozle kontrol icin.</summary>
         [UnityTest, Timeout(600000)]
         public IEnumerator A_Goruntu_Helikopter()
@@ -192,7 +217,7 @@ namespace Alabora.Tests
             Assert.IsTrue(h.Landed); yield return Capture("heli_3_indi.png", pt, null);
             g.player.Place(new Vector3(0f, 0.05f, 9.6f), 0f, g.level.halfW, g.level.halfL, true); yield return null; yield return null;
             Assert.IsTrue(g.Cutscene, "kapiya varinca binmeli");
-            float[] an = { 1f, 3.2f, 5.2f, 7.4f }; float t0 = Time.time;
+            float[] an = { 0.7f, 1.7f, 2.5f, 3.4f, 4.6f, 6.6f, 8.4f, 10.2f, 12.2f }; float t0 = Time.time;
             for (int i = 0; i < an.Length; i++) { while (Time.time - t0 < an[i]) yield return null; yield return Capture("heli_" + (4 + i) + "_kacis.png", pt, null); }
             end = Time.realtimeSinceStartup + 30f; while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup < end) yield return null;
             Assert.AreEqual(ScreenId.Win, g.flow.Current);
@@ -406,19 +431,19 @@ namespace Alabora.Tests
             g.Back(); g.Play(3); yield return Shot(ScreenId.Game);
             g.PauseGame(); yield return Shot(ScreenId.Pause);
             g.Resume(); g.ForceWin(); yield return Shot(ScreenId.Win);
-            g.Restart(); g.ForceLose(); yield return Shot(ScreenId.Lose);
+            g.Restart(); g.ForceLose(); yield return Shot(ScreenId.Lose); g.ToMenu(); g.save.unlocked = 7; g.OpenGelistir(); yield return Shot(ScreenId.Gelistir); g.Back(); yield return Shot(ScreenId.MainMenu, "_ileri");
         }
 
         // Hedef olculer: iPhone 12, iPhone SE, uzun Android (pt; goruntu 2 kat)
         static readonly Vector2[] Sizes = { new Vector2(844f, 390f), new Vector2(667f, 375f), new Vector2(915f, 412f) };
 
-        IEnumerator Shot(ScreenId id)
+        IEnumerator Shot(ScreenId id, string ek = "")
         {
             for (int i = 0; i < Sizes.Length; i++)
             {
                 yield return null;
                 Assert.AreEqual(id, g.flow.Current);
-                yield return Capture("ekran_" + id + "_" + (int)Sizes[i].x + ".png", Sizes[i], () => CheckLayout(id));
+                yield return Capture("ekran_" + id + ek + "_" + (int)Sizes[i].x + ".png", Sizes[i], () => CheckLayout(id));
             }
         }
 

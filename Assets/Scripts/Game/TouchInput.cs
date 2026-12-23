@@ -17,7 +17,7 @@ namespace Alabora
     /// </summary>
     public class TouchInput : MonoBehaviour, IGameInput
     {
-        public RectTransform tiltButton, fireButton, aimButton;
+        public RectTransform tiltButton, fireButton, aimButton, jumpButton, crouchButton;
         public readonly List<RectTransform> blockers = new List<RectTransform>();
         public SaveData save;
         public GameConfig cfg;
@@ -28,7 +28,7 @@ namespace Alabora
         Vector2 fireLast, aimBtnLast; bool durbun; int ekranW;
         Vector2 joyOrigin, joyPos, aimLast, tiltOrigin, tiltPos, look;
         Vector3 gravity = new Vector3(0f, -1f, 0f);
-        bool swap, keyTilt;
+        bool swap, keyTilt, zipla, comel;
         Vector2 keyDrag;
 
         public float PtScale { get { return Mathf.Max(0.1f, Screen.height / 390f); } }
@@ -42,6 +42,9 @@ namespace Alabora
             {
                 if (joyId != None)
                     return Vector2.ClampMagnitude((joyPos - joyOrigin) / (cfg.player.joystickRadiusPt * PtScale), 1f);
+                // EG'e basan parmak suruklenince de yurutur (sensor acikken): egerken kacilabilir
+                if (tiltId != None && UseSensor)
+                { Vector2 v = (tiltPos - tiltOrigin) / (cfg.player.joystickRadiusPt * PtScale); return v.magnitude < 0.25f ? Vector2.zero : Vector2.ClampMagnitude(v, 1f); }
                 return Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);
             }
         }
@@ -79,10 +82,13 @@ namespace Alabora
 
         public bool ConsumeSwap() { bool s = swap; swap = false; return s; }
         public void PressSwap() { swap = true; }
+        public bool ConsumeJump() { bool z = zipla; zipla = false; return z; }
+        public bool Crouch { get { return comel; } }
+        public void AyagaKalk() { comel = false; }
 
         public void ResetTouches()
         {
-            joyId = aimId = tiltId = fireId = aimBtnId = None; durbun = false; basili.Clear();
+            joyId = aimId = tiltId = fireId = aimBtnId = None; durbun = comel = zipla = false; basili.Clear();
             look = Vector2.zero; swap = false; keyTilt = false;
         }
 
@@ -123,6 +129,7 @@ namespace Alabora
             }
             if (Input.GetKeyDown(KeyCode.Q)) swap = true;
             if (Input.GetKeyDown(KeyCode.F)) durbun = !durbun;
+            if (Input.GetKeyDown(KeyCode.V)) zipla = true; if (Input.GetKeyDown(KeyCode.C)) comel = !comel;
         }
 
         static void Dusur(ref int id)
@@ -149,6 +156,8 @@ namespace Alabora
                 // Ayni numarayla yeni basis: eski gorev unutulur
                 if (id == joyId) joyId = None; if (id == aimId) aimId = None; if (id == tiltId) tiltId = None; if (id == fireId) fireId = None; if (id == aimBtnId) aimBtnId = None;
                 if (Over(fireButton, p)) { if (fireId == None) { fireId = id; fireLast = p; } return; }
+                if (Over(jumpButton, p)) { zipla = true; comel = false; return; }
+                if (Over(crouchButton, p)) { comel = !comel; return; }
                 if (Over(aimButton, p)) { durbun = !durbun; if (aimBtnId == None) { aimBtnId = id; aimBtnLast = p; } return; }
                 if (Over(tiltButton, p))
                 {
