@@ -17,7 +17,7 @@ namespace Alabora
         public float radius = 0.4f;
         public float eyeHeight = 1.6f;
         public float pitchLimit = 70f;
-        public float lookDegPerPt = 0.22f;
+        public float lookDegPerPt = 0.32f;
         public float joystickRadiusPt = 60f;
         public float edgeMargin = 0.45f;
     }
@@ -32,7 +32,8 @@ namespace Alabora
         public float refillSeconds = 6f;
         public float smoothSpeed = 60f;      // derece/sn
         public float dragFullPt = 80f;       // parmak bu kadar pt suruklenince tam egim
-        public float slideBoost = 3f;        // kayma ivmesi carpani (his icin)
+        public float sensorGain = 1.6f;      // telefon 11 derece yatinca tam egim: bilek zorlanmasin
+        public float slideBoost = 4f;        // kayma ivmesi carpani (his icin)
         public float recoverHysteresis = 1f; // derece
         public bool invertRoll = false;
         public bool invertPitch = false;
@@ -49,6 +50,7 @@ namespace Alabora
         public float reloadSeconds = 1.2f;
         public float spread = 0f;   // derece
         public float range = 60f;
+        public float hipSpread = 0f;   // durbunsuz atista sapma, derece
     }
 
     [Serializable]
@@ -141,7 +143,7 @@ namespace Alabora
         {
             new WeaponCfg { name = "Tabanca", damage = 25f, pellets = 1, shotsPerSecond = 4f, magazine = 12, reloadSeconds = 1.2f, spread = 0f, range = 20f },
             new WeaponCfg { name = "Pompalı", damage = 10f, pellets = 8, shotsPerSecond = 1f, magazine = 5, reloadSeconds = 1.8f, spread = 4f, range = 12f },
-            new WeaponCfg { name = "Tüfek", damage = 20f, pellets = 1, shotsPerSecond = 6f, magazine = 20, reloadSeconds = 2f, spread = 0f, range = 32f },
+            new WeaponCfg { name = "Tüfek", damage = 20f, pellets = 1, shotsPerSecond = 6f, magazine = 20, reloadSeconds = 2f, spread = 0f, range = 32f, hipSpread = 1f },
         };
 
         public EnemyCfg[] enemies = new EnemyCfg[]

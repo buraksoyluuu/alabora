@@ -20,6 +20,9 @@ namespace Alabora
         public bool UseSensor { get { return false; } }
         public Vector3 DeviceGravity { get { return new Vector3(0f, -1f, 0f); } }
         public Vector2 TiltDrag { get { return drag; } }
+        bool nisan;
+        public bool Fire { get { return g.player != null && g.player.OnTarget && fark <= 0f; } }
+        public bool Aim { get { return nisan; } }
         public bool ConsumeSwap() { return false; }
 
         public void Tick(float dt)
@@ -49,7 +52,7 @@ namespace Alabora
                 Vector3 to = target.transform.position - pos; to.y = 0f;
                 float dist = to.magnitude;
                 Vector3 n = dist > 0.01f ? to / dist : Vector3.forward;
-                strafeTimer -= dt;
+                strafeTimer -= dt; nisan = dist > 9f && !tiltHeld;
                 if (strafeTimer <= 0f) { strafeTimer = 1.5f; strafeSign = -strafeSign; dur = Random.value > Kisi.hareket; }
                 if (target != son) { son = target; fark = Kisi.tepki; }
                 fark -= dt;

@@ -15,6 +15,8 @@ namespace Alabora
         /// <summary>Sensor yokken surukleme ile istenen egim (derece).</summary>
         Vector2 TiltDrag { get; }
         bool ConsumeSwap();
+        bool Fire { get; }   // ates dugmesi basili
+        bool Aim { get; }    // durbun acik
     }
 
     public static class Layers

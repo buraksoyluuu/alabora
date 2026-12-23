@@ -12,17 +12,19 @@ namespace Alabora
 
     /// <summary>
     /// Sol yari: sanal joystick. Sag yari: surukleyerek nisan.
-    /// EG dugmesi: basiliyken egim; sensor yoksa/kapaliysa dugmeden surukleme ayni isi yapar.
+    /// ATES ve DURBUN dugmelerine basan parmak suruklenince de bakar; bir parmakla hem nisan alinir hem ates edilir.
+    /// EG dugmesi (solda): basiliyken egim; sensor yoksa/kapaliysa dugmeden surukleme ayni isi yapar.
     /// </summary>
     public class TouchInput : MonoBehaviour, IGameInput
     {
-        public RectTransform tiltButton;
+        public RectTransform tiltButton, fireButton, aimButton;
         public readonly List<RectTransform> blockers = new List<RectTransform>();
         public SaveData save;
         public GameConfig cfg;
 
         const int None = -99;
-        int joyId = None, aimId = None, tiltId = None;
+        int joyId = None, aimId = None, tiltId = None, fireId = None, aimBtnId = None;
+        Vector2 fireLast, aimBtnLast; bool durbun; int ekranW;
         Vector2 joyOrigin, joyPos, aimLast, tiltOrigin, tiltPos, look;
         Vector3 gravity = new Vector3(0f, -1f, 0f);
         bool swap, keyTilt;
@@ -65,12 +67,16 @@ namespace Alabora
             }
         }
 
+        public bool Fire { get { return fireId != None || Input.GetKey(KeyCode.LeftControl); } }
+        public bool Aim { get { return durbun; } }
+        public void DurbunKapat() { durbun = false; }
+
         public bool ConsumeSwap() { bool s = swap; swap = false; return s; }
         public void PressSwap() { swap = true; }
 
         public void ResetTouches()
         {
-            joyId = aimId = tiltId = None;
+            joyId = aimId = tiltId = fireId = aimBtnId = None; durbun = false;
             look = Vector2.zero; swap = false; keyTilt = false;
         }
 
@@ -79,6 +85,11 @@ namespace Alabora
             // Ivmeolcer: Unity degeri ekran yonune gore verir; hafifce yumusatilir
             Vector3 a = Input.acceleration;
             if (a.sqrMagnitude > 0.01f) gravity = Vector3.Lerp(gravity, a, Mathf.Clamp01(12f * Time.unscaledDeltaTime));
+
+            // Cozunurluk degisirse eski parmak konumlari gecersizdir
+            if (ekranW != Screen.width) { ekranW = Screen.width; joyId = aimId = tiltId = fireId = aimBtnId = None; }
+            // Bazi telefonlarda parmagin kalktigi bildirilmez: ekranda olmayan parmagin gorevi dusurulur, bakis kilitlenmez
+            if (Input.touchCount > 0 || !Input.GetMouseButton(0)) { Dusur(ref joyId); Dusur(ref aimId); Dusur(ref tiltId); Dusur(ref fireId); Dusur(ref aimBtnId); }
 
             if (Input.touchCount > 0)
             {
@@ -105,6 +116,15 @@ namespace Alabora
                 keyDrag = new Vector2(x, y) * cfg.tilt.maxAngle;
             }
             if (Input.GetKeyDown(KeyCode.Q)) swap = true;
+            if (Input.GetKeyDown(KeyCode.F)) durbun = !durbun;
+        }
+
+        static void Dusur(ref int id)
+        {
+            if (id == None) return;
+            for (int i = 0; i < Input.touchCount; i++) if (Input.GetTouch(i).fingerId == id) return;
+            if (id == -1 && Input.GetMouseButtonUp(0)) return;
+            id = None;
         }
 
         bool Over(RectTransform r, Vector2 p)
@@ -116,6 +136,10 @@ namespace Alabora
         {
             if (phase == TouchPhase.Began)
             {
+                // Ayni numarayla yeni basis: eski gorev unutulur
+                if (id == joyId) joyId = None; if (id == aimId) aimId = None; if (id == tiltId) tiltId = None; if (id == fireId) fireId = None; if (id == aimBtnId) aimBtnId = None;
+                if (Over(fireButton, p)) { if (fireId == None) { fireId = id; fireLast = p; } return; }
+                if (Over(aimButton, p)) { durbun = !durbun; if (aimBtnId == None) { aimBtnId = id; aimBtnLast = p; } return; }
                 if (Over(tiltButton, p))
                 {
                     if (tiltId == None) { tiltId = id; tiltOrigin = tiltPos = p; }
@@ -132,6 +156,8 @@ namespace Alabora
             {
                 if (id == joyId) joyPos = p;
                 else if (id == aimId) { look += (p - aimLast) / PtScale; aimLast = p; }
+                else if (id == fireId) { look += (p - fireLast) / PtScale; fireLast = p; }
+                else if (id == aimBtnId) { look += (p - aimBtnLast) / PtScale; aimBtnLast = p; }
                 else if (id == tiltId) tiltPos = p;
             }
             else
@@ -139,6 +165,8 @@ namespace Alabora
                 if (id == joyId) joyId = None;
                 if (id == aimId) aimId = None;
                 if (id == tiltId) tiltId = None;
+                if (id == fireId) fireId = None;
+                if (id == aimBtnId) aimBtnId = None;
             }
         }
     }

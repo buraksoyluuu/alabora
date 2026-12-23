@@ -27,16 +27,18 @@ namespace Alabora
         public bool haptics = true;
         public bool sensor = true;
         public bool shake = true;
+        public bool autoFire = false;    // hedefe gelince silah kendi ateslesin mi
 
         public string Serialize()
         {
             CultureInfo ci = CultureInfo.InvariantCulture;
             return "v=1;unlocked=" + unlocked.ToString(ci) +
-                   ";sens=" + sensitivity.ToString("0.###", ci) +
+                   ";bakis=" + sensitivity.ToString("0.###", ci) +
                    ";vol=" + volume.ToString("0.###", ci) +
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
-                   ";shake=" + (shake ? "1" : "0");
+                   ";shake=" + (shake ? "1" : "0") +
+                   ";oto=" + (autoFire ? "1" : "0");
         }
 
         public static SaveData Parse(string s, int levelCount)
@@ -54,10 +56,11 @@ namespace Alabora
                 switch (k)
                 {
                     case "unlocked": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.unlocked = iv; break;
-                    case "sens": if (float.TryParse(v, NumberStyles.Float, ci, out fv)) d.sensitivity = fv; break;
+                    case "bakis": if (float.TryParse(v, NumberStyles.Float, ci, out fv)) d.sensitivity = fv; break;
                     case "vol": if (float.TryParse(v, NumberStyles.Float, ci, out fv)) d.volume = fv; break;
                     case "haptics": d.haptics = v == "1"; break;
                     case "sensor": d.sensor = v == "1"; break;
+                    case "oto": d.autoFire = v == "1"; break;
                     case "shake": d.shake = v == "1"; break;
                 }
             }

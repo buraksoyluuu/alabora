@@ -167,7 +167,7 @@ namespace Alabora
             levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0;
             bool firstShotgun = level.cfg.shotgun && (index == 0 || !cfg.levels[index - 1].shotgun);
             string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
-            if (index == 0) msg = "Sol parmak yürür, sağ parmak bakar. Düşmana nişan al, silah kendi ateşler";
+            if (index == 0) msg = "Sol parmak yürür, sağ parmak bakar. ATEŞ'e basılı tut, DÜRBÜN yakınlaştırır";
             else if (firstShotgun) msg = "Pompalı verildi! DEĞİŞTİR ile seç";
             ui.hud.Message(msg, index == 0 ? 5.5f : 3f);
         }
@@ -324,7 +324,7 @@ namespace Alabora
         {
             if (egmeSayisi > 0) { dersT = 0f; dersOldu = true; return; }
             if (dersT > 0f) { dersT -= udt; return; }
-            if (dersOldu || BotMode || levelTime < 3f) return;
+            if (dersOldu || BotMode || (director.Killed == 0 && levelTime < 9f)) return;
             for (int i = 0; i < enemies.Count; i++)
             {
                 Vector3 v = enemies[i].transform.position - player.transform.position; v.y = 0f;

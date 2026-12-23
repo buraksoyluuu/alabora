@@ -20,6 +20,9 @@ namespace Alabora.Tests
         public Vector3 DeviceGravity { get { return Vector3.down; } }
         public Vector2 TiltDrag { get { return drag; } }
         public bool ConsumeSwap() { return false; }
+        public bool fire, aim;
+        public bool Fire { get { return fire; } }
+        public bool Aim { get { return aim; } }
     }
 
     /// <summary>Gercek Unity fizigi, NavMesh ve arayuz uzerinde calisan testler.</summary>
@@ -310,7 +313,7 @@ namespace Alabora.Tests
                 g.Play(levels[k]);
                 float end = g.levelTime + 60f;
                 Enemy near = null;
-                while (near == null && g.levelTime < end && g.flow.Current == ScreenId.Game)
+                while ((near == null || (k == 0 && !ders)) && g.levelTime < end && g.flow.Current == ScreenId.Game)
                 {
                     for (int i = 0; i < g.enemies.Count; i++)
                         if ((g.enemies[i].transform.position - g.player.transform.position).magnitude < 12f) near = g.enemies[i];
@@ -325,6 +328,10 @@ namespace Alabora.Tests
                 }
                 if (g.flow.Current != ScreenId.Game) { g.ToMenu(); yield return null; continue; }
                 yield return Capture("oyun_b" + (levels[k] + 1) + "_yakin.png", pt, null);
+                int m0 = g.player.Weapon.Ammo; inp.aim = true; yield return WaitReal(0.4f); inp.fire = true; yield return WaitReal(0.25f);
+                Assert.Less(g.player.Weapon.Ammo, m0, "ATES dugmesi hedefsiz de ateslemeli"); inp.fire = false;
+                if (k < 2) yield return Capture("oyun_b" + (levels[k] + 1) + "_durbun.png", pt, null);
+                inp.aim = false;
                 inp.tilt = true; inp.drag = new Vector2(18f, 0f);
                 yield return WaitReal(0.7f);
                 yield return Capture("oyun_b" + (levels[k] + 1) + "_egim.png", pt, null);
@@ -360,7 +367,7 @@ namespace Alabora.Tests
             Rect screen = new Rect(cr.x - 1f, cr.y - 1f, cr.width + 2f, cr.height + 2f);
             List<RectTransform> touch = new List<RectTransform>();
             foreach (Button b in panel.GetComponentsInChildren<Button>(false)) touch.Add((RectTransform)b.transform);
-            if (id == ScreenId.Game) touch.Add(g.ui.hud.TiltRect);
+            if (id == ScreenId.Game) foreach (RectTransform h in g.ui.hud.HamDugmeler) if (h.gameObject.activeInHierarchy) touch.Add(h);
             foreach (Slider s in panel.GetComponentsInChildren<Slider>(false)) touch.Add((RectTransform)s.transform);
             Assert.Greater(touch.Count, 0);
             List<Rect> all = new List<Rect>(); List<string> names = new List<string>();
@@ -372,7 +379,7 @@ namespace Alabora.Tests
             }
             foreach (Text t in panel.GetComponentsInChildren<Text>(false))
             {
-                if (t.text.Length == 0 || t.GetComponentInParent<Button>() != null || t.transform.parent == g.ui.hud.TiltRect) continue;
+                if (t.text.Length == 0 || t.GetComponentInParent<Button>() != null || System.Array.IndexOf(g.ui.hud.HamDugmeler, t.transform.parent as RectTransform) >= 0) continue;
                 all.Add(LocalRect(t.rectTransform)); names.Add("yazi '" + t.text + "'");
             }
             for (int i = 0; i < all.Count; i++)

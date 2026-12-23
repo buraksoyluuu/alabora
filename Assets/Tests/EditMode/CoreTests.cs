@@ -318,20 +318,20 @@ namespace Alabora.Tests
             MemoryStore store = new MemoryStore();
             SaveData s = new SaveData();
             s.CompleteLevel(0, 6); s.CompleteLevel(1, 6);
-            s.sensitivity = 1.5f; s.volume = 0.25f; s.haptics = false; s.sensor = false; s.shake = false;
+            s.sensitivity = 1.5f; s.volume = 0.25f; s.haptics = false; s.sensor = false; s.shake = false; s.autoFire = true;
             s.Store(store);
             SaveData r = SaveData.Load(store, 6);
             Assert.AreEqual(3, r.unlocked);
             Assert.AreEqual(1.5f, r.sensitivity, 1e-3f);
             Assert.AreEqual(0.25f, r.volume, 1e-3f);
-            Assert.IsFalse(r.haptics); Assert.IsFalse(r.sensor); Assert.IsFalse(r.shake);
+            Assert.IsFalse(r.haptics); Assert.IsFalse(r.sensor); Assert.IsFalse(r.shake); Assert.IsTrue(r.autoFire);
             Assert.IsTrue(r.IsUnlocked(2)); Assert.IsFalse(r.IsUnlocked(3));
         }
 
         [Test]
         public void Kayit_BozukVeriVarsayilanaDoner_KilitSinirlari()
         {
-            SaveData d = SaveData.Parse("cop;;=;unlocked=abc;vol=9;sens=-4", 6);
+            SaveData d = SaveData.Parse("cop;;=;unlocked=abc;vol=9;bakis=-4", 6);
             Assert.AreEqual(1, d.unlocked);
             Assert.AreEqual(1f, d.volume, 1e-4f);
             Assert.AreEqual(0.3f, d.sensitivity, 1e-4f);

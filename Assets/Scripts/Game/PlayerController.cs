@@ -69,7 +69,8 @@ namespace Alabora
             // Nisan surtunmesi: hedefin yanindan gecerken parmak yavaslar. Bosta yururken bakis ufka doner.
             if (!GameRoot.BotMode)
             {
-                if (sonAci < 7f) look *= 0.62f;
+                if (inp.Aim) look *= 0.6f;
+                if (sonAci < 5f) look *= 0.7f;
                 else if (look.sqrMagnitude < 1e-4f && inp.Move.sqrMagnitude > 0.1f && !g.world.tilt.Active && Mathf.Abs(pitch) > 6f) pitch = Mathf.MoveTowards(pitch, 0f, 28f * dt);
             }
             yaw = Mathf.Repeat(yaw + look.x, 360f);
@@ -107,12 +108,16 @@ namespace Alabora
             OnTarget = FindTarget(o, cam.forward, w.cfg.range, out dir);
             hedefsiz = OnTarget ? 0f : hedefsiz + dt;
             if (w.TazeleGerek(hedefsiz)) Yenile();
-            gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, OnTarget && current != 1 && !g.world.tilt.Active, dt);
+            nisanli = (inp.Aim || (Oto && OnTarget && !g.world.tilt.Active)) && current != 1;
+            gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, nisanli, dt);
             if (gun.Fov > 0f) g.cam.fieldOfView = gun.Fov;
-            if (OnTarget && w.CanFire) Shoot(w, o, dir);
+            if ((inp.Fire || (Oto && OnTarget)) && w.CanFire) Shoot(w, o, dir);
 
             if (flashT > 0f) { flashT -= Time.unscaledDeltaTime; if (flashT <= 0f) flash.SetActive(false); }
         }
+
+        bool nisanli;
+        bool Oto { get { return g.save.autoFire && !GameRoot.BotMode; } }
 
         /// <summary>Sarjoru elle ya da kendiliginden tazele.</summary>
         public void Yenile()
@@ -173,6 +178,7 @@ namespace Alabora
             for (int i = 0; i < w.cfg.pellets; i++)
             {
                 Vector3 d = dir;
+                if (w.cfg.hipSpread > 0f && !nisanli) d = Quaternion.AngleAxis(Random.Range(0f, 360f), dir) * (Quaternion.AngleAxis(Random.Range(0f, w.cfg.hipSpread), side) * dir);
                 if (w.cfg.pellets > 1)
                     d = Quaternion.AngleAxis(Random.Range(0f, 360f), dir) * (Quaternion.AngleAxis(Random.Range(0f, w.cfg.spread), side) * dir);
                 Vector3 end = o + d * w.cfg.range;

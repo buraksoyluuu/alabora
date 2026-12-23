@@ -124,6 +124,8 @@ namespace Alabora
                 bool calm = knock <= 0f && !EnemyRules.ShouldSlide(cfg, footHits, angle + g.cfg.tilt.recoverHysteresis);
                 if (!calm) { flatTime = 0f; return; }
                 flatTime += dt;
+                // Hizla kenara giden dusman egim bitince birden durmaz: momentumla devam eder
+                Vector3 hv = rb.linearVelocity; hv.y = 0f; if (flatTime < 0.9f && hv.sqrMagnitude > 5f) return;
                 if (TryRecover(flatTime > 2.5f ? 4f : 0.7f)) return;
                 if (flatTime > 5f) Die(true);   // donemedi: duser
                 return;
@@ -146,7 +148,7 @@ namespace Alabora
                 if (repath <= 0f && agent.isOnNavMesh)
                 {
                     bool yer = taktikT > 0f;
-                    agent.stoppingDistance = yer ? 0.3f : (cfg.ranged ? cfg.attackRange * 0.8f : cfg.attackRange * 0.7f);
+                    agent.stoppingDistance = yer ? 0.3f : (cfg.ranged ? cfg.attackRange * 0.8f : cfg.attackRange * 0.92f);
                     agent.SetDestination(yer ? taktikP : p.transform.position); repath = 0.25f;
                 }
                 if (d <= cfg.attackRange && cooldown <= 0f && (!cfg.ranged || HasLos(p)))
@@ -169,7 +171,7 @@ namespace Alabora
                     bool ok = cfg.ranged ? (d <= cfg.attackRange * 1.1f && HasLos(p)) : d <= cfg.attackRange * 1.3f;
                     if (ok)
                     {
-                        if (cfg.ranged) { Vector3 m = rig.Muzzle(transform, cfg.height); g.fx.Tracer(m, p.AimPoint, Pal.Foam); g.fx.Flash(m); g.audioHub.Play(Sfx.Rifle, 0.45f); }
+                        if (cfg.ranged) { Vector3 m = rig.Muzzle(transform, cfg.height); g.fx.Tracer(m, p.AimPoint, Pal.Foam); g.fx.Flash(m); g.audioHub.PlayUzak(Sfx.Rifle, d); }
                         p.Damage(cfg.damage * g.yardim.Hasar, transform.position);
                     }
                     cooldown = cfg.attackCooldown;

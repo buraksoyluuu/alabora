@@ -146,7 +146,7 @@ namespace Alabora
             if (!active && was) tilt.End();
 
             Vector2 raw = Vector2.zero;
-            if (active) raw = input.UseSensor ? TiltModel.FromGravity(tilt.RefGravity, input.DeviceGravity) : input.TiltDrag;
+            if (active) raw = input.UseSensor ? TiltModel.FromGravity(tilt.RefGravity, input.DeviceGravity) * cfg.tilt.sensorGain : input.TiltDrag;
             tilt.Update(raw, unscaledDt);
 
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);

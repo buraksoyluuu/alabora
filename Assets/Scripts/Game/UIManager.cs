@@ -19,7 +19,7 @@ namespace Alabora
         readonly List<Button> levelButtons = new List<Button>();
         readonly List<Text> levelLabels = new List<Text>();
         Text winInfo, loseInfo;
-        Button nextBtn, hapticBtn, sensorBtn, shakeBtn;
+        Button nextBtn, hapticBtn, sensorBtn, shakeBtn, otoBtn;
         Slider sensSlider, volSlider;
 
         static readonly Vector2 C = new Vector2(0.5f, 0.5f), Top = new Vector2(0.5f, 1f), TopLeft = new Vector2(0f, 1f);
@@ -108,22 +108,25 @@ namespace Alabora
             Transform p = Panel(ScreenId.Settings, "Ayarlar", Gercek.Var ? 0.62f : 1f);
             UIKit.LabelAt(p, "AYARLAR", 30, Top, new Vector2(0f, -12f), new Vector2(300f, 44f));
             UIKit.Btn(p, "GERİ", TopLeft, new Vector2(16f, -16f), new Vector2(96f, 44f), Click(g.Back), 18);
-            float y = 78f;
+            float y = 92f; const float adim = 47f;
             Vector2 ls = new Vector2(190f, 44f), cs = new Vector2(200f, 44f);
             UIKit.LabelAt(p, "Hassasiyet", 18, C, new Vector2(-105f, y), ls, TextAnchor.MiddleLeft);
             sensSlider = UIKit.SliderAt(p, C, new Vector2(105f, y), cs, 0.3f, 2f, g.save.sensitivity, v => { g.save.sensitivity = v; g.SaveSettings(); });
-            y -= 52f;
+            y -= adim;
             UIKit.LabelAt(p, "Ses", 18, C, new Vector2(-105f, y), ls, TextAnchor.MiddleLeft);
             volSlider = UIKit.SliderAt(p, C, new Vector2(105f, y), cs, 0f, 1f, g.save.volume, v => { g.save.volume = v; g.SaveSettings(); });
-            y -= 52f;
+            y -= adim;
             UIKit.LabelAt(p, "Titreşim", 18, C, new Vector2(-105f, y), ls, TextAnchor.MiddleLeft);
             hapticBtn = UIKit.Btn(p, "", C, new Vector2(105f, y), cs, Click(() => { g.save.haptics = !g.save.haptics; g.SaveSettings(); RefreshSettings(); }), 18);
-            y -= 52f;
+            y -= adim;
             UIKit.LabelAt(p, "Sensörle eğim", 18, C, new Vector2(-105f, y), ls, TextAnchor.MiddleLeft);
             sensorBtn = UIKit.Btn(p, "", C, new Vector2(105f, y), cs, Click(() => { g.save.sensor = !g.save.sensor; g.SaveSettings(); RefreshSettings(); }), 18);
-            y -= 52f;
+            y -= adim;
             UIKit.LabelAt(p, "Ekran sarsıntısı", 18, C, new Vector2(-105f, y), ls, TextAnchor.MiddleLeft);
-            shakeBtn = UIKit.Btn(p, "", C, new Vector2(105f, y), cs, Click(() => { g.save.shake = !g.save.shake; g.SaveSettings(); RefreshSettings(); }), 18);
+            Button sb = UIKit.Btn(p, "", C, new Vector2(105f, y), cs, Click(() => { g.save.shake = !g.save.shake; g.SaveSettings(); RefreshSettings(); }), 18); shakeBtn = sb;
+            y -= adim;
+            UIKit.LabelAt(p, "Otomatik ateş", 18, C, new Vector2(-105f, y), ls, TextAnchor.MiddleLeft);
+            otoBtn = UIKit.Btn(p, "", C, new Vector2(105f, y), cs, Click(() => { g.save.autoFire = !g.save.autoFire; g.SaveSettings(); RefreshSettings(); }), 18);
         }
 
         void BuildPause()
@@ -176,7 +179,7 @@ namespace Alabora
         {
             SetToggle(hapticBtn, g.save.haptics);
             SetToggle(sensorBtn, g.save.sensor);
-            SetToggle(shakeBtn, g.save.shake);
+            SetToggle(shakeBtn, g.save.shake); SetToggle(otoBtn, g.save.autoFire);
             sensSlider.SetValueWithoutNotify(g.save.sensitivity);
             volSlider.SetValueWithoutNotify(g.save.volume);
         }

@@ -248,7 +248,7 @@ namespace UnityEngine
     public class AudioSource : Behaviour
     {
         public bool playOnAwake { get; set; } public float spatialBlend { get; set; } public bool loop { get; set; }
-        public AudioClip clip { get; set; } public float volume { get; set; } public bool isPlaying { get; }
+        public AudioClip clip { get; set; } public float pitch { get; set; } public float volume { get; set; } public bool isPlaying { get; }
         public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float volumeScale) { }
     }
 
@@ -270,7 +270,7 @@ namespace UnityEngine
 
     public enum TouchPhase { Began, Moved, Stationary, Ended, Canceled }
     public struct Touch { public int fingerId { get; set; } public Vector2 position { get; set; } public TouchPhase phase { get; set; } }
-    public enum KeyCode { None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
+    public enum KeyCode { LeftControl, F, None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
 
     public static class Input
     {
