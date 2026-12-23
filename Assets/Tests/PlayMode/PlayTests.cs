@@ -123,6 +123,7 @@ namespace Alabora.Tests
                                 sonraki += 2f; ak.Append(k.ad).Append(';').Append(lv + 1).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(';').Append(Mathf.CeilToInt(g.player.health.Hp)).Append(';').Append(g.enemies.Count).Append(';')
                                   .Append(g.director.Killed).Append(';').Append(g.fellCount - fell0).Append(';').Append(Mathf.RoundToInt(g.world.tilt.Angle)).Append(';').Append(g.director.WaveIndex + 1).Append('\n');
                             }
+                            if (!k.ates && g.levelTime > 240f) { g.PauseGame(); break; }   // ates etmeden ilerleyemiyor: kayip sayilir
                             if (g.levelTime > 700f || Time.realtimeSinceStartup - t0 > 300f) Assert.Fail("Takildi: " + k.ad + " bolum " + (lv + 1) + " kalan " + g.director.Remaining);
                             yield return null;
                         }

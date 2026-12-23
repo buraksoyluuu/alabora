@@ -149,11 +149,11 @@ namespace Alabora
             }
 
             if (cfg.yuvada) { NisanciTick(p, angle, dt); return; }
-            // Art arda egmeye alisan asker yere yapisir: vurulunca ya da gucu bitince kayar. Dalganin kendisine tutunamaz.
+            // Art arda egmeye alisan asker yere yapisir: egim bitene kadar birakmaz, vurulunca kayar. Dalganin kendisine tutunamaz.
             if (slide && knock <= 0f && (kind == EnemyKind.Asker || kind == EnemyKind.Kosucu) && g.EgimNo != egimNo)
             {
                 egimNo = g.EgimNo;
-                if (g.ArtArdaEgim && !g.world.dalga.Vuruyor && Random.value < g.TutunmaSansi) { tutunKal = 1.8f; warn.SetActive(false); if (st == St.Windup) st = St.Walk; if (agent.isOnNavMesh) agent.isStopped = true; g.TutunduSoyle(); }
+                if (g.ArtArdaEgim && !g.world.dalga.Vuruyor && Random.value < g.TutunmaSansi) { tutunKal = 6f; warn.SetActive(false); if (st == St.Windup) st = St.Walk; if (agent.isOnNavMesh) agent.isStopped = true; g.TutunduSoyle(); }
             }
             if (tutunKal > 0f)
             {

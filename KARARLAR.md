@@ -105,7 +105,7 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Techizat sozu: her bolum sonunda odul (Techizat.Tablo). Pompali 3, tabanca 5, hafif makineli 6, yelek 8, delici mermi 9, seckin tufek 11; digerleri uc karttan bir gelistirme. Satin alma yok.
 - Asker menzili 4. dususten sonra 13 m'den 20+ m'ye acilir; isabet sansi mesafe, yana hiz, comelme ve ziplamaya bagli (AtisKurali).
 - COMEL ve ZIPLA eklendi. EG'e basan parmak suruklenince yurutur.
-- Art arda (8 sn icinde) egince asker ve kosucularin %40'i 1,8 sn tutunur; vurulunca birakir.
+- Art arda (9 sn icinde) egince asker ve kosucularin %60i, ucuncude %80i egim bitene kadar tutunur; vurulunca birakir (+100). Buyuk dalgaya tutunamaz. 4. bolum: karanlikta 45 sn hayatta kal.
 - Puan, bolum rekoru, sonsuz mod (6. bolumden sonra) ve USTA zorlugu.
 - Takilma: her isabetteki 0,04 sn durus yalniz oldurmede; dusman, silah ve helikopter modelleri bolum acilirken karartma altinda bir kez cizilir.
 - "Ates yokken mermi sesi" gok gurultusu ve varil dususuydu: ikisi yeniden yapildi; varil dususu titresim vermez. Titresim iPhone'da dokunsal motor, Android'de 14-55 ms.

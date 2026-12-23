@@ -22,7 +22,7 @@ namespace Alabora
         public Vector3 DeviceGravity { get { return new Vector3(0f, -1f, 0f); } }
         public Vector2 TiltDrag { get { return drag; } }
         bool nisan;
-        public bool Fire { get { return g.player != null && g.player.OnTarget && fark <= 0f; } }
+        public bool Fire { get { return Kisi.ates && g.player != null && g.player.OnTarget && fark <= 0f; } }
         public bool Aim { get { return nisan; } }
         public bool ConsumeSwap() { return false; }
         public bool ConsumeJump() { return false; }
