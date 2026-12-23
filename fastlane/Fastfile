@@ -95,6 +95,17 @@ body = { data: { type: "betaTesters",
       u = kullanici.find { |k| k.username.to_s.casecmp?(mail) }
       UI.message("KISI #{i + 1} kilimde_dahili=#{ic} ekip_uyesi=#{!u.nil?} tum_uygulamalar=#{u&.all_apps_visible} zaten=#{var.include?(mail)}")
       next if !ekle || !ic || var.include?(mail)
+      # Hesap yalniz secili uygulamalari goruyorsa ALABORA listeye eklenir (rol ve oteki uygulamalar degismez)
+      if u && !u.all_apps_visible
+        begin
+          Spaceship::ConnectAPI.client.users_request_client.post("v1/users/#{u.id}/relationships/visibleApps", { data: [{ type: "apps", id: hedef.id }] })
+          UI.success("KISI #{i + 1} ALABORA erisimi acildi")
+          sleep(4)
+        rescue => e
+          UI.important("KISI #{i + 1} erisim acilamadi: #{e.message.gsub(/\S+@\S+/, "***")[0, 300]}")
+          next
+        end
+      end
       begin
         a = t["attributes"]
         c.post("v1/betaTesters", { data: { type: "betaTesters", attributes: { email: a["email"], firstName: a["firstName"], lastName: a["lastName"] },
