@@ -167,7 +167,10 @@ namespace Alabora
 
         // ---------- Ekran gecisleri ----------
 
-        public void PlayLatest() { Play(Mathf.Clamp(save.unlocked, 1, cfg.levels.Length) - 1); }
+        public int SonBolum { get { return Mathf.Clamp(save.unlocked, 1, cfg.levels.Length) - 1; } }
+        public void PlayLatest() { Play(SonBolum); }
+        /// <summary>Bu bolumun bolgesi (platform, ada) ilk kez mi acilacak.</summary>
+        public bool IlkAcilis(int index) { return index >= 0 && Gercek.Var && !BotMode && isitAda != cfg.Bolum(index).mekan; }
 
         public void Play(int index)
         {

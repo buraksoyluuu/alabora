@@ -64,7 +64,7 @@ namespace UnityEngine
     }
 
     public class Behaviour : Component { public bool enabled { get; set; } }
-    public class MonoBehaviour : Behaviour { }
+    public class MonoBehaviour : Behaviour { public object StartCoroutine(System.Collections.IEnumerator r) { return null; } }
 
     public class Transform : Component
     { public Transform Find(string n) { return null; } public void SetAsLastSibling() { }

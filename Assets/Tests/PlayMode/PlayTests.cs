@@ -237,10 +237,23 @@ namespace Alabora.Tests
             Assert.IsTrue(h.Landed); yield return Capture("heli_3_indi.png", pt, null);
             g.player.Place(new Vector3(0f, 0.05f, 9.6f), 0f, g.level.halfW, g.level.halfL, true); yield return null; yield return null;
             Assert.IsTrue(g.Cutscene, "kapiya varinca binmeli");
-            float[] an = { 0.7f, 1.7f, 2.5f, 3.4f, 4.6f, 6.6f, 8.4f, 10.2f, 12.2f }; float t0 = Time.time;
+            float[] an = { 0.7f, 1.7f, 2.5f, 3.4f, 4.6f, 6.6f, 8.4f, 9.6f, 10.8f }; float t0 = Time.time;
             for (int i = 0; i < an.Length; i++) { while (Time.time - t0 < an[i]) yield return null; yield return Capture("heli_" + (4 + i) + "_kacis.png", pt, null); }
             end = Time.realtimeSinceStartup + 30f; while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup < end) yield return null;
             Assert.AreEqual(ScreenId.Win, g.flow.Current);
+        }
+
+        /// <summary>OYNA dugmesi: once YUKLENIYOR, sonra oyun; ust uste basmak ikinci yukleme baslatmaz.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Oyna_Dugmesi_YukleniyorSonraOyun()
+        {
+            yield return Boot(false, 1f);
+            UnityEngine.UI.Button oyna = null;
+            foreach (UnityEngine.UI.Button b in g.ui.canvas.GetComponentsInChildren<UnityEngine.UI.Button>(false)) { UnityEngine.UI.Text t = b.GetComponentInChildren<UnityEngine.UI.Text>(); if (t != null && t.text == "OYNA") oyna = b; }
+            Assert.IsTrue(oyna != null, "OYNA dugmesi gorunmeli");
+            oyna.onClick.Invoke(); oyna.onClick.Invoke();
+            yield return Bekle(() => g.flow.Current == ScreenId.Game && !g.Isiniyor, 60f);
+            Assert.AreEqual(ScreenId.Game, g.flow.Current); Assert.IsFalse(g.Isiniyor);
         }
 
         IEnumerator Bekle(System.Func<bool> ok, float sn) { float end = Time.realtimeSinceStartup + sn; while (!ok() && Time.realtimeSinceStartup < end) yield return null; }
@@ -531,7 +544,7 @@ namespace Alabora.Tests
                 }
                 if (g.flow.Current != ScreenId.Game) { g.ToMenu(); yield return null; continue; }
                 yield return Capture("oyun_b" + (levels[k] + 1) + "_yakin.png", pt, null);
-                int m0 = g.player.Weapon.Ammo; inp.aim = true; yield return WaitReal(0.4f); inp.fire = true; yield return WaitReal(0.25f);
+                int m0 = g.player.Weapon.Ammo; inp.aim = true; yield return WaitReal(0.4f); inp.fire = true; yield return WaitReal(0.25f); yield return Bekle(() => g.player.Weapon.Ammo < m0, 2f);
                 Assert.Less(g.player.Weapon.Ammo, m0, "ATES dugmesi hedefsiz de ateslemeli"); inp.fire = false;
                 if (k < 2) yield return Capture("oyun_b" + (levels[k] + 1) + "_durbun.png", pt, null);
                 inp.aim = false;

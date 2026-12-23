@@ -62,6 +62,7 @@ namespace Alabora
 
             BuildMenu(); BuildLevelSelect(); BuildSettings(); BuildPause(); BuildWin(); BuildLose(); BuildGelistir();
             ortu = UIKit.Box("Ortu", canvas.transform, Color.black, true); UIKit.Stretch(ortu.rectTransform); ortu.gameObject.SetActive(false);
+            UIKit.LabelAt(ortu.transform, "YÜKLENİYOR", 22, C, Vector2.zero, new Vector2(300f, 40f)).color = Pal.UiButton;
             ApplySafeArea();
         }
 
@@ -121,6 +122,11 @@ namespace Alabora
             return inner;
         }
 
+        /// <summary>Bir bolge ilk kez aciliyorsa once YUKLENIYOR gorunur, yukleme sonraki karede baslar: dokunus donuk menude kalmaz.</summary>
+        Action Yukle(Func<int> hangi, Action a) { return Click(() => { if (!g.IlkAcilis(hangi())) { a(); return; } if (yukleniyor) return; yukleniyor = true; Ortu(true); StartCoroutine(Sonra(a)); }); }
+        bool yukleniyor;
+        System.Collections.IEnumerator Sonra(Action a) { yield return null; yield return null; yukleniyor = false; Ortu(false); a(); }
+
         Action Click(Action a) { return () => { g.audioHub.Play(Sfx.Click, 0.7f); a(); }; }
 
         void BuildMenu()
@@ -128,7 +134,7 @@ namespace Alabora
             Transform p = Panel(ScreenId.MainMenu, "AnaMenu", Gercek.Var ? 0.38f : 1f);
             UIKit.LabelAt(p, "ALABORA", 60, Top, new Vector2(0f, -34f), new Vector2(440f, 74f)).color = Pal.UiButton;
             UIKit.LabelAt(p, "Platformu yatır, düşmanı denize dök", 16, Top, new Vector2(0f, -110f), new Vector2(440f, 24f));
-            UIKit.Btn(p, "OYNA", C, new Vector2(0f, -10f), BtnSize, Click(g.PlayLatest));
+            UIKit.Btn(p, "OYNA", C, new Vector2(0f, -10f), BtnSize, Yukle(() => g.SonBolum, g.PlayLatest));
             UIKit.Btn(p, "BÖLÜMLER", C, new Vector2(0f, -70f), BtnSize, Click(g.OpenLevelSelect));
             UIKit.Btn(p, "AYARLAR", C, new Vector2(0f, -130f), BtnSize, Click(g.OpenSettings));
             menuSiradaki = Odul_(p, 230f, 44f); menuGelistir = UIKit.Btn(p, "", C, new Vector2(-230f, -70f), new Vector2(180f, 50f), Click(g.OpenGelistir), 17);
@@ -140,7 +146,7 @@ namespace Alabora
             UIKit.LabelAt(p, "BÖLÜM SEÇ", 30, Top, new Vector2(0f, -16f), new Vector2(300f, 44f));
             UIKit.Btn(p, "GERİ", TopLeft, new Vector2(16f, -16f), new Vector2(96f, 44f), Click(g.ToMenu), 18);
             UIKit.LabelAt(p, "PLATFORM", 17, C, new Vector2(0f, 92f), new Vector2(300f, 22f)).color = Pal.UiButton; UIKit.LabelAt(p, "ADA", 17, C, new Vector2(0f, -34f), new Vector2(300f, 22f)).color = Pal.UiButton;
-            zorBtn = UIKit.Btn(p, "", C, new Vector2(-128f, -160f), new Vector2(244f, 44f), Click(g.ZorlukDegis), 15); sonsuzBtn = UIKit.Btn(p, "", C, new Vector2(128f, -160f), new Vector2(244f, 44f), Click(g.SonsuzOyna), 15);
+            zorBtn = UIKit.Btn(p, "", C, new Vector2(-128f, -160f), new Vector2(244f, 44f), Click(g.ZorlukDegis), 15); sonsuzBtn = UIKit.Btn(p, "", C, new Vector2(128f, -160f), new Vector2(244f, 44f), Yukle(() => g.save.unlocked > 6 ? GameConfig.SonsuzNo : -1, g.SonsuzOyna), 15);
             toplamYildiz = UIKit.LabelAt(p, "", 18, new Vector2(1f, 1f), new Vector2(-16f, -20f), new Vector2(130f, 30f), TextAnchor.MiddleRight); toplamYildiz.color = YildizDolu;
             int n = g.cfg.levels.Length;
             for (int i = 0; i < n; i++)
@@ -148,7 +154,7 @@ namespace Alabora
                 int index = i;
                 int col = i % 6, row = i / 6;
                 Button b = UIKit.Btn(p, "", C, new Vector2((col - 2.5f) * 104f, 36f - row * 126f), new Vector2(96f, 84f),
-                                     Click(() => g.Play(index)), 16);
+                                     Yukle(() => index, () => g.Play(index)), 16);
                 RectTransform yz = b.GetComponentInChildren<Text>().rectTransform; yz.offsetMin = new Vector2(5f, 24f);
                 string rs = i < Techizat.Tablo.Length ? Resim_(Techizat.Tablo[i]) : null; if (rs != null && Gercek.Var) { Image ri = UIKit.Box("Odul", b.transform, new Color(1f, 1f, 1f, 0.9f)); UIKit.Place(ri.rectTransform, new Vector2(1f, 1f), new Vector2(-4f, -3f), new Vector2(40f, 18f)); UIKit.Resim(ri, rs); ri.preserveAspect = true; }
                 Image[] ys = new Image[3]; for (int k = 0; k < 3; k++) ys[k] = YildizKoy(b.transform, new Vector2((k - 1) * 20f, -29f), 16f); bolumYildiz.Add(ys);
