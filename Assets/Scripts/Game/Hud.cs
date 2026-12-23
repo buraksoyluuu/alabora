@@ -27,6 +27,7 @@ namespace Alabora
         public RectTransform TiltRect { get { return tiltImg.rectTransform; } }
         /// <summary>Ham dokunusla okunan dugmeler (Unity Button degil).</summary>
         public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform }; } }
+        Image hedefZemin, hedefDolgu; float hedefT, hedefOran;
         Image atesImg, durbunImg, mermiImg;
 
         public void Build(GameRoot root, Canvas cv, Transform canvasRoot)
@@ -43,7 +44,7 @@ namespace Alabora
             if (Gercek.Var)
             {
                 Image k = UIKit.Box("Kenar", tr, new Color(0f, 0f, 0f, 1f)); UIKit.Stretch(k.rectTransform); UIKit.Resim(k, "kenar");
-                isabet = UIKit.Box("Isabet", tr, Color.white); UIKit.Place(isabet.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f)); UIKit.Resim(isabet, "isabet");
+                isabet = UIKit.Box("Isabet", tr, Color.white); UIKit.Place(isabet.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46f, 46f)); UIKit.Resim(isabet, "isabet");
                 yon = UIKit.Box("HasarYonu", tr, new Color(1f, 0.15f, 0.1f, 0f)); UIKit.Place(yon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 300f)); UIKit.Resim(yon, "yon");
                 for (int i = 0; i < 3; i++)
                 {
@@ -54,6 +55,8 @@ namespace Alabora
             }
             // Ilk bolumde iki elin alani gorunur: sol yari yurur, sag yari bakar
             solAlan = Alan(tr, 0f, 0.5f, out solYazi); sagAlan = Alan(tr, 0.5f, 1f, out sagYazi);
+            hedefZemin = UIKit.Box("HedefCani", tr, new Color(0f, 0f, 0f, 0.65f)); UIKit.Place(hedefZemin.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -36f), new Vector2(64f, 6f));
+            hedefDolgu = UIKit.Box("Dolgu", hedefZemin.transform, new Color(1f, 0.25f, 0.18f)); UIKit.Stretch(hedefDolgu.rectTransform); hedefZemin.gameObject.SetActive(false);
             cross = UIKit.Box("Nisan", tr, Color.white);
             UIKit.Place(cross.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 6f)); UIKit.Yuvarla(cross, true);
 
@@ -141,6 +144,8 @@ namespace Alabora
         public void Buyuk(string s, float sure) { buyuk.text = s; buyukT = sure + BuyukSure; }
         public void DamageFlash() { flash = 1f; }
         public void Isabet(bool kill) { isabetT = kill ? 0.32f : 0.14f; if (isabet != null) isabet.color = kill ? new Color(1f, 0.2f, 0.12f) : Color.white; }
+        /// <summary>Vurulan dusmanin kalan cani, nisanin hemen altinda kisa sure gorunur.</summary>
+        public void HedefCan(float oran) { hedefOran = Mathf.Clamp01(oran); hedefT = 1.1f; }
         public void DamageFrom(Vector3 p) { yonT = 1.1f; yonYer = p; }
 
         public void OnShown(bool visible)
@@ -205,6 +210,8 @@ namespace Alabora
                     yon.rectTransform.localRotation = Quaternion.Euler(0f, 0f, pl.yaw - Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
                 }
             }
+            hedefT -= udt; bool hc = hedefT > 0f; if (hedefZemin.gameObject.activeSelf != hc) hedefZemin.gameObject.SetActive(hc);
+            if (hc) hedefDolgu.rectTransform.anchorMax = new Vector2(hedefOran, 1f);
             Ogret(udt); Oklar(pl); ElOgret(pl, udt);
             if (buyukT > 0f)
             {

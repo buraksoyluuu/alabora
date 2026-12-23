@@ -213,6 +213,9 @@ namespace Alabora
             return Vector3.Angle(enemyForward, -shotDir) < c.shieldHalfAngle;
         }
 
+        /// <summary>Govdesi guverte kenarini gecen dusman artik duser; egim bitse de geri cekilmez.</summary>
+        public static bool KenariGecti(float x, float z, float halfW, float halfL) { return Mathf.Abs(x) > halfW - 0.12f || Mathf.Abs(z) > halfL - 0.12f; }
+
         public static bool IsHeadHit(EnemyCfg c, float heightFromGround)
         {
             return heightFromGround >= c.height * 0.84f;

@@ -29,7 +29,7 @@ namespace Alabora
         float strikeT, deathT;
         float cooldown, windup, repath, knock, flatTime;
         int lastFootShot = -1, engel; bool kalkanKirik;
-        float yavas, uyariEk, taktikT; Vector3 taktikP;
+        float yavas, uyariEk, taktikT, sikisT, yerdeT; Vector3 taktikP;
         static PhysicsMaterial slick;
 
         public bool Sliding { get { return st == St.Slide; } }
@@ -92,7 +92,7 @@ namespace Alabora
             transform.SetPositionAndRotation(pos, f.sqrMagnitude > 0.01f ? Quaternion.LookRotation(f) : Quaternion.identity);
             hp = cfg.hp; footHits = 0; lastFootShot = -1;
             cooldown = 0.5f; windup = 0f; repath = 0f; knock = 0f; flatTime = 0f;
-            strikeT = 0f; deathT = 0f; lastPos = pos; yavas = uyariEk = taktikT = 0f; agent.speed = cfg.speed;
+            strikeT = 0f; deathT = 0f; lastPos = pos; yavas = uyariEk = taktikT = sikisT = yerdeT = 0f; agent.speed = cfg.speed;
             transform.localScale = Vector3.one;
             col.enabled = true;
             rig.Reset(Random.Range(0f, 6.28f));
@@ -121,12 +121,26 @@ namespace Alabora
             {
                 if (g.world.HeightAboveSea(transform.position + Vector3.up * 0.4f) < 0f || transform.position.y < -60f) { Die(true); return; }
                 // Egim esigin altina inince NavMesh'e donmeyi dener
+                if (EnemyRules.KenariGecti(transform.position.x, transform.position.z, g.level.halfW, g.level.halfL))
+                {
+                    // Kenari gecti: disari dogru itilir ve duser
+                    Vector3 p0 = transform.position; bool yan = Mathf.Abs(p0.x) / g.level.halfW > Mathf.Abs(p0.z) / g.level.halfL;
+                    Vector3 dis = yan ? new Vector3(Mathf.Sign(p0.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(p0.z));
+                    if (Vector3.Dot(rb.linearVelocity, dis) < 2f) rb.AddForce(dis * 10f, ForceMode.Acceleration);
+                    return;
+                }
                 bool calm = knock <= 0f && !EnemyRules.ShouldSlide(cfg, footHits, angle + g.cfg.tilt.recoverHysteresis);
                 if (!calm) { flatTime = 0f; return; }
                 flatTime += dt;
                 // Hizla kenara giden dusman egim bitince birden durmaz: momentumla devam eder
                 Vector3 hv = rb.linearVelocity; hv.y = 0f; if (flatTime < 0.9f && hv.sqrMagnitude > 5f) return;
-                if (TryRecover(flatTime > 2.5f ? 4f : 0.7f)) return;
+                // Devrilen kalkanli hemen kalkmaz; kalktiginda kalkani yoktur, egmek bosa gitmez
+                if (cfg.topples && flatTime < 1.3f) return;
+                if (TryRecover(flatTime > 2.5f ? 4f : 0.7f))
+                {
+                    if (cfg.frontShield && !kalkanKirik) { kalkanKirik = true; rig.ShieldBroken(true); g.ui.hud.Buyuk("KALKANI DÜŞTÜ", 1.2f); }
+                    return;
+                }
                 if (flatTime > 5f) Die(true);   // donemedi: duser
                 return;
             }
@@ -264,6 +278,17 @@ namespace Alabora
             if (st != St.Slide || g == null) return;
             Vector3 s = g.world.SlideVector();
             rb.AddForce(s * 9.81f * (g.cfg.tilt.slideBoost - 1f), ForceMode.Acceleration);
+            // Sandiga dayanip kalan dusman yandan siyrilip kaymaya devam eder
+            Vector3 v = rb.linearVelocity; v.y = 0f; RaycastHit h;
+            sikisT = s.magnitude > 0.12f && v.magnitude < 1.2f ? sikisT + Time.fixedDeltaTime : Mathf.Max(0f, sikisT - Time.fixedDeltaTime * 0.5f);
+            if (sikisT < 0.12f) return;
+            Vector3 yon = s.normalized, yanal = new Vector3(-yon.z, 0f, yon.x);
+            for (int i = -1; i <= 1; i++)
+                if (Physics.Raycast(transform.position + Vector3.up * 0.45f + yanal * (i * 0.3f), yon, out h, 1.3f, Layers.LevelMask))
+                {
+                    float t = Vector3.Dot(transform.position - h.collider.transform.position, yanal);   // kutunun hangi yanina yakinsa oradan
+                    rb.AddForce(yanal * (t >= 0f ? 16f : -16f), ForceMode.Acceleration); break;
+                }
         }
 
         bool TryRecover(float radius)

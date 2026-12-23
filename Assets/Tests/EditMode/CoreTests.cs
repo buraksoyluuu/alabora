@@ -284,6 +284,13 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void Kenari_GecenDusmanGeriCekilmez()
+        {
+            Assert.IsFalse(EnemyRules.KenariGecti(5.0f, 0f, 5.5f, 17f)); Assert.IsTrue(EnemyRules.KenariGecti(5.45f, 0f, 5.5f, 17f));
+            Assert.IsTrue(EnemyRules.KenariGecti(-5.6f, 3f, 5.5f, 17f)); Assert.IsTrue(EnemyRules.KenariGecti(0f, 16.95f, 5.5f, 17f));
+        }
+
+        [Test]
         public void Egme_KucukYatisDaKaydirir_DuzTelefonEgmez()
         {
             TiltCfg c = Cfg().tilt;

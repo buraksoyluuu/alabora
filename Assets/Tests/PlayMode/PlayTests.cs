@@ -164,6 +164,32 @@ namespace Alabora.Tests
             Assert.AreEqual(0f, Vector3.Angle(Vector3.down, Physics.gravity), 0.5f);
         }
 
+        /// <summary>Sandiga dayanan dusman takilip kalmaz; kenardan sarkan geri cekilmez.</summary>
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Egim_SandikVeKenar_DusmanGeriGelmez()
+        {
+            foreach (EnemyKind k in new[] { EnemyKind.Asker, EnemyKind.Kalkanli })
+            {
+                yield return Boot(false, 1f);
+                ScriptedInput inp = new ScriptedInput(); g.input = inp; g.Play(2); yield return null;
+                Enemy e = Enemy.Create(g, k, g.transform); g.enemies.Add(e); g.director.Alive++;
+                e.Spawn(new Vector3(1.7f, 0f, 8.6f), g.player.transform.position); yield return null;   // sandik (2.9, 8.6) hemen saginda
+                inp.tilt = true; inp.drag = new Vector2(18f, 0f);
+                float end = Time.realtimeSinceStartup + 7f;
+                while (e.Alive && Time.realtimeSinceStartup < end) yield return null;
+                Assert.IsFalse(e.Alive, k + " sandiga takilip kaldi: " + e.transform.position);
+                inp.tilt = false; yield return null;
+
+                e = Enemy.Create(g, k, g.transform); g.enemies.Add(e); g.director.Alive++;
+                e.Spawn(new Vector3(4.6f, 0f, -2f), g.player.transform.position); yield return null;
+                g.world.energy.Reset(); inp.tilt = true; end = Time.realtimeSinceStartup + 3f;
+                while (e.Alive && e.transform.position.x < 5.4f && Time.realtimeSinceStartup < end) yield return null;
+                inp.tilt = false; end = Time.realtimeSinceStartup + 6f;   // tam kenarda egim biter
+                while (e.Alive && Time.realtimeSinceStartup < end) yield return null;
+                Assert.IsFalse(e.Alive, k + " kenardan geri geldi: " + e.transform.position);
+            }
+        }
+
         [UnityTest, Timeout(120000)]
         public IEnumerator Egim_TelefonDuzkenDeBasinca_PlatformYatar()
         {

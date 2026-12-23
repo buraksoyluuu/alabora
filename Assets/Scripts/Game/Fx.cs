@@ -78,7 +78,7 @@ namespace Alabora
             it.vel = Vector3.zero; it.gravity = it.bounce = false; it.buyume = 0f; it.life = life; it.t.gameObject.SetActive(true); active.Add(it); return it;
         }
 
-        static readonly Color Iz = new Color(1f, 0.78f, 0.42f, 0.9f), Kivilcim = new Color(1f, 0.7f, 0.3f, 1f), DusmanIz = new Color(1f, 0.42f, 0.2f, 1f), Pirinc = new Color(0.50f, 0.36f, 0.15f), Kan = new Color(0.30f, 0.29f, 0.27f, 0.5f), Duman = new Color(0.42f, 0.44f, 0.46f, 0.16f), Su = new Color(0.60f, 0.67f, 0.72f, 0.38f);
+        static readonly Color Iz = new Color(1f, 0.78f, 0.42f, 0.9f), Kivilcim = new Color(1f, 0.7f, 0.3f, 1f), DusmanIz = new Color(1f, 0.42f, 0.2f, 1f), Pirinc = new Color(0.50f, 0.36f, 0.15f), Kan = new Color(0.30f, 0.29f, 0.27f, 0.5f), KanKoyu = new Color(0.42f, 0.03f, 0.02f, 0.9f), KanSis = new Color(0.50f, 0.05f, 0.04f, 0.55f), Duman = new Color(0.42f, 0.44f, 0.46f, 0.16f), Su = new Color(0.60f, 0.67f, 0.72f, 0.38f);
 
         /// <summary>Dusman namlusunda kisa parlama.</summary>
         public void Flash(Vector3 p) { if (real) Quad(p, Kivilcim, "isilti", true, 1.5f, 1.5f, 0.05f); }
@@ -168,6 +168,19 @@ namespace Alabora
             it.t.SetPositionAndRotation((a + b) * 0.5f, Quaternion.LookRotation(v / len));
             it.t.localScale = new Vector3(0.025f, 0.025f, len);
             it.vel = Vector3.zero; it.gravity = false; it.life = 0.06f;
+        }
+
+        /// <summary>Isabet: kucuk, kisa omurlu kan piyi. Uzakta da secilsin diye mesafeyle buyur; yerde iz ya da birikinti yok.</summary>
+        public void Kan_(Vector3 p, Vector3 yon, float mesafe, bool guclu)
+        {
+            if (!real) { Burst(p, Pal.Enemy, 3, 3f); return; }
+            float k = Mathf.Clamp(mesafe / 5f, 1f, 3.2f) * (guclu ? 1.35f : 1f); p -= yon * 0.08f;
+            Item s = Quad(p, KanSis, "leke", false, 0.15f * k, 0.15f * k, 0.22f); s.buyume = 1.1f * k; s.vel = -yon * 0.6f;
+            for (int i = 0; i < (guclu ? 6 : 4); i++)
+            {
+                float b = Random.Range(0.035f, 0.06f) * k; Item q = Quad(p, KanKoyu, "leke", false, b, b, Random.Range(0.18f, 0.36f));
+                Vector3 r = Random.insideUnitSphere; q.vel = (r * 1.4f - yon * 1.2f + Vector3.up * 0.9f) * Mathf.Sqrt(k); q.gravity = true;
+            }
         }
 
         /// <summary>Dusman atisi: namluda belirgin alev ve oyuncunun yanindan gecen kizil iz; kimin ates ettigi gorunsun.</summary>
