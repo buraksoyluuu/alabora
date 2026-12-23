@@ -10,6 +10,7 @@ namespace Alabora
         bool tiltHeld;
         float strafeSign = 1f, strafeTimer, wobble, fark, egKarar;
         Enemy son; float yon = 1f; bool dur;
+        float takT, dolan, dolanYon = 1f; Vector3 takP;
         public static BotKisi Kisi = BotKisi.Olagan;
 
         public BotInput(GameRoot root) { g = root; }
@@ -45,7 +46,12 @@ namespace Alabora
             if (target == null)
             {
                 tiltHeld = false;
-                if (g.Escaping) { wish = g.level.heliPad - pos; AimAt(p, g.level.heliPad + Vector3.up * 1.5f, dt); }
+                if (g.Escaping)
+                {
+                    wish = g.level.heliPad - pos; wish.y = 0f;
+                    // Engele dumduz yuruyup kalmasin: ilerleyemiyorsa yandan dolanir
+                    takT += dt; if (takT > 0.8f) { takT = 0f; if (wish.magnitude > 3f && (pos - takP).sqrMagnitude < 1f) { dolan = 1.2f; dolanYon = -dolanYon; } takP = pos; }
+                    if (dolan > 0f) { dolan -= dt; Vector3 dn = wish.normalized; wish = new Vector3(dn.z, 0f, -dn.x) * dolanYon - dn * 0.35f; } AimAt(p, g.level.heliPad + Vector3.up * 1.5f, dt); }
             }
             else
             {
