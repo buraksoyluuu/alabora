@@ -362,7 +362,8 @@ namespace Alabora
             Cutscene = true; cutT = 0f;
             cutFrom = cam.transform.position; cutRot = cam.transform.rotation;
             player.gun.SetVisible(false);
-            ui.hud.gameObject.SetActive(false);
+            ui.hud.OnShown(false); ui.hud.gameObject.SetActive(false);
+            Helicopter.AdaGoster(level.root.transform, level.heliPad, cfg.feel.seaLevel);
             heli.Leave();
         }
 
@@ -375,8 +376,11 @@ namespace Alabora
             e = e * e * (3f - 2f * e);
             world.Tick(null, 0f, cam.transform.position, udt);
             world.SeaRise = k * k * (-cfg.feel.seaLevel + 1.5f);
-            Vector3 to = level.heliPad + new Vector3(level.halfW + 9f, 7f + cutT * 1.6f, -6f);
-            Vector3 look = Vector3.Lerp(heli.transform.position, level.heliPad, 0.35f) - to;
+            // Kamera platformun gerisinden izler; helikopter ufuktaki adaya uzaklasir
+            Quaternion ay = Quaternion.Euler(0f, Helicopter.AdaYonu, 0f);
+            Vector3 to = level.heliPad + ay * new Vector3(3.5f, 0f, -13f) + Vector3.up * (5.5f + cutT * 0.55f);
+            Vector3 look = heli.transform.position + Vector3.up * 1.5f - to;
+            cam.fieldOfView = Mathf.Lerp(46f, 34f, Mathf.Clamp01((cutT - 2f) / 5f));
             cam.transform.position = Vector3.Lerp(cutFrom, to, e);
             cam.transform.rotation = Quaternion.Slerp(cutRot, Quaternion.LookRotation(look), e);
             audioHub.Loop(Sfx.Heli, 0.6f * (1f - k * 0.6f));

@@ -92,3 +92,8 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - 0.3.1'deki esikten sicrama kaldirildi (kayitta EG basiliyken ekran saniyede 11-12 kez yon degistiriyordu). Bir basis = tek yon: titreme yok sayilir, yalniz belirgin ters yatis cevirir. En kisa basis 0,9 sn surer. Yatarken durbun iner.
 - Isabette kucuk kan piyi (mesafeyle buyur, iz birakmaz), nisan altinda hedefin cani, buyuk isabet isareti.
 - Sandiga dayanan dusman yandan siyrilir; kenari gecen geri cekilmez; devrilip kalkan kalkanli kalkansiz kalkar.
+
+## 0.4.0: helikopter, kacis, hareketli dusman
+- Helikopter kendi modelimiz (gercek bir modelin kopyasi degil): Tools/Prototip/oy8.py. Denizden gelir, frenler, iner; acik kapisi oyuncuya bakar.
+- Kacis sahnesi: platform batarken helikopter ufuktaki adaya ucar. Ada sonraki kismin duragidir.
+- LevelCfg.hareket (0-1): nisan alinan dusman yana kacar, kosucu zikzak cizer, asker beklerken yer degistirir. 1. bolum 0'dir (ogretici), 2. bolumden itibaren 0,75-1.

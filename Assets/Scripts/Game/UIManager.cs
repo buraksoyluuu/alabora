@@ -207,7 +207,7 @@ namespace Alabora
             {
                 bool last = g.levelIndex >= g.cfg.levels.Length - 1;
                 nextBtn.gameObject.SetActive(!last);
-                winInfo.text = last ? "Helikoptere bindin. Oyunu bitirdin!" : (g.levelIndex + 1) + ". bölüm tamamlandı   ·   " + Mathf.RoundToInt(g.levelTime) + " sn   ·   denize dökülen " + g.bolumDenize;
+                winInfo.text = last ? "Platformdan kurtuldun!   Sıradaki durak: ADA (çok yakında)" : (g.levelIndex + 1) + ". bölüm tamamlandı   ·   " + Mathf.RoundToInt(g.levelTime) + " sn   ·   denize dökülen " + g.bolumDenize;
             }
             else if (id == ScreenId.Lose) loseInfo.text = Ipucu();
         }

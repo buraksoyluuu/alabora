@@ -29,7 +29,7 @@ namespace Alabora
         float strikeT, deathT;
         float cooldown, windup, repath, knock, flatTime;
         int lastFootShot = -1, engel; bool kalkanKirik;
-        float yavas, uyariEk, taktikT, sikisT, yerdeT; Vector3 taktikP;
+        float yavas, uyariEk, taktikT, sikisT, yerdeT, kacisT, faz; Vector3 taktikP; bool kaciyor;
         static PhysicsMaterial slick;
 
         public bool Sliding { get { return st == St.Slide; } }
@@ -92,7 +92,7 @@ namespace Alabora
             transform.SetPositionAndRotation(pos, f.sqrMagnitude > 0.01f ? Quaternion.LookRotation(f) : Quaternion.identity);
             hp = cfg.hp; footHits = 0; lastFootShot = -1;
             cooldown = 0.5f; windup = 0f; repath = 0f; knock = 0f; flatTime = 0f;
-            strikeT = 0f; deathT = 0f; lastPos = pos; yavas = uyariEk = taktikT = sikisT = yerdeT = 0f; agent.speed = cfg.speed;
+            strikeT = 0f; deathT = 0f; lastPos = pos; yavas = uyariEk = taktikT = sikisT = yerdeT = 0f; kacisT = Random.Range(0.6f, 1.8f); faz = Random.Range(0f, 6.28f); kaciyor = false; agent.speed = cfg.speed;
             transform.localScale = Vector3.one;
             col.enabled = true;
             rig.Reset(Random.Range(0f, 6.28f));
@@ -152,18 +152,28 @@ namespace Alabora
             if (st == St.Walk)
             {
                 repath -= dt; if (yavas > 0f) yavas -= dt;
-                agent.speed = yavas > 0f ? cfg.speed * 0.4f : cfg.speed;   // isabet alan sendeler
+                float hrk = g.level.cfg.hareket; kacisT -= dt; faz += dt;
+                agent.speed = (yavas > 0f ? cfg.speed * 0.4f : cfg.speed * (kaciyor ? 1.45f : 1f + 0.1f * hrk));   // isabet alan sendeler
+                if (hrk > 0f && kacisT <= 0f && d > 4f && !cfg.frontShield && cfg.footHitsNeeded == 0 && NisanUstunde(p)) YanaKac(hrk);
                 if (taktikT > 0f)
                 {
                     taktikT -= dt; Vector3 k = taktikP - transform.position; k.y = 0f;
-                    if (k.sqrMagnitude < 0.6f) taktikT = Mathf.Min(taktikT, 0.35f);
-                    if (taktikT <= 0f) repath = 0f;
+                    if (k.sqrMagnitude < 0.6f) taktikT = Mathf.Min(taktikT, kaciyor ? 0.05f : 0.35f);
+                    if (taktikT <= 0f)
+                    {
+                        repath = 0f; kaciyor = false;
+                        if (kind == EnemyKind.Asker && hrk > 0f && cooldown > 0.4f) YerDegistir(p);   // beklerken durmaz
+                    }
                 }
                 if (repath <= 0f && agent.isOnNavMesh)
                 {
                     bool yer = taktikT > 0f;
                     agent.stoppingDistance = yer ? 0.3f : (cfg.ranged ? cfg.attackRange * 0.8f : cfg.attackRange * 0.92f);
-                    agent.SetDestination(yer ? taktikP : p.transform.position); repath = 0.25f;
+                    Vector3 hedef = p.transform.position;
+                    // Kosucu dumduz gelmez: yaklasirken saga sola kirar
+                    if (!yer && kind == EnemyKind.Kosucu && hrk > 0f && d > 3f)
+                        hedef += Vector3.Cross(Vector3.up, to / d) * (Mathf.Sin(faz * 2.6f) * 3.2f * hrk * Mathf.Clamp01((d - 3f) / 5f)) - to * 0.45f;
+                    agent.SetDestination(yer ? taktikP : hedef); repath = !yer && kind == EnemyKind.Kosucu && hrk > 0f ? 0.15f : 0.25f;
                 }
                 if (d <= cfg.attackRange && cooldown <= 0f && (!cfg.ranged || HasLos(p)))
                 {
@@ -193,6 +203,27 @@ namespace Alabora
                     if (agent.isOnNavMesh) agent.isStopped = false;
                     if (kind == EnemyKind.Asker) YerDegistir(p);
                 }
+            }
+        }
+
+        /// <summary>Oyuncunun nisani bu dusmanin uzerinde mi (yaklasik 4 derece).</summary>
+        bool NisanUstunde(PlayerController p)
+        {
+            Vector3 v = Center - p.EyePos; float y = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+            return Mathf.Abs(Mathf.DeltaAngle(p.yaw, y)) < 4f && HasLos(p);
+        }
+
+        /// <summary>Nisan altina giren dusman bir iki adim yana atilir.</summary>
+        void YanaKac(float hrk)
+        {
+            kacisT = Random.Range(1.7f, 3.2f) / hrk;
+            Vector3 v = g.player.transform.position - transform.position; v.y = 0f; Vector3 yan = Vector3.Cross(Vector3.up, v.normalized); NavMeshHit hit;
+            float s = Random.value < 0.5f ? 1f : -1f;
+            for (int i = 0; i < 2; i++, s = -s)
+            {
+                Vector3 q = transform.position + yan * (s * Random.Range(1.6f, 2.8f)) + v.normalized * Random.Range(-0.4f, 0.8f);
+                if (Mathf.Abs(q.x) > g.level.halfW - 0.8f || Mathf.Abs(q.z) > g.level.halfL - 0.8f || !NavMesh.SamplePosition(q, out hit, 0.6f, NavMesh.AllAreas)) continue;
+                taktikP = hit.position; taktikT = 0.9f; kaciyor = true; repath = 0f; return;
             }
         }
 

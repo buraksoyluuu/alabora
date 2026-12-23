@@ -105,6 +105,7 @@ namespace Alabora
         public int crates = 0;
         public bool shotgun = false;
         public bool helicopter = false;
+        public float hareket = 0f;   // 0: sakin, 1: tam hareketli dusman (yana kacis, zikzak, siperden sipere)
         public int seed = 1;
         public int Total { get { int t = 0; for (int i = 0; i < waves.Length; i++) t += waves[i].Total; return t; } }
     }
@@ -122,7 +123,7 @@ namespace Alabora
         public float barrelKnockSpeed = 1.5f;
         public float barrelKnockSeconds = 1.2f;
         public float spawnMinDistance = 8f;
-        public float heliDescendSeconds = 5f;
+        public float heliDescendSeconds = 6f;
         public float heliBoardRadius = 3f;
         public float cameraFov = 70f;
         public float shakeAmount = 0.06f;
@@ -132,7 +133,7 @@ namespace Alabora
         public float lightningMin = 9f;
         public float lightningMax = 20f;
         public float lightningStrength = 0.55f;
-        public float escapeSeconds = 5f;
+        public float escapeSeconds = 8.5f;
     }
 
     /// <summary>Oyundaki butun sayilar burada. Assets/Resources/GameConfig.asset olarak uretilir.</summary>
@@ -167,15 +168,15 @@ namespace Alabora
         {
             new LevelCfg { title = "Baskın", width = 11f, length = 34f, seed = 11,
                            waves = new[] { new WaveCfg(0, 0, 0, 3, 3.5f, 2f), new WaveCfg(1, 0, 0, 3, 3f, 2.5f), new WaveCfg(2, 0, 0, 3, 2.5f, 2.5f) } },
-            new LevelCfg { title = "Kayan Variller", width = 11f, length = 34f, barrels = 5, seed = 22,
+            new LevelCfg { title = "Kayan Variller", width = 11f, length = 34f, barrels = 5, hareket = 0.75f, seed = 22,
                            waves = new[] { new WaveCfg(3, 0, 0, 2, 3.5f, 2f), new WaveCfg(4, 0, 0, 3, 3f, 2.5f), new WaveCfg(2, 0, 0, 4, 2.5f, 2.5f) } },
-            new LevelCfg { title = "Kalkanlar", width = 11f, length = 34f, barrels = 1, seed = 33,
+            new LevelCfg { title = "Kalkanlar", width = 11f, length = 34f, barrels = 1, hareket = 0.85f, seed = 33,
                            waves = new[] { new WaveCfg(2, 2, 0, 1, 4f, 2f), new WaveCfg(2, 2, 0, 3, 3.5f, 2.5f), new WaveCfg(2, 1, 0, 3, 3f, 2.5f) } },
-            new LevelCfg { title = "Pompalı", width = 11f, length = 34f, barrels = 2, shotgun = true, seed = 44,
+            new LevelCfg { title = "Pompalı", width = 11f, length = 34f, barrels = 2, shotgun = true, hareket = 0.9f, seed = 44,
                            waves = new[] { new WaveCfg(4, 1, 0, 2, 3.5f, 2f), new WaveCfg(4, 3, 0, 2, 3f, 2.5f), new WaveCfg(0, 1, 0, 3, 3f, 2.5f) } },
-            new LevelCfg { title = "Mıknatıs", width = 11f, length = 34f, barrels = 2, shotgun = true, seed = 55,
+            new LevelCfg { title = "Mıknatıs", width = 11f, length = 34f, barrels = 2, shotgun = true, hareket = 1f, seed = 55,
                            waves = new[] { new WaveCfg(3, 0, 1, 2, 4f, 2f), new WaveCfg(3, 1, 2, 4, 3.5f, 2.5f), new WaveCfg(0, 1, 0, 3, 3f, 2.5f) } },
-            new LevelCfg { title = "Kaçış", width = 11f, length = 34f, barrels = 3, shotgun = true, helicopter = true, seed = 66,
+            new LevelCfg { title = "Kaçış", width = 11f, length = 34f, barrels = 3, shotgun = true, helicopter = true, hareket = 1f, seed = 66,
                            waves = new[] { new WaveCfg(3, 1, 1, 2, 3.5f, 2f), new WaveCfg(3, 2, 1, 2, 3.5f, 2.5f), new WaveCfg(4, 2, 1, 3, 3f, 2.5f) } },
         };
 

@@ -165,6 +165,34 @@ namespace Alabora.Tests
             Assert.AreEqual(0f, Vector3.Angle(Vector3.down, Physics.gravity), 0.5f);
         }
 
+        /// <summary>Son bolum: helikopter iner, oyuncu biner, kacis sahnesi oynar. Goruntuler gozle kontrol icin.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator A_Goruntu_Helikopter()
+        {
+            yield return Boot(false, 1f);
+            Vector2 pt = Sizes[0]; ScriptedInput inp = new ScriptedInput(); g.input = inp; g.Play(5); yield return null;
+            float end = Time.realtimeSinceStartup + 240f; GameRoot.SpeedMul = 4f;
+            while (!g.Escaping && Time.realtimeSinceStartup < end)
+            {
+                g.player.health.Reset();
+                for (int i = g.enemies.Count - 1; i >= 0; i--) if (i < g.enemies.Count) { Enemy e = g.enemies[i]; e.TakeHit(e.Center, e.transform.forward, 9999f, 1); }
+                yield return null;
+            }
+            GameRoot.SpeedMul = 1f; Assert.IsTrue(g.Escaping, "helikopter cagrilmali");
+            g.player.Place(new Vector3(-0.5f, 0.05f, 2f), 0f, g.level.halfW, g.level.halfL, true); g.player.pitch = -4f;
+            yield return WaitReal(2.6f); yield return Capture("heli_1_gelis.png", pt, null);
+            yield return WaitReal(1.6f); yield return Capture("heli_2_fren.png", pt, null);
+            Helicopter h = g.level.root.GetComponentInChildren<Helicopter>(); end = Time.realtimeSinceStartup + 40f;
+            while (!h.Landed && Time.realtimeSinceStartup < end) yield return null;
+            Assert.IsTrue(h.Landed); yield return Capture("heli_3_indi.png", pt, null);
+            g.player.Place(new Vector3(0f, 0.05f, 9.6f), 0f, g.level.halfW, g.level.halfL, true); yield return null; yield return null;
+            Assert.IsTrue(g.Cutscene, "kapiya varinca binmeli");
+            float[] an = { 1f, 3.2f, 5.2f, 7.4f }; float t0 = Time.time;
+            for (int i = 0; i < an.Length; i++) { while (Time.time - t0 < an[i]) yield return null; yield return Capture("heli_" + (4 + i) + "_kacis.png", pt, null); }
+            end = Time.realtimeSinceStartup + 30f; while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup < end) yield return null;
+            Assert.AreEqual(ScreenId.Win, g.flow.Current);
+        }
+
         /// <summary>Titreyen elde, durbun acikken EG: ekran tek yone yatar, sallanmaz; durbun iner.</summary>
         [UnityTest, Timeout(120000)]
         public IEnumerator Egim_TitrekElde_EkranSallanmaz()

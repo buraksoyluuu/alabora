@@ -170,6 +170,13 @@ namespace Alabora
             it.vel = Vector3.zero; it.gravity = false; it.life = 0.06f;
         }
 
+        /// <summary>Pervane ruzgarinin savurdugu su tozu.</summary>
+        public void SuTozu(Vector3 p, Vector3 hiz)
+        {
+            if (!real) return;
+            float b = Random.Range(0.35f, 0.7f); Item q = Quad(p, Duman, "leke", false, b, b * 0.6f, Random.Range(0.35f, 0.6f)); q.vel = hiz; q.buyume = 2.4f;
+        }
+
         /// <summary>Isabet: kucuk, kisa omurlu kan piyi. Uzakta da secilsin diye mesafeyle buyur; yerde iz ya da birikinti yok.</summary>
         public void Kan_(Vector3 p, Vector3 yon, float mesafe, bool guclu)
         {
