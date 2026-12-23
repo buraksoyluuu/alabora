@@ -72,8 +72,8 @@ namespace Alabora
             // Nisan surtunmesi: hedefin yanindan gecerken parmak yavaslar. Bosta yururken bakis ufka doner.
             if (!GameRoot.BotMode)
             {
-                if (inp.Aim) look *= 0.6f;
-                if (sonAci < 5f) look *= 0.7f;
+                if (nisanli) look *= 0.75f;
+                if (sonAci < 4f) look *= 0.85f;
                 else if (look.sqrMagnitude < 1e-4f && inp.Move.sqrMagnitude > 0.1f && !g.world.tilt.Active && Mathf.Abs(pitch) > 6f) pitch = Mathf.MoveTowards(pitch, 0f, 28f * dt);
             }
             yaw = Mathf.Repeat(yaw + look.x, 360f);
@@ -86,7 +86,7 @@ namespace Alabora
             Vector2 m = Vector2.ClampMagnitude(inp.Move, 1f);
             Vector3 wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y) * pc.speed;
             vy = cc.isGrounded ? -1f : vy - 9.81f * dt;
-            hizi = Vector3.MoveTowards(hizi, wish, pc.speed * dt / (wish.sqrMagnitude > hizi.sqrMagnitude ? 0.12f : 0.09f));   // kisa hizlanma: ani atlama yok
+            hizi = Vector3.MoveTowards(hizi, wish, pc.speed * dt / (wish.sqrMagnitude > hizi.sqrMagnitude ? 0.05f : 0.04f));   // kisa hizlanma: ani atlama yok
             toplamYol += hizi.magnitude * dt;
             Vector3 delta = (hizi + Vector3.up * vy) * dt;
             Vector3 p = transform.position;
@@ -116,7 +116,8 @@ namespace Alabora
             OnTarget = FindTarget(o, cam.forward, w.cfg.range, out dir);
             hedefsiz = OnTarget ? 0f : hedefsiz + dt;
             if (w.TazeleGerek(hedefsiz)) Yenile();
-            nisanli = (inp.Aim || (Oto && OnTarget && !g.world.tilt.Active)) && current != 1;
+            bool dip = YakinDusman(3.2f);   // burnunun dibindeki dusmana durbunle bakilmaz: kendiliginden iner, uzaklasinca doner
+            nisanli = ((inp.Aim && !dip) || (Oto && OnTarget && !g.world.tilt.Active)) && current != 1;
             gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, nisanli, dt);
             if (gun.Fov > 0f) g.cam.fieldOfView = gun.Fov;
             if ((inp.Fire || (Oto && OnTarget)) && w.CanFire) Shoot(w, o, dir);
@@ -125,6 +126,11 @@ namespace Alabora
         }
 
         bool nisanli;
+        bool YakinDusman(float m)
+        {
+            for (int i = 0; i < g.enemies.Count; i++) if (g.enemies[i].Alive && (g.enemies[i].transform.position - transform.position).sqrMagnitude < m * m) return true;
+            return false;
+        }
         bool Oto { get { return g.save.autoFire && !GameRoot.BotMode; } }
 
         /// <summary>Sarjoru elle ya da kendiliginden tazele.</summary>

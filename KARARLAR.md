@@ -81,3 +81,9 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Pompali: 14 x 8 hasar, 30 m menzil, 11 m sonrasi azalan hasar (once 10 x 8 ve 12 m idi; asker 13 m'den ates ettigi icin ulasmiyordu).
 - Can cubugu %45 ustu yesil, %25 ustu turuncu, alti kirmizi; ekran kenari yalniz %25 altinda kanlanir.
 - Hedef kitle 13+: kan yerine toz, asker ates edince yer degistirir, denize dokmek sarjor ve can verir.
+
+## 0.3.1: seri egim ve basparmak duzeni
+- Egim sifiri artik basma ani degil, oyuncunun son 0,9 sn'deki dogal tutusu: basarken ya da hemen once yapilan yatis kaybolmaz.
+- Belirgin yatis en az 10 dereceden baslar (asker 8'de kayar); tam egim 0,15 sn'de gelir; egerken zaman 0,5 yerine 0,75.
+- EG basili ama telefon duzse 0,22 sn sonra platform en yakin dusmanin kenarina kendisi 13 derece yatar.
+- DURBUN ATES'in sag ustunde; EG joystick basparmaginin yay cizdigi yerde; DOLDUR ve DEGISTIR sol tarafta. Dusman 3,2 m'ye girince durbun kendiliginden iner.

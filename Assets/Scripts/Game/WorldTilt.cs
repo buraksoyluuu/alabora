@@ -13,6 +13,7 @@ namespace Alabora
         public EnergyModel energy;
         public Transform pivot;
         public Quaternion Rotation = Quaternion.identity;
+        readonly DogalDurus durus = new DogalDurus(); float duzT; bool otoda; Vector3 otoYon;
         public Vector3 GravityDir = Vector3.down;
 
         GameConfig cfg;
@@ -142,11 +143,27 @@ namespace Alabora
             bool want = input != null && input.TiltHeld;
             bool was = tilt.Active;
             bool active = energy.Tick(unscaledDt, want);
-            if (active && !was) tilt.Begin(input.DeviceGravity);
+            if (input != null && !active) durus.Tick(input.DeviceGravity, unscaledDt);
+            if (active && !was) { tilt.Begin(durus.Yon.sqrMagnitude > 0.01f ? durus.Yon : input.DeviceGravity); duzT = 0f; otoda = false; }
             if (!active && was) tilt.End();
 
             Vector2 raw = Vector2.zero;
-            if (active) raw = input.UseSensor ? TiltModel.FromGravity(tilt.RefGravity, input.DeviceGravity) * cfg.tilt.sensorGain : input.TiltDrag;
+            if (active)
+            {
+                raw = input.UseSensor ? TiltModel.Guclendir(TiltModel.FromGravity(tilt.RefGravity, input.DeviceGravity) * cfg.tilt.sensorGain, cfg.tilt.deadZone, cfg.tilt.enAzKayma, cfg.tilt.maxAngle) : input.TiltDrag;
+                // Basili ama telefon duz: enerji bosa gitmesin, platform en yakin dusmani en yakin kenara doker
+                if (raw.magnitude >= cfg.tilt.deadZone) { duzT = 0f; otoda = false; }
+                else if (!GameRoot.BotMode)
+                {
+                    duzT += unscaledDt;
+                    if (duzT > cfg.tilt.otoBekleme)
+                    {
+                        if (!otoda) { otoda = true; otoYon = KenarYonu(focus); }
+                        Quaternion iq = Quaternion.Euler(0f, -yaw, 0f); Vector3 l = iq * otoYon; raw = new Vector2(l.x, l.z) * cfg.tilt.otoEgim;
+                        if (cfg.tilt.invertRoll) raw.x = -raw.x; if (cfg.tilt.invertPitch) raw.y = -raw.y;
+                    }
+                }
+            }
             tilt.Update(raw, unscaledDt);
 
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);
@@ -160,6 +177,17 @@ namespace Alabora
             rainScroll = Mathf.Repeat(rainScroll + cfg.feel.rainSpeed * Time.deltaTime, RainBox);
             Vector3 local = pivot.InverseTransformPoint(focus);
             rain.localPosition = new Vector3(local.x, local.y - 4f - rainScroll, local.z);
+        }
+
+        static Vector3 KenarYonu(Vector3 oyuncu)
+        {
+            GameRoot g = GameRoot.I; Enemy en = null; float d = float.MaxValue;
+            for (int i = 0; i < g.enemies.Count; i++)
+            {
+                Enemy e = g.enemies[i]; if (!e.Alive) continue;
+                float u = (e.transform.position - oyuncu).sqrMagnitude; if (u < d) { d = u; en = e; }
+            }
+            return en != null && en.transform.position.x < 0f ? Vector3.left : Vector3.right;
         }
 
         void Weather(float dt)

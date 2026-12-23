@@ -91,9 +91,9 @@ namespace Alabora.Tests
         }
 
         [Test]
-        public void Zaman_EgerkenYariHiz()
+        public void Zaman_EgerkenHafifAgir()
         {
-            Assert.AreEqual(0.5f, TimeRule.Scale(false, false, true, Cfg().tilt.timeScale), 1e-5f);
+            Assert.AreEqual(0.75f, TimeRule.Scale(false, false, true, Cfg().tilt.timeScale), 1e-5f);   // testciler: yari hiz agir geliyor
             Assert.AreEqual(1f, TimeRule.Scale(false, false, false, 0.5f), 1e-5f);
             Assert.AreEqual(0f, TimeRule.Scale(true, false, true, 0.5f), 1e-5f);
             Assert.AreEqual(0f, TimeRule.Scale(false, true, false, 0.5f), 1e-5f);
@@ -269,6 +269,29 @@ namespace Alabora.Tests
             Assert.Greater(p.range, c.Enemy(EnemyKind.Asker).attackRange * 1.5f, "asker ates ederken pompali da ulasmali");
             Assert.AreEqual(1f, WeaponModel.MesafeCarpani(p, 8f), 1e-4f); Assert.AreEqual(0.35f, WeaponModel.MesafeCarpani(p, 30f), 1e-3f);
             Assert.Less(WeaponModel.MesafeCarpani(p, 20f), 1f); Assert.AreEqual(1f, WeaponModel.MesafeCarpani(c.weapons[2], 30f), 1e-4f);
+        }
+
+        [Test]
+        public void Egme_BasarkenYapilanYatisKaybolmaz()
+        {
+            TiltCfg c = Cfg().tilt; DogalDurus d = new DogalDurus(); Vector3 duz = new Vector3(0f, -0.8f, -0.6f);
+            for (int i = 0; i < 180; i++) d.Tick(duz, 1f / 60f);
+            float r = 10f * Mathf.Deg2Rad; Vector3 yatik = new Vector3(-duz.y * Mathf.Sin(r), duz.y * Mathf.Cos(r), duz.z);
+            for (int i = 0; i < 9; i++) d.Tick(yatik, 1f / 60f);   // 0,15 sn once yatirmaya baslamis, sonra EG'ye basiyor
+            TiltModel t = new TiltModel(c); t.Begin(d.Yon);
+            float a = TiltModel.Guclendir(TiltModel.FromGravity(t.RefGravity, yatik) * c.sensorGain, c.deadZone, c.enAzKayma, c.maxAngle).magnitude;
+            Assert.Greater(a, Cfg().Enemy(EnemyKind.Asker).slideAngle + 2f, "asker hemen kaymali");
+        }
+
+        [Test]
+        public void Egme_KucukYatisDaKaydirir_DuzTelefonEgmez()
+        {
+            TiltCfg c = Cfg().tilt;
+            Assert.AreEqual(0f, TiltModel.Guclendir(new Vector2(2f, 0f), c.deadZone, c.enAzKayma, c.maxAngle).magnitude, 1e-4f);
+            Assert.Greater(TiltModel.Guclendir(new Vector2(3.5f, 0f), c.deadZone, c.enAzKayma, c.maxAngle).magnitude, 9.99f);
+            Assert.AreEqual(18f, TiltModel.Guclendir(new Vector2(-40f, 0f), c.deadZone, c.enAzKayma, c.maxAngle).magnitude, 1e-3f);
+            TiltModel t = new TiltModel(c); t.Begin(Vector3.down); for (int i = 0; i < 9; i++) t.Update(new Vector2(18f, 0f), 1f / 60f);
+            Assert.AreEqual(18f, t.Angle, 0.1f, "0,15 sn icinde tam egim");
         }
 
         [Test]

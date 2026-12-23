@@ -93,7 +93,7 @@ namespace Alabora
         {
             bool dolum = w.Reloading;
             birak = aim && !dolum ? 0.08f : birak - dt;
-            nisan = Mathf.MoveTowards(nisan, birak > 0f && !dolum && kalk > 0.8f ? 1f : 0f, dt * 7f);
+            nisan = Mathf.MoveTowards(nisan, birak > 0f && !dolum && kalk > 0.8f ? 1f : 0f, dt * 11f);
             tep *= Mathf.Exp(-dt * (pompa ? 5f : 11f)); kalk = Mathf.MoveTowards(kalk, 1f, dt * 3.2f);
             yuru = Mathf.MoveTowards(yuru, sway ? speed01 : 0f, dt * 4f); salin = Mathf.Repeat(salin + dt * 9f, Mathf.PI * 4f);
             if (dolum)

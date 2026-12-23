@@ -149,7 +149,7 @@ namespace Alabora.Tests
             Vector3 playerBefore = g.player.transform.position;
             inp.tilt = true; inp.drag = new Vector2(18f, 0f);
             yield return WaitReal(1f);
-            Assert.AreEqual(0.5f * 1f, Time.timeScale, 0.01f, "EG basiliyken zaman yari hiz");
+            Assert.AreEqual(g.cfg.tilt.timeScale, Time.timeScale, 0.01f, "EG basiliyken zaman hafif agir");
             Assert.AreEqual(18f, Vector3.Angle(Vector3.down, Physics.gravity), 0.5f, "yercekimi 18 derece yatmali");
             Assert.AreEqual(Quaternion.identity, g.level.root.transform.rotation, "geometri donmemeli");
             Assert.IsTrue(e.Sliding || !e.Alive, "kosucu 8 derecede kaymali");
@@ -162,6 +162,18 @@ namespace Alabora.Tests
             yield return WaitReal(0.8f);
             Assert.AreEqual(1f, Time.timeScale, 0.01f);
             Assert.AreEqual(0f, Vector3.Angle(Vector3.down, Physics.gravity), 0.5f);
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator Egim_TelefonDuzkenDeBasinca_PlatformYatar()
+        {
+            yield return Boot(false, 1f);
+            ScriptedInput inp = new ScriptedInput(); g.input = inp; g.Play(0);
+            yield return FirstEnemy(); Enemy e = g.enemies[0];
+            inp.tilt = true;   // surukleme yok, telefon yatmiyor
+            yield return WaitReal(0.8f);
+            Assert.Greater(g.world.tilt.Angle, 10f, "bos basis enerji yakmamali, platform yatmali");
+            Assert.IsTrue(e.Sliding || !e.Alive, "dusman kaymali");
         }
 
         [UnityTest, Timeout(120000)]

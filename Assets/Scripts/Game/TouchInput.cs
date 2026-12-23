@@ -90,7 +90,7 @@ namespace Alabora
         {
             // Ivmeolcer: Unity degeri ekran yonune gore verir; hafifce yumusatilir
             Vector3 a = Input.acceleration;
-            if (a.sqrMagnitude > 0.01f) gravity = Vector3.Lerp(gravity, a, Mathf.Clamp01(12f * Time.unscaledDeltaTime));
+            if (a.sqrMagnitude > 0.01f) gravity = Vector3.Lerp(gravity, a, Mathf.Clamp01(26f * Time.unscaledDeltaTime));
 
             // Cozunurluk degisirse eski parmak konumlari gecersizdir
             if (ekranW != Screen.width) { ekranW = Screen.width; joyId = aimId = tiltId = fireId = aimBtnId = None; basili.Clear(); }

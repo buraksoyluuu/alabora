@@ -38,6 +38,13 @@ namespace Alabora
             return new Vector2(roll, pitch);
         }
 
+        /// <summary>Kucuk ama belirgin yatis da is gorur: olu bolgeden sonra egim dogrudan kayma esiginin ustunden baslar.</summary>
+        public static Vector2 Guclendir(Vector2 raw, float dead, float enAz, float max)
+        {
+            float m = raw.magnitude; if (m < dead) return Vector2.zero;
+            return raw * (Mathf.Lerp(enAz, max, Mathf.Clamp01((m - dead) / Mathf.Max(0.01f, max - dead))) / m);
+        }
+
         /// <summary>Olu bolge alti yok sayilir, ust sinir kirpilir.</summary>
         public static Vector2 Shape(Vector2 raw, float dead, float max)
         {
@@ -62,6 +69,18 @@ namespace Alabora
             Vector3 s = (right * Current.x + forward * Current.y).normalized;
             float r = a * Mathf.Deg2Rad;
             return (Vector3.down * Mathf.Cos(r) + s * Mathf.Sin(r)).normalized;
+        }
+    }
+
+    /// <summary>Oyuncunun telefonu dogal tutusu. Egmezken yavasca izlenir; EG'ye basarken yapilan yatis boylece kaybolmaz.</summary>
+    public class DogalDurus
+    {
+        const float Sure = 0.9f;
+        public Vector3 Yon = Vector3.zero;
+        public void Tick(Vector3 g, float dt)
+        {
+            if (g.sqrMagnitude < 1e-4f) return; g = g.normalized;
+            Yon = Yon.sqrMagnitude < 1e-4f ? g : Vector3.Lerp(Yon, g, 1f - Mathf.Exp(-dt / Sure));
         }
     }
 

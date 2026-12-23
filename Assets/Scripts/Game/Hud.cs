@@ -66,32 +66,32 @@ namespace Alabora
             enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(150f, 26f));
             messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(520f, 32f));
 
-            buyuk = UIKit.LabelAt(p, "", 40, new Vector2(0.5f, 0.5f), new Vector2(0f, 82f), new Vector2(420f, 54f)); buyuk.color = Pal.UiButton;
-            ders = UIKit.LabelAt(p, "", 44, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(560f, 60f)); ders.color = Pal.UiButton;
+            buyuk = UIKit.LabelAt(p, "", 40, new Vector2(0.5f, 0.5f), new Vector2(0f, 82f), new Vector2(420f, 54f)); buyuk.color = new Color(1f, 0.86f, 0.35f);
+            ders = UIKit.LabelAt(p, "", 44, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(560f, 60f)); ders.color = new Color(1f, 0.86f, 0.35f);
             dersAlt = UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(560f, 36f));
 
             Button pause = UIKit.Btn(p, "II", new Vector2(1f, 1f), new Vector2(-12f, -12f), new Vector2(48f, 48f), g.PauseGame, 22);
             g.touch.blockers.Add((RectTransform)pause.transform);
 
             // Sag basparmak: ates ve durbun. Ikisi de suruklenince bakar.
-            atesImg = Ham(p, "ATEŞ", new Vector2(-24f, 36f), 110f, 26); durbunImg = Ham(p, "DÜRBÜN", new Vector2(-146f, 28f), 74f, 15);
+            atesImg = Ham(p, "ATEŞ", new Vector2(-34f, 34f), 112f, 26); durbunImg = Ham(p, "DÜRBÜN", new Vector2(-16f, 156f), 84f, 17);
             g.touch.fireButton = atesImg.rectTransform; g.touch.aimButton = durbunImg.rectTransform;
 
             // EG dugmesi solda: egerken sag el nisan alip ates edebilir. Ham dokunusla okunur (basili tutma + surukleme)
             tiltImg = UIKit.Box("EG", p, Pal.UiButton); UIKit.Yuvarla(tiltImg, true);
-            UIKit.Place(tiltImg.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 34f), new Vector2(92f, 92f));
+            UIKit.Place(tiltImg.rectTransform, Vector2.zero, new Vector2(50f, 128f), new Vector2(104f, 104f));
             tiltLabel = UIKit.Label("Yazi", tiltImg.transform, "EĞ", 34, Color.white);
             UIKit.Stretch(tiltLabel.rectTransform);
             Image eb = UIKit.Box("EnerjiZemin", p, new Color(0f, 0f, 0f, 0.5f));
-            UIKit.Place(eb.rectTransform, new Vector2(0f, 0.5f), new Vector2(20f, 90f), new Vector2(92f, 10f));
+            UIKit.Place(eb.rectTransform, Vector2.zero, new Vector2(50f, 238f), new Vector2(104f, 10f));
             energyFill = UIKit.Box("EnerjiDolgu", eb.transform, new Color(0.3f, 0.8f, 1f));
             UIKit.Stretch(energyFill.rectTransform);
-            tiltText = UIKit.LabelAt(p, "", 14, new Vector2(0f, 0.5f), new Vector2(20f, 106f), new Vector2(92f, 18f));
+            tiltText = UIKit.LabelAt(p, "", 14, Vector2.zero, new Vector2(50f, 252f), new Vector2(104f, 18f));
 
-            swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-146f, 110f), new Vector2(96f, 48f), g.touch.PressSwap, 16);
+            swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-158f, 88f), new Vector2(104f, 48f), g.touch.PressSwap, 16);
             g.touch.blockers.Add((RectTransform)swapBtn.transform);
             // Mermi: silahin ustune binmesin diye dugmenin yukarisinda; dokununca doldurur
-            Button mermi = UIKit.Btn(p, "", new Vector2(1f, 0f), new Vector2(-20f, 160f), new Vector2(118f, 52f), () => g.player.Yenile(), 18); mermiImg = (Image)mermi.targetGraphic;
+            Button mermi = UIKit.Btn(p, "", new Vector2(1f, 0f), new Vector2(-158f, 30f), new Vector2(118f, 52f), () => g.player.Yenile(), 18); mermiImg = (Image)mermi.targetGraphic;
             mermi.targetGraphic.color = new Color(0f, 0f, 0f, 0.45f); ammoText = mermi.GetComponentInChildren<Text>();
             g.touch.blockers.Add((RectTransform)mermi.transform);
 
@@ -126,7 +126,7 @@ namespace Alabora
         /// <summary>Yurumeyi ve bakmayi yapana kadar alani gosterir; sonra kaybolur. Uzun sure bakmayana tek satir hatirlatir.</summary>
         void ElOgret(PlayerController pl, float udt)
         {
-            bool ilk = !GameRoot.BotMode && g.levelIndex == 0 && g.levelTime < 9f && !g.Ders, yuru = ilk && pl.toplamYol < 1.5f, bak = ilk && pl.toplamBakis < 25f;
+            bool ilk = !GameRoot.BotMode && g.levelIndex == 0 && g.levelTime < 9f && !g.Ders && !g.world.tilt.Active, yuru = ilk && pl.toplamYol < 1.5f, bak = ilk && pl.toplamBakis < 25f;
             Goster(solAlan, solYazi, yuru, "SOL TARAF\nsürükle: yürü", udt); Goster(sagAlan, sagYazi, bak, "SAĞ TARAF\nkaydır: bak", udt);
             if (!GameRoot.BotMode && g.levelIndex < 3 && pl.sonBakis > 12f && !g.Ders && messageT <= 0f) { Message("Sağ tarafı kaydırarak bakabilir ve nişan alabilirsin", 3f); pl.sonBakis = 0f; }
         }
@@ -156,7 +156,7 @@ namespace Alabora
         {
             bool yakin = false;
             for (int i = 0; i < g.enemies.Count; i++) if (g.enemies[i].Alive && (g.enemies[i].transform.position - g.player.transform.position).sqrMagnitude < 240f) yakin = true;
-            bool goster = g.egmeSayisi == 0 && g.levelTime > (g.levelIndex == 0 ? 6f : 14f) && yakin && g.world.energy.Value > 0.9f;
+            bool goster = g.levelIndex < 3 && g.egmeSayisi == 0 && g.levelTime > (g.levelIndex == 0 ? 6f : 14f) && yakin && g.world.energy.Value > 0.9f;
             // Ders: ekran kararir, ne yapilacagi ortada yazar. Ilk egiste "simdi yatir" adimi da gosterilir.
             bool sensor = g.touch.UseSensor, bas = g.Ders && !g.world.tilt.Active, yatir = !GameRoot.BotMode && g.levelIndex == 0 && g.egmeSayisi == 1 && g.world.tilt.Active && g.world.tilt.Angle < 7f;
             karart.color = new Color(0f, 0f, 0f, Mathf.MoveTowards(karart.color.a, bas ? 0.5f : 0f, udt * 3f));
@@ -225,7 +225,7 @@ namespace Alabora
             tiltImg.color = g.world.tilt.Active ? Color.white : (g.world.energy.Value > 0.05f ? Pal.UiButton : Pal.UiDim);
             bool ates = g.touch.Fire && !GameRoot.BotMode, nis = g.touch.Aim;
             Color ac = ates ? new Color(1f, 0.45f, 0.2f, 1f) : Pal.UiButton; ac.a = ates ? 1f : 0.78f; atesImg.color = ac;
-            durbunImg.color = nis ? new Color(0.25f, 0.6f, 0.85f, 0.95f) : new Color(0.1f, 0.12f, 0.15f, 0.7f);
+            durbunImg.color = nis ? new Color(0.25f, 0.6f, 0.85f, 0.95f) : new Color(0.24f, 0.30f, 0.36f, 0.88f);
             if (durbunImg.gameObject.activeSelf != (pl.current != 1)) durbunImg.gameObject.SetActive(pl.current != 1);
             int ang = Mathf.RoundToInt(g.world.tilt.Angle);
             if (ang != lastAngle) { lastAngle = ang; tiltText.text = ang > 0 ? "EĞİM " + ang + "°" : ""; }

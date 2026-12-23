@@ -27,11 +27,14 @@ namespace Alabora
     {
         public float maxAngle = 18f;
         public float deadZone = 3f;
-        public float timeScale = 0.5f;
+        public float timeScale = 0.75f;
         public float useSeconds = 4f;
         public float refillSeconds = 6f;
-        public float smoothSpeed = 60f;      // derece/sn
+        public float smoothSpeed = 150f;     // derece/sn
         public float dragFullPt = 80f;       // parmak bu kadar pt suruklenince tam egim
+        public float enAzKayma = 10f;       // telefon belirgin yattiysa egim en az bu kadar: asker hemen kayar
+        public float otoEgim = 13f;         // telefon hic yatmadan basili tutulursa en yakin dusmanin kenarina egim
+        public float otoBekleme = 0.22f;    // sn
         public float sensorGain = 1.6f;      // telefon 11 derece yatinca tam egim: bilek zorlanmasin
         public float slideBoost = 4f;        // kayma ivmesi carpani (his icin)
         public float recoverHysteresis = 1f; // derece

@@ -175,8 +175,9 @@ namespace Alabora
         {
             Transform c = GameRoot.I.cam.transform; Vector3 b = hedef + c.right * (Vector3.Dot(a - hedef, c.right) >= 0f ? 0.55f : -0.55f) + c.up * 0.1f;
             if (!real) { Tracer(a, b, Pal.Foam); return; }
+            b = Vector3.Lerp(a, b, 0.8f);   // kameraya yapisip kalin huzme olmasin
             Vector3 v = b - a; float len = v.magnitude; if (len < 0.05f) return;
-            Item q = Quad((a + b) * 0.5f, DusmanIz, "cizgi", true, 0.11f, len, 0.11f); Vector3 y = Vector3.ProjectOnPlane(q.t.position - c.position, v / len);
+            Item q = Quad((a + b) * 0.5f, DusmanIz, "cizgi", true, 0.05f, len, 0.10f); Vector3 y = Vector3.ProjectOnPlane(q.t.position - c.position, v / len);
             q.t.rotation = Quaternion.LookRotation(y.sqrMagnitude > 1e-4f ? y : Vector3.up, v / len);
             Quad(a, Kivilcim, "isilti", true, 2.1f, 2.1f, 0.09f);
         }

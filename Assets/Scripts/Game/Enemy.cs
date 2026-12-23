@@ -156,7 +156,7 @@ namespace Alabora
                     // Her saldiridan once isik ve ses uyarisi
                     st = St.Windup; windup = cfg.warnTime * g.yardim.Uyari; uyariEk = 0.3f; taktikT = 0f;
                     if (agent.isOnNavMesh) agent.isStopped = true;
-                    warn.SetActive(true);
+                    warn.SetActive(true); if (Gercek.Var) warn.transform.localScale = Vector3.one * (0.75f * Mathf.Clamp(d / 8f, 0.3f, 1f));
                     g.audioHub.Play(Sfx.Warn, 0.6f);
                 }
             }
