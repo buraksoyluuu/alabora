@@ -16,8 +16,9 @@ namespace Alabora.Tests
         public Vector2 Move { get { return move; } }
         public Vector2 ConsumeLook() { return Vector2.zero; }
         public bool TiltHeld { get { return tilt; } }
-        public bool UseSensor { get { return false; } }
-        public Vector3 DeviceGravity { get { return Vector3.down; } }
+        public bool sensor; public Vector3 yer = Vector3.down;
+        public bool UseSensor { get { return sensor; } }
+        public Vector3 DeviceGravity { get { return yer; } }
         public Vector2 TiltDrag { get { return drag; } }
         public bool ConsumeSwap() { return false; }
         public bool fire, aim;
@@ -162,6 +163,27 @@ namespace Alabora.Tests
             yield return WaitReal(0.8f);
             Assert.AreEqual(1f, Time.timeScale, 0.01f);
             Assert.AreEqual(0f, Vector3.Angle(Vector3.down, Physics.gravity), 0.5f);
+        }
+
+        /// <summary>Titreyen elde, durbun acikken EG: ekran tek yone yatar, sallanmaz; durbun iner.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator Egim_TitrekElde_EkranSallanmaz()
+        {
+            yield return Boot(false, 1f);
+            ScriptedInput inp = new ScriptedInput(); inp.sensor = true; inp.yer = new Vector3(0f, -0.8f, -0.6f); g.input = inp; g.Play(1);
+            yield return WaitReal(1.5f);
+            System.Random r = new System.Random(3); inp.aim = true; yield return WaitReal(0.4f); Assert.Less(g.cam.fieldOfView, 35f, "durbun acik");
+            inp.tilt = true; float once = 0f, d0 = 0f; int ters = 0; float end = Time.realtimeSinceStartup + 2.5f;
+            while (Time.realtimeSinceStartup < end)
+            {
+                float a = (3f + (float)(r.NextDouble() * 6.0 - 3.0)) * Mathf.Deg2Rad;   // 0-6 derece arasi titreyen telefon
+                inp.yer = new Vector3(0.8f * Mathf.Sin(a), -0.8f * Mathf.Cos(a), -0.6f + (float)(r.NextDouble() * 0.06 - 0.03));
+                yield return null;
+                float x = g.world.tilt.Current.x, d = x - once; once = x;
+                if (Mathf.Abs(d) > 0.3f) { if (d * d0 < 0f) ters++; d0 = d; }
+            }
+            Assert.IsTrue(ters <= 1, "ekran " + ters + " kez yon degistirdi"); Assert.Greater(g.world.tilt.Angle, 9f);
+            Assert.Greater(g.cam.fieldOfView, 40f, "yatarken durbun iner");
         }
 
         /// <summary>Sandiga dayanan dusman takilip kalmaz; kenardan sarkan geri cekilmez.</summary>

@@ -84,7 +84,7 @@ namespace Alabora
             tep = pompa ? 2.2f : Mathf.Min(1.5f, tep + 0.9f); alevT = 0.035f;
             for (int i = 0; i < 4; i++) alev[i].SetActive(false);
             int k = Random.Range(0, 4); Vector3 m = Muzzle;
-            alev[k].transform.position = m; alev[k].transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-25f, 25f)); alev[k].transform.localScale = Vector3.one * (nisan > 0.5f ? 0.16f : 0.42f) * (pompa ? 1.4f : 1f);
+            alev[k].transform.position = m; alev[k].transform.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-25f, 25f)); alev[k].transform.localScale = Vector3.one * (nisan > 0.5f ? 0.16f : 0.30f) * (pompa ? 1.4f : 1f);
             alev[k].SetActive(true);
             GercekDunya d = GercekDunya.I; if (d != null) { d.alev = pompa ? 1.3f : 0.75f; d.alevYer = m; }
         }

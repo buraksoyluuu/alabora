@@ -15,7 +15,7 @@ namespace Alabora
         Image isabet, yon, karart; Vector3 yonYer;
         readonly Image[] oklar = new Image[3]; readonly float[] okA = new float[3], okD = new float[3];
         Text solYazi, sagYazi; Image solAlan, sagAlan, bakHalka;
-        Text buyuk, ders, dersAlt; float buyukT; const float BuyukSure = 0.25f;
+        Text buyuk, ders, dersAlt; float buyukT, kucukAra; const float BuyukSure = 0.25f;
         int lastAmmo = -1, lastWeapon = -1, lastRemain = -1, lastHp = -1, lastAngle = -1;
         bool lastReload;
 
@@ -27,6 +27,7 @@ namespace Alabora
         public RectTransform TiltRect { get { return tiltImg.rectTransform; } }
         /// <summary>Ham dokunusla okunan dugmeler (Unity Button degil).</summary>
         public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform }; } }
+        bool bakDendi;
         Image hedefZemin, hedefDolgu; float hedefT, hedefOran;
         Image atesImg, durbunImg, mermiImg;
 
@@ -131,7 +132,7 @@ namespace Alabora
         {
             bool ilk = !GameRoot.BotMode && g.levelIndex == 0 && g.levelTime < 9f && !g.Ders && !g.world.tilt.Active, yuru = ilk && pl.toplamYol < 1.5f, bak = ilk && pl.toplamBakis < 25f;
             Goster(solAlan, solYazi, yuru, "SOL TARAF\nsürükle: yürü", udt); Goster(sagAlan, sagYazi, bak, "SAĞ TARAF\nkaydır: bak", udt);
-            if (!GameRoot.BotMode && g.levelIndex < 3 && pl.sonBakis > 12f && !g.Ders && messageT <= 0f) { Message("Sağ tarafı kaydırarak bakabilir ve nişan alabilirsin", 3f); pl.sonBakis = 0f; }
+            if (!GameRoot.BotMode && g.levelIndex == 0 && !bakDendi && pl.sonBakis > 12f && !g.Ders && messageT <= 0f) { Message("Sağ tarafı kaydırarak bakabilir ve nişan alabilirsin", 3f); bakDendi = true; }
         }
 
         static void Goster(Image a, Text y, bool v, string s, float udt)
@@ -141,7 +142,12 @@ namespace Alabora
         }
 
         public void Message(string s, float seconds) { messageText.text = s; messageT = seconds; }
-        public void Buyuk(string s, float sure) { buyuk.text = s; buyukT = sure + BuyukSure; }
+        public void Buyuk(string s, float sure, bool kucuk = false)
+        {
+            if (kucuk && (buyukT > 0f || kucukAra > 0f)) return;   // nisanin ustunu surekli yazi kaplamasin
+            if (kucuk) kucukAra = 4f;
+            buyuk.resizeTextMaxSize = kucuk ? 24 : 40; buyuk.text = s; buyukT = sure + BuyukSure;
+        }
         public void DamageFlash() { flash = 1f; }
         public void Isabet(bool kill) { isabetT = kill ? 0.32f : 0.14f; if (isabet != null) isabet.color = kill ? new Color(1f, 0.2f, 0.12f) : Color.white; }
         /// <summary>Vurulan dusmanin kalan cani, nisanin hemen altinda kisa sure gorunur.</summary>
@@ -210,7 +216,7 @@ namespace Alabora
                     yon.rectTransform.localRotation = Quaternion.Euler(0f, 0f, pl.yaw - Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
                 }
             }
-            hedefT -= udt; bool hc = hedefT > 0f; if (hedefZemin.gameObject.activeSelf != hc) hedefZemin.gameObject.SetActive(hc);
+            kucukAra -= udt; hedefT -= udt; bool hc = hedefT > 0f; if (hedefZemin.gameObject.activeSelf != hc) hedefZemin.gameObject.SetActive(hc);
             if (hc) hedefDolgu.rectTransform.anchorMax = new Vector2(hedefOran, 1f);
             Ogret(udt); Oklar(pl); ElOgret(pl, udt);
             if (buyukT > 0f)

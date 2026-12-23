@@ -272,33 +272,56 @@ namespace Alabora.Tests
         }
 
         [Test]
-        public void Egme_BasarkenYapilanYatisKaybolmaz()
-        {
-            TiltCfg c = Cfg().tilt; DogalDurus d = new DogalDurus(); Vector3 duz = new Vector3(0f, -0.8f, -0.6f);
-            for (int i = 0; i < 180; i++) d.Tick(duz, 1f / 60f);
-            float r = 10f * Mathf.Deg2Rad; Vector3 yatik = new Vector3(-duz.y * Mathf.Sin(r), duz.y * Mathf.Cos(r), duz.z);
-            for (int i = 0; i < 9; i++) d.Tick(yatik, 1f / 60f);   // 0,15 sn once yatirmaya baslamis, sonra EG'ye basiyor
-            TiltModel t = new TiltModel(c); t.Begin(d.Yon);
-            float a = TiltModel.Guclendir(TiltModel.FromGravity(t.RefGravity, yatik) * c.sensorGain, c.deadZone, c.enAzKayma, c.maxAngle).magnitude;
-            Assert.Greater(a, Cfg().Enemy(EnemyKind.Asker).slideAngle + 2f, "asker hemen kaymali");
-        }
-
-        [Test]
         public void Kenari_GecenDusmanGeriCekilmez()
         {
             Assert.IsFalse(EnemyRules.KenariGecti(5.0f, 0f, 5.5f, 17f)); Assert.IsTrue(EnemyRules.KenariGecti(5.45f, 0f, 5.5f, 17f));
             Assert.IsTrue(EnemyRules.KenariGecti(-5.6f, 3f, 5.5f, 17f)); Assert.IsTrue(EnemyRules.KenariGecti(0f, 16.95f, 5.5f, 17f));
         }
 
-        [Test]
-        public void Egme_KucukYatisDaKaydirir_DuzTelefonEgmez()
+        static float Oynat(System.Func<int, Vector2> ham, int kare, float yonKendi, out int terslik, out float ilkAsker, out float gezinme)
         {
-            TiltCfg c = Cfg().tilt;
-            Assert.AreEqual(0f, TiltModel.Guclendir(new Vector2(2f, 0f), c.deadZone, c.enAzKayma, c.maxAngle).magnitude, 1e-4f);
-            Assert.Greater(TiltModel.Guclendir(new Vector2(3.5f, 0f), c.deadZone, c.enAzKayma, c.maxAngle).magnitude, 9.99f);
-            Assert.AreEqual(18f, TiltModel.Guclendir(new Vector2(-40f, 0f), c.deadZone, c.enAzKayma, c.maxAngle).magnitude, 1e-3f);
-            TiltModel t = new TiltModel(c); t.Begin(Vector3.down); for (int i = 0; i < 9; i++) t.Update(new Vector2(18f, 0f), 1f / 60f);
-            Assert.AreEqual(18f, t.Angle, 0.1f, "0,15 sn icinde tam egim");
+            TiltCfg c = Cfg().tilt; EgimKarari k = new EgimKarari(); TiltModel t = new TiltModel(c); k.Basla(); t.Begin(Vector3.down);
+            terslik = 0; ilkAsker = -1f; gezinme = 0f; float once = 0f, d0 = 0f;
+            for (int i = 0; i < kare; i++)
+            {
+                t.Update(k.Tick(ham(i), () => new Vector2(yonKendi, 0f), c, 1f / 60f), 1f / 60f);
+                float x = t.Current.x, d = x - once; once = x;
+                if (Mathf.Abs(d) > 0.15f) { if (d * d0 < 0f) terslik++; d0 = d; }
+                if (ilkAsker < 0f && t.Angle >= 8f) ilkAsker = (i + 1) / 60f;
+                if (i > 40) gezinme += Mathf.Abs(d);
+            }
+            return t.Current.x;
+        }
+
+        [Test]
+        public void Egme_ElTitremesiPlatformuSallamaz()
+        {
+            // Kayittaki hata: hafif yatik ve titreyen elde ekran saniyede 11 kez yon degistiriyordu
+            System.Random r = new System.Random(5); int ters; float ilk, gez;
+            float x = Oynat(i => new Vector2(4f + (float)(r.NextDouble() * 8.0 - 4.0), (float)(r.NextDouble() * 6.0 - 3.0)), 180, 1f, out ters, out ilk, out gez);
+            Assert.IsTrue(ters <= 1, "yon degisimi " + ters); Assert.Greater(x, 9f); Assert.Less(gez, 6f, "gezinme " + gez);
+            x = Oynat(i => new Vector2((float)(r.NextDouble() * 6.0 - 3.0), 0f), 180, -1f, out ters, out ilk, out gez);   // telefon duz, el titrek
+            Assert.IsTrue(ters <= 1); Assert.Less(x, -9f); Assert.Less(gez, 6f);
+        }
+
+        [Test]
+        public void Egme_Seri_VeBelirginTersYatistaDoner()
+        {
+            int ters; float ilk, gez;
+            Oynat(i => new Vector2(9f, 0f), 60, -1f, out ters, out ilk, out gez);
+            Assert.IsTrue(ilk > 0f && ilk < 0.2f, "asker 0,2 sn icinde kaymali: " + ilk); Assert.AreEqual(0, ters);
+            float x = Oynat(i => new Vector2(i < 60 ? 12f : -12f, 0f), 150, 1f, out ters, out ilk, out gez); Assert.Less(x, -9f, "bilerek ters yatirinca doner");
+            x = Oynat(i => Vector2.zero, 60, 1f, out ters, out ilk, out gez); Assert.IsTrue(ilk < 0.45f && x > 12f, "duz telefonda kendisi yatar");
+        }
+
+        [Test]
+        public void Egme_BasarkenYapilanYatisKaybolmaz()
+        {
+            DogalDurus d = new DogalDurus(); Vector3 duz = new Vector3(0f, -0.8f, -0.6f);
+            for (int i = 0; i < 180; i++) d.Tick(duz, 1f / 60f);
+            float a = 10f * Mathf.Deg2Rad; Vector3 yatik = new Vector3(-duz.y * Mathf.Sin(a), duz.y * Mathf.Cos(a), duz.z);
+            for (int i = 0; i < 9; i++) d.Tick(yatik, 1f / 60f);
+            Assert.Greater(Mathf.Abs(TiltModel.FromGravity(d.Yon, yatik).x) * Cfg().tilt.sensorGain, 5f);
         }
 
         [Test]

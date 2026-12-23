@@ -38,13 +38,6 @@ namespace Alabora
             return new Vector2(roll, pitch);
         }
 
-        /// <summary>Kucuk ama belirgin yatis da is gorur: olu bolgeden sonra egim dogrudan kayma esiginin ustunden baslar.</summary>
-        public static Vector2 Guclendir(Vector2 raw, float dead, float enAz, float max)
-        {
-            float m = raw.magnitude; if (m < dead) return Vector2.zero;
-            return raw * (Mathf.Lerp(enAz, max, Mathf.Clamp01((m - dead) / Mathf.Max(0.01f, max - dead))) / m);
-        }
-
         /// <summary>Olu bolge alti yok sayilir, ust sinir kirpilir.</summary>
         public static Vector2 Shape(Vector2 raw, float dead, float max)
         {
@@ -58,7 +51,10 @@ namespace Alabora
             if (c.invertRoll) raw.x = -raw.x;
             if (c.invertPitch) raw.y = -raw.y;
             Target = Active ? Shape(raw, c.deadZone, c.maxAngle) : Vector2.zero;
-            Current = Vector2.MoveTowards(Current, Target, c.smoothSpeed * dt);
+            // Yumusak varis: hizli kalkar, hedefe yaklasinca yavaslar; ekran sarsilmaz
+            Vector2 v = Target - Current;
+            if (v.magnitude < 0.05f) { Current = Target; return; }
+            Current += Vector2.ClampMagnitude(v * (1f - Mathf.Exp(-13f * dt)), c.smoothSpeed * dt);
         }
 
         /// <summary>Geometri sabit kalir, yercekimi yonu doner.</summary>
@@ -69,6 +65,36 @@ namespace Alabora
             Vector3 s = (right * Current.x + forward * Current.y).normalized;
             float r = a * Mathf.Deg2Rad;
             return (Vector3.down * Mathf.Cos(r) + s * Mathf.Sin(r)).normalized;
+        }
+    }
+
+    /// <summary>
+    /// Bir basis boyunca tek kararli egim. Yon bir kez secilir; el titremesi platformu geri dondurmez,
+    /// yalniz telefon belirgin bicimde ters yana yatirilinca yon degisir. Hic yatmazsa platform kendisi secer.
+    /// </summary>
+    public class EgimKarari
+    {
+        public bool Secildi; bool kendi; Vector2 yon; float guc, bekle;
+        public void Basla() { Secildi = kendi = false; yon = Vector2.zero; guc = bekle = 0f; }
+
+        public Vector2 Tick(Vector2 ham, Func<Vector2> kendiYonu, TiltCfg c, float dt)
+        {
+            ham.y *= 0.5f; float m = ham.magnitude;   // one arkaya sallanma yana yatisi bozmasin
+            if (!Secildi)
+            {
+                bekle += dt;
+                if (m > 4f) { Secildi = true; yon = ham * (1f / m); guc = c.enAzKayma; }
+                else if (bekle > c.otoBekleme) { Secildi = kendi = true; yon = kendiYonu(); guc = c.otoEgim; }
+                else return Vector2.zero;
+            }
+            bool ters = ham.x * yon.x + ham.y * yon.y < 0f;
+            if (m > (ters ? 8f : (kendi ? 6f : 3f)))
+            {
+                kendi = false; float k = 1f - Mathf.Exp(-9f * dt); Vector2 h = ham * (1f / m);
+                yon = ters ? h : yon + (h - yon) * k; if (yon.magnitude > 1e-3f) yon = yon * (1f / yon.magnitude);
+                float hedef = Mathf.Lerp(c.enAzKayma, c.maxAngle, Mathf.Clamp01((m - 4f) / (c.maxAngle - 4f))); guc += (hedef - guc) * k;
+            }
+            return yon * guc;
         }
     }
 

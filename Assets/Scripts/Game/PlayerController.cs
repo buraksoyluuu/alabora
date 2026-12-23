@@ -117,7 +117,8 @@ namespace Alabora
             hedefsiz = OnTarget ? 0f : hedefsiz + dt;
             if (w.TazeleGerek(hedefsiz)) Yenile();
             bool dip = YakinDusman(3.2f);   // burnunun dibindeki dusmana durbunle bakilmaz: kendiliginden iner, uzaklasinca doner
-            nisanli = ((inp.Aim && !dip) || (Oto && OnTarget && !g.world.tilt.Active)) && current != 1;
+            bool yatik = g.world.tilt.Active || g.world.tilt.Angle > 4f;   // yatarken durbun iner: yakinlastirilmis ekran savrulmasin
+            nisanli = ((inp.Aim && !dip && !yatik) || (Oto && OnTarget && !g.world.tilt.Active)) && current != 1;
             gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, nisanli, dt);
             if (gun.Fov > 0f) g.cam.fieldOfView = gun.Fov;
             if ((inp.Fire || (Oto && OnTarget)) && w.CanFire) Shoot(w, o, dir);
@@ -169,7 +170,7 @@ namespace Alabora
                     float dist = v.magnitude;
                     if (dist > range || dist < 0.01f) continue;
                     float ang = Vector3.Angle(f, v); if (ang < sonAci) sonAci = ang;
-                    if (ang >= best) continue;
+                    if (ang >= best * (dist < 9f && !nisanli && !GameRoot.BotMode ? 1.8f : 1f)) continue;   // dibe giren dusmana kalcadan ateste daha comert
                     Vector3 d = v / dist;
                     if (Physics.Raycast(o, d, out h, dist + 0.5f, Layers.ShotMask) && h.collider.gameObject == e.gameObject)
                     {
@@ -213,7 +214,7 @@ namespace Alabora
             }
             g.audioHub.Play(current == 1 ? Sfx.Shotgun : (current == 2 ? Sfx.Rifle : Sfx.Pistol), 0.9f);
             if (any) g.ui.hud.Isabet(oldu);
-            if (kafa && current != 1) g.ui.hud.Buyuk("TAM İSABET", 0.9f);
+            if (kafa && current != 1) g.ui.hud.Buyuk("TAM İSABET", 0.6f, true);
             if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); g.HitStop(); }
             else if (blocked) g.audioHub.Play(Sfx.Block, 0.7f);
             if (w.Reloading) g.audioHub.Play(Sfx.Reload, 0.8f);

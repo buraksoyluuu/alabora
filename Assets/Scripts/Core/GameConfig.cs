@@ -30,7 +30,7 @@ namespace Alabora
         public float timeScale = 0.75f;
         public float useSeconds = 4f;
         public float refillSeconds = 6f;
-        public float smoothSpeed = 150f;     // derece/sn
+        public float smoothSpeed = 120f;     // derece/sn
         public float dragFullPt = 80f;       // parmak bu kadar pt suruklenince tam egim
         public float enAzKayma = 10f;       // telefon belirgin yattiysa egim en az bu kadar: asker hemen kayar
         public float otoEgim = 13f;         // telefon hic yatmadan basili tutulursa en yakin dusmanin kenarina egim

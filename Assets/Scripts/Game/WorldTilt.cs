@@ -13,7 +13,7 @@ namespace Alabora
         public EnergyModel energy;
         public Transform pivot;
         public Quaternion Rotation = Quaternion.identity;
-        readonly DogalDurus durus = new DogalDurus(); float duzT; bool otoda; Vector3 otoYon;
+        readonly DogalDurus durus = new DogalDurus(); readonly EgimKarari karar = new EgimKarari(); float basT;
         public Vector3 GravityDir = Vector3.down;
 
         GameConfig cfg;
@@ -142,26 +142,22 @@ namespace Alabora
         {
             bool want = input != null && input.TiltHeld;
             bool was = tilt.Active;
+            // Kisa dokunus da tam bir egim yapar; art arda basista platform salincak gibi gidip gelmez
+            basT += unscaledDt; if (was && !want && basT < 0.9f && !GameRoot.BotMode && input != null) want = true;
             bool active = energy.Tick(unscaledDt, want);
             if (input != null && !active) durus.Tick(input.DeviceGravity, unscaledDt);
-            if (active && !was) { tilt.Begin(durus.Yon.sqrMagnitude > 0.01f ? durus.Yon : input.DeviceGravity); duzT = 0f; otoda = false; }
+            if (active && !was) { tilt.Begin(durus.Yon.sqrMagnitude > 0.01f ? durus.Yon : input.DeviceGravity); karar.Basla(); basT = 0f; }
             if (!active && was) tilt.End();
 
             Vector2 raw = Vector2.zero;
             if (active)
             {
-                raw = input.UseSensor ? TiltModel.Guclendir(TiltModel.FromGravity(tilt.RefGravity, input.DeviceGravity) * cfg.tilt.sensorGain, cfg.tilt.deadZone, cfg.tilt.enAzKayma, cfg.tilt.maxAngle) : input.TiltDrag;
-                // Basili ama telefon duz: enerji bosa gitmesin, platform en yakin dusmani en yakin kenara doker
-                if (raw.magnitude >= cfg.tilt.deadZone) { duzT = 0f; otoda = false; }
-                else if (!GameRoot.BotMode)
+                Vector2 surukle = input.TiltDrag;
+                if (!input.UseSensor && (surukle.magnitude >= cfg.tilt.deadZone || GameRoot.BotMode)) raw = surukle;
+                else
                 {
-                    duzT += unscaledDt;
-                    if (duzT > cfg.tilt.otoBekleme)
-                    {
-                        if (!otoda) { otoda = true; otoYon = KenarYonu(focus); }
-                        Quaternion iq = Quaternion.Euler(0f, -yaw, 0f); Vector3 l = iq * otoYon; raw = new Vector2(l.x, l.z) * cfg.tilt.otoEgim;
-                        if (cfg.tilt.invertRoll) raw.x = -raw.x; if (cfg.tilt.invertPitch) raw.y = -raw.y;
-                    }
+                    Vector2 ham = input.UseSensor ? TiltModel.FromGravity(tilt.RefGravity, input.DeviceGravity) * cfg.tilt.sensorGain : Vector2.zero;
+                    raw = karar.Tick(ham, () => { Vector3 l = Quaternion.Euler(0f, -yaw, 0f) * KenarYonu(focus); Vector2 k = new Vector2(l.x, l.z); if (cfg.tilt.invertRoll) k.x = -k.x; if (cfg.tilt.invertPitch) k.y = -k.y; return k; }, cfg.tilt, unscaledDt);
                 }
             }
             tilt.Update(raw, unscaledDt);

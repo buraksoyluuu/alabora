@@ -87,3 +87,8 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Belirgin yatis en az 10 dereceden baslar (asker 8'de kayar); tam egim 0,15 sn'de gelir; egerken zaman 0,5 yerine 0,75.
 - EG basili ama telefon duzse 0,22 sn sonra platform en yakin dusmanin kenarina kendisi 13 derece yatar.
 - DURBUN ATES'in sag ustunde; EG joystick basparmaginin yay cizdigi yerde; DOLDUR ve DEGISTIR sol tarafta. Dusman 3,2 m'ye girince durbun kendiliginden iner.
+
+## 0.3.2: ekran sallanmasi, gorunur isabet, geri gelen dusman
+- 0.3.1'deki esikten sicrama kaldirildi (kayitta EG basiliyken ekran saniyede 11-12 kez yon degistiriyordu). Bir basis = tek yon: titreme yok sayilir, yalniz belirgin ters yatis cevirir. En kisa basis 0,9 sn surer. Yatarken durbun iner.
+- Isabette kucuk kan piyi (mesafeyle buyur, iz birakmaz), nisan altinda hedefin cani, buyuk isabet isareti.
+- Sandiga dayanan dusman yandan siyrilir; kenari gecen geri cekilmez; devrilip kalkan kalkanli kalkansiz kalkar.
