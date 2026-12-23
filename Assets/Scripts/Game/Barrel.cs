@@ -83,7 +83,7 @@ namespace Alabora
                 v.y = 0f; e.Savrul(v.normalized * Mathf.Lerp(11f, 5f, d / R) + Vector3.up * 3.5f, Mathf.Lerp(150f, 45f, d / R) * HK); n++;
             }
             if (n > 1) g.ui.hud.Buyuk("PATLAMA x" + n, 1.1f);
-            float od = (g.player.AimPoint - p).magnitude; if (od < 3f) g.player.Damage(Mathf.Lerp(30f, 10f, od / 3f) * g.yardim.Hasar, p);
+            float od = (g.player.AimPoint - p).magnitude; if (od < 3f) g.player.Damage(Mathf.Lerp(30f, 10f, od / 3f) * g.HasarK, p);
             for (int i = 0; i < g.level.barrels.Count; i++) { Barrel b = g.level.barrels[i]; if (b != this && b.patlar && b.gameObject.activeSelf && (b.transform.position - p).magnitude < R) { b.isabet = 1; if (b.fitil < 0f || b.fitil > 0.18f) b.fitil = 0.18f; } }
         }
 

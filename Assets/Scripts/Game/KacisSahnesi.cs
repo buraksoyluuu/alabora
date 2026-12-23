@@ -8,7 +8,7 @@ namespace Alabora
     /// </summary>
     public class KacisSahnesi : MonoBehaviour
     {
-        public const float Kos = 2.1f, Bin = 0.85f, Otur = 0.9f, Icerde = 5.2f, Dis = 3.9f, Sure = Kos + Bin + Otur + Icerde + Dis;
+        public const float Kos = 2.1f, Bin = 0.85f, Otur = 0.9f, Icerde = 3.9f, Dis = 4.6f, Sure = Kos + Bin + Otur + Icerde + Dis;
         Helicopter heli; Oynatici o; Transform model, golge; Vector3 pad; float t; bool kalkti, bindi, adim; float adimT;
         static readonly Vector3 Koltuk = new Vector3(0.32f, 0.11f, -0.74f), Esik = new Vector3(0.55f, 0.70f, 0.05f);
 
@@ -83,7 +83,7 @@ namespace Alabora
             else
             {
                 Quaternion ay = Quaternion.Euler(0f, Helicopter.AdaYonu, 0f); float d = t - Kos - Bin - Otur - Icerde;
-                c.position = pad + ay * new Vector3(11f, 0f, -11f) + Vector3.up * (8.2f + d * 0.55f); c.rotation = Quaternion.LookRotation(h.position + Vector3.up * 1.5f - c.position); cam.fieldOfView = Mathf.Lerp(38f, 31f, d / Dis);
+                c.position = pad + ay * new Vector3(11f, 0f, -11f) + Vector3.up * (8.2f + d * 0.55f); c.rotation = Quaternion.LookRotation(h.position + Vector3.up * 1.5f - c.position); cam.fieldOfView = Mathf.Lerp(34f, 24f, d / Dis);
             }
             return t >= Sure;
         }

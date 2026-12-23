@@ -43,6 +43,10 @@ namespace Alabora
         public readonly Yardim yardim = new Yardim();
         /// <summary>Bu bolumde kac kez egildi: hic egmeyene ogretici ipucu gosterilir.</summary>
         public int egmeSayisi, bolumDenize;
+        public bool Usta { get { return save.usta; } }
+        public float HasarK { get { return Usta ? UstaKurali.Hasar : yardim.Hasar; } }
+        public float UyariK { get { return Usta ? UstaKurali.Uyari : yardim.Uyari; } }
+        public void ZorlukDegis() { save.usta = !save.usta; save.Store(store); ui.Show(flow.Current); }
         public readonly Zincir zincir = new Zincir();
         /// <summary>Egme dersi: 1. bolumde dusman yaklasinca zaman agirlasir ve oyuncu ilk kez eger.</summary>
         public bool Ders { get { return dersT > 0f; } }
@@ -167,7 +171,7 @@ namespace Alabora
             world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
             world.dalga = new DalgaModel(cfg.levels[index].dalgaAralik, cfg.levels[index].seed + yardim.Seri); introT = 0f;
             level = LevelBuilder.Build(cfg, cfg.levels[index]);
-            director = new WaveDirector(level.cfg, Mathf.Max(3, cfg.feel.maxAliveEnemies - yardim.Seri * 2));
+            director = new WaveDirector(level.cfg, Usta ? cfg.feel.maxAliveEnemies : Mathf.Max(3, cfg.feel.maxAliveEnemies - yardim.Seri * 2), Usta ? UstaKurali.Aralik : 1f);
             player.gameObject.SetActive(true);
             kartGecildi = false; karartildi = false; karartT = 0f; Isit();
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
@@ -451,6 +455,7 @@ namespace Alabora
             if (level.cfg.mekan == 0) { Helicopter h = Helicopter.Create(isit.transform, Vector3.zero, 1f, false); h.enabled = false; }
             ui.Ortu(true);
         }
+        public bool Isiniyor { get { return isitKare > 0; } }
         void IsitTick()
         {
             if (isitKare <= 0) return;

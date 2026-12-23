@@ -97,7 +97,7 @@ namespace Alabora
             UIKit.Stretch(energyFill.rectTransform);
             tiltText = UIKit.LabelAt(p, "", 14, Vector2.zero, new Vector2(50f, 252f), new Vector2(104f, 18f));
 
-            swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-158f, 88f), new Vector2(104f, 48f), g.touch.PressSwap, 15); swapYazi = swapBtn.GetComponentInChildren<Text>();
+            swapBtn = UIKit.Btn(p, "DEĞİŞTİR", new Vector2(1f, 0f), new Vector2(-158f, 88f), new Vector2(104f, 48f), g.touch.PressSwap, 15); swapYazi = swapBtn.GetComponentInChildren<Text>(); swapBtn.targetGraphic.color = new Color(0f, 0f, 0f, 0.5f);
             g.touch.blockers.Add((RectTransform)swapBtn.transform);
             // Mermi: silahin ustune binmesin diye dugmenin yukarisinda; dokununca doldurur
             Button mermi = UIKit.Btn(p, "", new Vector2(1f, 0f), new Vector2(-158f, 30f), new Vector2(118f, 52f), () => g.player.Yenile(), 18); mermiImg = (Image)mermi.targetGraphic;

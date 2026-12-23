@@ -55,7 +55,7 @@ namespace Alabora
         public void Place(Vector3 pos, float startYaw, float levelHalfW, float levelHalfL, bool shotgun)
         {
             halfW = levelHalfW; halfL = levelHalfL; donanim = g.Donanimim(shotgun); hasShotgun = donanim.Adet > 1; Comelik = Havada = false; boy = 1f; Boyla();
-            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can; health = new HealthModel(kc);
+            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can; if (g.Usta) kc.regenDelay = UstaKurali.CanGecikme; health = new HealthModel(kc);
             for (int i = 0; i < weapons.Length; i++) weapons[i] = new WeaponModel(donanim.Silah(g.cfg.weapons[i], i));
             cc.enabled = false;
             transform.SetPositionAndRotation(pos, Quaternion.identity);

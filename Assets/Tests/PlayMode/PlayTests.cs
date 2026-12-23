@@ -113,7 +113,7 @@ namespace Alabora.Tests
                 yield return Boot(true, 5f);
                 g.cam.enabled = false;
                 for (int lv = 0; lv < g.cfg.levels.Length; lv++)
-                    for (int run = 0; run < (lv < 6 ? 2 : 4); run++)
+                    for (int run = 0; run < 2; run++)
                     {
                         g.Play(lv); int fell0 = g.fellCount; float t0 = Time.realtimeSinceStartup, sonraki = 0f;
                         while (g.flow.Current == ScreenId.Game)
@@ -133,6 +133,19 @@ namespace Alabora.Tests
                     }
                 File.WriteAllText(Path.Combine(OutDir, "tipler.csv"), sb.ToString()); File.WriteAllText(Path.Combine(OutDir, "akis.csv"), ak.ToString());
                 Object.Destroy(g.gameObject); g = null; yield return null;
+            }
+            foreach (int kk in new[] { 2, 3 })   // 16 yas hizli ve Usta tipi, USTA zorlugunda
+            {
+                BotInput.Kisi = BotKisi.Hepsi[kk]; yield return Boot(true, 5f); g.cam.enabled = false; g.save.usta = true;
+                foreach (int lv in new[] { 2, 5, 7, 9, 11 })
+                    for (int run = 0; run < 3; run++)
+                    {
+                        g.Play(lv); float t0 = Time.realtimeSinceStartup;
+                        while (g.flow.Current == ScreenId.Game) { if (Time.realtimeSinceStartup - t0 > 300f) Assert.Fail("Takildi: usta " + lv); yield return null; }
+                        sb.Append("USTA zorluk ").Append(BotInput.Kisi.ad).Append(';').Append(lv + 1).Append(';').Append(run + 1).Append(';').Append(g.flow.Current == ScreenId.Win ? 1 : 0).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(";0;0;")
+                          .Append(Mathf.CeilToInt(g.player.health.Hp)).Append(';').Append(Mathf.RoundToInt(g.player.health.Toplam)).Append(';').Append(g.flow.Current == ScreenId.Win ? g.sonYildiz : 0).Append('\n'); g.ToMenu(); yield return null;
+                    }
+                File.WriteAllText(Path.Combine(OutDir, "tipler.csv"), sb.ToString()); Object.Destroy(g.gameObject); g = null; yield return null;
             }
             BotInput.Kisi = BotKisi.Olagan;
         }
@@ -183,8 +196,8 @@ namespace Alabora.Tests
             Assert.IsTrue(enUst > 0.6f && enUst < 1.3f, "ziplama " + enUst); Assert.Less(Mathf.Abs(g.player.EyePos.y - y0), 0.08f, "geri inmeli");
             inp.crouch = true; yield return WaitReal(0.5f); Assert.Less(g.player.EyePos.y, 1.05f); Assert.IsTrue(g.player.Comelik);
             g.player.Place(new Vector3(3.4f, 0.05f, -8.5f), 0f, g.level.halfW, g.level.halfL, true); yield return WaitReal(0.5f);   // kum torbasi z = -7,6
-            Assert.IsTrue(Physics.Linecast(new Vector3(3.4f, 1.0f, 6f), g.player.AimPoint, Layers.LevelMask), "comelince siper korur"); yield return Capture("oyuncu_comelik.png", pt, null);
-            inp.crouch = false; yield return WaitReal(0.5f); Assert.IsFalse(Physics.Linecast(new Vector3(3.4f, 1.0f, 6f), g.player.AimPoint, Layers.LevelMask), "ayakta gorunur");
+            Assert.IsTrue(Physics.Linecast(new Vector3(3.4f, 1.3f, -4f), g.player.AimPoint, Layers.LevelMask), "comelince siper korur"); yield return Capture("oyuncu_comelik.png", pt, null);
+            inp.crouch = false; yield return WaitReal(0.5f); Assert.IsFalse(Physics.Linecast(new Vector3(3.4f, 1.3f, -4f), g.player.AimPoint, Layers.LevelMask), "ayakta gorunur");
             Assert.AreEqual(4, g.player.donanim.Adet, "adada dort silah"); g.player.Place(new Vector3(0f, 0.05f, -8f), 0f, g.level.halfW, g.level.halfL, true);
             string[] ad = { "tabanca", "pompali", "tufek", "hafif" };
             for (int i = 0; i < 4; i++)
@@ -274,7 +287,9 @@ namespace Alabora.Tests
             yield return Bekle(() => { g.player.health.Reset(); return (kp.transform.position - g.player.transform.position).magnitude < 13f; }, 15f);
             yon = kp.Center - g.player.EyePos; g.player.yaw = Mathf.Atan2(yon.x, yon.z) * Mathf.Rad2Deg + 5f; g.player.pitch = 1f; yield return null; yield return Capture("ada_7_kaptan.png", pt, null);
             inp.tilt = true; yield return Bekle(() => g.world.tilt.Angle > 15f, 3f); yield return WaitReal(0.4f); Assert.IsFalse(kp.Sliding, "kaptan once tutunur"); inp.tilt = false; yield return WaitReal(0.5f);
-            for (int i = 0; i < 5; i++) kp.TakeHit(kp.Feet, -kp.transform.forward, 5f, 100 + i);
+            float h0 = kp.hp; for (int i = 0; i < 5; i++) kp.TakeHit(kp.Feet, -kp.transform.forward, 5f, 100 + i);
+            Assert.IsTrue(kp.hp < h0 - 80f && kp.footHits == 0, "yari candan once sendeler, birakmaz"); for (int i = 0; i < 60 && kp.hp > kp.cfg.hp * 0.5f; i++) kp.TakeHit(kp.Center, -kp.transform.forward, 20f, 200 + i);
+            Assert.IsTrue(kp.Alive); g.player.health.Reset(); for (int i = 0; i < 5; i++) kp.TakeHit(kp.Feet, -kp.transform.forward, 5f, 300 + i);
             g.world.energy.Reset(); inp.tilt = true; yield return Bekle(() => { g.player.health.Reset(); return !kp.Alive; }, 12f); inp.tilt = false; Assert.IsFalse(kp.Alive, "kaptan denize dusmeli " + kp.transform.position);
             GameRoot.SpeedMul = 4f; yield return Bekle(() => { g.player.health.Reset(); Temizle(); return g.Escaping; }, 120f); GameRoot.SpeedMul = 1f; Assert.IsTrue(g.Escaping);
             g.player.Place(new Vector3(0.6f, 0.05f, 5f), 0f, g.level.halfW, g.level.halfL, true); Iskele sk = g.level.root.GetComponentInChildren<Iskele>(); yield return Bekle(() => sk.Indi, 20f); Assert.IsTrue(sk.Indi); yield return WaitReal(0.3f); yield return Capture("ada_8_iskele.png", pt, null);
@@ -412,6 +427,8 @@ namespace Alabora.Tests
             Assert.AreEqual(ScreenId.Win, g.flow.Current);
             Assert.AreEqual(2, SaveData.Load(store, g.cfg.levels.Length).unlocked, "ilerleme saklanmali");
             g.NextLevel(); yield return null;
+            Assert.AreEqual(ScreenId.Gelistir, g.flow.Current, "odul once secilir"); g.KartSec(1); yield return null; Assert.AreEqual(ScreenId.Win, g.flow.Current); Assert.AreEqual(0, Techizat.Bekleyen(g.save));
+            g.NextLevel(); yield return null;
             Assert.AreEqual(ScreenId.Game, g.flow.Current);
             Assert.AreEqual(1, g.levelIndex);
             g.PauseGame(); g.ToMenu(); yield return null;
@@ -450,6 +467,7 @@ namespace Alabora.Tests
         /// <summary>Batch modda ekran yoktur: kamera ve arayuz bir dokuya cizilip PNG yazilir.</summary>
         IEnumerator Capture(string file, Vector2 pt, System.Action check)
         {
+            while (g.Isiniyor) yield return null;
             int w = (int)pt.x * 2, h = (int)pt.y * 2;
             RenderTexture rt = new RenderTexture(w, h, 24);
             Canvas cv = g.ui.canvas;

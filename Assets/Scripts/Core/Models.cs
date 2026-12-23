@@ -282,6 +282,9 @@ namespace Alabora
         public float Uyari { get { return 1f + 0.15f * seri; } }
     }
 
+    /// <summary>Usta zorlugu: gizli yardim yok, dusman sert, hizli ve isabetli; can gec dolar.</summary>
+    public static class UstaKurali { public const float Hasar = 1.7f, Uyari = 0.72f, Aralik = 0.6f, CanGecikme = 8f, IsabetEk = 0.12f; }
+
     /// <summary>Can cubugu: %45'e kadar yesil, %25'e kadar turuncu, altinda kirmizi ve ekran kenari kanlanir.</summary>
     public static class CanGosterge
     {
@@ -347,8 +350,10 @@ namespace Alabora
         public int Alive, Killed, Spawned;
         public readonly int Total;
 
-        public WaveDirector(LevelCfg level, int maxAliveEnemies)
+        readonly float aralikK;
+        public WaveDirector(LevelCfg level, int maxAliveEnemies, float aralikCarpani = 1f)
         {
+            aralikK = aralikCarpani;
             lv = level; maxAlive = maxAliveEnemies; Total = level.Total;
             NextWave();
         }
@@ -390,7 +395,7 @@ namespace Alabora
                 if (spawn(queue[0]))
                 {
                     queue.RemoveAt(0); Alive++; Spawned++;
-                    timer = lv.waves[wave].interval;
+                    timer = lv.waves[wave].interval * aralikK;
                 }
                 else timer = 0.5f;
             }

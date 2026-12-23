@@ -65,6 +65,7 @@ namespace Alabora
             ApplySafeArea();
         }
 
+        Button zorBtn; static readonly Color UstaRenk = new Color(1f, 0.32f, 0.2f);
         Image ortu;
         /// <summary>Bolum acilirken birkac kare: ilk cizimler bunun altinda yapilir.</summary>
         public void Ortu(bool v) { if (ortu == null) return; ortu.gameObject.SetActive(v); if (v) ortu.transform.SetAsLastSibling(); }
@@ -139,6 +140,7 @@ namespace Alabora
             UIKit.LabelAt(p, "BÖLÜM SEÇ", 30, Top, new Vector2(0f, -16f), new Vector2(300f, 44f));
             UIKit.Btn(p, "GERİ", TopLeft, new Vector2(16f, -16f), new Vector2(96f, 44f), Click(g.ToMenu), 18);
             UIKit.LabelAt(p, "PLATFORM", 17, C, new Vector2(0f, 92f), new Vector2(300f, 22f)).color = Pal.UiButton; UIKit.LabelAt(p, "ADA", 17, C, new Vector2(0f, -34f), new Vector2(300f, 22f)).color = Pal.UiButton;
+            zorBtn = UIKit.Btn(p, "", C, new Vector2(0f, -160f), new Vector2(330f, 44f), Click(g.ZorlukDegis), 16);
             toplamYildiz = UIKit.LabelAt(p, "", 18, new Vector2(1f, 1f), new Vector2(-16f, -20f), new Vector2(130f, 30f), TextAnchor.MiddleRight); toplamYildiz.color = YildizDolu;
             int n = g.cfg.levels.Length;
             for (int i = 0; i < n; i++)
@@ -255,10 +257,11 @@ namespace Alabora
                     bool open = g.save.IsUnlocked(i);
                     levelButtons[i].interactable = open;
                     levelButtons[i].targetGraphic.color = open ? Pal.UiButton : Pal.UiDim;
-                    int yi = g.save.YildizAl(i); for (int k = 0; k < 3; k++) { bolumYildiz[i][k].color = k < yi ? YildizDolu : YildizBos; bolumYildiz[i][k].gameObject.SetActive(open); }
+                    int yi = g.save.YildizAl(i); for (int k = 0; k < 3; k++) { bolumYildiz[i][k].color = k < yi ? (g.save.usta ? UstaRenk : YildizDolu) : YildizBos; bolumYildiz[i][k].gameObject.SetActive(open); }
                     levelLabels[i].text = (i + 1) + "\n" + (open ? g.cfg.levels[i].title : "KİLİTLİ");
                 }
             }
+            if (id == ScreenId.LevelSelect) { zorBtn.GetComponentInChildren<Text>().text = g.save.usta ? "ZORLUK: USTA  ·  sert, hızlı, yardımsız" : "ZORLUK: NORMAL  ·  Usta için dokun"; zorBtn.targetGraphic.color = g.save.usta ? new Color(0.62f, 0.13f, 0.08f, 0.95f) : Pal.UiDim; toplamYildiz.color = g.save.usta ? UstaRenk : YildizDolu; }
             if (id == ScreenId.LevelSelect) toplamYildiz.text = g.save.ToplamYildiz + " / " + g.cfg.levels.Length * 3;
             else if (id == ScreenId.Settings) RefreshSettings();
             else if (id == ScreenId.Gelistir) GelistirDoldur();
@@ -272,7 +275,7 @@ namespace Alabora
                 bool last = g.levelIndex >= g.cfg.levels.Length - 1;
                 nextBtn.gameObject.SetActive(!last); nextBtn.GetComponentInChildren<Text>().text = !GameRoot.BotMode && Techizat.Bekleyen(g.save) > 0 ? "ÖDÜLÜNÜ SEÇ" : "SONRAKİ BÖLÜM";
                 Doldur(winOdul, g.kazanilan, "KAZANDIN", g.kazanilan < 0 ? "" : Techizat.Aciklama(Techizat.Tablo[g.kazanilan])); int sr = Techizat.Siradaki(Techizat.Biten(g.save)); Doldur(winSiradaki, sr, "SIRADAKİ ÖDÜL", sr < 0 ? "" : (sr + 1) + ". bölümün sonunda");
-                for (int k = 0; k < 3; k++) winYildiz[k].color = k < g.sonYildiz ? YildizDolu : YildizBos;
+                for (int k = 0; k < 3; k++) winYildiz[k].color = k < g.sonYildiz ? (g.save.usta ? UstaRenk : YildizDolu) : YildizBos;
                 int tp = g.level != null ? g.level.cfg.Total : 0; bool az = Yildiz.AzHasar(g.player.health.Toplam, tp), cok = Yildiz.CokDeniz(g.bolumDenize, tp);
                 string eksik = az && cok ? "Üç yıldız! Kusursuz" : (!cok ? "Yıldız için: düşmanların en az %40'ını denize dök" : "Yıldız için: en fazla " + Mathf.RoundToInt(Yildiz.HasarSiniri(tp)) + " hasar al");
                 winInfo.text = (last ? "Kaptan yenildi!   Sıradaki durak: ORMAN (çok yakında)" : (g.levelCfgHeli ? "Platformdan kurtuldun!   Sıradaki durak: ADA" : Mathf.RoundToInt(g.levelTime) + " sn   ·   denize dökülen " + g.bolumDenize)) + "\n" + eksik;

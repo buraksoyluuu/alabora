@@ -54,7 +54,7 @@ namespace Alabora
         }
 
         /// <summary>Bitirilmis bolum sayisi.</summary>
-        public static int Biten(SaveData s) { return s.YildizAl(Tablo.Length - 1) > 0 ? Tablo.Length : Mathf.Clamp(s.unlocked - 1, 0, Tablo.Length - 1); }
+        public static int Biten(SaveData s) { int e = Tablo.Length - 1; return (e < s.yildiz.Length && s.yildiz[e] > 0) || (e < s.yildizUsta.Length && s.yildizUsta[e] > 0) ? Tablo.Length : Mathf.Clamp(s.unlocked - 1, 0, Tablo.Length - 1); }
         public static bool Var(Odul o, int biten) { for (int i = 0; i < biten && i < Tablo.Length; i++) if (Tablo[i] == o) return true; return false; }
         public static int KartHakki(int biten) { int n = 0; for (int i = 0; i < biten && i < Tablo.Length; i++) if (Tablo[i] == Odul.Gelistirme) n++; return n; }
         public static int Bekleyen(SaveData s) { int n = KartHakki(Biten(s)); for (int i = 0; i < s.guc.Length; i++) n -= s.guc[i]; return Mathf.Max(0, n); }
