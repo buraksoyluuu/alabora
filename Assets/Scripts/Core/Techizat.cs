@@ -15,7 +15,7 @@ namespace Alabora
         public static readonly Odul[] Tablo =
         {
             Odul.Gelistirme, Odul.Gelistirme, Odul.Pompali, Odul.Gelistirme, Odul.Tabanca, Odul.Hafif,
-            Odul.Gelistirme, Odul.Yelek, Odul.Gelistirme, Odul.DeliciMermi, Odul.Gelistirme, Odul.KaptanTufegi
+            Odul.Gelistirme, Odul.Yelek, Odul.DeliciMermi, Odul.Gelistirme, Odul.KaptanTufegi, Odul.Gelistirme
         };
         public const int GucSayisi = 6, EnCok = 2;
 
@@ -28,7 +28,7 @@ namespace Alabora
                 case Odul.Hafif: return "HAFİF MAKİNELİ";
                 case Odul.Yelek: return "ÇELİK YELEK";
                 case Odul.DeliciMermi: return "DELİCİ MERMİ";
-                case Odul.KaptanTufegi: return "KAPTAN'IN TÜFEĞİ";
+                case Odul.KaptanTufegi: return "SEÇKİN TÜFEK";
                 default: return "GELİŞTİRME";
             }
         }
@@ -104,6 +104,16 @@ namespace Alabora
             return i;
         }
         public int Adet { get { int n = 0; for (int i = 0; i < 4; i++) if (silah[i]) n++; return n; } }
+    }
+
+    /// <summary>Puan: kafa, deniz ve varil daha cok kazandirir; 4 saniye icinde art arda indirince carpan 5'e cikar.</summary>
+    public class Puan
+    {
+        public const float Sure = 4f; public int Toplam, Carpan = 1; float kalan;
+        public void Reset() { Toplam = 0; Carpan = 1; kalan = 0f; }
+        public int Ekle(int taban) { Carpan = kalan > 0f ? Math.Min(5, Carpan + 1) : 1; kalan = Sure; int p = taban * Carpan; Toplam += p; return p; }
+        public void Tick(float dt) { if (kalan > 0f) { kalan -= dt; if (kalan <= 0f) Carpan = 1; } }
+        public static int Taban(EnemyKind k, bool deniz, bool kafa, bool varil) { return (k == EnemyKind.Kaptan ? 1000 : (k == EnemyKind.Nisanci ? 200 : 100)) + (varil ? 100 : 0) + (deniz ? 50 : 0) + (kafa ? 50 : 0); }
     }
 
     /// <summary>Uzaktan atesin isabet sansi: yana kosan, comelen, ziplayan oyuncu daha zor vurulur.</summary>

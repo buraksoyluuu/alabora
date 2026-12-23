@@ -153,12 +153,12 @@ namespace Alabora
         // Her bolumun havasi ayri: sabah grisi, kizil safak, gece, yesil firtina, zifiri, gun batimi
         static readonly Color[] Hava_ = { new Color(1f, 1f, 1f), new Color(1.16f, 1.0f, 0.86f), new Color(0.60f, 0.70f, 0.92f), new Color(0.84f, 1.0f, 0.90f), new Color(0.46f, 0.55f, 0.80f), new Color(1.30f, 0.90f, 0.70f),
             // Ada: sabah, ogle, ikindi, muson, aksamustu, gun batimi
-            new Color(1f, 0.98f, 0.94f), new Color(1.06f, 1.02f, 0.96f), new Color(1.12f, 0.95f, 0.76f), new Color(0.50f, 0.60f, 0.66f), new Color(0.92f, 0.74f, 0.72f), new Color(1.16f, 0.78f, 0.52f) };
+            new Color(1f, 0.98f, 0.94f), new Color(1.06f, 1.02f, 0.96f), new Color(1.12f, 0.95f, 0.76f), new Color(0.44f, 0.54f, 0.60f), new Color(0.36f, 0.43f, 0.66f), new Color(1.22f, 0.76f, 0.48f), new Color(1.10f, 0.86f, 0.62f) };
         /// <summary>Isiklar kesilince 1'e gider: sahne kararir, el feneri guclenir.</summary>
         public float karart; float karartN; Color hava = Color.white;
         public void Hava(int bolum)
         {
-            LevelCfg[] l = GameRoot.I.cfg.levels; LevelCfg c = l[Mathf.Clamp(bolum, 0, l.Length - 1)]; Mekan(c.mekan); Yagmur(c.yagmur);
+            LevelCfg c = GameRoot.I.cfg.Bolum(bolum); Mekan(c.mekan); Yagmur(c.yagmur);
             karart = karartN = 0f; hava = Hava_[Mathf.Clamp(bolum, 0, Hava_.Length - 1)]; Shader.SetGlobalVector(Ton, hava);
         }
 
@@ -181,7 +181,7 @@ namespace Alabora
             alev = Mathf.MoveTowards(alev, 0f, dt * 26f);
             Shader.SetGlobalVector(Zaman, new Vector4(Mathf.Repeat(zaman, 3600f), 0f, 0f, 0f));
             Vector3 f = c.position + c.right * 0.12f - c.up * 0.1f + c.forward * 0.6f;
-            Shader.SetGlobalVector(Fener, new Vector4(f.x, f.y, f.z, g.Cutscene || (mekan == 1 && !yagar) ? 0f : 9f + 34f * karartN)); Shader.SetGlobalVector(FenerYon, c.forward);
+            Shader.SetGlobalVector(Fener, new Vector4(f.x, f.y, f.z, g.Cutscene || (mekan == 1 && !yagar && hava.g > 0.6f) ? 0f : 9f + 34f * karartN)); Shader.SetGlobalVector(FenerYon, c.forward);
             Shader.SetGlobalVector(Alev, new Vector4(alevYer.x, alevYer.y, alevYer.z, alev));
             Shader.SetGlobalVector(Sis, new Vector4(sisRenk.r, sisRenk.g, sisRenk.b, yagar ? simsek * 0.35f : 0f));
             deniz.localPosition = new Vector3(0f, g.cfg.feel.seaLevel + g.world.SeaRise, 0f);

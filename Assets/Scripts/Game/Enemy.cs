@@ -30,7 +30,7 @@ namespace Alabora
         float cooldown, windup, repath, knock, flatTime;
         int lastFootShot = -1, engel; bool kalkanKirik;
         float yavas, uyariEk, taktikT, sikisT, yerdeT, kacisT, faz; Vector3 taktikP; bool kaciyor;
-        static PhysicsMaterial slick; int seriKalan; float seriT, lazerT; Transform lazer, lazerUc; Vector3 lazerYer; bool ofkeli, tutunuyor; float tutunT;
+        static PhysicsMaterial slick; int seriKalan; float seriT, lazerT; Transform lazer, lazerUc; Vector3 lazerYer; bool ofkeli, tutunuyor; float tutunT, tutunKal; int egimNo; public bool varildan;
 
         public bool Sliding { get { return st == St.Slide; } }
         public Vector3 Center { get { return transform.TransformPoint(new Vector3(0f, cfg.height * 0.55f, 0f)); } }
@@ -92,7 +92,7 @@ namespace Alabora
             transform.SetPositionAndRotation(pos, f.sqrMagnitude > 0.01f ? Quaternion.LookRotation(f) : Quaternion.identity);
             hp = cfg.hp; footHits = 0; lastFootShot = -1;
             cooldown = 0.5f; windup = 0f; repath = 0f; knock = 0f; flatTime = 0f;
-            seriKalan = 0; lazerT = 0f; ofkeli = tutunuyor = false; tutunT = 0f; lazerYer = lookAt; strikeT = 0f; deathT = 0f; lastPos = pos; yavas = uyariEk = taktikT = sikisT = yerdeT = 0f; kacisT = Random.Range(0.6f, 1.8f); faz = Random.Range(0f, 6.28f); kaciyor = false; agent.speed = cfg.speed;
+            seriKalan = 0; lazerT = 0f; ofkeli = tutunuyor = varildan = false; tutunKal = 0f; egimNo = -1; tutunT = 0f; lazerYer = lookAt; strikeT = 0f; deathT = 0f; lastPos = pos; yavas = uyariEk = taktikT = sikisT = yerdeT = 0f; kacisT = Random.Range(0.6f, 1.8f); faz = Random.Range(0f, 6.28f); kaciyor = false; agent.speed = cfg.speed;
             transform.localScale = Vector3.one;
             col.enabled = true;
             rig.Reset(Random.Range(0f, 6.28f));
@@ -149,6 +149,17 @@ namespace Alabora
             }
 
             if (cfg.yuvada) { NisanciTick(p, angle, dt); return; }
+            // Art arda egmeye alisan asker yere yapisir: vurulunca ya da gucu bitince kayar. Dalganin kendisine tutunamaz.
+            if (slide && knock <= 0f && (kind == EnemyKind.Asker || kind == EnemyKind.Kosucu) && g.EgimNo != egimNo)
+            {
+                egimNo = g.EgimNo;
+                if (g.ArtArdaEgim && Random.value < 0.4f) { tutunKal = 1.8f; warn.SetActive(false); if (st == St.Windup) st = St.Walk; if (agent.isOnNavMesh) agent.isStopped = true; g.TutunduSoyle(); }
+            }
+            if (tutunKal > 0f)
+            {
+                tutunKal -= dt; if (slide && tutunKal > 0f) return;
+                tutunKal = 0f; if (!slide && agent.isOnNavMesh) agent.isStopped = false;
+            }
             if (slide) { EnterSlide(Vector3.zero); return; }
 
             Vector3 to = p.transform.position - transform.position; to.y = 0f;
@@ -385,7 +396,7 @@ namespace Alabora
                     slide = Vector2.ClampMagnitude(new Vector2(l.x, l.z), 1f); ps = PoseState.Stumble;
                 }
             }
-            else if (tutunuyor) { ps = PoseState.Stumble; Vector3 l = transform.InverseTransformDirection(g.world.SlideVector()) / 0.31f; slide = Vector2.ClampMagnitude(new Vector2(l.x, l.z), 1f); speed = 0f; }
+            else if (tutunuyor || tutunKal > 0f) { ps = PoseState.Stumble; Vector3 l = transform.InverseTransformDirection(g.world.SlideVector()) / 0.31f; slide = Vector2.ClampMagnitude(new Vector2(l.x, l.z), 1f); speed = 0f; }
             else if (st == St.Windup) { ps = PoseState.Windup; t = Mathf.Clamp01(1f - windup / cfg.warnTime); }
             else if (strikeT > 0f) { ps = PoseState.Strike; t = 1f - strikeT / g.cfg.feel.strikeSeconds; }
             rig.Tick(ps, t, speed, cfg.speed, slide, dt);
@@ -440,7 +451,7 @@ namespace Alabora
         /// <summary>Patlama: hasar verir ve savurur. Tutunan (miknatisli, kaptan) yalniz hasar alir.</summary>
         public void Savrul(Vector3 hiz, float hasar)
         {
-            if (!Alive) return;
+            if (!Alive) return; varildan = true;
             if (cfg.yuvada) { hp -= hasar; if (hp <= 0f) Die(false); return; }
             if (kind == EnemyKind.Kaptan) hasar *= 0.8f;
             if (cfg.frontShield && !kalkanKirik) { kalkanKirik = true; rig.ShieldBroken(true); }
@@ -480,6 +491,7 @@ namespace Alabora
                 if (footHits == cfg.footHitsNeeded) { rig.FootBroken(true); g.audioHub.Play(Sfx.Block, 0.9f); }
             }
             if (st != St.Slide && EnemyRules.IsHeadHit(cfg, point.y - transform.position.y)) { SonKafa = true; damage *= kind == EnemyKind.Kaptan ? Mathf.Min(1.5f, kafa) : kafa; }
+            if (tutunKal > 0f) { tutunKal = 0f; g.ui.hud.Buyuk("BIRAKTI!", 0.6f, true); }
             rig.Flinch(transform.InverseTransformDirection(dir), damage * 0.04f);
             yavas = 0.35f;
             if (st == St.Windup && uyariEk > 0f) { windup += 0.1f; uyariEk -= 0.1f; }   // ates altinda nisani bozulur

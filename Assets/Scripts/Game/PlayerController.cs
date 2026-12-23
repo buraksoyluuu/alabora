@@ -147,6 +147,9 @@ namespace Alabora
         }
         bool Oto { get { return g.save.autoFire && !GameRoot.BotMode; } }
 
+        /// <summary>Yeni kazanilan silahla basla.</summary>
+        public void SilahAl(int i) { if (!donanim.silah[i]) return; current = i; gun.Reset(i); }
+
         /// <summary>Sarjoru elle ya da kendiliginden tazele.</summary>
         public void Yenile()
         {

@@ -29,6 +29,8 @@ namespace Alabora
         public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform, ziplaImg.rectTransform, comelImg.rectTransform }; } }
         bool bakDendi;
         Image hedefZemin, hedefDolgu; float hedefT, hedefOran;
+        Text puanText, puanArti; float puanT;
+        public void PuanGoster(int p, int carpan) { puanArti.text = "+" + p; puanT = 0.8f; }
         Image bossZemin, bossDolgu; Text bossAd;
         Image ziplaImg, comelImg; Text swapYazi;
         Image atesImg, durbunImg, mermiImg;
@@ -69,11 +71,13 @@ namespace Alabora
             UIKit.Stretch(healthFill.rectTransform);
             healthText = UIKit.LabelAt(p, "100", 16, new Vector2(0f, 1f), new Vector2(212f, -12f), new Vector2(40f, 24f), TextAnchor.MiddleLeft);
 
-            enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(150f, 26f));
+            enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(158f, 26f));
+            puanText = UIKit.LabelAt(p, "", 19, new Vector2(1f, 1f), new Vector2(-72f, -12f), new Vector2(130f, 24f), TextAnchor.MiddleRight); puanText.color = new Color(1f, 0.86f, 0.35f);
+            puanArti = UIKit.LabelAt(p, "", 20, new Vector2(0.5f, 0.5f), new Vector2(92f, 6f), new Vector2(110f, 26f), TextAnchor.MiddleLeft); puanArti.color = new Color(1f, 0.86f, 0.35f);
             messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(520f, 32f));
 
             bossZemin = UIKit.Box("KaptanCani", p, new Color(0f, 0f, 0f, 0.65f)); UIKit.Place(bossZemin.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(280f, 10f));
-            bossDolgu = UIKit.Box("Dolgu", bossZemin.transform, new Color(0.95f, 0.18f, 0.12f)); UIKit.Stretch(bossDolgu.rectTransform); bossZemin.gameObject.SetActive(false);
+            bossDolgu = UIKit.Box("Dolgu", bossZemin.transform, new Color(0.95f, 0.18f, 0.12f)); UIKit.Stretch(bossDolgu.rectTransform); bossAd = UIKit.Label("Ad", bossZemin.transform, "KAPTAN", 13, Color.white); UIKit.Place(bossAd.rectTransform, new Vector2(0f, 0.5f), new Vector2(-62f, 0f), new Vector2(58f, 18f)); bossZemin.gameObject.SetActive(false);
             buyuk = UIKit.LabelAt(p, "", 40, new Vector2(0.5f, 0.5f), new Vector2(0f, 82f), new Vector2(420f, 54f)); buyuk.color = new Color(1f, 0.86f, 0.35f);
             ders = UIKit.LabelAt(p, "", 44, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(560f, 60f)); ders.color = new Color(1f, 0.86f, 0.35f);
             dersAlt = UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(560f, 36f));
@@ -251,7 +255,8 @@ namespace Alabora
             int ang = Mathf.RoundToInt(g.world.tilt.Angle);
             if (ang != lastAngle) { lastAngle = ang; tiltText.text = ang > 0 ? "EĞİM " + ang + "°" : ""; }
 
-            cross.color = pl.OnTarget ? (Gercek.Var ? new Color(1f, 0.12f, 0.08f) : Pal.Warn) : new Color(1f, 1f, 1f, 0.8f);
+            float cb = nis && pl.current != 1 ? 8f : 6f; if (cross.rectTransform.sizeDelta.x != cb) cross.rectTransform.sizeDelta = new Vector2(cb, cb);
+            cross.color = pl.OnTarget || (nis && pl.current != 1) ? (Gercek.Var ? new Color(1f, 0.12f, 0.08f) : Pal.Warn) : new Color(1f, 1f, 1f, 0.8f);
 
             WeaponModel w = pl.Weapon;
             if (w.Ammo != lastAmmo || pl.current != lastWeapon || w.Reloading != lastReload)
@@ -262,15 +267,9 @@ namespace Alabora
             }
             if (swapBtn.gameObject.activeSelf != pl.hasShotgun) swapBtn.gameObject.SetActive(pl.hasShotgun);
 
-            int remain = g.director != null ? g.director.Remaining : 0;
-            if (remain != lastRemain)
-            {
-                lastRemain = remain;
-                enemyText.text = g.director != null && g.director.WaveCount > 1
-                    ? "Dalga " + Mathf.Min(g.director.WaveIndex + 1, g.director.WaveCount) + "/" + g.director.WaveCount + "  Düşman: " + remain
-                    : "Düşman: " + remain;
-            }
-
+            string hy = g.director != null && g.level != null ? g.HedefYazi() : ""; if (enemyText.text != hy) enemyText.text = hy;
+            string py = g.puan.Toplam.ToString() + (g.puan.Carpan > 1 ? "  x" + g.puan.Carpan : ""); if (puanText.text != py) puanText.text = py;
+            if (puanT > 0f) { puanT -= udt; if (puanT <= 0f) puanArti.text = ""; }
             bool bs = g.boss != null && g.boss.Alive; if (bossZemin.gameObject.activeSelf != bs) bossZemin.gameObject.SetActive(bs); if (bs) bossDolgu.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(g.boss.hp / g.boss.cfg.hp), 1f);
             if (messageT > 0f) { messageT -= udt; if (messageT <= 0f) messageText.text = ""; }
 

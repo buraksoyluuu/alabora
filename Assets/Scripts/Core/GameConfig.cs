@@ -106,9 +106,13 @@ namespace Alabora
         public int Total { get { return runners + shields + magnets + soldiers + nisanci + kaptan; } }
     }
 
+    /// <summary>Bolumun gorevi. Hicbiri tek basina cikmaz sokak degildir: butun dusman bitince de kazanilir.</summary>
+    public enum Hedef { Temizle, HayattaKal, DenizeDok, NisanciAvi }
+
     [Serializable]
     public class LevelCfg
     {
+        public Hedef hedef = Hedef.Temizle; public int hedefSayi;
         public string title = "Bolum";
         public float width = 8f;
         public float length = 30f;
@@ -193,7 +197,7 @@ namespace Alabora
         {
             new LevelCfg { title = "Baskın", width = 11f, length = 34f, seed = 11,
                            waves = new[] { new WaveCfg(0, 0, 0, 3, 3.5f, 2f), new WaveCfg(1, 0, 0, 3, 3f, 2.5f), new WaveCfg(2, 0, 0, 3, 2.5f, 2.5f) } },
-            new LevelCfg { title = "Kayan Variller", width = 11f, length = 34f, barrels = 5, dalgaAralik = 16f, hareket = 0.75f, seed = 22,
+            new LevelCfg { title = "Kayan Variller", width = 11f, length = 34f, barrels = 5, dalgaAralik = 16f, hedef = Hedef.DenizeDok, hedefSayi = 8, hareket = 0.75f, seed = 22,
                            waves = new[] { new WaveCfg(3, 0, 0, 2, 3.5f, 2f), new WaveCfg(4, 0, 0, 3, 3f, 2.5f), new WaveCfg(2, 0, 0, 4, 2.5f, 2.5f) } },
             new LevelCfg { title = "Kalkanlar", width = 11f, length = 34f, barrels = 1, hareket = 0.85f, seed = 33,
                            waves = new[] { new WaveCfg(2, 2, 0, 1, 4f, 2f), new WaveCfg(2, 2, 0, 3, 3.5f, 2.5f), new WaveCfg(2, 1, 0, 3, 3f, 2.5f) } },
@@ -202,21 +206,33 @@ namespace Alabora
             new LevelCfg { title = "Mıknatıs", width = 11f, length = 34f, barrels = 3, dalgaAralik = 20f, shotgun = true, hareket = 1f, seed = 55,
                            waves = new[] { new WaveCfg(3, 0, 1, 2, 4f, 2f), new WaveCfg(3, 1, 2, 4, 3.5f, 2.5f), new WaveCfg(0, 1, 0, 3, 3f, 2.5f) } },
             new LevelCfg { title = "Kaçış", width = 11f, length = 34f, barrels = 3, shotgun = true, helicopter = true, hareket = 1f, seed = 66,
-                           waves = new[] { new WaveCfg(3, 1, 1, 2, 3.5f, 2f), new WaveCfg(3, 2, 1, 2, 3.5f, 2.5f), new WaveCfg(4, 2, 1, 3, 3f, 2.5f) } },
+                           waves = new[] { new WaveCfg(3, 1, 1, 2, 3.5f, 2f), new WaveCfg(3, 1, 1, 2, 3.5f, 2.5f), new WaveCfg(3, 2, 1, 2, 3f, 2.5f) } },
             // ---- 2. kisim: ADA. Her bolum tek yeni sey ogretir, sonra birlestirir.
             new LevelCfg { title = "Enkaz", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 3, shotgun = true, hareket = 0.9f, dalgaAralik = 15f, seed = 77,
-                           waves = new[] { new WaveCfg(3, 0, 0, 2, 3f, 3.5f), new WaveCfg(4, 0, 0, 3, 2.5f, 2.5f), new WaveCfg(4, 1, 0, 3, 2.2f, 2.5f) } },
-            new LevelCfg { title = "Gözcü", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 3, shotgun = true, hareket = 0.9f, seed = 88,
+                           waves = new[] { new WaveCfg(4, 0, 0, 3, 2.8f, 3.5f), new WaveCfg(5, 0, 0, 3, 2.2f, 2.5f), new WaveCfg(5, 1, 0, 3, 1.9f, 2.5f) } },
+            new LevelCfg { title = "Gözcü", width = 11f, length = 34f, mekan = 1, hedef = Hedef.NisanciAvi, hedefSayi = 4, yagmur = false, barrels = 3, shotgun = true, hareket = 0.9f, seed = 88,
                            waves = new[] { new WaveCfg(2, 0, 0, 2, 3f, 3f) { nisanci = 1 }, new WaveCfg(4, 0, 0, 3, 2.5f, 2.5f) { nisanci = 1 }, new WaveCfg(4, 1, 0, 3, 2.2f, 2.5f) { nisanci = 2 } } },
-            new LevelCfg { title = "Pusu", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 4, shotgun = true, hareket = 1f, pusu = true, seed = 99,
-                           waves = new[] { new WaveCfg(5, 0, 0, 2, 2.5f, 2.5f), new WaveCfg(4, 2, 0, 3, 2.5f, 2.5f), new WaveCfg(5, 1, 0, 2, 2f, 2.5f) { nisanci = 1 } } },
-            new LevelCfg { title = "Muson", width = 11f, length = 34f, mekan = 1, yagmur = true, barrels = 3, shotgun = true, hareket = 1f, dalgaAralik = 9f, seed = 110,
+            new LevelCfg { title = "Pusu", width = 11f, length = 34f, mekan = 1, hedef = Hedef.HayattaKal, hedefSayi = 60, yagmur = false, barrels = 4, shotgun = true, hareket = 1f, pusu = true, seed = 99,
+                           waves = new[] { new WaveCfg(6, 0, 0, 4, 1.9f, 2.5f), new WaveCfg(6, 2, 0, 6, 1.6f, 1f) { nisanci = 1 }, new WaveCfg(12, 3, 0, 9, 1.4f, 1f) } },
+            new LevelCfg { title = "Muson", width = 11f, length = 34f, mekan = 1, hedef = Hedef.DenizeDok, hedefSayi = 14, yagmur = true, barrels = 3, shotgun = true, hareket = 1f, dalgaAralik = 9f, seed = 110,
                            waves = new[] { new WaveCfg(3, 1, 1, 3, 2.5f, 2.5f), new WaveCfg(4, 2, 1, 3, 2.2f, 2.5f), new WaveCfg(5, 2, 0, 3, 2f, 2.5f) } },
             new LevelCfg { title = "Kuşatma", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 5, shotgun = true, hareket = 1f, pusu = true, dalgaAralik = 16f, seed = 121,
                            waves = new[] { new WaveCfg(4, 1, 0, 3, 2.2f, 2.5f) { nisanci = 1 }, new WaveCfg(5, 2, 1, 3, 2f, 2.5f), new WaveCfg(5, 2, 1, 3, 1.8f, 2.5f) { nisanci = 2 } } },
             new LevelCfg { title = "Kaptan", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 4, shotgun = true, hareket = 1f, dalgaAralik = 18f, iskele = true, seed = 132,
                            waves = new[] { new WaveCfg(4, 1, 0, 3, 2.2f, 2.5f), new WaveCfg(4, 1, 1, 3, 2.2f, 2.5f) { nisanci = 1 }, new WaveCfg(6, 1, 0, 3, 4f, 3f) { kaptan = 1 } } },
         };
+
+        public const int SonsuzNo = 12;
+        /// <summary>Sonsuz mod: dalgalar giderek kalabalik ve sik gelir; olene kadar surer, rekor kaydedilir.</summary>
+        public LevelCfg sonsuz = new LevelCfg { title = "Sonsuz", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 5, shotgun = true, hareket = 1f, dalgaAralik = 15f, seed = 500, waves = SonsuzDalgalar(60) };
+        public static WaveCfg[] SonsuzDalgalar(int n)
+        {
+            WaveCfg[] w = new WaveCfg[n];
+            for (int i = 0; i < n; i++)
+                w[i] = new WaveCfg(3 + i / 2, i >= 2 ? 1 + i / 5 : 0, i >= 4 && i % 2 == 0 ? 1 + i / 8 : 0, 2 + i / 2, Mathf.Max(0.8f, 2.6f - i * 0.14f), 2f) { nisanci = i >= 1 && i % 3 == 1 ? Mathf.Min(2, 1 + i / 6) : 0, kaptan = i % 6 == 5 ? 1 : 0 };
+            return w;
+        }
+        public LevelCfg Bolum(int i) { return i == SonsuzNo ? sonsuz : levels[Mathf.Clamp(i, 0, levels.Length - 1)]; }
 
         public EnemyCfg Enemy(EnemyKind k) { return enemies[(int)k]; }
     }

@@ -30,6 +30,8 @@ namespace Alabora
         public int[] yildiz = new int[0];   // bolum basina en iyi yildiz
         public int[] yildizUsta = new int[0]; public bool usta;   // zorluk: Usta ve o zorluktaki yildizlar
         public int[] Yildizlar { get { return usta ? yildizUsta : yildiz; } }
+        public int[] rekor = new int[GameConfig.SonsuzNo + 1];
+        public bool RekorMu(int i, int p) { if (i < 0 || i >= rekor.Length || p <= rekor[i]) return false; rekor[i] = p; return true; }
         public int[] guc = new int[Techizat.GucSayisi];   // secilen gelistirmeler
         public bool autoFire = false;    // hedefe gelince silah kendi ateslesin mi
 
@@ -42,7 +44,7 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0");
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0");
         }
 
         public static SaveData Parse(string s, int levelCount)
@@ -68,6 +70,7 @@ namespace Alabora
                     case "yildiz": eski = false; for (int k2 = 0; k2 < v.Length && k2 < d.yildiz.Length; k2++) d.yildiz[k2] = Mathf.Clamp(v[k2] - '0', 0, 3); break;
                     case "usta": d.usta = v == "1"; break;
                     case "yusta": for (int k4 = 0; k4 < v.Length && k4 < d.yildizUsta.Length; k4++) d.yildizUsta[k4] = Mathf.Clamp(v[k4] - '0', 0, 3); break;
+                    case "rekor": string[] rp = v.Split(','); for (int k5 = 0; k5 < rp.Length && k5 < d.rekor.Length; k5++) if (int.TryParse(rp[k5], NumberStyles.Integer, ci, out iv)) d.rekor[k5] = Mathf.Max(0, iv); break;
                     case "guc": for (int k3 = 0; k3 < v.Length && k3 < d.guc.Length; k3++) d.guc[k3] = Mathf.Clamp(v[k3] - '0', 0, Techizat.EnCok); break;
                     case "shake": d.shake = v == "1"; break;
                 }

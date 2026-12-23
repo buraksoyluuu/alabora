@@ -97,3 +97,15 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Helikopter kendi modelimiz (gercek bir modelin kopyasi degil): Tools/Prototip/oy8.py. Denizden gelir, frenler, iner; acik kapisi oyuncuya bakar.
 - Kacis sahnesi: platform batarken helikopter ufuktaki adaya ucar. Ada sonraki kismin duragidir.
 - LevelCfg.hareket (0-1): nisan alinan dusman yana kacar, kosucu zikzak cizer, asker beklerken yer degistirir. 1. bolum 0'dir (ogretici), 2. bolumden itibaren 0,75-1.
+
+## 0.5.0: ada, techizat, gorevler
+- 2. kisim ADA (bolum 7-12): ormanli koyda karaya oturup ikiye bolunmus yuk gemisi. Oyun alani ayni 11 x 34 m, EG gemide de gecerli. Uzak ada panorama, yakin kiyi arazi + agac kartlari (Tools/Prototip/ada_*.py).
+- Yeni dusman: nisanci (kulede, lazer, egince tutunur) ve Kaptan (yari candan once denize dusmez). Kirmizi varil patlar. Buyuk dalga gemiyi kendiliginden yatirir.
+- Gorevler: 2 ve 10 denize dok, 8 nisanci avi, 9 hayatta kal 60 sn, digerleri temizle. Butun dusman bitince de kazanilir.
+- Techizat sozu: her bolum sonunda odul (Techizat.Tablo). Pompali 3, tabanca 5, hafif makineli 6, yelek 8, delici mermi 9, seckin tufek 11; digerleri uc karttan bir gelistirme. Satin alma yok.
+- Asker menzili 4. dususten sonra 13 m'den 20+ m'ye acilir; isabet sansi mesafe, yana hiz, comelme ve ziplamaya bagli (AtisKurali).
+- COMEL ve ZIPLA eklendi. EG'e basan parmak suruklenince yurutur.
+- Art arda (8 sn icinde) egince asker ve kosucularin %40'i 1,8 sn tutunur; vurulunca birakir.
+- Puan, bolum rekoru, sonsuz mod (6. bolumden sonra) ve USTA zorlugu.
+- Takilma: her isabetteki 0,04 sn durus yalniz oldurmede; dusman, silah ve helikopter modelleri bolum acilirken karartma altinda bir kez cizilir.
+- "Ates yokken mermi sesi" gok gurultusu ve varil dususuydu: ikisi yeniden yapildi; varil dususu titresim vermez. Titresim iPhone'da dokunsal motor, Android'de 14-55 ms.

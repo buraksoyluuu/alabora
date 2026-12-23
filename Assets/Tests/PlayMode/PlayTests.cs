@@ -134,6 +134,13 @@ namespace Alabora.Tests
                 File.WriteAllText(Path.Combine(OutDir, "tipler.csv"), sb.ToString()); File.WriteAllText(Path.Combine(OutDir, "akis.csv"), ak.ToString());
                 Object.Destroy(g.gameObject); g = null; yield return null;
             }
+            foreach (int kk in new[] { 0, 2, 3 })   // sonsuz mod: kac dalga dayanir
+            {
+                BotInput.Kisi = BotKisi.Hepsi[kk]; yield return Boot(true, 5f); g.cam.enabled = false; g.SonsuzOyna(); float t0 = Time.realtimeSinceStartup;
+                while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup - t0 < 240f) yield return null;
+                sb.Append("SONSUZ ").Append(BotInput.Kisi.ad).Append(";13;1;").Append(g.flow.Current == ScreenId.Lose ? 0 : 1).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(';').Append(g.bolumDenize).Append(';').Append(g.director != null ? g.director.Killed : 0).Append(';').Append(g.director != null ? g.director.WaveIndex + 1 : 0).Append(';').Append(g.puan.Toplam).Append(";0\n");
+                File.WriteAllText(Path.Combine(OutDir, "tipler.csv"), sb.ToString()); Object.Destroy(g.gameObject); g = null; yield return null;
+            }
             foreach (int kk in new[] { 2, 3 })   // 16 yas hizli ve Usta tipi, USTA zorlugunda
             {
                 BotInput.Kisi = BotKisi.Hepsi[kk]; yield return Boot(true, 5f); g.cam.enabled = false; g.save.usta = true;

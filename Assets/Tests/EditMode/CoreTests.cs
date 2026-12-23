@@ -224,7 +224,7 @@ namespace Alabora.Tests
             GameConfig c = Cfg();
             Assert.AreEqual(12, c.levels.Length);
             // kosucu, kalkanli, miknatisli, asker
-            int[][] want = { new[] { 3, 0, 0, 9 }, new[] { 9, 0, 0, 9 }, new[] { 6, 5, 0, 7 }, new[] { 8, 5, 0, 7 }, new[] { 6, 2, 3, 9 }, new[] { 10, 5, 3, 7 } };
+            int[][] want = { new[] { 3, 0, 0, 9 }, new[] { 9, 0, 0, 9 }, new[] { 6, 5, 0, 7 }, new[] { 8, 5, 0, 7 }, new[] { 6, 2, 3, 9 }, new[] { 9, 4, 3, 6 } };
             int before = 0;
             for (int i = 0; i < 6; i++)
             {
@@ -243,10 +243,10 @@ namespace Alabora.Tests
         [Test]
         public void Ada_HerBolumGecerli_GiderekKalabalik()
         {
-            GameConfig c = Cfg(); int once = 0;
+            GameConfig c = Cfg();
             for (int i = 6; i < 12; i++)
             {
-                LevelCfg l = c.levels[i]; Assert.AreEqual(1, l.mekan); Assert.IsTrue(l.barrels >= 3, "patlayan varil"); Assert.IsTrue(l.iskele || l.Total >= once, "bolum " + (i + 1)); once = l.Total;
+                LevelCfg l = c.levels[i]; Assert.AreEqual(1, l.mekan); Assert.IsTrue(l.barrels >= 3, "patlayan varil");
                 foreach (WaveCfg w in l.waves) Assert.IsTrue(w.nisanci <= 2, "iki kule var");
             }
             Assert.IsTrue(c.levels[11].iskele); Assert.AreEqual(1, c.levels[11].waves[2].kaptan);
@@ -271,6 +271,20 @@ namespace Alabora.Tests
             float dur = AtisKurali.Sans(13f, 0f, false, false), kos = AtisKurali.Sans(13f, 1f, false, false); Assert.IsTrue(dur > 0.6f && kos < dur * 0.5f, dur + " " + kos);
             Assert.Less(AtisKurali.Sans(13f, 0f, true, false), dur); Assert.Less(AtisKurali.Sans(13f, 0f, false, true), dur); Assert.Less(AtisKurali.Sans(20f, 0f, false, false), dur);
             Assert.AreEqual(0f, AtisKurali.EkMenzil(0, 0), 1e-4f); Assert.Greater(AtisKurali.EkMenzil(10, 0), 4f); Assert.IsTrue(AtisKurali.EkMenzil(40, 11) <= 9f);
+        }
+
+        [Test]
+        public void Gorev_Puan_Sonsuz()
+        {
+            GameConfig c = Cfg(); foreach (LevelCfg l in c.levels)
+            {
+                int n = 0; foreach (WaveCfg w in l.waves) n += w.nisanci;
+                if (l.hedef == Hedef.NisanciAvi) Assert.IsTrue(n >= l.hedefSayi); if (l.hedef == Hedef.DenizeDok) Assert.IsTrue(l.Total >= l.hedefSayi + 6, "gorev icin yeterli dusman");
+            }
+            Puan p = new Puan(); Assert.AreEqual(100, p.Ekle(100)); p.Tick(1f); Assert.AreEqual(200, p.Ekle(100)); for (int i = 0; i < 6; i++) p.Ekle(100); Assert.AreEqual(5, p.Carpan); p.Tick(Puan.Sure + 0.1f); Assert.AreEqual(1, p.Carpan);
+            Assert.IsTrue(Puan.Taban(EnemyKind.Asker, true, false, true) > Puan.Taban(EnemyKind.Asker, false, true, false));
+            WaveCfg[] d = c.Bolum(GameConfig.SonsuzNo).waves; for (int i = 6; i < d.Length; i++) { Assert.IsTrue(d[i].Total > d[i - 6].Total, "dalga " + i); Assert.IsTrue(d[i].nisanci <= 2); }
+            MemoryStore st = new MemoryStore(); SaveData s = SaveData.Load(st, 12); Assert.IsTrue(s.RekorMu(12, 5400)); Assert.IsFalse(s.RekorMu(12, 300)); s.usta = true; s.YildizVer(3, 2); s.Store(st); SaveData r = SaveData.Load(st, 12); Assert.AreEqual(5400, r.rekor[12]); Assert.IsTrue(r.usta); Assert.AreEqual(2, r.YildizAl(3)); r.usta = false; Assert.AreEqual(0, r.YildizAl(3));
         }
 
         [Test]

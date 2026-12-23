@@ -27,7 +27,7 @@ namespace Alabora
         float nisan, tep, salin, yuru, alevT, kalk = 1f, birak; bool pompa; int silah; Vector2 gec;
         const float NormalFov = 46f, KolFov = 38.5f; float nisanFov = 24f;
         // Silaha gore: nisanda kol gorus acisi, goze yukseltme, ileri/geri, namlu ucu
-        static readonly float[] KolNisan = { 38.5f, 30f, 25f, 30f }, Yukari = { 0.071f, 0.052f, 0.037f, 0.052f }, Ileri = { 0.12f, 0f, -0.03f, -0.05f }, Namlu = { 0.17f, 0.62f, 0.62f, 0.52f };
+        static readonly float[] KolNisan = { 38.5f, 30f, 25f, 30f }, Yukari = { 0.060f, 0.052f, 0.037f, 0.052f }, Ileri = { 0.12f, 0f, -0.03f, -0.05f }, Namlu = { 0.17f, 0.62f, 0.62f, 0.52f };
         const int SolKemik = 25;   // iskelette ilk 25 kemik sol kol
 
         public TufekView(Transform camera)
