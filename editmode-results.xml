@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="37" result="Passed" total="37" passed="37" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.3632978">
+  <test-suite type="TestSuite" id="1000" name="ALABORA" fullname="ALABORA" runstate="Runnable" testcasecount="37" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.363298" total="37" passed="37" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1039" name="Alabora.Tests.EditMode.dll" fullname="/github/workspace/Library/ScriptAssemblies/Alabora.Tests.EditMode.dll" runstate="Runnable" testcasecount="37" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.356621" total="37" passed="37" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="643" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1040" name="Alabora" fullname="Alabora" runstate="Runnable" testcasecount="37" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.356041" total="37" passed="37" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1041" name="Tests" fullname="Alabora.Tests" runstate="Runnable" testcasecount="37" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.355667" total="37" passed="37" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="CoreTests" fullname="Alabora.Tests.CoreTests" classname="Alabora.Tests.CoreTests" runstate="Runnable" testcasecount="37" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.353684" total="37" passed="37" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1034" name="Animasyon_AyakKaymaz_AdimHizaUyar" fullname="Alabora.Tests.CoreTests.Animasyon_AyakKaymaz_AdimHizaUyar" methodname="Animasyon_AyakKaymaz_AdimHizaUyar" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1032730178" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.016849" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1017" name="Bolumler_DusmanSayilari" fullname="Alabora.Tests.CoreTests.Bolumler_DusmanSayilari" methodname="Bolumler_DusmanSayilari" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="476294681" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.001523" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1023" name="Can_RenkVeEkranEsikleri" fullname="Alabora.Tests.CoreTests.Can_RenkVeEkranEsikleri" methodname="Can_RenkVeEkranEsikleri" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1270567054" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000416" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1018" name="Dalga_AyniAndaEnFazla8_VeHepsiDogar" fullname="Alabora.Tests.CoreTests.Dalga_AyniAndaEnFazla8_VeHepsiDogar" methodname="Dalga_AyniAndaEnFazla8_VeHepsiDogar" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="736690714" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.001633" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1027" name="Dalga_DogamazsaTekrarDener" fullname="Alabora.Tests.CoreTests.Dalga_DogamazsaTekrarDener" methodname="Dalga_DogamazsaTekrarDener" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1970827890" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000391" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1036" name="Deniz_DalgaSinirli_GuverteyiAsmaz" fullname="Alabora.Tests.CoreTests.Deniz_DalgaSinirli_GuverteyiAsmaz" methodname="Deniz_DalgaSinirli_GuverteyiAsmaz" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="2048139643" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.001124" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1016" name="Dusman_SayilarTasarimaUyar" fullname="Alabora.Tests.CoreTests.Dusman_SayilarTasarimaUyar" methodname="Dusman_SayilarTasarimaUyar" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1911717560" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000329" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1004" name="Egim_BasmaAnindakiDurusSifirdir" fullname="Alabora.Tests.CoreTests.Egim_BasmaAnindakiDurusSifirdir" methodname="Egim_BasmaAnindakiDurusSifirdir" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="713397296" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000891" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1003" name="Egim_EnFazla18Derece" fullname="Alabora.Tests.CoreTests.Egim_EnFazla18Derece" methodname="Egim_EnFazla18Derece" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="758631256" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000800" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1002" name="Egim_OluBolgeAltiYokSayilir" fullname="Alabora.Tests.CoreTests.Egim_OluBolgeAltiYokSayilir" methodname="Egim_OluBolgeAltiYokSayilir" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="56290581" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000204" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1005" name="Egim_YercekimiYonuAciKadarDoner_GeometriDonmez" fullname="Alabora.Tests.CoreTests.Egim_YercekimiYonuAciKadarDoner_GeometriDonmez" methodname="Egim_YercekimiYonuAciKadarDoner_GeometriDonmez" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1584297917" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000915" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1020" name="Egme_BasarkenYapilanYatisKaybolmaz" fullname="Alabora.Tests.CoreTests.Egme_BasarkenYapilanYatisKaybolmaz" methodname="Egme_BasarkenYapilanYatisKaybolmaz" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1096721559" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000870" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1022" name="Egme_KucukYatisDaKaydirir_DuzTelefonEgmez" fullname="Alabora.Tests.CoreTests.Egme_KucukYatisDaKaydirir_DuzTelefonEgmez" methodname="Egme_KucukYatisDaKaydirir_DuzTelefonEgmez" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1959926032" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000404" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1006" name="Enerji_4SaniyeKullanim" fullname="Alabora.Tests.CoreTests.Enerji_4SaniyeKullanim" methodname="Enerji_4SaniyeKullanim" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="24265156" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000391" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1007" name="Enerji_6SaniyedeDolar_BitinceBirakmadanCalismaz" fullname="Alabora.Tests.CoreTests.Enerji_6SaniyedeDolar_BitinceBirakmadanCalismaz" methodname="Enerji_6SaniyedeDolar_BitinceBirakmadanCalismaz" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="2007923497" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000457" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1032" name="Gecis_IzinsizlerReddedilir" fullname="Alabora.Tests.CoreTests.Gecis_IzinsizlerReddedilir" methodname="Gecis_IzinsizlerReddedilir" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="584721818" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.002478" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1031" name="Gecis_TumAkis" fullname="Alabora.Tests.CoreTests.Gecis_TumAkis" methodname="Gecis_TumAkis" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="588089873" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000429" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1014" name="Hasar_KalkanOndenKorur" fullname="Alabora.Tests.CoreTests.Hasar_KalkanOndenKorur" methodname="Hasar_KalkanOndenKorur" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1087095592" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000608" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1026" name="KafaVurusu_YalnizUstBolge_VeCanSiniri" fullname="Alabora.Tests.CoreTests.KafaVurusu_YalnizUstBolge_VeCanSiniri" methodname="KafaVurusu_YalnizUstBolge_VeCanSiniri" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1107042006" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000450" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1030" name="Kayit_BozukVeriVarsayilanaDoner_KilitSinirlari" fullname="Alabora.Tests.CoreTests.Kayit_BozukVeriVarsayilanaDoner_KilitSinirlari" methodname="Kayit_BozukVeriVarsayilanaDoner_KilitSinirlari" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="2025171090" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000865" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1029" name="Kayit_YazOku" fullname="Alabora.Tests.CoreTests.Kayit_YazOku" methodname="Kayit_YazOku" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1782392579" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000655" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1010" name="Kayma_Kalkanli14Derece" fullname="Alabora.Tests.CoreTests.Kayma_Kalkanli14Derece" methodname="Kayma_Kalkanli14Derece" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1516349745" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000324" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1009" name="Kayma_Kosucu8Derece" fullname="Alabora.Tests.CoreTests.Kayma_Kosucu8Derece" methodname="Kayma_Kosucu8Derece" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1757024259" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000193" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1011" name="Kayma_MiknatisliAncakIkiAyakIsabetindenSonra" fullname="Alabora.Tests.CoreTests.Kayma_MiknatisliAncakIkiAyakIsabetindenSonra" methodname="Kayma_MiknatisliAncakIkiAyakIsabetindenSonra" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="122996938" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000231" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1021" name="Kenari_GecenDusmanGeriCekilmez" fullname="Alabora.Tests.CoreTests.Kenari_GecenDusmanGeriCekilmez" methodname="Kenari_GecenDusmanGeriCekilmez" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="551012931" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000231" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1015" name="Oyuncu_CanVeYenilenme" fullname="Alabora.Tests.CoreTests.Oyuncu_CanVeYenilenme" methodname="Oyuncu_CanVeYenilenme" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1892552547" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000446" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1019" name="Pompali_AskerinAtesMesafesineYetisir" fullname="Alabora.Tests.CoreTests.Pompali_AskerinAtesMesafesineYetisir" methodname="Pompali_AskerinAtesMesafesineYetisir" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1198474745" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000425" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1033" name="Poz_TumDurumlarGecerli_AyakZemineBasar" fullname="Alabora.Tests.CoreTests.Poz_TumDurumlarGecerli_AyakZemineBasar" methodname="Poz_TumDurumlarGecerli_AyakZemineBasar" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="898306987" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.056494" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1038" name="Ses_HerSesAyriVeGecerli" fullname="Alabora.Tests.CoreTests.Ses_HerSesAyriVeGecerli" methodname="Ses_HerSesAyriVeGecerli" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1933710285" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.240031" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1025" name="Silah_DoldurmaOyuncuda_YalnizSonMermilerdeKendiliginden" fullname="Alabora.Tests.CoreTests.Silah_DoldurmaOyuncuda_YalnizSonMermilerdeKendiliginden" methodname="Silah_DoldurmaOyuncuda_YalnizSonMermilerdeKendiliginden" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1871772784" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000920" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1035" name="Silah_GorunumuDinlenmedeSabit_DolumdaHareketli" fullname="Alabora.Tests.CoreTests.Silah_GorunumuDinlenmedeSabit_DolumdaHareketli" methodname="Silah_GorunumuDinlenmedeSabit_DolumdaHareketli" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1502809504" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000792" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1013" name="Silah_Pompali" fullname="Alabora.Tests.CoreTests.Silah_Pompali" methodname="Silah_Pompali" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="854475959" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000715" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1012" name="Silah_Tabanca" fullname="Alabora.Tests.CoreTests.Silah_Tabanca" methodname="Silah_Tabanca" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1905470092" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000383" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1037" name="Simsek_TekDarbe" fullname="Alabora.Tests.CoreTests.Simsek_TekDarbe" methodname="Simsek_TekDarbe" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1236612831" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000415" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1028" name="Yardim_SeriKaybettikceKolaylasir_KazanincaSifirlanir" fullname="Alabora.Tests.CoreTests.Yardim_SeriKaybettikceKolaylasir_KazanincaSifirlanir" methodname="Yardim_SeriKaybettikceKolaylasir_KazanincaSifirlanir" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="680120441" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000519" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1008" name="Zaman_EgerkenHafifAgir" fullname="Alabora.Tests.CoreTests.Zaman_EgerkenHafifAgir" methodname="Zaman_EgerkenHafifAgir" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="492972670" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000353" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1024" name="Zincir_SuresiDolunca_Sifirlanir" fullname="Alabora.Tests.CoreTests.Zincir_SuresiDolunca_Sifirlanir" methodname="Zincir_SuresiDolunca_Sifirlanir" classname="Alabora.Tests.CoreTests" runstate="Runnable" seed="1728996286" result="Passed" start-time="2026-12-23 14:39:17Z" end-time="2026-12-23 14:39:17Z" duration="0.000381" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: /root/.config/unity3d/Burak Soylu/ALABORA/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
