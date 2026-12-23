@@ -46,7 +46,7 @@ namespace Alabora
         public readonly Zincir zincir = new Zincir();
         /// <summary>Egme dersi: 1. bolumde dusman yaklasinca zaman agirlasir ve oyuncu ilk kez eger.</summary>
         public bool Ders { get { return dersT > 0f; } }
-        float dersT, agirT; bool dersOldu;
+        float dersT, agirT, miknatisT; bool dersOldu, miknatisDendi;
         public bool Cutscene;
         Vector3 cutFrom; Quaternion cutRot;
 
@@ -164,7 +164,7 @@ namespace Alabora
             player.gameObject.SetActive(true);
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
             world.ResetState();
-            levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0;
+            levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0; miknatisDendi = false; miknatisT = 0f;
             bool firstShotgun = level.cfg.shotgun && (index == 0 || !cfg.levels[index - 1].shotgun);
             string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
             if (index == 0) msg = "Sol parmak yürür, sağ parmak bakar. ATEŞ'e basılı tut, DÜRBÜN yakınlaştırır";
@@ -198,6 +198,7 @@ namespace Alabora
             Enemy e = pool[kind].Count > 0 ? pool[kind].Pop() : Enemy.Create(this, kind, enemyRoot);
             e.Spawn(pos, pp);
             enemies.Add(e);
+            if (kind == EnemyKind.Miknatisli && !miknatisDendi) { miknatisDendi = true; ui.hud.Message("Mıknatıslı eğimde kaymaz! Önce ayağındaki mavi ışığı vur", 6f); }
             return true;
         }
 
@@ -320,8 +321,19 @@ namespace Alabora
             ui.hud.Refresh();
         }
 
+        /// <summary>Tutunan miknatisliyi egmeye calisana nedenini soyler.</summary>
+        void MiknatisUyar(float udt)
+        {
+            if (miknatisT > 0f) { miknatisT -= udt; return; }
+            if (!world.tilt.Active || world.tilt.Angle < 10f) return;
+            for (int i = 0; i < enemies.Count; i++)
+                if (enemies[i].Alive && enemies[i].cfg.footHitsNeeded > enemies[i].footHits && (enemies[i].transform.position - player.transform.position).sqrMagnitude < 300f)
+                { miknatisT = 12f; ui.hud.Message("Mıknatıslı tutunuyor: ayağına ateş et", 2.5f); return; }
+        }
+
         void DersTick(float udt)
         {
+            MiknatisUyar(udt);
             if (egmeSayisi > 0) { dersT = 0f; dersOldu = true; return; }
             if (dersT > 0f) { dersT -= udt; return; }
             if (dersOldu || BotMode || (director.Killed == 0 && levelTime < 9f)) return;

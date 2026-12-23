@@ -14,6 +14,7 @@ namespace Alabora
         float flash, messageT, isabetT, yonT, nabiz;
         Image isabet, yon, karart; Vector3 yonYer;
         readonly Image[] oklar = new Image[3]; readonly float[] okA = new float[3], okD = new float[3];
+        Text solYazi, sagYazi; Image solAlan, sagAlan, bakHalka;
         Text buyuk, ders, dersAlt; float buyukT; const float BuyukSure = 0.25f;
         int lastAmmo = -1, lastWeapon = -1, lastRemain = -1, lastHp = -1, lastAngle = -1;
         bool lastReload;
@@ -51,6 +52,8 @@ namespace Alabora
                 }
                 isabet.gameObject.SetActive(false); yon.gameObject.SetActive(false);
             }
+            // Ilk bolumde iki elin alani gorunur: sol yari yurur, sag yari bakar
+            solAlan = Alan(tr, 0f, 0.5f, out solYazi); sagAlan = Alan(tr, 0.5f, 1f, out sagYazi);
             cross = UIKit.Box("Nisan", tr, Color.white);
             UIKit.Place(cross.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 6f)); UIKit.Yuvarla(cross, true);
 
@@ -101,6 +104,8 @@ namespace Alabora
             UIKit.Yuvarla(joyKnob, true);
             UIKit.Place(joyKnob.rectTransform, Vector2.zero, Vector2.zero, new Vector2(52f, 52f));
             joyKnob.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            bakHalka = UIKit.Box("BakisHalkasi", canvasRoot, new Color(1f, 1f, 1f, 0.22f)); UIKit.Yuvarla(bakHalka, true);
+            UIKit.Place(bakHalka.rectTransform, Vector2.zero, Vector2.zero, new Vector2(76f, 76f)); bakHalka.rectTransform.pivot = new Vector2(0.5f, 0.5f); bakHalka.gameObject.SetActive(false);
             joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false);
 
             g.touch.tiltButton = tiltImg.rectTransform;
@@ -112,6 +117,26 @@ namespace Alabora
             UIKit.Stretch(UIKit.Label("Yazi", i.transform, ad, punto, Color.white).rectTransform); return i;
         }
 
+        static Image Alan(Transform tr, float x0, float x1, out Text yazi)
+        {
+            Image a = UIKit.Box("Alan", tr, new Color(1f, 1f, 1f, 0f)); RectTransform r = a.rectTransform; r.anchorMin = new Vector2(x0, 0f); r.anchorMax = new Vector2(x1, 0.8f); r.offsetMin = new Vector2(6f, 6f); r.offsetMax = new Vector2(-6f, 0f); UIKit.Yuvarla(a);
+            yazi = UIKit.LabelAt(a.transform, "", 26, new Vector2(0.5f, 0.78f), Vector2.zero, new Vector2(300f, 60f)); return a;
+        }
+
+        /// <summary>Yurumeyi ve bakmayi yapana kadar alani gosterir; sonra kaybolur. Uzun sure bakmayana tek satir hatirlatir.</summary>
+        void ElOgret(PlayerController pl, float udt)
+        {
+            bool ilk = !GameRoot.BotMode && g.levelIndex == 0 && g.levelTime < 9f && !g.Ders, yuru = ilk && pl.toplamYol < 1.5f, bak = ilk && pl.toplamBakis < 25f;
+            Goster(solAlan, solYazi, yuru, "SOL TARAF\nsürükle: yürü", udt); Goster(sagAlan, sagYazi, bak, "SAĞ TARAF\nkaydır: bak", udt);
+            if (!GameRoot.BotMode && g.levelIndex < 3 && pl.sonBakis > 12f && !g.Ders && messageT <= 0f) { Message("Sağ tarafı kaydırarak bakabilir ve nişan alabilirsin", 3f); pl.sonBakis = 0f; }
+        }
+
+        static void Goster(Image a, Text y, bool v, string s, float udt)
+        {
+            Color c = a.color; c.a = Mathf.MoveTowards(c.a, v ? 0.10f : 0f, udt * 0.4f); a.color = c;
+            Color t = y.color; t.a = c.a * 10f; y.color = t; string m = c.a > 0f ? s : ""; if (y.text != m) y.text = m;
+        }
+
         public void Message(string s, float seconds) { messageText.text = s; messageT = seconds; }
         public void Buyuk(string s, float sure) { buyuk.text = s; buyukT = sure + BuyukSure; }
         public void DamageFlash() { flash = 1f; }
@@ -121,6 +146,7 @@ namespace Alabora
         public void OnShown(bool visible)
         {
             if (!visible && buyuk != null) { buyukT = 0f; buyuk.text = ders.text = dersAlt.text = ""; karart.color = new Color(0f, 0f, 0f, 0f); flash = 0f; }
+            if (!visible && bakHalka != null) bakHalka.gameObject.SetActive(false);
             if (!visible && joyBase != null) { joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false); }
             lastAmmo = lastWeapon = lastRemain = lastHp = lastAngle = -1;
         }
@@ -179,7 +205,7 @@ namespace Alabora
                     yon.rectTransform.localRotation = Quaternion.Euler(0f, 0f, pl.yaw - Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
                 }
             }
-            Ogret(udt); Oklar(pl);
+            Ogret(udt); Oklar(pl); ElOgret(pl, udt);
             if (buyukT > 0f)
             {
                 buyukT -= udt; if (buyukT <= 0f) buyuk.text = "";
@@ -229,6 +255,8 @@ namespace Alabora
             TouchInput ti = g.touch;
             bool joy = ti.JoyActive && !GameRoot.BotMode;
             if (joyBase.gameObject.activeSelf != joy) { joyBase.gameObject.SetActive(joy); joyKnob.gameObject.SetActive(joy); }
+            bool bh = ti.AimActive && !GameRoot.BotMode; if (bakHalka.gameObject.activeSelf != bh) bakHalka.gameObject.SetActive(bh);
+            if (bh) bakHalka.rectTransform.anchoredPosition = ti.AimPos / Mathf.Max(0.01f, canvas.scaleFactor);
             if (joy)
             {
                 float sf = Mathf.Max(0.01f, canvas.scaleFactor);

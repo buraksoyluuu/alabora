@@ -310,6 +310,7 @@ namespace Alabora
             {
                 lastFootShot = shotId;
                 footHits++;
+                if (footHits <= cfg.footHitsNeeded) g.ui.hud.Buyuk(footHits < cfg.footHitsNeeded ? "AYAK " + footHits + "/" + cfg.footHitsNeeded : "TUTUNAMIYOR, ŞİMDİ EĞ!", 1.4f);
                 if (footHits == cfg.footHitsNeeded) { rig.FootBroken(true); g.audioHub.Play(Sfx.Block, 0.9f); }
             }
             if (st != St.Slide && EnemyRules.IsHeadHit(cfg, point.y - transform.position.y)) { SonKafa = true; damage *= 2f; }

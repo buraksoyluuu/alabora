@@ -45,9 +45,14 @@ namespace Alabora
             }
         }
 
+        public bool AimActive { get { return aimId != None; } }
+        public Vector2 AimPos { get { return aimLast; } }
+
+        /// <summary>Yavas surukleme ince ayar, hizli surukleme genis donus yapar.</summary>
         public Vector2 ConsumeLook()
         {
-            float k = cfg.player.lookDegPerPt * (save != null ? save.sensitivity : 1f);
+            float hiz = look.magnitude / Mathf.Max(0.004f, Time.unscaledDeltaTime);   // pt/sn
+            float k = cfg.player.lookDegPerPt * (save != null ? save.sensitivity : 1f) * Mathf.Lerp(0.85f, 1.8f, Mathf.InverseLerp(120f, 1300f, hiz));
             Vector2 v = new Vector2(look.x * k, -look.y * k * 0.7f);
             look = Vector2.zero;
             return v;

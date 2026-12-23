@@ -11,6 +11,8 @@ namespace Alabora
         public abstract void Reset(int weapon);
         public abstract void Swap(int i);
         public abstract void Fire();
+        /// <summary>Bakis donusu (derece/sn): silah donusu hafif gecikmeyle izler.</summary>
+        public virtual void Bak(Vector2 hiz, float dt) { }
         public abstract void Tick(WeaponModel w, float speed01, bool sway, bool aim, float dt);
         /// <summary>Kameranin istenen dikey gorus acisi; 0 ise degistirme.</summary>
         public virtual float Fov { get { return 0f; } }
@@ -21,7 +23,7 @@ namespace Alabora
     {
         readonly Transform cam, kok; readonly Oynatici o; readonly Transform tufek, pompali, sarjor; readonly GameObject[] alev = new GameObject[4];
         readonly Material[] mats; readonly int nSilah, nSarjor; Vector3 sarjorBag; Quaternion sarjorBagQ;
-        float nisan, tep, salin, yuru, alevT, kalk = 1f, birak; bool pompa; int silah;
+        float nisan, tep, salin, yuru, alevT, kalk = 1f, birak; bool pompa; int silah; Vector2 gec;
         const float NormalFov = 46f, NisanFov = 31f, KolFov = 38.5f, KolNisanFov = 25f;
 
         public TufekView(Transform camera)
@@ -72,6 +74,11 @@ namespace Alabora
             silah = i; pompa = i == 1; kalk = 0f; tufek.gameObject.SetActive(!pompa); pompali.gameObject.SetActive(pompa); sarjor.gameObject.SetActive(!pompa);
         }
 
+        public override void Bak(Vector2 hiz, float dt)
+        {
+            Vector2 h = Vector2.ClampMagnitude(hiz * 0.028f, 6f); gec = Vector2.Lerp(gec, h, 1f - Mathf.Exp(-11f * dt));
+        }
+
         public override void Fire()
         {
             tep = pompa ? 2.2f : Mathf.Min(1.5f, tep + 0.9f); alevT = 0.035f;
@@ -101,6 +108,7 @@ namespace Alabora
             p.y += -0.35f * (1f - a) + 0.037f * e; p.y += Mathf.Sin(Time.time * 1.3f) * 0.0012f; p.x += Mathf.Sin(Time.time * 0.9f) * 0.001f;
             kok.localPosition = p;
             kok.localRotation = Quaternion.Euler(-1.3f * tep * (1f - e * 0.7f) + 28f * (1f - a), Mathf.Sin(salin) * 0.6f * yuru * s, Mathf.Sin(salin) * 0.8f * yuru * s);
+            float gk = 1f - e * 0.8f; kok.localRotation *= Quaternion.Euler(-gec.y * gk, -gec.x * gk, gec.x * 0.5f * gk); kok.localPosition += new Vector3(-gec.x * 0.0022f, gec.y * 0.0022f, 0f) * gk;
             // Sarjor yuvasindan cikip elle birlikte gider
             Transform g = o.kemik[nSilah], c = o.kemik[nSarjor];
             Quaternion q = c.localRotation * sarjorBagQ; Vector3 fark = c.localPosition - (g.localPosition + g.localRotation * sarjorBag);

@@ -4,7 +4,7 @@ using System;
 namespace UnityEngine
 {
     public static class Mathf
-    {
+    { public static float InverseLerp(float a, float b, float v) { float t = (v - a) / (b - a); return t < 0f ? 0f : (t > 1f ? 1f : t); }
         public static float Tan(float f) { return (float)System.Math.Tan(f); }
         public const float PI = (float)Math.PI, Rad2Deg = 180f / PI, Deg2Rad = PI / 180f;
         public static float Sin(float f) { return (float)Math.Sin(f); }
@@ -35,7 +35,7 @@ namespace UnityEngine
     }
 
     public struct Vector2
-    {
+    { public static Vector2 Lerp(Vector2 a, Vector2 b, float t) { t = t < 0f ? 0f : (t > 1f ? 1f : t); return new Vector2(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t); }
         public float x, y;
         public Vector2(float x, float y) { this.x = x; this.y = y; }
         public static Vector2 zero { get { return new Vector2(0, 0); } }
@@ -64,7 +64,7 @@ namespace UnityEngine
     }
 
     public struct Vector3
-    {
+    { public static Vector3 MoveTowards(Vector3 a, Vector3 b, float d) { Vector3 v = b - a; float m = v.magnitude; return m <= d || m < 1e-9f ? b : a + v * (d / m); }
         public static Vector3 ProjectOnPlane(Vector3 v, Vector3 n) { float d = Dot(n, n); return d < 1e-9f ? v : v - n * (Dot(v, n) / d); }
         public float x, y, z;
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }

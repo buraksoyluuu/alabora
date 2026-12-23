@@ -43,7 +43,7 @@ namespace Alabora
                 for (int i = 0; i < 2; i++)
                 {
                     bot[i] = Gercek.Dortgen("BotIsigi", root, "isilti", true, new Color(0.25f, 0.65f, 1f, 1f));
-                    bot[i].transform.localPosition = new Vector3(i == 0 ? -0.16f : 0.16f, 0.16f, 0.12f); bot[i].transform.localScale = Vector3.one * 0.7f; bot[i].AddComponent<Parilti>();
+                    bot[i].transform.localPosition = new Vector3(i == 0 ? -0.16f : 0.16f, 0.16f, 0.12f); bot[i].transform.localScale = Vector3.one * 1.05f; bot[i].AddComponent<Parilti>();
                 }
         }
 

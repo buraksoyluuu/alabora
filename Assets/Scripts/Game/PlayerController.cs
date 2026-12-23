@@ -20,6 +20,8 @@ namespace Alabora
         GameObject flash;
         float flashT, vy, shake, kick, stepPhase, stepAmp;
         float halfW = 3f, halfL = 10f;
+        /// <summary>Ogretici icin: bolumde yapilan toplam donus (derece) ve yol (m).</summary>
+        public float toplamBakis, toplamYol, sonBakis; Vector3 hizi;
         int shotId; float hedefsiz, sonAci = 90f;
 
         /// <summary>Ana silah: gercekci gorunumde tufek, sade gorunumde tabanca.</summary>
@@ -52,6 +54,7 @@ namespace Alabora
             transform.SetPositionAndRotation(pos, Quaternion.identity);
             cc.enabled = true;
             yaw = startYaw; pitch = 0f; vy = 0f; shake = 0f; kick = 0f; current = Main; OnTarget = false;
+            toplamBakis = toplamYol = sonBakis = 0f; hizi = Vector3.zero;
             health.Reset();
             for (int i = 0; i < weapons.Length; i++) weapons[i].Reset();
             flash.SetActive(false);
@@ -76,11 +79,16 @@ namespace Alabora
             yaw = Mathf.Repeat(yaw + look.x, 360f);
             pitch = Mathf.Clamp(pitch + look.y, -pc.pitchLimit, pc.pitchLimit);
 
+            float bk = look.magnitude; toplamBakis += bk; sonBakis = bk > 0.02f ? 0f : sonBakis + dt;
+            if (dt > 1e-5f) gun.Bak(look / dt, dt);
+
             // Hareket: kenardan dusmez (KARARLAR.md), egimde kaymaz
             Vector2 m = Vector2.ClampMagnitude(inp.Move, 1f);
             Vector3 wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y) * pc.speed;
             vy = cc.isGrounded ? -1f : vy - 9.81f * dt;
-            Vector3 delta = (wish + Vector3.up * vy) * dt;
+            hizi = Vector3.MoveTowards(hizi, wish, pc.speed * dt / (wish.sqrMagnitude > hizi.sqrMagnitude ? 0.12f : 0.09f));   // kisa hizlanma: ani atlama yok
+            toplamYol += hizi.magnitude * dt;
+            Vector3 delta = (hizi + Vector3.up * vy) * dt;
             Vector3 p = transform.position;
             float lx = halfW - pc.edgeMargin, lz = halfL - pc.edgeMargin;
             float tx = Mathf.Clamp(p.x + delta.x, -lx, lx), tz = Mathf.Clamp(p.z + delta.z, -lz, lz);
