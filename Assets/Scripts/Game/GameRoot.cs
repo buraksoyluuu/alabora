@@ -378,7 +378,7 @@ namespace Alabora
             world.SeaRise = k * k * (-cfg.feel.seaLevel + 1.5f);
             // Kamera platformun gerisinden izler; helikopter ufuktaki adaya uzaklasir
             Quaternion ay = Quaternion.Euler(0f, Helicopter.AdaYonu, 0f);
-            Vector3 to = level.heliPad + ay * new Vector3(3.5f, 0f, -13f) + Vector3.up * (5.5f + cutT * 0.55f);
+            Vector3 to = level.heliPad + ay * new Vector3(11f, 0f, -11f) + Vector3.up * (5.5f + cutT * 0.55f);
             Vector3 look = heli.transform.position + Vector3.up * 1.5f - to;
             cam.fieldOfView = Mathf.Lerp(46f, 34f, Mathf.Clamp01((cutT - 2f) / 5f));
             cam.transform.position = Vector3.Lerp(cutFrom, to, e);
