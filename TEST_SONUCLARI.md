@@ -1,5 +1,12 @@
 # Test sonuçları
 
+## 0.7.0 (2026-12-24)
+- Kural testleri 49/49, Unity oynanış testleri 17/17, Android emülatör ve paket testi geçti.
+- Oyuncu tipleri: ateş edip eğen altı tip 144/144; eğmeyi keşfetmeyen 11/24; hiç ateş etmeyen 12/24. USTA zorlukta 29/30.
+- Kariyer: acemi 10., 16 yaş 15. akında bitti; Usta bot 240 sn (gerçek) sınırında 32. akında hâlâ ayaktaydı.
+- Önceki turda acemi bot 8. bölümde bir kez takıldı; 40 tekrarda yinelenmedi, kesin nedeni bulunamadı. Bot artık siperde kalan hedefi arıyor, akın sayacına güvence eklendi.
+- Ölçülmedi: gerçek telefonda kare hızı, su ve ışığın telefon yatışına tepkisi, titreşim.
+
 ## 0.6.0 (GitHub Actions 51577481005, 2026-12-24, `main` d2f553c)
 | Denetim | Sonuç |
 |---|---|
