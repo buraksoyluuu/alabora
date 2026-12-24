@@ -65,7 +65,7 @@ namespace UnityEngine
     }
 
     public struct Vector3
-    { public static Vector3 MoveTowards(Vector3 a, Vector3 b, float d) { Vector3 v = b - a; float m = v.magnitude; return m <= d || m < 1e-9f ? b : a + v * (d / m); }
+    { public string ToString(string f) { return x.ToString(f) + "," + y.ToString(f) + "," + z.ToString(f); } public static Vector3 MoveTowards(Vector3 a, Vector3 b, float d) { Vector3 v = b - a; float m = v.magnitude; return m <= d || m < 1e-9f ? b : a + v * (d / m); }
         public static Vector3 ProjectOnPlane(Vector3 v, Vector3 n) { float d = Dot(n, n); return d < 1e-9f ? v : v - n * (Dot(v, n) / d); }
         public float x, y, z;
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
