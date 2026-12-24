@@ -152,7 +152,21 @@ body = { data: { type: "betaTesters",
                                  code_sign_identity: "Apple Distribution", profile_name: profile_name)
     update_code_signing_settings(path: project, use_automatic_signing: false, team_id: team, targets: ["UnityFramework"],
                                  code_sign_identity: "Apple Distribution")
-    build_app(project: project, scheme: "Unity-iPhone", configuration: "Release", export_method: "app-store",
+    # Reklam ve olcum eklentileri Podfile ekler: pod install, sonra .xcworkspace. Kaynak paketleri imza istemesin.
+    podfile = File.join(kok, "Podfile")
+    workspace = nil
+    if File.exist?(podfile)
+      File.write(podfile, File.read(podfile) + <<~POD) unless File.read(podfile).include?("CODE_SIGNING_ALLOWED")
+        post_install do |installer|
+          installer.pods_project.targets.each do |t|
+            t.build_configurations.each { |c| c.build_settings["CODE_SIGNING_ALLOWED"] = "NO" }
+          end
+        end
+      POD
+      sh("cd '#{kok}' && pod install --repo-update")
+      workspace = Dir[File.join(kok, "*.xcworkspace")].first
+    end
+    build_app(workspace: workspace, project: (workspace ? nil : project), scheme: "Unity-iPhone", configuration: "Release", export_method: "app-store",
               export_options: { signingStyle: "manual", teamID: team, provisioningProfiles: { IOS_ID => profile_name } })
     tries = 0
     begin

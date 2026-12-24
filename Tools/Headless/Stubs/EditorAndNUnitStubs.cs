@@ -15,20 +15,20 @@ namespace UnityEditor
         public static void Exit(int code) { }
     }
 
-    public class AssetImporter : UnityEngine.Object { }
+    public class AssetImporter : UnityEngine.Object { public static AssetImporter GetAtPath(string p) { return null; } public void SaveAndReimport() { } }
     public class AssetPostprocessor { public virtual uint GetVersion() { return 0; } public string assetPath { get { return null; } } public AssetImporter assetImporter { get { return null; } } }
-    public enum TextureImporterType { Default } public enum TextureImporterNPOTScale { None } public enum TextureImporterCompression { CompressedHQ }
+    public enum TextureImporterType { Default } public enum TextureImporterNPOTScale { None } public enum TextureImporterCompression { CompressedHQ, Uncompressed }
     public enum TextureImporterFormat { ASTC_4x4, ASTC_5x5, ASTC_6x6, RGBA32 }
     public class TextureImporterPlatformSettings { public string name { get; set; } public bool overridden { get; set; } public int maxTextureSize { get; set; } public TextureImporterFormat format { get; set; } public int compressionQuality { get; set; } }
     public class TextureImporter : AssetImporter
     {
-        public TextureImporterType textureType { get; set; } public bool sRGBTexture { get; set; } public bool alphaIsTransparency { get; set; } public bool mipmapEnabled { get; set; }
+        public bool isReadable { get; set; } public TextureImporterType textureType { get; set; } public bool sRGBTexture { get; set; } public bool alphaIsTransparency { get; set; } public bool mipmapEnabled { get; set; }
         public int maxTextureSize { get; set; } public TextureImporterNPOTScale npotScale { get; set; } public UnityEngine.TextureWrapMode wrapMode { get; set; } public UnityEngine.TextureWrapMode wrapModeU { get; set; } public UnityEngine.TextureWrapMode wrapModeV { get; set; }
         public UnityEngine.FilterMode filterMode { get; set; } public int anisoLevel { get; set; } public TextureImporterCompression textureCompression { get; set; }
         public void SetPlatformTextureSettings(TextureImporterPlatformSettings s) { }
     }
     public static class AssetDatabase
-    {
+    { public static void ImportAsset(string p) { }
         public static void Refresh() { }
         public static void SaveAssets() { }
         public static T LoadAssetAtPath<T>(string path) where T : UnityEngine.Object { return null; }

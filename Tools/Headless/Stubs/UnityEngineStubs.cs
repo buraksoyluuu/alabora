@@ -294,6 +294,7 @@ namespace UnityEngine
     }
     public static class SystemInfo { public static bool supportsAccelerometer { get; } public static bool supportsGyroscope { get; } }
     public enum RuntimePlatform { IPhonePlayer, Android, LinuxPlayer } public enum TouchScreenKeyboardType { Default } public class TouchScreenKeyboard { public enum Status { Visible, Done, Canceled, LostFocus } public static bool isSupported { get; } public string text { get; set; } public Status status { get; } public static TouchScreenKeyboard Open(string t, TouchScreenKeyboardType k, bool a, bool b, bool c, bool d, string p) { return null; } }
+    public enum SystemLanguage { Turkish, English }
     public enum LogType { Error, Assert, Warning, Log, Exception }
     public enum RuntimeInitializeLoadType { AfterSceneLoad, BeforeSceneLoad }
     [AttributeUsage(AttributeTargets.Method)] public class RuntimeInitializeOnLoadMethodAttribute : Attribute { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t) { } }
@@ -302,7 +303,7 @@ namespace UnityEngine
         public static bool runInBackground;
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceived; public static bool isMobilePlatform { get; } public static void Quit(int code) { }
-        public static string version { get { return "0.8.0"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
+        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.8.0"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
     }
     public enum AnisotropicFiltering { Disable, Enable, ForceEnable }
     public static class QualitySettings
@@ -317,7 +318,7 @@ namespace UnityEngine
         public static int GetInt(string k, int d) { return d; } public static void SetInt(string k, int v) { }
         public static string GetString(string k, string def) { return def; } public static void SetString(string k, string v) { } public static void Save() { }
     }
-    public static class Debug { public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { } }
+    public static class Debug { public static bool isDebugBuild { get; } public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { } }
     public static class ScreenCapture { public static void CaptureScreenshot(string file) { } }
     public static class Handheld { public static void Vibrate() { } }
 

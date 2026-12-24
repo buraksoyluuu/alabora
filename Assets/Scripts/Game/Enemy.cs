@@ -72,14 +72,26 @@ namespace Alabora
             if (ip == null)
             {
                 GameObject go = new GameObject("Ip"); go.layer = Layers.Enemy; ip = go.transform; ip.SetParent(transform.parent, false); ipKutu = go.AddComponent<BoxCollider>(); ipKutu.isTrigger = true; go.AddComponent<IpBag>().e = this;
-                Transform s = Prims.Make(PrimitiveType.Cylinder, "Halat", ip, Vector3.zero, new Vector3(0.045f, 0.5f, 0.045f), Pal.Rope).transform; s.localRotation = Quaternion.Euler(90f, 0f, 0f); Prims.Make(PrimitiveType.Cube, "Kanca", ip, new Vector3(0f, 0f, 0.5f), Vector3.one * 0.12f, Pal.Metal);
+                Prims.Make(PrimitiveType.Cylinder, "Halat", ip, Vector3.zero, Vector3.one, Pal.Rope).GetComponent<MeshFilter>().sharedMesh = OrguHalat(); Prims.Make(PrimitiveType.Cube, "Kanca", ip, new Vector3(0f, 0f, 0.5f), Vector3.one * 0.12f, Pal.Metal);
             }
             ip.gameObject.SetActive(true); IpYer(); warn.SetActive(false); if (st == St.Windup) st = St.Walk; seriKalan = 0; if (agent.isOnNavMesh) agent.isStopped = true; g.audioHub.PlayUzak(Sfx.Kanca, 3f); g.KancaSoyle();
         }
         Vector3 Bel { get { return transform.TransformPoint(new Vector3(0f, cfg.height * 0.52f, 0f)); } }
         void IpYer()
         {
-            Vector3 a = Bel, v = ipUc - a; float l = Mathf.Max(0.05f, v.magnitude); ip.SetPositionAndRotation((a + ipUc) * 0.5f, Quaternion.LookRotation(v / l)); Transform s = ip.GetChild(0), k = ip.GetChild(1); s.localScale = new Vector3(0.045f, l * 0.5f, 0.045f); k.localPosition = new Vector3(0f, 0f, l * 0.5f); ipKutu.size = new Vector3(0.34f, 0.34f, l);
+            Vector3 a = Bel, v = ipUc - a; float l = Mathf.Max(0.05f, v.magnitude); ip.SetPositionAndRotation((a + ipUc) * 0.5f, Quaternion.LookRotation(v / l)); Transform s = ip.GetChild(0), k = ip.GetChild(1); s.localScale = new Vector3(1f, 1f, l); ip.position += Vector3.up * (Mathf.Sin(Time.time * 47f) * 0.006f); k.localPosition = new Vector3(0f, 0f, l * 0.5f); ipKutu.size = new Vector3(0.34f, 0.34f, l);
+        }
+        static Mesh orgu;
+        /// <summary>Uc kollu burma halat: 1 m boy (z), 2,6 cm cap.</summary>
+        static Mesh OrguHalat()
+        {
+            if (orgu != null) return orgu; const int N = 90, K = 5; System.Collections.Generic.List<Vector3> v = new System.Collections.Generic.List<Vector3>(), n = new System.Collections.Generic.List<Vector3>(); System.Collections.Generic.List<int> t = new System.Collections.Generic.List<int>();
+            for (int s = 0; s < 3; s++) for (int i = 0; i <= N; i++)
+            {
+                float a = (i / (float)N * 15f + s / 3f) * Mathf.PI * 2f; Vector3 m = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f); int b = v.Count;
+                for (int k = 0; k < K; k++) { float q = k / (float)K * Mathf.PI * 2f; Vector3 d = new Vector3(Mathf.Cos(q), Mathf.Sin(q), 0f); v.Add(m * 0.0066f + d * 0.0068f + Vector3.forward * (i / (float)N - 0.5f)); n.Add(d); if (i < N) { int c = (k + 1) % K; t.Add(b + k); t.Add(b + c); t.Add(b + K + k); t.Add(b + c); t.Add(b + K + c); t.Add(b + K + k); } }
+            }
+            orgu = new Mesh(); orgu.vertices = v.ToArray(); orgu.normals = n.ToArray(); orgu.uv = new Vector2[v.Count]; orgu.triangles = t.ToArray(); orgu.RecalculateBounds(); return orgu;
         }
         void IpKaldir() { if (ip != null) ip.gameObject.SetActive(false); }
         /// <summary>vuruldu: oyuncu ipi ya da askeri vurdu; degilse eli kaydi.</summary>

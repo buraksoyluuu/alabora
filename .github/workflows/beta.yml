@@ -83,6 +83,8 @@ jobs:
           print("::add-mask::" + v)
           open(os.environ["GITHUB_OUTPUT"], "a").write("serial=" + v + "\n")
           PY
+      - name: Firebase SDK (yalniz AL_FIREBASE aciksa)
+        run: if grep -q AL_FIREBASE Assets/csc.rsp; then bash Tools/firebase/fetch_sdk.sh; else echo "Firebase henuz bagli degil"; fi
       - uses: game-ci/unity-test-runner@v4
         env:
           UNITY_SERIAL: ${{ steps.lic.outputs.serial }}
@@ -127,6 +129,8 @@ jobs:
           path: Library
           key: Library-Linux-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
           restore-keys: Library-Linux-
+      - name: Firebase SDK (yalniz AL_FIREBASE aciksa)
+        run: if grep -q AL_FIREBASE Assets/csc.rsp; then bash Tools/firebase/fetch_sdk.sh; else echo "Firebase henuz bagli degil"; fi
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -190,6 +194,8 @@ jobs:
           restore-keys: Library-Android-
       - name: Paket kimlikleri (vars -> Unity)
         run: printf "AL_BUNDLE_ID=%s\nAL_ANDROID_PACKAGE=%s\n" "$AL_BUNDLE_ID" "$AL_ANDROID_PACKAGE" > ProjectSettings/al_ids.txt
+      - name: Firebase SDK (yalniz AL_FIREBASE aciksa)
+        run: if grep -q AL_FIREBASE Assets/csc.rsp; then bash Tools/firebase/fetch_sdk.sh; else echo "Firebase henuz bagli degil"; fi
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -256,6 +262,8 @@ jobs:
           restore-keys: Library-iOS-
       - name: Paket kimlikleri (vars -> Unity)
         run: printf "AL_BUNDLE_ID=%s\nAL_ANDROID_PACKAGE=%s\n" "$AL_BUNDLE_ID" "$AL_ANDROID_PACKAGE" > ProjectSettings/al_ids.txt
+      - name: Firebase SDK (yalniz AL_FIREBASE aciksa)
+        run: if grep -q AL_FIREBASE Assets/csc.rsp; then bash Tools/firebase/fetch_sdk.sh; else echo "Firebase henuz bagli degil"; fi
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}

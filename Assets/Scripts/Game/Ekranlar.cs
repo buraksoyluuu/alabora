@@ -71,7 +71,7 @@ namespace Alabora
 
         void BuildGorev()
         {
-            Transform p = Panel(ScreenId.Gorev, "Gorevler", Gercek.Var ? 0.82f : 1f); Baslik(p, "GÖREVLER", 36, TopLeft, new Vector2(82f, -15f), new Vector2(170f, 44f), TextAnchor.MiddleLeft); Geri(p, g.ToMenu); CpKutu(p, new Vector2(1f, 1f), new Vector2(-16f, -14f));
+            Transform p = Panel(ScreenId.Gorev, "Gorevler", Gercek.Var ? 0.82f : 1f); Baslik(p, "GÖREVLER", 36, TopLeft, new Vector2(82f, -15f), new Vector2(140f, 44f), TextAnchor.MiddleLeft); Geri(p, g.ToMenu); CpKutu(p, new Vector2(1f, 1f), new Vector2(-16f, -14f));
             gorevSekme = UIKit.Btn(p, "GÜNLÜK VE HAFTALIK", Top, new Vector2(-24f, -14f), new Vector2(174f, 44f), Click(() => { basariAcik = false; GorevDoldur(); }), 17); basariSekme = UIKit.Btn(p, "BAŞARILAR", Top, new Vector2(126f, -14f), new Vector2(116f, 44f), Click(() => { basariAcik = true; GorevDoldur(); }), 17);
             RectTransform a = UIKit.Rect("Gorev", p), b = UIKit.Rect("Basari", p); UIKit.Stretch(a); UIKit.Stretch(b); gorevKok = a.gameObject; basariKok = b.gameObject;
             Baslik(a, "GÜNLÜK", 20, C, new Vector2(-250f, 112f), new Vector2(130f, 24f), TextAnchor.MiddleLeft).color = Pal.UiVurgu; gunNot = Baslik(a, "", 14, C, new Vector2(-96f, 111f), new Vector2(170f, 20f), TextAnchor.MiddleRight); gunNot.color = Pal.UiSoluk; Baslik(a, "HAFTALIK", 20, C, new Vector2(74f, 112f), new Vector2(130f, 24f), TextAnchor.MiddleLeft).color = Pal.UiVurgu;
@@ -216,7 +216,7 @@ namespace Alabora
 
         int yasYil; Text yasYazi; void BuildYas()
         {
-            Transform p = Panel(ScreenId.Yas, "Yas", Gercek.Var ? 0.84f : 1f); Baslik(p, "DOĞUM YILIN", 44, C, new Vector2(0f, 128f), new Vector2(400f, 52f)); Text t = UIKit.LabelAt(p, "Reklam ve içerik ayarı için kullanılır. Telefonundan çıkmaz.", 18, C, new Vector2(0f, 88f), new Vector2(520f, 26f)); t.color = Pal.UiSoluk; yasYil = DateTime.Now.Year; yasYazi = Baslik(p, "", 72, C, new Vector2(0f, 16f), new Vector2(220f, 84f)); yasYazi.color = Pal.UiVurgu;
+            Transform p = Panel(ScreenId.Yas, "Yas", Gercek.Var ? 0.84f : 1f); Baslik(p, "DOĞUM YILIN", 44, C, new Vector2(0f, 128f), new Vector2(400f, 52f)); Text t = UIKit.LabelAt(p, "Reklam ayarı için yaş aralığın kullanılır. Doğum yılın telefonundan çıkmaz.", 18, C, new Vector2(0f, 88f), new Vector2(520f, 26f)); t.color = Pal.UiSoluk; yasYil = DateTime.Now.Year; yasYazi = Baslik(p, "", 72, C, new Vector2(0f, 16f), new Vector2(220f, 84f)); yasYazi.color = Pal.UiVurgu;
             int[] d = { -10, -1, 1, 10 }; float[] x = { -238f, -156f, 156f, 238f }; for (int i = 0; i < 4; i++) { int k = d[i]; UIKit.Btn(p, (k > 0 ? "+" : "") + k, C, new Vector2(x[i], 16f), new Vector2(72f, 64f), Click(() => { yasYil = Mathf.Clamp(yasYil + k, 1920, DateTime.Now.Year); YasYaz(); }), 26).targetGraphic.color = Pal.UiDim; } yasDevam = Simgeli(UIKit.Btn(p, "DEVAM", C, new Vector2(0f, -86f), new Vector2(250f, 62f), Click(YasTamam), 30), Ik.Oyna, true); YasYaz();
         }
         Button yasDevam; void YasYaz() { bool v = yasYil < DateTime.Now.Year; yasYazi.text = v ? yasYil.ToString() : "----"; yasDevam.interactable = v; }

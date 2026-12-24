@@ -324,7 +324,7 @@ namespace Alabora.Tests
             g.OpenGelistir(); yield return WaitReal(0.38f); yield return Capture("kart_1_acilis.png", pt, null); g.ui.KartlariBitir(); int b0 = Techizat.Bekleyen(g.save);
             foreach (UnityEngine.UI.Button b in g.ui.panels[ScreenId.Gelistir].GetComponentsInChildren<UnityEngine.UI.Button>(false)) if (b.name == "Dugme ") { b.onClick.Invoke(); break; }
             yield return WaitReal(1.45f); yield return Capture("kart_2_secim.png", pt, null); yield return Bekle(() => Techizat.Bekleyen(g.save) < b0, 6f); Assert.AreEqual(b0 - 1, Techizat.Bekleyen(g.save), "kart bir kez islenir");
-            g.Back(); yield return null; g.save.enIyiAkin = 11; g.save.basKademe = 1; g.OpenOyna(); yield return Shot(ScreenId.Oyna, "_kademe"); Bul("BAŞLANGIÇ: NORMAL").onClick.Invoke(); yield return null; Bul("BAŞLANGIÇ: ZOR"); g.SonsuzOyna(); yield return null; Assert.AreEqual(10, g.Akin, "secilen kademeden baslar"); Assert.AreEqual(2, g.Kademe); Assert.Greater(g.player.kosuHasar, 1f, "atlanan komutanlarin odulu verilir");
+            g.Back(); yield return null; g.save.enIyiAkin = 11; g.save.basKademe = 1; g.OpenOyna(); yield return Shot(ScreenId.Oyna, "_kademe"); Bul("BAŞLANGIÇ: NORMAL").onClick.Invoke(); yield return null; Bul("BAŞLANGIÇ: ZOR"); g.SonsuzOyna(); yield return null; Assert.AreEqual(10, g.Akin, "secilen kademeden baslar"); Assert.AreEqual(2, g.Kademe); Assert.Greater(g.player.kosuHasar, 1f, "atlanan komutanlarin odulu verilir"); YerlesimBitti();
         }
 
         /// <summary>Halatla tirmanan asker: yolda vurulursa denize duser, vurulmazsa guverteye cikip yurur. Acilista kamera tepeden iner.</summary>
@@ -554,7 +554,7 @@ namespace Alabora.Tests
             g.Back(); g.Play(3); yield return Shot(ScreenId.Game);
             g.PauseGame(); yield return Shot(ScreenId.Pause);
             g.Resume(); g.ForceWin(); yield return null; g.ui.KartlariBitir(); yield return Shot(ScreenId.Win);
-            g.Restart(); g.ForceLose(); yield return Shot(ScreenId.Lose); g.ToMenu(); g.save.unlocked = 7; g.OpenGelistir(); yield return null; g.ui.KartlariBitir(); yield return Shot(ScreenId.Gelistir); g.Back(); yield return Shot(ScreenId.MainMenu, "_ileri");
+            g.Restart(); g.ForceLose(); yield return Shot(ScreenId.Lose); g.ToMenu(); g.save.unlocked = 7; g.OpenGelistir(); yield return null; g.ui.KartlariBitir(); yield return Shot(ScreenId.Gelistir); g.Back(); yield return Shot(ScreenId.MainMenu, "_ileri"); YerlesimBitti();
         }
 
         // Hedef olculer: iPhone 12, iPhone SE, uzun Android (pt; goruntu 2 kat)
@@ -581,7 +581,7 @@ namespace Alabora.Tests
             g.Play(4); yield return null; int tr = g.save.Rutbe; g.puan.Toplam = 60000; g.ForceWin(); yield return null; g.ui.KartlariBitir(); yield return Capture("kazan_terfi.png", pt, null); int k = e.cp, bc = g.bolumCp; Assert.Greater(bc, 0); g.CpKatla(); Assert.AreEqual(k + bc, e.cp); int od = rk.odullu; g.CpKatla(); Assert.AreEqual(od, rk.odullu, "x2 bir kez");
             Bul("SONRAKİ BÖLÜM").onClick.Invoke(); yield return null; if (g.ui.SoruAcik) { yield return Capture("soru_telsiz.png", pt, null); g.ui.SoruCevap(true); yield return null; Assert.IsTrue(g.save.bildirim); Assert.Greater(bl.mesaj, 0); Assert.IsTrue(bl.mesaj <= 6); }
             g.ToMenu(); g.Play(3); yield return null; g.ForceLose(); yield return null; yield return Capture("kaybet_reklam.png", pt, null); Assert.IsTrue(g.CanlanVar); g.Canlan(); yield return null; Assert.AreEqual(ScreenId.Game, g.flow.Current); Assert.IsFalse(g.player.health.Dead); g.ForceLose(); Assert.IsFalse(g.CanlanVar, "bolumde bir kez"); g.ToMenu();
-            Gelir.SurumZorla = "0.7.0"; g.gelir.UzakGeldi(new Dictionary<string, string> { { "min_supported_version", "0.8.0" } }); yield return Capture("guncelleme.png", pt, null); Assert.IsTrue(g.gelir.GuncellemeSart); Gelir.SurumZorla = "0.8.0"; g.ui.Guncelle(); Assert.IsFalse(g.gelir.GuncellemeSart);
+            Gelir.SurumZorla = "0.7.0"; g.gelir.UzakGeldi(new Dictionary<string, string> { { "min_supported_version", "0.8.0" } }); yield return Capture("guncelleme.png", pt, null); Assert.IsTrue(g.gelir.GuncellemeSart); Gelir.SurumZorla = "0.8.0"; g.ui.Guncelle(); Assert.IsFalse(g.gelir.GuncellemeSart); YerlesimBitti();
         }
 
         /// <summary>Kanca, botlar, bomba, omuz kamerasi, dron: davranis ve goruntu.</summary>
@@ -590,7 +590,7 @@ namespace Alabora.Tests
         {
             Vector2 pt = Sizes[0]; yield return Boot(false, 1f); g.save.unlocked = 7; ScriptedInput inp = new ScriptedInput(); g.input = inp; g.Play(3); yield return Bekle(() => g.enemies.Count >= 3, 30f); yield return Dayan(1f);
             Enemy a = null, b = null; foreach (Enemy e in g.enemies) if (e.Alive && e.kind == EnemyKind.Asker) { if (a == null) a = e; else if (b == null) b = e; } if (a == null) a = g.enemies[0]; a.KancaVer(true); if (b != null) b.KancaVer(false); g.player.Place(a.transform.position + new Vector3(a.transform.position.x > 0f ? -1.6f : 1.6f, 0f, -4.2f), 0f, g.level.halfW, g.level.halfL, true);
-            Face(a); yield return null; yield return Capture("kanca_1_belde.png", pt, null); Vector3 y0 = b != null ? b.transform.position : Vector3.zero; inp.tilt = true; inp.drag = new Vector2(18f, 0f); yield return Dayan(0.9f); Face(a); yield return null; yield return Capture("kanca_2_ip.png", pt, null);
+            Face(a); yield return null; yield return Capture("kanca_1_belde.png", pt, null); Vector3 y0 = b != null ? b.transform.position : Vector3.zero; inp.tilt = true; inp.drag = new Vector2(18f, 0f); yield return Dayan(0.9f); Face(a); yield return null; yield return Capture("kanca_2_ip.png", pt, null); g.player.pitch = 22f; yield return null; yield return Capture("kanca_2b_ip.png", pt, null);
             if (a.Alive) Assert.IsTrue(a.Asili, "kancali asker ipe tutunmali"); if (b != null && b.Alive) Assert.Greater((b.transform.position - y0).magnitude, 0.3f, "kancasiz asker kaymali"); yield return Dayan(2.6f); if (a.Alive) Assert.IsFalse(a.Asili, "2 saniye egince ip birakir"); yield return Capture("kanca_3_birakti.png", pt, null); inp.tilt = false; yield return Dayan(1.2f);
 
             g.ToMenu(); g.Play(6); yield return Bekle(() => g.enemies.Count >= 2, 30f); g.player.bomba = 2; inp.bomba = true; yield return Dayan(0.5f); yield return Capture("bomba_1_yay.png", pt, null); inp.bomba = false; yield return Dayan(0.7f); Assert.AreEqual(1, g.player.bomba); yield return Capture("bomba_2_havada.png", pt, null); yield return Bekle(() => { g.player.health.Reset(); return Object.FindFirstObjectByType<ElBombasi>() == null; }, 5f); yield return null; yield return null; yield return Capture("bomba_3_patlama.png", pt, null);
@@ -599,7 +599,7 @@ namespace Alabora.Tests
             g.save.env.secili[2] = 2; g.OmuzDegis(); yield return Dayan(0.6f); Assert.IsTrue(g.player.Omuzda); yield return Capture("omuz_1_dur.png", pt, null); inp.move = new Vector2(0f, 1f); yield return Dayan(0.5f); yield return Capture("omuz_2_kos.png", pt, null); inp.move = Vector2.zero; inp.crouch = true; yield return Dayan(0.6f); yield return Capture("omuz_3_comel.png", pt, null); inp.crouch = false; inp.tilt = true; inp.drag = new Vector2(18f, 0f); yield return Dayan(0.5f); yield return Capture("omuz_4_egim.png", pt, null); inp.tilt = false; inp.aim = true; yield return Dayan(0.6f); Assert.IsFalse(g.player.Omuzda, "durbun goz kamerasina gecer"); inp.aim = false; yield return Dayan(0.4f);
             g.player.Place(new Vector3(0f, 0.05f, -g.level.halfL + 0.6f), 0f, g.level.halfW, g.level.halfL, true); yield return Dayan(0.5f); yield return Capture("omuz_5_duvar.png", pt, null); g.OmuzDegis();
 
-            inp.dron = true; yield return Bekle(() => g.dron.Acik, 3f); yield return Dayan(1f); yield return Capture("dron_0_karanlik.png", pt, null); g.ToMenu(); g.Play(4); yield return Bekle(() => g.enemies.Count >= 3, 30f); yield return Dayan(1.5f);
+            inp.dron = true; yield return Bekle(() => g.dron.Acik, 3f); yield return Dayan(1f); yield return Capture("dron_0_karanlik.png", pt, null); g.ToMenu(); g.Play(2); yield return Bekle(() => g.enemies.Count >= 3, 30f); yield return Dayan(1.5f);
             inp.dron = true; yield return Bekle(() => g.dron.Acik, 3f); yield return Dayan(0.9f); yield return Capture("dron_a_normal.png", pt, null); g.dronGorus.Termal = true; g.dronGorus.Yaklas(2.2f); yield return Dayan(0.4f); yield return Capture("dron_b_termal.png", pt, null); if (g.dronGorus.BombaVar) { Assert.IsTrue(g.dronGorus.Birak(g)); yield return Dayan(1.1f); yield return Capture("dron_c_bomba.png", pt, null); Assert.IsFalse(g.dronGorus.Birak(g), "ucusta tek bomba"); }
             yield return Bekle(() => { g.player.health.Reset(); return !g.dron.Acik; }, 14f); yield return Dayan(0.3f); yield return Capture("dron_d_isaret.png", pt, null);
         }
@@ -608,14 +608,15 @@ namespace Alabora.Tests
         [UnityTest, Timeout(3600000)]
         public IEnumerator Olcum_Silahlar()
         {
-            StringBuilder sb = new StringBuilder("silah;bolum;tur;sonuc;sure;alinan_hasar;denize;oldurulen\n");
+            // Bolum suresi dalga araligina bagli oldugundan silahi ayirt etmez: kariyerde 10. akindan, hic egmeden, yalniz bu silahla dayanilan yer olculur
+            StringBuilder sb = new StringBuilder("silah;tur;akin;saniye;oldurulen;puan\n"); BotKisi kisi = new BotKisi("Silah olcumu", 0.3f, 170f, 1.1f, 0f, 0f, 0.7f);
             for (int no = 0; no < Cephane.Silahlar.Length; no++)
             {
-                GameRoot.BotSilah = no; BotInput.Kisi = BotKisi.Hepsi[2]; yield return Boot(true, 5f); GameRoot.BotSilah = no; g.cam.enabled = false;
-                foreach (int lv in new[] { 4, 7, 9, 10 }) for (int run = 0; run < 4; run++)
+                GameRoot.BotSilah = no; BotInput.Kisi = kisi; yield return Boot(true, 5f); GameRoot.BotSilah = no; g.cam.enabled = false; g.save.unlocked = 12; g.save.enIyiAkin = 11; g.save.basKademe = 2;
+                for (int run = 0; run < 6; run++)
                 {
-                    g.Play(lv); int fell0 = g.fellCount; float t0 = Time.realtimeSinceStartup; while (g.flow.Current == ScreenId.Game) { if (g.levelTime > 500f || Time.realtimeSinceStartup - t0 > 200f) Assert.Fail("Takildi: silah " + no + " bolum " + (lv + 1) + " " + Durum()); yield return null; }
-                    sb.Append(Cephane.Silahlar[no].kod).Append(';').Append(lv + 1).Append(';').Append(run + 1).Append(';').Append(g.flow.Current == ScreenId.Win ? 1 : 0).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(';').Append(Mathf.RoundToInt(g.player.health.Toplam)).Append(';').Append(g.fellCount - fell0).Append(';').Append(g.director != null ? g.director.Killed : 0).Append('\n'); g.ToMenu(); yield return null;
+                    g.SonsuzOyna(); int a0 = g.Akin; float t0 = Time.realtimeSinceStartup; while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup - t0 < 90f) yield return null;
+                    sb.Append(Cephane.Silahlar[no].kod).Append(';').Append(run + 1).Append(';').Append(g.Akin - a0).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(';').Append(g.director != null ? g.director.Killed : 0).Append(';').Append(g.puan.Toplam).Append('\n'); if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); yield return null;
                 }
                 File.WriteAllText(Path.Combine(OutDir, "silahlar.csv"), sb.ToString()); Object.Destroy(g.gameObject); g = null; yield return null;
             }
@@ -723,6 +724,10 @@ namespace Alabora.Tests
             return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
         }
 
+        readonly List<string> yerlesim = new List<string>();
+        /// <summary>Yerlesim hatalari toplanir, test sonunda hepsi birden yazilir.</summary>
+        void Yer(bool ok, string m) { if (!ok && yerlesim.Count < 60 && !yerlesim.Contains(m)) yerlesim.Add(m); }
+        void YerlesimBitti() { string m = string.Join("\n", yerlesim); yerlesim.Clear(); Assert.IsTrue(m.Length == 0, m); }
         void CheckLayout(ScreenId id)
         {
             GameObject panel = g.ui.panels[id];
@@ -737,7 +742,7 @@ namespace Alabora.Tests
             for (int i = 0; i < touch.Count; i++)
             {
                 Rect a = LocalRect(touch[i]);
-                Assert.IsTrue(a.width >= 43.5f && a.height >= 43.5f, "44 pt'den kucuk: " + id + "/" + touch[i].name);
+                Yer(a.width >= 43.5f && a.height >= 43.5f, "44 pt'den kucuk: " + id + "/" + touch[i].name);
                 all.Add(a); names.Add(touch[i].name);
             }
             foreach (Text t in panel.GetComponentsInChildren<Text>(false))
@@ -748,8 +753,8 @@ namespace Alabora.Tests
             for (int i = 0; i < all.Count; i++)
             {
                 Rect a = all[i];
-                Assert.IsTrue(a.xMin >= screen.xMin && a.yMin >= screen.yMin && a.xMax <= screen.xMax && a.yMax <= screen.yMax, "ekrandan tasiyor: " + id + "/" + names[i]);
-                for (int k = i + 1; k < all.Count; k++) Assert.IsFalse(a.Overlaps(all[k]), "ust uste: " + id + "/" + names[i] + " / " + names[k]);
+                Yer(a.xMin >= screen.xMin && a.yMin >= screen.yMin && a.xMax <= screen.xMax && a.yMax <= screen.yMax, "ekrandan tasiyor: " + (int)cr.width + " " + id + "/" + names[i]);
+                for (int k = i + 1; k < all.Count; k++) Yer(!a.Overlaps(all[k]), "ust uste: " + (int)cr.width + " " + id + "/" + names[i] + " / " + names[k]);
             }
         }
     }

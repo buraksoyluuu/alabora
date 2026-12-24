@@ -16,5 +16,9 @@ dotnet "$SDK/Roslyn/bincore/csc.dll" -nologo -langversion:9.0 -nullable:disable 
 cat > bin/Headless.runtimeconfig.json <<J
 { "runtimeOptions": { "tfm": "net8.0", "framework": { "name": "Microsoft.NETCore.App", "version": "$RT" }, "configProperties": { "System.Globalization.Invariant": true } } }
 J
+for P in ANDROID IOS; do   # SDK kapilari (reklam, magaza, bildirim, Firebase) imza taslaklarina karsi derlenir, calistirilmaz
+  dotnet "$SDK/Roslyn/bincore/csc.dll" -nologo -langversion:9.0 -nullable:disable -target:library "-define:UNITY_$P;AL_ADMOB;AL_IAP;AL_NOTIF;AL_FIREBASE" -nowarn:CS0649,CS0169,CS0414,CS0067,CS0618,CS0660,CS0661 \
+    -out:bin/Sdk$P.dll $REFS $(find ../../Assets/Scripts ../../Assets/Sdk Stubs ../SdkCheck -name '*.cs' -not -path '*/bin/*' | sort)
+done
 echo "DERLEME: hata yok"
 dotnet bin/Headless.dll ../../TestSonuclari

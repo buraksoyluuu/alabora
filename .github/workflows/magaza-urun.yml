@@ -1,0 +1,22 @@
+# App Store ve Google Play'de eksik urunleri acar ve listeler (var olana dokunmaz). Elle calistirilir.
+name: Magaza urunleri
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  apple:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q pyjwt cryptography requests && python Tools/magaza/asc_urun.py create
+        env:
+          APPSTORE_KEY_ID: "${{ vars.APPSTORE_KEY_ID }}"
+          APPSTORE_ISSUER_ID: "${{ vars.APPSTORE_ISSUER_ID }}"
+          APPSTORE_P8: "${{ secrets.APPSTORE_P8 }}"
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q google-auth requests && python Tools/magaza/play_urun.py
+        env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }

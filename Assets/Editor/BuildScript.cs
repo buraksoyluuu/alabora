@@ -90,7 +90,31 @@ namespace Alabora.EditorTools
                 }
             }
             catch (Exception e) { Debug.LogWarning("[Alabora] Girdi ayari degistirilemedi: " + e.Message); }
+            ReklamKimligi(); BildirimAyari();
             AssetDatabase.SaveAssets();
+        }
+
+        const System.Reflection.BindingFlags Hepsi = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        static Type Tur(string ad) { foreach (System.Reflection.Assembly a in AppDomain.CurrentDomain.GetAssemblies()) { Type t = a.GetType(ad); if (t != null) return t; } return null; }
+        /// <summary>AdMob uygulama kimlikleri Resources/reklam.json'dan eklentinin ayar dosyasina. 1.0'a kadar Google'in deneme kimlikleri.</summary>
+        static void ReklamKimligi()
+        {
+            string json = File.ReadAllText("Assets/Resources/reklam.json"); Func<string, string> al = k => System.Text.RegularExpressions.Regex.Match(json, "\"" + k + "\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+            Type t = Tur("GoogleMobileAds.Editor.GoogleMobileAdsSettings"); System.Reflection.MethodInfo m = t == null ? null : t.GetMethod("LoadInstance", Hepsi); object o = m == null ? null : m.Invoke(null, null); if (o == null) { Debug.LogWarning("[Alabora] reklam paketi yok: kimlik yazilmadi"); return; }
+            t.GetProperty("GoogleMobileAdsAndroidAppId").SetValue(o, al("android_app")); t.GetProperty("GoogleMobileAdsIOSAppId").SetValue(o, al("ios_app")); EditorUtility.SetDirty((UnityEngine.Object)o); Debug.Log("[Alabora] AdMob kimlikleri yazildi");
+        }
+        /// <summary>Bildirim izni acilista istenmez, oyun 3. bolumden sonra kendi sorar. Android durum cubugu simgesi beyaz gemi.</summary>
+        static void BildirimAyari()
+        {
+            const System.Reflection.BindingFlags st = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static; Type ios = Tur("Unity.Notifications.NotificationSettings+iOSSettings"); if (ios == null) { Debug.LogWarning("[Alabora] bildirim paketi yok"); return; }
+            foreach (string k in new[] { "RequestAuthorizationOnAppLaunch", "AddRemoteNotificationCapability" }) { System.Reflection.PropertyInfo q = ios.GetProperty(k, st); if (q != null) q.SetValue(null, false); }
+            try
+            {
+                const string yol = "Assets/Art/bildirim.png"; AssetDatabase.ImportAsset(yol); TextureImporter t = AssetImporter.GetAtPath(yol) as TextureImporter; if (t != null) { t.isReadable = true; t.alphaIsTransparency = true; t.mipmapEnabled = false; t.textureCompression = TextureImporterCompression.Uncompressed; t.SaveAndReimport(); }
+                Type an = Tur("Unity.Notifications.NotificationSettings+AndroidSettings"); System.Reflection.MethodInfo ekle = null; foreach (System.Reflection.MethodInfo m in an.GetMethods(st)) if (m.Name == "AddDrawableResource" && m.GetParameters().Length == 3 && m.GetParameters()[1].ParameterType == typeof(Texture2D)) ekle = m;
+                System.Reflection.MethodInfo sil = an.GetMethod("RemoveDrawableResource", new[] { typeof(string) }); if (sil != null) sil.Invoke(null, new object[] { "al_small" }); if (ekle != null) ekle.Invoke(null, new object[] { "al_small", AssetDatabase.LoadAssetAtPath<Texture2D>(yol), Enum.Parse(ekle.GetParameters()[2].ParameterType, "Small") });
+            }
+            catch (Exception e) { Debug.LogWarning("[Alabora] bildirim simgesi: " + e.Message); }
         }
 
         [MenuItem("Alabora/2 - iOS Xcode projesi uret (build/iOS)")]
@@ -159,6 +183,7 @@ namespace Alabora.EditorTools
             PlistDocument plist = new PlistDocument();
             plist.ReadFromFile(plistPath);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);   // TestFlight sifreleme sorusu cikmasin
+            foreach (string k in new[] { "GOOGLE_ANALYTICS_ADID_COLLECTION_ENABLED", "GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED", "GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS" }) plist.root.SetBoolean(k, false);
             plist.WriteToFile(plistPath);
         }
 #endif

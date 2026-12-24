@@ -9,3 +9,5 @@
 /Tools/Headless/obj/
 *.csproj.user
 /build/
+/Packages/com.google.firebase.*/
+/Tools/SdkCheck/bin/
