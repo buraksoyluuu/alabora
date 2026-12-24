@@ -17,13 +17,13 @@ namespace Alabora
     /// </summary>
     public class TouchInput : MonoBehaviour, IGameInput
     {
-        public RectTransform tiltButton, fireButton, aimButton, jumpButton, crouchButton, dronButton;
+        public RectTransform tiltButton, fireButton, aimButton, jumpButton, crouchButton, dronButton, bombButton;
         public readonly List<RectTransform> blockers = new List<RectTransform>();
         public SaveData save;
         public GameConfig cfg;
 
         const int None = -99;
-        int joyId = None, aimId = None, tiltId = None, fireId = None, aimBtnId = None;
+        int joyId = None, aimId = None, tiltId = None, fireId = None, aimBtnId = None, bombaId = None;
         readonly HashSet<int> basili = new HashSet<int>();   // basisi islenmis parmaklar
         Vector2 fireLast, aimBtnLast; bool durbun; int ekranW;
         Vector2 joyOrigin, joyPos, aimLast, tiltOrigin, tiltPos, look;
@@ -44,9 +44,22 @@ namespace Alabora
                     return Vector2.ClampMagnitude((joyPos - joyOrigin) / (cfg.player.joystickRadiusPt * PtScale), 1f);
                 // EG'e basan parmak suruklenince de yurutur (sensor acikken): egerken kacilabilir
                 if (tiltId != None && UseSensor)
-                { Vector2 v = (tiltPos - tiltOrigin) / (cfg.player.joystickRadiusPt * PtScale); return v.magnitude < 0.25f ? Vector2.zero : Vector2.ClampMagnitude(v, 1f); }
+                { // Telefonu yatirirken basparmak dugmede kendiliginden 15-25 pt kayar; eskiden bu, oyuncuyu yurutuyor ve "ben kayiyorum" gibi gorunuyordu
+                  Vector2 v = (tiltPos - tiltOrigin) / PtScale; float m = v.magnitude; return m < EgOlu ? Vector2.zero : v / m * Mathf.Clamp01((m - EgOlu) / 45f); }
                 return Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);
             }
+        }
+
+        public const float EgOlu = 42f;
+        public bool BombaTut { get { return bombaId != None || Input.GetKey(KeyCode.G); } } public bool BombaIptal { get { return false; } }
+        // Dron: ekranin bos yeri kamerayi gezdirir, iki parmak yakinlastirir
+        public bool DronModu; Vector2 gez; float yaklas = 1f; int g1 = None, g2 = None; Vector2 p1, p2;
+        public Vector2 ConsumeGez() { Vector2 v = gez; gez = Vector2.zero; return v; } public float ConsumeYaklas() { float y = yaklas; yaklas = 1f; return y; }
+        void DronDokun(int id, Vector2 p, TouchPhase f)
+        {
+            if (f == TouchPhase.Began) { for (int i = 0; i < blockers.Count; i++) if (Over(blockers[i], p)) return; if (g1 == None) { g1 = id; p1 = p; } else if (g2 == None) { g2 = id; p2 = p; } return; }
+            if (f == TouchPhase.Ended || f == TouchPhase.Canceled) { if (id == g1) { g1 = g2; p1 = p2; g2 = None; } else if (id == g2) g2 = None; return; }
+            if (id != g1 && id != g2) return; float u0 = (p1 - p2).magnitude; Vector2 d = p - (id == g1 ? p1 : p2); if (id == g1) p1 = p; else p2 = p; if (g2 == None) gez += d / PtScale; else { gez += d * 0.5f / PtScale; float u1 = (p1 - p2).magnitude; if (u0 > 10f && u1 > 10f) yaklas *= u1 / u0; }
         }
 
         public bool AimActive { get { return aimId != None; } }
@@ -89,7 +102,7 @@ namespace Alabora
 
         public void ResetTouches()
         {
-            joyId = aimId = tiltId = fireId = aimBtnId = None; durbun = comel = zipla = dron = false; basili.Clear();
+            joyId = aimId = tiltId = fireId = aimBtnId = bombaId = g1 = g2 = None; gez = Vector2.zero; yaklas = 1f; durbun = comel = zipla = dron = false; basili.Clear();
             look = Vector2.zero; swap = false; keyTilt = false;
         }
 
@@ -100,9 +113,9 @@ namespace Alabora
             if (a.sqrMagnitude > 0.01f) gravity = Vector3.Lerp(gravity, a, Mathf.Clamp01(15f * Time.unscaledDeltaTime));
 
             // Cozunurluk degisirse eski parmak konumlari gecersizdir
-            if (ekranW != Screen.width) { ekranW = Screen.width; joyId = aimId = tiltId = fireId = aimBtnId = None; basili.Clear(); }
+            if (ekranW != Screen.width) { ekranW = Screen.width; joyId = aimId = tiltId = fireId = aimBtnId = bombaId = g1 = g2 = None; basili.Clear(); }
             // Bazi telefonlarda parmagin kalktigi bildirilmez: ekranda olmayan parmagin gorevi dusurulur, bakis kilitlenmez
-            if (Input.touchCount > 0 || !Input.GetMouseButton(0)) { Dusur(ref joyId); Dusur(ref aimId); Dusur(ref tiltId); Dusur(ref fireId); Dusur(ref aimBtnId); }
+            if (Input.touchCount > 0 || !Input.GetMouseButton(0)) { Dusur(ref joyId); Dusur(ref aimId); Dusur(ref tiltId); Dusur(ref fireId); Dusur(ref aimBtnId); Dusur(ref bombaId); Dusur(ref g1); Dusur(ref g2); }
 
             if (Input.touchCount > 0)
             {
@@ -153,10 +166,12 @@ namespace Alabora
             // (Eskiden kaldirip yeniden basana kadar yok sayiliyor, sag taraf "calismiyor" gorunuyordu.)
             if ((phase == TouchPhase.Moved || phase == TouchPhase.Stationary) && !basili.Contains(id)) phase = TouchPhase.Began;
             if (phase == TouchPhase.Began) basili.Add(id);
+            if (DronModu) { if (phase == TouchPhase.Ended || phase == TouchPhase.Canceled) basili.Remove(id); DronDokun(id, p, phase); return; }
             if (phase == TouchPhase.Began)
             {
                 // Ayni numarayla yeni basis: eski gorev unutulur
-                if (id == joyId) joyId = None; if (id == aimId) aimId = None; if (id == tiltId) tiltId = None; if (id == fireId) fireId = None; if (id == aimBtnId) aimBtnId = None;
+                if (id == joyId) joyId = None; if (id == aimId) aimId = None; if (id == tiltId) tiltId = None; if (id == fireId) fireId = None; if (id == aimBtnId) aimBtnId = None; if (id == bombaId) bombaId = None;
+                if (Over(bombButton, p)) { if (bombaId == None) { bombaId = id; aimBtnLast = p; } return; }
                 if (Over(fireButton, p)) { if (fireId == None) { fireId = id; fireLast = p; } return; }
                 if (Over(dronButton, p)) { dron = true; return; }
                 if (Over(jumpButton, p)) { zipla = true; comel = false; return; }
@@ -179,19 +194,20 @@ namespace Alabora
                 if (id == joyId) joyPos = p;
                 else if (id == aimId) { look += (p - aimLast) / PtScale; aimLast = p; }
                 else if (id == fireId) { look += (p - fireLast) / PtScale; fireLast = p; }
-                else if (id == aimBtnId) { look += (p - aimBtnLast) / PtScale; aimBtnLast = p; }
+                else if (id == aimBtnId || id == bombaId) { look += (p - aimBtnLast) / PtScale; aimBtnLast = p; }
                 else if (id == tiltId) tiltPos = p;
             }
             else
             {
                 basili.Remove(id);
                 // Hizli kaydirma iki kareye sigarsa son hareket de sayilsin
-                if (id == aimId) look += (p - aimLast) / PtScale; else if (id == fireId) look += (p - fireLast) / PtScale; else if (id == aimBtnId) look += (p - aimBtnLast) / PtScale;
+                if (id == aimId) look += (p - aimLast) / PtScale; else if (id == fireId) look += (p - fireLast) / PtScale; else if (id == aimBtnId || id == bombaId) look += (p - aimBtnLast) / PtScale;
                 if (id == joyId) joyId = None;
                 if (id == aimId) aimId = None;
                 if (id == tiltId) tiltId = None;
                 if (id == fireId) fireId = None;
                 if (id == aimBtnId) aimBtnId = None;
+                if (id == bombaId) bombaId = None;
             }
         }
     }

@@ -8,10 +8,10 @@ namespace Alabora
         public abstract void Reset(float phase);
         public abstract void Flinch(Vector3 localDir, float amount);
         public abstract void Tick(PoseState st, float t, float speed, float maxSpeed, Vector2 slide, float dt);
-        public virtual void FootBroken(bool v) { }
+        /// <summary>Manyetik botlarin isigi: kalan / toplam. 0 kalinca bot tamamen soner.</summary>
+        public virtual void BotDurum(int kalan, int toplam) { }
+        public virtual void Kanca(bool v) { }
         public virtual void ShieldBroken(bool v) { }
-        /// <summary>Kusbakisinda okunsun diye yalniz goruntu buyur; carpisma ayni kalir.</summary>
-        public virtual void Buyut(float k) { }
         public virtual Vector3 Muzzle(Transform t, float h) { return t.TransformPoint(new Vector3(0f, h * 0.55f, 0.6f)); }
     }
 
@@ -58,12 +58,18 @@ namespace Alabora
             sarsil = Vector2.zero; egilX = egilY = 0f; son = PoseState.Move;
             o.Gec("kosu", 0f, true); o.zaman = phase; o.Ilerle(0f, 1f);
             model.localRotation = Quaternion.identity; model.localPosition = Vector3.zero; model.localScale = olcek;
-            FootBroken(false);
+            BotDurum(1, 1); Kanca(false);
         }
 
-        readonly Vector3 olcek; public override void Buyut(float k) { model.localScale = olcek * k; }
+        readonly Vector3 olcek; GameObject kancaBel;
+        /// <summary>Kemerdeki halat kangali ve kanca: bu asker tutunabilir.</summary>
+        public override void Kanca(bool v)
+        {
+            if (kancaBel == null) { if (!v) return; kancaBel = Gercek.Koy("kancabel", o.kemik[0], SilahModel.Kapla("dusman_parca", "parca", 2.2f, Cephane.Ilk(GiysiTur.Kaplama))); Matrix4x4 b = o.set.bind[0]; kancaBel.transform.localPosition = b.MultiplyPoint3x4(new Vector3(0.235f, 0.94f, 0.03f)); kancaBel.transform.localRotation = b.rotation * Quaternion.Euler(0f, 0f, 6f); kancaBel.transform.localScale = Vector3.one * 1.7f; }
+            kancaBel.SetActive(v);
+        }
 
-        public override void FootBroken(bool v) { for (int i = 0; i < 2; i++) if (bot[i] != null) bot[i].SetActive(!v); }
+        public override void BotDurum(int kalan, int toplam) { for (int i = 0; i < 2; i++) if (bot[i] != null) bot[i].SetActive(kalan > 0 && (i == 0 || kalan * 2 > toplam)); }
 
         public override void ShieldBroken(bool v) { if (kalkan != null) kalkan.SetActive(!v); }
 

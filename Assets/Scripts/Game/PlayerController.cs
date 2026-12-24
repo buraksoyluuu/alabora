@@ -29,6 +29,26 @@ namespace Alabora
         public float toplamBakis, toplamYol, sonBakis; Vector3 hizi;
         int shotId; float hedefsiz, sonAci = 90f;
 
+        // ---------- Donanim ----------
+
+        public readonly SilahDurum[] durumlar = new SilahDurum[4]; public SilahDurum Durum { get { return durumlar[current]; } } readonly Tepki tepki = new Tepki();
+        /// <summary>Sahne disi: reklamla denenen silah (-1 yok). Yalniz siradaki bolumde gecerlidir.</summary>
+        public int denemeSilah = -1; public int SilahNo { get { return durumlar[current] != null ? durumlar[current].tanim.no : 2; } } public int bomba; float hizK = 1f, bombaT;
+        public void DurumKur()
+        {
+            for (int i = 0; i < 4; i++) { int z = GameRoot.BotSilah >= 0 && Cephane.Silahlar[GameRoot.BotSilah].yuva == i ? GameRoot.BotSilah : denemeSilah >= 0 && Cephane.Silahlar[denemeSilah].yuva == i ? denemeSilah : -1; durumlar[i] = g.save.env.Kur(g.cfg, i, donanim, z); weapons[i] = new WeaponModel(durumlar[i].cfg); if (durumlar[i].tanim.no > 3) donanim.silah[i] = true; }
+            hasShotgun = donanim.Adet > 1; gun.Kur(durumlar, g.save.env); if (govde != null) govde.Giydir(g.save.env);
+        }
+
+        // ---------- Omuz kamerasi ----------
+
+        OyuncuGovde govde; float omuzK; bool gorunur; Vector3 omuzYer; public bool Omuzda { get { return omuzK > 0.35f; } } public OyuncuGovde Govde { get { return govde; } }
+        /// <summary>Silah ve govde gorunsun mu (acilista ve dronda gizlenir).</summary>
+        public void Goster(bool v) { gorunur = v; Gorunum(); }
+        void Gorunum() { gun.SetVisible(gorunur && !Omuzda); if (govde != null) govde.Goster(gorunur && Omuzda || g.dronGorus.Acik && !health.Dead); }
+        bool Nisanlanir { get { return current != 1 || durumlar[1].tanim.no == Cephane.Cekic || durumlar[1].eklenti[0] >= 0; } }
+        public bool DurbunVar { get { return Nisanlanir; } } public float TamDurbun { get { return Omuzda ? 0f : gun.TamDurbun; } }
+
         /// <summary>Ana silah: gercekci gorunumde tufek, sade gorunumde tabanca.</summary>
         int Main { get { return Gercek.Var ? 2 : 0; } }
         public WeaponModel Weapon { get { return weapons[current]; } }
@@ -45,27 +65,28 @@ namespace Alabora
             cc.stepOffset = 0.3f; cc.slopeLimit = 45f;
             health = new HealthModel(pc);
             weapons = new WeaponModel[root.cfg.weapons.Length];
-            for (int i = 0; i < weapons.Length; i++) weapons[i] = new WeaponModel(root.cfg.weapons[i]);
+            for (int i = 0; i < weapons.Length; i++) { weapons[i] = new WeaponModel(root.cfg.weapons[i]); durumlar[i] = g.save.env.Kur(root.cfg, i, donanim); }
 
             gun = Gercek.Var ? (SilahView)new TufekView(cam) : new GunView(cam);
+            if (Gercek.Var) { govde = new OyuncuGovde(root.transform, "oyun_"); govde.Goster(false); }
             flash = Prims.Make(PrimitiveType.Cube, "NamluAtesi", cam, new Vector3(0.19f, -0.15f, 0.85f), Vector3.one * 0.12f, Pal.Warn, false, true);
             flash.SetActive(false);
         }
 
         public void Place(Vector3 pos, float startYaw, float levelHalfW, float levelHalfL, bool shotgun)
         {
-            halfW = levelHalfW; halfL = levelHalfL; donanim = g.Donanimim(shotgun); hasShotgun = donanim.Adet > 1; Comelik = Havada = false; boy = 1f; Boyla();
-            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can + (g.Sonsuz ? KariyerKurali.RutbeCan * g.save.Rutbe : 0f); kosuHasar = 1f; dengeSayisi = 0; if (g.Usta) kc.regenDelay = UstaKurali.CanGecikme; health = new HealthModel(kc);
-            for (int i = 0; i < weapons.Length; i++) weapons[i] = new WeaponModel(donanim.Silah(g.cfg.weapons[i], i));
+            halfW = levelHalfW; halfL = levelHalfL; donanim = g.Donanimim(shotgun); Comelik = Havada = false; boy = 1f; Boyla();
+            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can + g.save.env.CanEk + 20f * g.ekBomba + (g.Sonsuz ? KariyerKurali.RutbeCan * g.save.Rutbe : 0f); kosuHasar = 1f; dengeSayisi = 0; if (g.Usta) kc.regenDelay = UstaKurali.CanGecikme; health = new HealthModel(kc);
+            DurumKur(); hizK = g.save.env.HizK; bomba = BombaHak; bombaT = 0f; tepki.Reset(); omuzK = g.save.omuz && govde != null && !GameRoot.BotMode ? 1f : 0f; omuzYer = Vector3.zero;
             cc.enabled = false;
             transform.SetPositionAndRotation(pos, Quaternion.identity);
             cc.enabled = true;
-            yaw = startYaw; pitch = 0f; vy = 0f; shake = 0f; kick = 0f; current = Main; OnTarget = false;
+            yaw = startYaw; pitch = 0f; vy = 0f; shake = 0f; kick = 0f; current = GameRoot.BotSilah >= 0 ? Cephane.Silahlar[GameRoot.BotSilah].yuva : denemeSilah >= 0 ? Cephane.Silahlar[denemeSilah].yuva : Main; OnTarget = false;
             toplamBakis = toplamYol = sonBakis = 0f; hizi = Vector3.zero;
             health.Reset();
             for (int i = 0; i < weapons.Length; i++) weapons[i].Reset();
             flash.SetActive(false);
-            gun.Reset(current);
+            gun.Reset(current); gorunur = true; Gorunum();
             UpdateCamera(0f);
         }
 
@@ -94,7 +115,7 @@ namespace Alabora
             Vector2 m = Vector2.ClampMagnitude(inp.Move, 1f);
             bool istek = inp.Crouch; if (Comelik && !istek && Physics.Raycast(transform.position + Vector3.up * 0.9f, Vector3.up, 0.95f, Layers.LevelMask)) istek = true;
             Comelik = istek; float b0 = boy; boy = Mathf.MoveTowards(boy, Comelik ? 0f : 1f, dt * 6.5f); if (b0 != boy) Boyla();
-            Vector3 wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y) * (pc.speed * Weapon.cfg.kosu * (Comelik ? pc.comelikHiz : 1f));
+            Vector3 wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y) * (pc.speed * hizK * Weapon.cfg.kosu * (Comelik ? pc.comelikHiz : 1f));
             bool yerde = cc.isGrounded; if (yerde && Havada && vy < -2f) { g.audioHub.Play(Sfx.Step, 0.7f); shake = Mathf.Max(shake, 0.15f); }
             Havada = !yerde && vy > -8f && Havada; vy = yerde ? -1f : vy - 12.5f * dt;
             if (inp.ConsumeJump() && yerde) { vy = pc.ziplama; Havada = true; g.audioHub.Play(Sfx.Step, 0.5f); }
@@ -122,29 +143,44 @@ namespace Alabora
             float once = stepPhase % Mathf.PI;
             stepPhase = Mathf.Repeat(stepPhase + dt * 9f * sp, Mathf.PI * 2f);
             if (sp > 0.25f && stepPhase % Mathf.PI < once) g.audioHub.Play(Sfx.Step, 0.35f);
-            stepAmp = Mathf.MoveTowards(stepAmp, g.save.shake ? Mathf.Clamp01(sp) : 0f, dt * 5f);
+            stepAmp = Mathf.MoveTowards(stepAmp, g.save.shake ? Mathf.Clamp01(sp) : 0f, dt * 5f); tepki.Tick(dt); Bomba(inp, dt);
             UpdateCamera(dt);
-            Vector3 o = cam.position, dir;
+            Vector3 o = Goz, dir;
             OnTarget = FindTarget(o, cam.forward, w.cfg.range, out dir);
             hedefsiz = OnTarget ? 0f : hedefsiz + dt;
             if (w.TazeleGerek(hedefsiz)) Yenile();
-            bool dip = YakinDusman(3.2f);   // burnunun dibindeki dusmana durbunle bakilmaz: kendiliginden iner, uzaklasinca doner
-            bool yatik = g.world.tilt.Active || g.world.tilt.Angle > 4f;   // yatarken durbun iner: yakinlastirilmis ekran savrulmasin
-            nisanli = ((inp.Aim && !dip && !yatik) || (Oto && OnTarget && !g.world.tilt.Active)) && current != 1;
+            // Durbun her zaman aninda acilir: yatarken de, dusman dibindeyken de. Yatarken nisan salinir; tutamak azaltir.
+            nisanli = (inp.Aim || (Oto && OnTarget && !g.world.tilt.Active)) && Nisanlanir;
             gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, nisanli, dt);
-            if (gun.Fov > 0f) g.cam.fieldOfView = gun.Fov;
-            if ((inp.Fire || (Oto && OnTarget)) && w.CanFire && !g.dron.Acik) Shoot(w, o, dir);
+            if (gun.Fov > 0f) g.cam.fieldOfView = Mathf.Lerp(gun.Fov, Mathf.Lerp(56f, gun.Fov, Mathf.InverseLerp(46f, 30f, gun.Fov)), omuzK); GovdeTick(m, Mathf.Clamp01(sp), inp, dt);
+            if ((inp.Fire || (Oto && OnTarget)) && w.CanFire && !g.dron.Acik && bombaT <= 0f) Shoot(w, o, dir);
 
             if (flashT > 0f) { flashT -= Time.unscaledDeltaTime; if (flashT <= 0f) flash.SetActive(false); }
         }
 
         bool nisanli;
         void Boyla() { cc.height = Mathf.Lerp(1.05f, pc.height, boy); cc.center = new Vector3(0f, cc.height * 0.5f, 0f); }
-        bool YakinDusman(float m)
+
+        // ---------- El bombasi ----------
+
+        public int BombaHak { get { return 2 + g.save.env.BombaEk + g.ekBomba; } }
+        public bool BombaHazir { get { return bomba > 0 && !health.Dead; } }
+        /// <summary>Basili tutunca yay gorunur, birakinca atilir.</summary>
+        public bool BombaNisan { get; private set; }
+        public Vector3 BombaCikis { get { return EyePos + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0.25f, -0.12f, 0.45f); } } public Vector3 BombaHiz { get { return ElBombasi.IlkHiz(Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward) + new Vector3(hizi.x, 0f, hizi.z) * 0.5f; } }
+        void Bomba(IGameInput inp, float dt)
         {
-            for (int i = 0; i < g.enemies.Count; i++) if (g.enemies[i].Alive && (g.enemies[i].transform.position - transform.position).sqrMagnitude < m * m) return true;
-            return false;
+            if (bombaT > 0f) bombaT -= dt; bool tut = inp.BombaTut && bomba > 0 && !g.dron.Acik && bombaT <= 0f; if (tut && !BombaNisan) g.audioHub.Play(Sfx.Pim, 0.9f);
+            if (!tut && BombaNisan && !inp.BombaIptal && !g.dron.Acik) { bomba--; bombaT = 0.35f; g.audioHub.Play(Sfx.Swap, 0.6f); ElBombasi.At(g, BombaCikis, BombaHiz); g.OlayBomba(); } BombaNisan = tut; g.yay.Ciz(this, BombaNisan);
         }
+
+        void GovdeTick(Vector2 m, float hiz01, IGameInput inp, float dt)
+        {
+            bool ist = g.save.omuz && govde != null && !GameRoot.BotMode && !nisanli; float o0 = omuzK; omuzK = Mathf.MoveTowards(omuzK, ist ? 1f : 0f, Mathf.Min(0.05f, Time.unscaledDeltaTime) * (nisanli ? 9f : 5f)); if (o0 != omuzK) Gorunum();
+            if (govde == null || !(Omuzda || g.dronGorus.Acik)) return; Gorunum(); govde.kok.SetPositionAndRotation(transform.position, Quaternion.Euler(0f, yaw, 0f)); govde.SilahTak(Durum.tanim.no, Durum.eklenti, Durum.kaplama); govde.Tick(m, hiz01, pitch, Comelik, Havada, dt);
+        }
+        /// <summary>Atisin cikis noktasi. Omuz kamerasinda oyuncunun onunden baslar: arkandaki sandik mermiyi yemez.</summary>
+        Vector3 Goz { get { return omuzK <= 0.01f ? cam.position : cam.position + cam.forward * Mathf.Max(0f, Vector3.Dot(EyePos - cam.position, cam.forward)); } }
         bool Oto { get { return g.save.autoFire && !GameRoot.BotMode; } }
 
         /// <summary>Komutan odulleri: yalniz bu kosuda gecerli.</summary>
@@ -170,19 +206,27 @@ namespace Alabora
         void UpdateCamera(float dt)
         {
             shake = Mathf.Max(0f, shake - dt * 2.5f);
-            kick = Mathf.MoveTowards(kick, 0f, dt * 30f);
+            kick = Mathf.MoveTowards(kick, 0f, dt * 30f); salT += dt;
             Vector3 off = Vector3.zero;
             if (g.save.shake && shake > 0f) off = Random.insideUnitSphere * shake * g.cfg.feel.shakeAmount * 3f;
             cam.position = EyePos + off + Vector3.up * (Mathf.Abs(Mathf.Sin(stepPhase)) * 0.045f * stepAmp);
-            cam.rotation = g.world.Rotation * Quaternion.Euler(pitch - (g.save.shake ? kick : 0f), yaw, 0f);
+            float sal = nisanli && !GameRoot.BotMode ? Mathf.Clamp01(g.world.tilt.Angle / 14f) * 1.25f * Durum.egimSalinim : 0f; salK = Mathf.MoveTowards(salK, sal, dt * 5f);
+            cam.rotation = g.world.Rotation * Quaternion.Euler(pitch - (g.save.shake ? kick : 0f) + Mathf.Sin(salT * 2.1f) * salK * 0.7f, yaw + Mathf.Sin(salT * 1.37f) * salK, 0f);
+            if (omuzK > 0.001f)
+            {
+                // Omuz ustu: sagdan ve arkadan; duvara girmesin diye kure ile yol aranir
+                float k = omuzK * omuzK * (3f - 2f * omuzK); Quaternion y = Quaternion.Euler(Mathf.Clamp(pitch, -50f, 60f), yaw, 0f); Vector3 b = EyePos + Vector3.up * 0.12f, h = y * new Vector3(0.62f, 0.10f, -2.35f); RaycastHit t; float l = h.magnitude;
+                if (Physics.SphereCast(b, 0.18f, h / l, out t, l, Layers.LevelMask)) h *= Mathf.Max(0.12f, t.distance / l); omuzYer = dt <= 0f || omuzYer == Vector3.zero || h.sqrMagnitude < omuzYer.sqrMagnitude ? h : Vector3.Lerp(omuzYer, h, 1f - Mathf.Exp(-8f * dt)); cam.position = Vector3.Lerp(cam.position, b + omuzYer + off, k);
+            }
         }
 
+        float salT, salK;
         /// <summary>Nisan dusmandaysa ya da 3 derece icindeyse hedef vardir.</summary>
         bool FindTarget(Vector3 o, Vector3 f, float range, out Vector3 dir)
         {
             dir = f; sonAci = 90f;
             RaycastHit h;
-            if (Physics.Raycast(o, f, out h, range, Layers.ShotMask) && h.collider.GetComponent<Enemy>() != null) { sonAci = 0f; return true; }
+            if (Physics.Raycast(o, f, out h, range, Layers.ShotMask) && (h.collider.GetComponent<Enemy>() != null || IpSahibi(h.collider) != null)) { sonAci = 0f; return true; }
             float best = g.cfg.feel.aimAssistDegrees;
             bool found = false;
             for (int i = 0; i < g.enemies.Count; i++)
@@ -198,7 +242,7 @@ namespace Alabora
                     float ang = Vector3.Angle(f, v); if (ang < sonAci) sonAci = ang;
                     if (ang >= best * (dist < 9f && !nisanli && !GameRoot.BotMode ? 1.8f : 1f)) continue;   // dibe giren dusmana kalcadan ateste daha comert
                     Vector3 d = v / dist;
-                    if (Physics.Raycast(o, d, out h, dist + 0.5f, Layers.ShotMask) && h.collider.gameObject == e.gameObject)
+                    if (Physics.Raycast(o, d, out h, dist + 0.5f, Layers.ShotMask) && (h.collider.gameObject == e.gameObject || IpSahibi(h.collider) == e))
                     {
                         best = ang; dir = d; found = true;
                     }
@@ -207,13 +251,16 @@ namespace Alabora
             return found;
         }
 
+        static Enemy IpSahibi(Collider c) { IpBag b = c.GetComponent<IpBag>(); return b != null ? b.e : null; }
+        static readonly RaycastHit[] delik = new RaycastHit[24];
+
         void Shoot(WeaponModel w, Vector3 o, Vector3 dir)
         {
-            if (!w.Fire()) return;
+            if (!w.Fire()) return; SilahDurum sd = Durum; g.OlayAtis();
             shotId++;
             Barrel vurulan = null;
             bool any = false, blocked = false, oldu = false, kafa = false;
-            Vector3 muzzle = gun.Muzzle;
+            Vector3 muzzle = Omuzda && govde != null ? govde.Namlu : gun.Muzzle; if (Omuzda && govde != null) govde.Geritep();
             Vector3 side = Vector3.Cross(dir, Vector3.up);
             if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
             side.Normalize();
@@ -223,25 +270,30 @@ namespace Alabora
                 if (w.cfg.hipSpread > 0f && !nisanli) d = Quaternion.AngleAxis(Random.Range(0f, 360f), dir) * (Quaternion.AngleAxis(Random.Range(0f, w.cfg.hipSpread), side) * dir);
                 if (w.cfg.pellets > 1)
                     d = Quaternion.AngleAxis(Random.Range(0f, 360f), dir) * (Quaternion.AngleAxis(Random.Range(0f, w.cfg.spread), side) * dir);
+                if (tepki.Aci > 0.01f && w.cfg.pellets == 1) d = Quaternion.AngleAxis(Random.Range(0f, 360f), dir) * (Quaternion.AngleAxis(Random.Range(0f, tepki.Aci), side) * d);
                 Vector3 end = o + d * w.cfg.range;
                 RaycastHit h;
+                if (sd.tanim.patlar) { if (Physics.Raycast(o, d, out h, w.cfg.range, Layers.ShotMask)) end = h.point - d * 0.15f; g.fx.Tracer(muzzle, end, Pal.Warn); if (Patlama.Yap(g, end, 3.2f, w.cfg.damage * kosuHasar, sd.savur, Kaynak.Silah) > 0) any = true; continue; }
+                if (sd.tanim.deler) { end = Del(w, sd, o, d, ref any, ref oldu, ref kafa, ref blocked); g.fx.Tracer(muzzle, end, Pal.Warn); continue; }
                 if (Physics.Raycast(o, d, out h, w.cfg.range, Layers.ShotMask))
                 {
                     end = h.point;
-                    Enemy e = h.collider.GetComponent<Enemy>();
-                    if (e != null)
+                    Enemy e = h.collider.GetComponent<Enemy>(), ipte = e == null ? IpSahibi(h.collider) : null;
+                    if (ipte != null) { any = true; ipte.IpKopar(true); g.fx.Burst(h.point, Pal.Rope, 4, 3f); }
+                    else if (e != null)
                     {
                         HitKind r = e.TakeHit(h.point, d, w.cfg.damage * kosuHasar * WeaponModel.MesafeCarpani(w.cfg, h.distance), shotId, w.cfg.kafa);
                         if (r == HitKind.Blocked) { blocked = true; g.fx.Burst(h.point, Pal.Metal, 2, 3f); }
-                        else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.hpMax); kafa |= e.SonKafa && r == HitKind.Kill; g.fx.Kan_(h.point, d, h.distance, e.SonKafa || r == HitKind.Kill); }
+                        else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.hpMax); kafa |= e.SonKafa && r == HitKind.Kill; g.fx.Kan_(h.point, d, h.distance, e.SonKafa || r == HitKind.Kill); if (r == HitKind.Hit) Etki(sd, e, d, h.distance); }
+                        if (r == HitKind.Blocked && sd.savur > 0f) Etki(sd, e, d, h.distance);
                     }
                     else { g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f); Barrel vr = h.collider.GetComponentInParent<Barrel>(); if (vr != null && vr != vurulan) { vurulan = vr; vr.Vur(); } }
                 }
                 g.fx.Tracer(muzzle, end, Pal.Warn);
             }
-            g.audioHub.Play(current == 1 ? Sfx.Shotgun : (current == 2 ? Sfx.Rifle : (current == 3 ? Sfx.Hafif : Sfx.Pistol)), current == 3 ? 0.75f : 0.9f);
+            g.audioHub.Play(AtisSesi(sd), current == 3 ? 0.75f : 0.9f); if (w.cfg.pellets == 1) tepki.At(w.cfg);
             if (any) g.ui.hud.Isabet(oldu);
-            if (kafa && current != 1) g.ui.hud.Buyuk("TAM İSABET", 0.6f, true);
+            if (kafa) g.ui.hud.Buyuk("TAM İSABET", 0.6f, true);
             if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); if (oldu) g.HitStop(); }   // seri ateste her isabette durmak takilma gibi geliyordu
             else if (blocked) g.audioHub.Play(Sfx.Block, 0.7f);
             
@@ -253,6 +305,32 @@ namespace Alabora
             kick = current == 1 ? 3.5f : (current == 2 ? 0.55f : (current == 3 ? 0.35f : 1.2f));
             shake = Mathf.Max(shake, current == 1 ? 0.5f : 0.12f);
         }
+
+        static Sfx AtisSesi(SilahDurum d)
+        {
+            if (d.alevsiz) return Sfx.Susturuculu; switch (d.tanim.no) { case Cephane.Mizrak: case Cephane.Akrep: case Cephane.Cekic: return Sfx.Agir; case Cephane.Kraken: return Sfx.Bombaatar; case Cephane.Ari: return Sfx.Hafif; }
+            int y = d.tanim.yuva; return y == 1 ? Sfx.Shotgun : (y == 2 ? Sfx.Rifle : (y == 3 ? Sfx.Hafif : Sfx.Pistol));
+        }
+        /// <summary>Silahin kendine has etkisi: savurma, yakma, sendeletme.</summary>
+        void Etki(SilahDurum d, Enemy e, Vector3 yon, float mesafe)
+        {
+            if (!e.Alive) return; if (d.tanim.yakar) e.Yak(3f); if (d.sendelet > 1f) e.Sendelet(d.sendelet);
+            if (d.savur > 0f) { yon.y = 0f; float k = d.savur * Mathf.Lerp(1f, 0.35f, Mathf.InverseLerp(6f, 18f, mesafe)); if (k > 1f) e.It(yon.normalized * k + Vector3.up * 0.6f); }
+        }
+        /// <summary>Mizrak: mermi en cok uc dusmani gecer; her birinde %20 zayiflar. Duvar durdurur.</summary>
+        Vector3 Del(WeaponModel w, SilahDurum sd, Vector3 o, Vector3 d, ref bool any, ref bool oldu, ref bool kafa, ref bool blocked)
+        {
+            int n = Physics.RaycastNonAlloc(o, d, delik, w.cfg.range, Layers.ShotMask), gecen = 0; System.Array.Sort(delik, 0, n, UzaklikSira.I); Vector3 son = o + d * w.cfg.range; float k = 1f;
+            for (int i = 0; i < n; i++)
+            {
+                RaycastHit h = delik[i]; Enemy e = h.collider.GetComponent<Enemy>(), ip = e == null ? IpSahibi(h.collider) : null; if (ip != null) { ip.IpKopar(true); any = true; continue; }
+                if (e == null) { g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f); Barrel v = h.collider.GetComponentInParent<Barrel>(); if (v != null) v.Vur(); return h.point; }
+                HitKind r = e.TakeHit(h.point, d, w.cfg.damage * kosuHasar * k, shotId, w.cfg.kafa); if (r == HitKind.Blocked) { blocked = true; g.fx.Burst(h.point, Pal.Metal, 2, 3f); } else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; kafa |= e.SonKafa && r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.hpMax); g.fx.Kan_(h.point, d, h.distance, r == HitKind.Kill); }
+                k *= 0.8f; if (++gecen >= 3) return h.point;
+            }
+            return son;
+        }
+        class UzaklikSira : System.Collections.Generic.IComparer<RaycastHit> { public static readonly UzaklikSira I = new UzaklikSira(); public int Compare(RaycastHit a, RaycastHit b) { return a.distance.CompareTo(b.distance); } }
 
         public void Sars(float v) { shake = Mathf.Max(shake, v); }
 

@@ -81,6 +81,12 @@ namespace Alabora
             gokR.sharedMaterial = a ? Gercek.Malzeme("gok_ada", "Gok", "_Gok", "ada_gok") : Gercek.Malzeme("gok", "Gok", "_Gok", "gok");
             denizR.sharedMaterial = a ? Gercek.Malzeme("deniz_ada", "Deniz", "_Gok", "ada_gok", "_Kopuk", "kopuk", "_Dalga", "dalga") : Gercek.Malzeme("deniz", "Deniz", "_Gok", "gok", "_Kopuk", "kopuk", "_Dalga", "dalga");
             sisRenk = a ? new Color(0.42f, 0.56f, 0.68f) : SisRengi;
+            IsikKur(a);
+        }
+        /// <summary>Vitrin cizimi genel isiklari degistirir; bu, sahneninkileri geri koyar.</summary>
+        public void IsikYenile() { IsikKur(mekan == 1); Shader.SetGlobalVector(Ton, hava * Mathf.Lerp(1f, 0.30f, karartN)); LateUpdate(); }
+        void IsikKur(bool a)
+        {
             Vector4[] p = lambaP, y = lambaY, r = lambaR;
             if (a)
             {

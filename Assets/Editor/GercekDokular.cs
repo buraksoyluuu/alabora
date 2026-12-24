@@ -27,7 +27,7 @@ namespace Alabora.EditorTools
             if (!assetPath.Contains("Resources/Gercek/")) return;
             TextureImporter t = (TextureImporter)assetImporter;
             string ad = System.IO.Path.GetFileNameWithoutExtension(assetPath);
-            bool tekrar = ad == "desen" || ad == "dalga" || ad == "kopuk", isik = ad.EndsWith("_isik"), pano = ad == "ortam" || ad == "gok" || ad == "ada_ortam" || ad == "ada_gok";
+            bool tekrar = ad.StartsWith("desen") || ad == "dalga" || ad == "kopuk", isik = ad.EndsWith("_isik"), pano = ad == "ortam" || ad == "gok" || ad == "ada_ortam" || ad == "ada_gok";
             t.textureType = TextureImporterType.Default; t.sRGBTexture = false; t.alphaIsTransparency = false;
             t.mipmapEnabled = true; t.maxTextureSize = 4096; t.npotScale = TextureImporterNPOTScale.None;
             t.wrapMode = tekrar ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;

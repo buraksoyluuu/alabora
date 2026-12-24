@@ -28,7 +28,7 @@ namespace Alabora
         public static Text Vur(Text t) { t.font = Sert; Iz(t); return t; }
         public static Text Iz(Text t) { Shadow g = t.gameObject.AddComponent<Shadow>(); g.effectColor = new Color(0f, 0f, 0f, 0.85f); g.effectDistance = new Vector2(1f, -1.4f); return t; }
 
-        static readonly Sprite[] ikon = new Sprite[18];
+        static readonly Sprite[] ikon = new Sprite[25];
         /// <summary>Tek dokudaki simgeler (5 sutun, 102 px adim).</summary>
         public static Image Ikon(Transform p, Ik n, Vector2 anchor, Vector2 pos, float boy, Color c)
         {
@@ -145,7 +145,7 @@ namespace Alabora
         }
     }
 
-    public enum Ik { Egme, Nisan, Mermi, Comel, Zipla, Dron, Yildiz, Dur, Geri, Oyna, Harita, Rutbe, Degis, Ayar, Kilit, Tekrar, Ev, Kapat }
+    public enum Ik { Egme, Nisan, Mermi, Comel, Zipla, Dron, Yildiz, Dur, Geri, Oyna, Harita, Rutbe, Degis, Ayar, Kilit, Tekrar, Ev, Kapat, Kamera, Bomba, Gorev, Para, Silah, Kisi, Telsiz }
 
     /// <summary>Sessizce degisen (kayittan gelen) deger de cubukta gorunsun.</summary>
     public class SurguGosterge : MonoBehaviour

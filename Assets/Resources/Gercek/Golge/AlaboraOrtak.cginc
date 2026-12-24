@@ -27,7 +27,7 @@ float4 _AlYer;           // yerden yansiyan isik carpani
 float4 _AlDeniz;         // denizin derin rengi, w: dalga yuksekligi carpani
 float4 _AlDenizTepe;     // dalga tepesinin rengi, w: kopuk miktari
 float4 _AlKopukRenk;
-float4 _AlTermal;        // x: termal goruntu payi (dron)
+float4 _AlTermal;        // x: termal goruntu payi, y: dron kamerasi (soluk, sert) payi
 TEX(_AlOrtam)
 
 float3 Ac(float3 c) { return c * c * (c * 0.305306011 + 0.682171111) + c * 0.012522878; }
@@ -54,7 +54,8 @@ float3 Termal(float3 c, float isi)
 
 float4 CikIsi(float3 c, float a, float isi)
 {
-    c = Ton(c); c = lerp(c, Termal(c, isi), _AlTermal.x);
+    c = Ton(c); float dl = dot(c, float3(0.30, 0.59, 0.11)); float3 dk = lerp(float3(dl, dl, dl), c, 0.42); dk = saturate((dk - 0.05) * 1.34) * float3(0.93, 1.02, 1.0);
+    c = lerp(c, dk, _AlTermal.y); c = lerp(c, Termal(c, isi), _AlTermal.x);
 #if !defined(ONIZLEME) && !defined(UNITY_COLORSPACE_GAMMA)
     c = Ac(c);
 #endif

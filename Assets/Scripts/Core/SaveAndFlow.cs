@@ -33,10 +33,17 @@ namespace Alabora
         public int[] rekor = new int[GameConfig.SonsuzNo + 1];
         public bool RekorMu(int i, int p) { if (i < 0 || i >= rekor.Length || p <= rekor[i]) return false; rekor[i] = p; return true; }
         public int kariyer, enIyiAkin;   // kariyerde biriken puan (rutbe) ve ulasilan en ileri akin
-        public int basKademe, gun, gunSayac, gunSeri; public bool gunBitti; public GunTur gunTur;   // kariyerin baslangic kademesi ve gunluk gorev
+        public int basKademe;   // kariyerin baslangic kademesi
         public int Rutbe { get { return KariyerKurali.Rutbe(kariyer); } }
         public int[] guc = new int[Techizat.GucSayisi];   // secilen gelistirmeler
         public bool autoFire = false;    // hedefe gelince silah kendi ateslesin mi
+        public Envanter env = new Envanter(); public Ilerleme iler = new Ilerleme(); public string isim = "ASKER"; public int dogum; public bool omuz, bildirim, bildirimSoruldu, denendi; public string dugmeler = "";
+        /// <summary>Son level atlamasindan beri gosterilmemis leveller; ekran okuyup sifirlar.</summary>
+        public int yeniLevel;
+        /// <summary>Puan rutbeyi ve leveli birlikte buyutur; her level CP verir.</summary>
+        public void XpEkle(int xp) { int a = Level.Hesap(kariyer); kariyer = (int)Math.Min(int.MaxValue / 2, (long)kariyer + Mathf.Max(0, xp)); int b = Level.Hesap(kariyer); for (int l = a + 1; l <= b; l++) env.cp += Level.Cp(l); if (b > a) yeniLevel = b; Gorevler.GiysiKontrol(this); }
+        static string Ad(string s) { System.Text.StringBuilder b = new System.Text.StringBuilder(); foreach (char c in s ?? "") if (b.Length < 14 && (char.IsLetterOrDigit(c) || c == ' ' || c == '_' || c == '-')) b.Append(c); string r = b.ToString().Trim(); return r.Length == 0 ? "ASKER" : r; }
+        public void IsimVer(string s) { isim = Metin.Buyuk(Ad(s)); }
 
         public string Serialize()
         {
@@ -47,12 +54,12 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";gun=" + string.Join(",", new[] { gun, (int)gunTur, gunSayac, gunSeri, gunBitti ? 1 : 0 }) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0");
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";isim=" + Ad(isim) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + ";dug=" + dugmeler;
         }
 
         public static SaveData Parse(string s, int levelCount)
         {
-            SaveData d = new SaveData(); d.yildiz = new int[Mathf.Max(1, levelCount)]; d.yildizUsta = new int[Mathf.Max(1, levelCount)]; bool eski = true, kar = false;
+            SaveData d = new SaveData(); d.yildiz = new int[Mathf.Max(1, levelCount)]; d.yildizUsta = new int[Mathf.Max(1, levelCount)]; bool eski = true, kar = false, yeniKayit = false;
             if (string.IsNullOrEmpty(s)) return d;
             CultureInfo ci = CultureInfo.InvariantCulture;
             string[] parts = s.Split(';');
@@ -77,19 +84,31 @@ namespace Alabora
                     case "kariyer": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) { d.kariyer = Mathf.Max(0, iv); kar = true; } break;
                     case "akin": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.enIyiAkin = Mathf.Max(0, iv); break;
                     case "bas": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.basKademe = Mathf.Clamp(iv, 0, KariyerKurali.SonKademe); break;
-                    case "gun":
-                        string[] gp = v.Split(','); int[] gi = new int[5]; bool iyi = gp.Length == 5; for (int k6 = 0; k6 < 5 && iyi; k6++) iyi = int.TryParse(gp[k6], NumberStyles.Integer, ci, out gi[k6]) && gi[k6] >= 0;
-                        if (iyi && gi[1] < 6) { d.gun = gi[0]; d.gunTur = (GunTur)gi[1]; d.gunSayac = gi[2]; d.gunSeri = gi[3]; d.gunBitti = gi[4] == 1; } break;
                     case "guc": for (int k3 = 0; k3 < v.Length && k3 < d.guc.Length; k3++) d.guc[k3] = Mathf.Clamp(v[k3] - '0', 0, Techizat.EnCok); break;
+                    case "env": d.env = Envanter.Oku(v); yeniKayit = true; break;
+                    case "iler": d.iler = Ilerleme.Oku(v); break;
+                    case "isim": d.isim = Ad(v); break;
+                    case "dogum": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.dogum = iv; break;
+                    case "ek": d.omuz = v.Length > 0 && v[0] == '1'; d.bildirim = v.Length > 1 && v[1] == '1'; d.bildirimSoruldu = v.Length > 2 && v[2] == '1'; d.denendi = v.Length > 3 && v[3] == '1'; break;
+                    case "dug": d.dugmeler = v; break;
                     case "shake": d.shake = v == "1"; break;
                 }
             }
             if (!kar) d.kariyer = d.rekor[GameConfig.SonsuzNo];   // eski sonsuz rekoru rutbeye sayilir
             if (eski && d.unlocked == 6) d.unlocked = 7;   // ada gelmeden once son bolume ulasmis oyuncu adaya gecebilsin
             d.unlocked = Mathf.Clamp(d.unlocked, 1, Mathf.Max(1, levelCount));
+            if (!yeniKayit) d.Eskiden();
             d.sensitivity = Mathf.Clamp(d.sensitivity, 0.3f, 2f);
             d.volume = Mathf.Clamp01(d.volume);
             return d;
+        }
+
+        /// <summary>0.7 ve oncesinden gelen oyuncu: kazandigi yildiz ve leveller CP olarak bir kez odenir.</summary>
+        void Eskiden()
+        {
+            int y = 0; for (int i = 0; i < yildiz.Length; i++) y += yildiz[i]; iler.sayac[(int)Sayac.Yildiz] = y; iler.sayac[(int)Sayac.Bolum] = Techizat.Biten(this); iler.sayac[(int)Sayac.Akin] = enIyiAkin;
+            if (Techizat.Biten(this) >= Techizat.Tablo.Length) iler.sayac[(int)Sayac.Kaptan] = 1; iler.sayac[(int)Sayac.KaptanSeviye] = Mathf.Max(0, (enIyiAkin - 1) / KariyerKurali.Boy);
+            env.cp += y * CpKurali.YeniYildiz; for (int l = 2; l <= Level.Hesap(kariyer); l++) env.cp += Level.Cp(l); Gorevler.GiysiKontrol(this);
         }
 
         public static SaveData Load(ISaveStore store, int levelCount)
@@ -114,22 +133,27 @@ namespace Alabora
         public bool IsUnlocked(int levelIndex) { return levelIndex < unlocked; }
     }
 
-    public enum ScreenId { MainMenu, LevelSelect, Settings, Game, Pause, Win, Lose, Gelistir, Oyna }
+    public enum ScreenId { MainMenu, LevelSelect, Settings, Game, Pause, Win, Lose, Gelistir, Oyna, Gorev, Cephanelik, Profil, Yas, Dugmeler }
 
     /// <summary>Ekran gecisleri. Izin verilmeyen gecis reddedilir.</summary>
     public class ScreenFlow
     {
         static readonly Dictionary<ScreenId, ScreenId[]> allowed = new Dictionary<ScreenId, ScreenId[]>
         {
-            { ScreenId.MainMenu, new[] { ScreenId.Oyna, ScreenId.LevelSelect, ScreenId.Settings, ScreenId.Game, ScreenId.Gelistir } },
+            { ScreenId.MainMenu, new[] { ScreenId.Oyna, ScreenId.LevelSelect, ScreenId.Settings, ScreenId.Game, ScreenId.Gelistir, ScreenId.Gorev, ScreenId.Cephanelik, ScreenId.Profil, ScreenId.Yas } },
             { ScreenId.Oyna, new[] { ScreenId.MainMenu, ScreenId.LevelSelect, ScreenId.Game } },
             { ScreenId.LevelSelect, new[] { ScreenId.Oyna, ScreenId.MainMenu, ScreenId.Game } },
-            { ScreenId.Settings, new ScreenId[0] },
+            { ScreenId.Settings, new[] { ScreenId.Dugmeler } },
+            { ScreenId.Dugmeler, new[] { ScreenId.Settings } },
+            { ScreenId.Yas, new[] { ScreenId.MainMenu } },
+            { ScreenId.Gorev, new[] { ScreenId.MainMenu, ScreenId.Profil, ScreenId.Cephanelik } },
+            { ScreenId.Cephanelik, new[] { ScreenId.MainMenu, ScreenId.Win, ScreenId.Lose } },
+            { ScreenId.Profil, new[] { ScreenId.MainMenu, ScreenId.Gorev, ScreenId.Cephanelik } },
             { ScreenId.Gelistir, new ScreenId[0] },
             { ScreenId.Game, new[] { ScreenId.Pause, ScreenId.Win, ScreenId.Lose } },
             { ScreenId.Pause, new[] { ScreenId.Game, ScreenId.Settings, ScreenId.MainMenu, ScreenId.Lose } },
-            { ScreenId.Win, new[] { ScreenId.Game, ScreenId.MainMenu, ScreenId.LevelSelect, ScreenId.Gelistir } },
-            { ScreenId.Lose, new[] { ScreenId.Game, ScreenId.MainMenu } },
+            { ScreenId.Win, new[] { ScreenId.Game, ScreenId.MainMenu, ScreenId.LevelSelect, ScreenId.Gelistir, ScreenId.Cephanelik } },
+            { ScreenId.Lose, new[] { ScreenId.Game, ScreenId.MainMenu, ScreenId.Cephanelik } },
         };
 
         public ScreenId Current = ScreenId.MainMenu;
@@ -141,7 +165,7 @@ namespace Alabora
         public bool Go(ScreenId to)
         {
             if (!CanGo(to)) return false;
-            if (to == ScreenId.Settings || to == ScreenId.Gelistir) settingsReturn = Current;
+            if ((to == ScreenId.Settings && Current != ScreenId.Dugmeler) || to == ScreenId.Gelistir) settingsReturn = Current;
             Current = to;
             if (Changed != null) Changed(to);
             return true;

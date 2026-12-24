@@ -9,8 +9,8 @@ namespace Alabora
     public class KacisSahnesi : MonoBehaviour
     {
         public const float Kos = 2.1f, Bin = 0.85f, Otur = 0.9f, Icerde = 3.9f, Dis = 3.4f, Sure = Kos + Bin + Otur + Icerde + Dis;
-        Helicopter heli; Oynatici o; Transform model, golge; Vector3 pad; float t; bool kalkti, bindi, adim; float adimT;
-        static readonly Vector3 Koltuk = new Vector3(0.32f, 0.045f, -0.76f), Esik = new Vector3(0.55f, 0.70f, 0.05f);
+        Helicopter heli; OyuncuGovde o; float kosT, durT; Transform model, golge; Vector3 pad; float t; bool kalkti, bindi, adim; float adimT;
+        static readonly Vector3 Koltuk = new Vector3(0.32f, 0.205f, -0.70f), Esik = new Vector3(0.55f, 0.70f, 0.05f); const float Taban = 0.69f, Bilek = 0.11f;   // kabin tabani ve ayak bilegi yuksekligi
 
         public static KacisSahnesi Kur(Transform kok, Helicopter h)
         {
@@ -19,9 +19,7 @@ namespace Alabora
             if (Gercek.Var)
             {
                 k.model = new GameObject("Biz").transform; k.model.SetParent(go.transform, false);
-                Material m = Gercek.Malzeme("biz", "Canli", "_Renk", "asker_renk", "_Normal", "asker_normal"); m.SetTexture("_Puruz", Texture2D.whiteTexture);
-                m.SetVector("_Ayar", new Vector4(0.68f, 0.03f, 0.8f, 1f)); m.SetColor("_Boya", new Color(3.1f, 3.0f, 2.6f));
-                k.o = Gercek.Govde("asker", "asker_anim", k.model, m); k.o.Gec("kosu", 0f, true);
+                k.o = new OyuncuGovde(k.model, "biz_", false); Envanter e = GameRoot.I.save.env; k.o.Giydir(e); int sl = GameRoot.I.player.SilahNo; int[] ek = new int[5]; for (int i = 0; i < 5; i++) ek[i] = e.Takili(sl, (EklentiTur)i); k.o.SilahTak(sl, ek, e.kaplama[sl]);
                 k.golge = Gercek.Dortgen("Golge", go.transform, "leke", false, new Color(0f, 0f, 0f, 0.62f)).transform; k.golge.localRotation = Quaternion.Euler(90f, 0f, 0f); k.golge.localScale = new Vector3(1.25f, 1.25f, 1f);
             }
             k.Poz(0f); return k;
@@ -37,13 +35,13 @@ namespace Alabora
             if (t < Kos)
             {
                 float u = t / Kos; Vector3 b = pad + new Vector3(-0.9f, 0f, -8.6f); model.position = Vector3.Lerp(b, kapi, u);
-                model.rotation = Quaternion.LookRotation(kapi - b); o.Gec("kosu", 0.1f, false); o.Ilerle(dt, 0.88f);
+                model.rotation = Quaternion.LookRotation(kapi - b); kosT += dt * 0.88f; o.Klip("kosu", kosT, 1f, null, 0f, -10f);
                 adimT -= dt; if (adimT <= 0f && dt > 0f) { adimT = 0.31f; GameRoot.I.audioHub.Play(Sfx.Step, 0.7f); }
             }
             else if (t < Kos + Bin)
             {
                 float u = (t - Kos) / Bin; Vector3 s = h.TransformPoint(Esik); model.position = Vector3.Lerp(kapi, s, Yumusak(u)) + Vector3.up * (Mathf.Sin(Mathf.Min(1f, u * 1.15f) * Mathf.PI) * 0.28f);
-                model.rotation = Quaternion.LookRotation(Vector3.forward); o.Gec(u < 0.55f ? "cok" : "nisan", 0.2f, false); o.Ilerle(dt, 1.1f);
+                model.rotation = Quaternion.LookRotation(Vector3.forward); durT += dt; if (u < 0.55f) o.Klip("cok", durT, Yumusak(u / 0.2f), "kosu", kosT, -10f); else o.Klip("nisan", durT, Yumusak((u - 0.55f) / 0.25f), "cok", durT, -10f);
                 if (!adim && u > 0.8f) { adim = true; GameRoot.I.audioHub.Play(Sfx.Block, 0.5f); }
             }
             else
@@ -51,7 +49,7 @@ namespace Alabora
                 if (!bindi) { bindi = true; model.SetParent(h, true); golge.gameObject.SetActive(false); }
                 float u = Yumusak((t - Kos - Bin) / Otur);
                 model.localPosition = Vector3.Lerp(Esik, Koltuk, u); model.localRotation = Quaternion.Slerp(Quaternion.Euler(0f, -90f, 0f), Quaternion.identity, u);
-                o.Gec("otur", 0.45f, false); o.Ilerle(dt, 1f);
+                durT += dt; o.Klip("otur", durT, u, "nisan", durT, Taban + Bilek - model.localPosition.y);
             }
             if (!bindi) { golge.position = new Vector3(model.position.x, 0.05f, model.position.z); golge.gameObject.SetActive(model.position.y < 0.3f); }
         }

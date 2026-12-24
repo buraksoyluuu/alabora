@@ -185,10 +185,10 @@ namespace UnityEngine
 
     public struct Bounds
     {
-        public Vector3 center, size;
+        public Vector3 center, size; public void Encapsulate(Bounds b) { }
         public Bounds(Vector3 c, Vector3 s) { center = c; size = s; }
     }
 
     public struct Vector4 { public static Vector4 MoveTowards(Vector4 a, Vector4 b, float d) { float x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, w = b.w - a.w, m = (float)System.Math.Sqrt(x * x + y * y + z * z + w * w); if (m <= d || m == 0f) return b; float k = d / m; return new Vector4(a.x + x * k, a.y + y * k, a.z + z * k, a.w + w * k); } public static Vector4 zero { get { return new Vector4(0f, 0f, 0f, 0f); } } public static Vector4 one { get { return new Vector4(1f, 1f, 1f, 1f); } } public float x, y, z, w; public Vector4(float x, float y, float z, float w) { this.x = x; this.y = y; this.z = z; this.w = w; } public static implicit operator Vector3(Vector4 v) { return new Vector3(v.x, v.y, v.z); } public static implicit operator Vector4(Vector3 v) { return new Vector4(v.x, v.y, v.z, 0f); } public static implicit operator Vector4(Color c) { return new Vector4(c.r, c.g, c.b, c.a); } }
-    public struct Matrix4x4 { public Vector3 lossyScale { get { return new Vector3(1f, 1f, 1f); } } public Vector3 MultiplyPoint3x4(Vector3 v) { return v; } public static Matrix4x4 identity { get { return new Matrix4x4(); } } public float this[int r, int c] { get { return 0f; } set { } } }
+    public struct Matrix4x4 { public Vector3 lossyScale { get { return new Vector3(1f, 1f, 1f); } } public Vector3 MultiplyPoint3x4(Vector3 v) { return v; } public Quaternion rotation { get { return Quaternion.identity; } } public Vector4 GetColumn(int i) { return default(Vector4); } public static Matrix4x4 identity { get { return new Matrix4x4(); } } public float this[int r, int c] { get { return 0f; } set { } } }
 }

@@ -30,7 +30,9 @@ namespace Alabora
         float cooldown, windup, repath, knock, flatTime;
         int lastFootShot = -1, engel; bool kalkanKirik;
         float yavas, uyariEk, taktikT, sikisT, yerdeT, kacisT, faz; Vector3 taktikP; bool kaciyor;
-        static PhysicsMaterial slick; int seriKalan; float seriT, lazerT; Transform lazer, lazerUc; Vector3 lazerYer; bool ofkeli, tutunuyor; float tutunT, tutunKal; int egimNo; public bool varildan;
+        static PhysicsMaterial slick; int seriKalan; float seriT, lazerT; Transform lazer, lazerUc; Vector3 lazerYer; bool ofkeli, tutunuyor; float tutunT; public Kaynak kaynak;
+        /// <summary>Dron isareti: siperin arkasinda da gorunur.</summary>
+        public float isaretT; public bool Isaretli { get { return isaretT > 0f; } } public bool varildan { get { return kaynak != Kaynak.Silah; } }
 
         // ---------- Tirmanma ----------
 
@@ -57,7 +59,51 @@ namespace Alabora
         }
         void TirmanDus() { HalatKaldir(); transform.position = tirIc + tirDis * 1.7f + Vector3.up * Mathf.Min(0f, transform.position.y); EnterSlide(Vector3.zero); rb.linearVelocity = tirDis * 3f + Vector3.up * 0.8f; }
 
-        public void Buyut(float k) { if (rig != null) rig.Buyut(k); }
+        // ---------- Kanca ----------
+
+        bool kancali; float asiliT, sesT, yanT, yanSes; Transform ip; BoxCollider ipKutu; Vector3 ipUc;
+        public bool Kancali { get { return kancali; } } public bool Asili { get { return ip != null && ip.gameObject.activeSelf; } }
+        public void KancaVer(bool v) { kancali = v; rig.Kanca(v); }
+        /// <summary>Gemi yatinca kemerindeki kancayi yukari yana atar ve ipe asilir. Ip vurulursa ya da egim surerse duser.</summary>
+        void IpAt()
+        {
+            KancaVer(false); asiliT = 0f; Vector3 u = -g.world.SlideVector(); u.y = 0f; u = u.sqrMagnitude > 1e-5f ? u.normalized : -transform.forward; Vector3 b = Bel; RaycastHit h;
+            if (Physics.Raycast(b, u, out h, 4.5f, Layers.LevelMask)) ipUc = h.point; else { ipUc = b + u * 3.4f; ipUc.x = Mathf.Clamp(ipUc.x, -g.level.halfW + 0.15f, g.level.halfW - 0.15f); ipUc.z = Mathf.Clamp(ipUc.z, -g.level.halfL + 0.15f, g.level.halfL - 0.15f); ipUc.y = 0.05f; }
+            if (ip == null)
+            {
+                GameObject go = new GameObject("Ip"); go.layer = Layers.Enemy; ip = go.transform; ip.SetParent(transform.parent, false); ipKutu = go.AddComponent<BoxCollider>(); ipKutu.isTrigger = true; go.AddComponent<IpBag>().e = this;
+                Transform s = Prims.Make(PrimitiveType.Cylinder, "Halat", ip, Vector3.zero, new Vector3(0.045f, 0.5f, 0.045f), Pal.Rope).transform; s.localRotation = Quaternion.Euler(90f, 0f, 0f); Prims.Make(PrimitiveType.Cube, "Kanca", ip, new Vector3(0f, 0f, 0.5f), Vector3.one * 0.12f, Pal.Metal);
+            }
+            ip.gameObject.SetActive(true); IpYer(); warn.SetActive(false); if (st == St.Windup) st = St.Walk; seriKalan = 0; if (agent.isOnNavMesh) agent.isStopped = true; g.audioHub.PlayUzak(Sfx.Kanca, 3f); g.KancaSoyle();
+        }
+        Vector3 Bel { get { return transform.TransformPoint(new Vector3(0f, cfg.height * 0.52f, 0f)); } }
+        void IpYer()
+        {
+            Vector3 a = Bel, v = ipUc - a; float l = Mathf.Max(0.05f, v.magnitude); ip.SetPositionAndRotation((a + ipUc) * 0.5f, Quaternion.LookRotation(v / l)); Transform s = ip.GetChild(0), k = ip.GetChild(1); s.localScale = new Vector3(0.045f, l * 0.5f, 0.045f); k.localPosition = new Vector3(0f, 0f, l * 0.5f); ipKutu.size = new Vector3(0.34f, 0.34f, l);
+        }
+        void IpKaldir() { if (ip != null) ip.gameObject.SetActive(false); }
+        /// <summary>vuruldu: oyuncu ipi ya da askeri vurdu; degilse eli kaydi.</summary>
+        public void IpKopar(bool vuruldu)
+        {
+            if (!Asili || !Alive) return; IpKaldir(); if (vuruldu) { g.puan.Toplam += 100; g.ui.hud.PuanGoster(100, 1); g.ui.hud.Buyuk("İPİ KOPTU!", 0.9f); g.audioHub.Play(Sfx.Kart, 0.8f); g.Say(Sayac.Ip); } if (g.world.tilt.Angle > 4f) EnterSlide(Vector3.zero); else if (agent.isOnNavMesh) agent.isStopped = false;
+        }
+
+        /// <summary>Kaptan duserken cevresindekilere tutunur ve onlari da suruklar.</summary>
+        void Surukle()
+        {
+            int n = 0; for (int i = 0; i < g.enemies.Count; i++) { Enemy e = g.enemies[i]; if (e == this || !e.Alive || e.cfg.yuvada || e.st == St.Slide || e.st == St.Tirman || (e.transform.position - transform.position).sqrMagnitude > 12f) continue; e.IpKaldir(); if (!e.agent.enabled) continue; e.knock = Mathf.Max(e.knock, 0.8f); e.EnterSlide((transform.position - e.transform.position).normalized * 0.8f + g.world.SlideVector() * 2f); n++; }
+            if (n > 0) g.ui.hud.Buyuk(n == 1 ? "BİRİNİ DE ÇEKTİ!" : n + " KİŞİYİ DE ÇEKTİ!", 1.4f);
+        }
+
+        /// <summary>Akrep: vurulan asker yanar, sendeler.</summary>
+        public void Yak(float sn) { if (Alive && !cfg.yuvada) yanT = Mathf.Max(yanT, sn); }
+        bool YanTick(float dt)
+        {
+            if (yanT <= 0f) return false; yanT -= dt; yavas = Mathf.Max(yavas, 0.15f); yanSes -= dt; if (yanSes <= 0f) { yanSes = 0.09f; g.fx.Alev(Center + Random.insideUnitSphere * 0.28f); } hp -= 16f * dt; if (hp > 0f) return false; Die(false); return true;
+        }
+        /// <summary>Agir mermi geriye iter; botu tutan yerinden oynamaz.</summary>
+        public void It(Vector3 hiz) { if (Alive && !cfg.yuvada && st != St.Tirman) { IpKaldir(); Knock(0.45f, hiz); } }
+        public void Sendelet(float k) { yavas = Mathf.Max(yavas, 0.35f * k); if (st == St.Windup && k > 1f) windup += 0.12f; }
         public bool Sliding { get { return st == St.Slide; } }
         public Vector3 Center { get { return transform.TransformPoint(new Vector3(0f, cfg.height * 0.55f, 0f)); } }
         public Vector3 Feet { get { return transform.TransformPoint(new Vector3(0f, cfg.height * 0.12f, 0f)); } }
@@ -118,12 +164,12 @@ namespace Alabora
             transform.SetPositionAndRotation(pos, f.sqrMagnitude > 0.01f ? Quaternion.LookRotation(f) : Quaternion.identity);
             hpMax = cfg.hp * g.CanKat(kind); hp = hpMax; footHits = 0; lastFootShot = -1;
             cooldown = 0.5f; windup = 0f; repath = 0f; knock = 0f; flatTime = 0f;
-            seriKalan = 0; lazerT = 0f; ofkeli = tutunuyor = varildan = false; tutunKal = 0f; egimNo = -1; tutunT = 0f; lazerYer = lookAt; strikeT = 0f; deathT = 0f; lastPos = pos; yavas = uyariEk = taktikT = sikisT = yerdeT = 0f; kacisT = Random.Range(0.6f, 1.8f); faz = Random.Range(0f, 6.28f); kaciyor = false; agent.speed = cfg.speed;
+            seriKalan = 0; lazerT = 0f; ofkeli = tutunuyor = false; kaynak = Kaynak.Silah; isaretT = yanT = 0f; tutunT = 0f; IpKaldir(); lazerYer = lookAt; strikeT = 0f; deathT = 0f; lastPos = pos; yavas = uyariEk = taktikT = sikisT = yerdeT = 0f; kacisT = Random.Range(0.6f, 1.8f); faz = Random.Range(0f, 6.28f); kaciyor = false; agent.speed = cfg.speed;
             transform.localScale = Vector3.one;
             col.enabled = true;
             rig.Reset(Random.Range(0f, 6.28f));
             warn.SetActive(false);
-            rig.FootBroken(false); rig.ShieldBroken(false); engel = 0; kalkanKirik = false;
+            rig.BotDurum(1, 1); KancaVer(EnemyRules.Kancali(kind, g.levelIndex, g.Kademe, g.Usta, g.askerSira++)); rig.ShieldBroken(false); engel = 0; kalkanKirik = false;
             gameObject.SetActive(true);
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.None;
@@ -141,8 +187,8 @@ namespace Alabora
         {
             if (!Alive) return;
             PlayerController p = g.player;
-            if (knock > 0f) knock -= dt;
-            cooldown -= dt;
+            if (knock > 0f) knock -= dt; if (isaretT > 0f) isaretT -= dt / Mathf.Max(0.05f, Time.timeScale) * GameRoot.SpeedMul;
+            cooldown -= dt; if (YanTick(dt)) return;
             float angle = g.world.tilt.Angle;
             if (st == St.Tirman) { TirmanTick(angle, dt); return; }
             bool slide = knock > 0f || EnemyRules.ShouldSlide(cfg, footHits, angle);
@@ -176,17 +222,13 @@ namespace Alabora
             }
 
             if (cfg.yuvada) { NisanciTick(p, angle, dt); return; }
-            // Art arda egmeye alisan asker yere yapisir: egim bitene kadar birakmaz, vurulunca kayar. Dalganin kendisine tutunamaz.
-            if (slide && knock <= 0f && (kind == EnemyKind.Asker || kind == EnemyKind.Kosucu) && g.EgimNo != egimNo)
+            // Kancali asker bir kez tutunur; kancasi olmayan herkes kayar
+            if (Asili)
             {
-                egimNo = g.EgimNo;
-                if (g.ArtArdaEgim && !g.world.dalga.Vuruyor && Random.value < g.TutunmaSansi) { tutunKal = 6f; warn.SetActive(false); if (st == St.Windup) st = St.Walk; if (agent.isOnNavMesh) agent.isStopped = true; g.TutunduSoyle(); }
+                if (knock > 0f) { IpKaldir(); EnterSlide(Vector3.zero); return; }
+                if (!EnemyRules.ShouldSlide(cfg, footHits, angle + 2f)) { IpKaldir(); if (agent.isOnNavMesh) agent.isStopped = false; } else { asiliT += dt; if (asiliT < EnemyRules.KancaSure) return; IpKopar(false); g.ui.hud.Buyuk("ELİ KAYDI!", 0.8f, true); return; }
             }
-            if (tutunKal > 0f)
-            {
-                tutunKal -= dt; if (slide && tutunKal > 0f) return;
-                tutunKal = 0f; if (!slide && agent.isOnNavMesh) agent.isStopped = false;
-            }
+            else if (slide && knock <= 0f && kancali) { IpAt(); return; }
             if (slide) { EnterSlide(Vector3.zero); return; }
 
             Vector3 to = p.transform.position - transform.position; to.y = 0f;
@@ -257,7 +299,7 @@ namespace Alabora
                 if (d > Menzil * 1.15f) return;
                 // Sipere giren, yana kosan, comelen ya da ziplayan oyuncuyu iskalar; mermi yanindan vizildar
                 Vector3 m = rig.Muzzle(transform, cfg.height), yanY = d > 0.1f ? Vector3.Cross(Vector3.up, (p.transform.position - transform.position).normalized) : Vector3.right;
-                float yan = Mathf.Abs(Vector3.Dot(p.Hizi, yanY)) / g.cfg.player.speed; bool isabet = HasLos(p) && Random.value < AtisKurali.Sans(d, yan, p.Comelik, p.Havada) + (g.Usta ? UstaKurali.IsabetEk : 0f);
+                float yan = Mathf.Abs(Vector3.Dot(p.Hizi, yanY)) / g.cfg.player.speed; bool isabet = HasLos(p) && Random.value < (AtisKurali.Sans(d, yan, p.Comelik, p.Havada) + (g.Usta ? UstaKurali.IsabetEk : 0f)) * p.Durum.sessiz;
                 g.audioHub.PlayUzak(Sfx.Rifle, d);
                 if (!isabet) { Vector3 h = p.EyePos + yanY * (Random.value < 0.5f ? 1f : -1f) * Random.Range(0.45f, 1.1f) + Vector3.up * Random.Range(-0.5f, 0.35f); g.fx.DusmanAtisi(m, h + (h - m).normalized * 6f); g.audioHub.Play(Sfx.Vizilti, 0.45f); return; }
                 g.fx.DusmanAtisi(m, p.EyePos);
@@ -390,7 +432,7 @@ namespace Alabora
                 Vector3 axis = Vector3.Cross(Vector3.up, s.sqrMagnitude > 1e-4f ? s.normalized : transform.forward);
                 rb.AddTorque(axis * 3f, ForceMode.VelocityChange);   // devrilir
             }
-            g.audioHub.Play(Sfx.Fall, 0.5f);
+            g.audioHub.Play(Sfx.Fall, 0.5f); if (kind == EnemyKind.Kaptan && knock <= 0f) Surukle();
         }
 
         /// <summary>Animasyon: kural durumundan poz secer. Oyun durunca (dt = 0) o da durur.</summary>
@@ -424,10 +466,10 @@ namespace Alabora
                 }
             }
             else if (st == St.Tirman) { ps = PoseState.Move; speed = tirT > Tirmanis.Kanca ? 1.8f : 0f; }
-            else if (tutunuyor || tutunKal > 0f) { ps = PoseState.Stumble; Vector3 l = transform.InverseTransformDirection(g.world.SlideVector()) / 0.31f; slide = Vector2.ClampMagnitude(new Vector2(l.x, l.z), 1f); speed = 0f; }
+            else if (tutunuyor || Asili) { ps = PoseState.Stumble; Vector3 l = transform.InverseTransformDirection(g.world.SlideVector()) / 0.31f; slide = Vector2.ClampMagnitude(new Vector2(l.x, l.z), 1f); speed = 0f; }
             else if (st == St.Windup) { ps = PoseState.Windup; t = Mathf.Clamp01(1f - windup / cfg.warnTime); }
             else if (strikeT > 0f) { ps = PoseState.Strike; t = 1f - strikeT / g.cfg.feel.strikeSeconds; }
-            rig.Tick(ps, t, speed, cfg.speed, slide, dt);
+            rig.Tick(ps, t, speed, cfg.speed, slide, dt); if (Asili) IpYer();
         }
 
         void FixedUpdate()
@@ -477,9 +519,9 @@ namespace Alabora
         }
 
         /// <summary>Patlama: hasar verir ve savurur. Tutunan (miknatisli, kaptan) yalniz hasar alir.</summary>
-        public void Savrul(Vector3 hiz, float hasar)
+        public void Savrul(Vector3 hiz, float hasar, Kaynak k)
         {
-            if (!Alive) return; varildan = true;
+            if (!Alive) return; kaynak = k; IpKaldir();
             if (cfg.yuvada) { hp -= hasar; if (hp <= 0f) Die(false); return; }
             if (kind == EnemyKind.Kaptan) hasar *= 0.8f;
             if (cfg.frontShield && !kalkanKirik) { kalkanKirik = true; rig.ShieldBroken(true); }
@@ -495,7 +537,7 @@ namespace Alabora
 
         public HitKind TakeHit(Vector3 point, Vector3 dir, float damage, int shotId, float kafa = 2f)
         {
-            SonKafa = false;
+            SonKafa = false; if (shotId > 0) kaynak = Kaynak.Silah;
             if (!Alive) return HitKind.None;
             if (!kalkanKirik && EnemyRules.ShieldBlocks(cfg, transform.forward, dir, st == St.Slide))
             {
@@ -511,18 +553,18 @@ namespace Alabora
                 EnemyRules.IsFootHit(cfg, point.y - transform.position.y))
             {
                 lastFootShot = shotId;
-                footHits++;
-                if (footHits <= cfg.footHitsNeeded) g.ui.hud.Buyuk(footHits < cfg.footHitsNeeded ? "AYAK " + footHits + "/" + cfg.footHitsNeeded : "TUTUNAMIYOR, ŞİMDİ EĞ!", 1.4f);
+                footHits++; rig.BotDurum(Mathf.Max(0, cfg.footHitsNeeded - footHits), cfg.footHitsNeeded); g.fx.Burst(point, Pal.Metal, footHits < cfg.footHitsNeeded ? 7 : 14, 5f); g.audioHub.Play(Sfx.Block, 0.6f);
+                if (footHits <= cfg.footHitsNeeded) g.ui.hud.Buyuk(footHits < cfg.footHitsNeeded ? "BOT " + footHits + "/" + cfg.footHitsNeeded : "BOTLARI SÖNDÜ, ŞİMDİ EĞ!", 1.4f);
                 if (footHits >= cfg.footHitsNeeded && kind == EnemyKind.Kaptan && !ofkeli)
                 {
                     // Kaptan yari candan once birakmaz: sendeler ve agir hasar alir, ayagini yeniden basar
-                    footHits = 0; damage += 90f; yavas = 1.2f; cooldown = Mathf.Max(cooldown, 1f); if (st == St.Windup) { st = St.Walk; warn.SetActive(false); if (agent.isOnNavMesh) agent.isStopped = false; }
+                    footHits = 0; rig.BotDurum(1, 1); damage += 90f; yavas = 1.2f; cooldown = Mathf.Max(cooldown, 1f); if (st == St.Windup) { st = St.Walk; warn.SetActive(false); if (agent.isOnNavMesh) agent.isStopped = false; }
                     g.ui.hud.Buyuk("KAPTAN SENDELEDİ", 1.2f); g.audioHub.Play(Sfx.Block, 0.9f);
                 }
-                if (footHits == cfg.footHitsNeeded) { rig.FootBroken(true); g.audioHub.Play(Sfx.Block, 0.9f); }
+                if (footHits == cfg.footHitsNeeded) for (int b = 0; b < 2; b++) g.fx.Parca(transform.TransformPoint(new Vector3(b == 0 ? -0.16f : 0.16f, 0.15f, 0f)), new Vector3(Random.Range(-2f, 2f), 3.2f, Random.Range(-2f, 2f)), 0.17f);
             }
             if (st != St.Slide && EnemyRules.IsHeadHit(cfg, point.y - transform.position.y)) { SonKafa = true; damage *= kind == EnemyKind.Kaptan ? Mathf.Min(1.5f, kafa) : kafa; }
-            if (tutunKal > 0f) { tutunKal = 0f; g.puan.Toplam += 100; g.ui.hud.PuanGoster(100, 1); g.ui.hud.Buyuk("BIRAKTI!", 0.6f, true); }
+            if (Asili && hp > damage) { hp -= damage; IpKopar(true); return HitKind.Hit; }
             rig.Flinch(transform.InverseTransformDirection(dir), damage * 0.04f);
             yavas = 0.35f;
             if (st == St.Windup && uyariEk > 0f) { windup += 0.1f; uyariEk -= 0.1f; }   // ates altinda nisani bozulur
@@ -538,7 +580,7 @@ namespace Alabora
             // Guvertede vurulan dusman yigilir; denize dusen hemen kaybolur
             bool corpse = !fell && transform.position.y > -0.4f && Vector3.Dot(transform.up, Vector3.up) > 0.8f;
             Alive = false; st = corpse ? St.Dying : St.Dead; deathT = 0f;
-            col.enabled = false; Lazer(false, 0f); HalatKaldir();
+            col.enabled = false; Lazer(false, 0f); HalatKaldir(); IpKaldir();
             warn.SetActive(false);
             if (agent.enabled) agent.enabled = false;
             if (!rb.isKinematic)
@@ -555,10 +597,13 @@ namespace Alabora
         /// <summary>Bolum bosaltilirken havuza sessizce geri doner.</summary>
         public void Despawn()
         {
-            Alive = false; st = St.Dead; Lazer(false, 0f); HalatKaldir();
+            Alive = false; st = St.Dead; Lazer(false, 0f); HalatKaldir(); IpKaldir();
             if (agent.enabled) agent.enabled = false;
             if (!rb.isKinematic) { rb.linearVelocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.isKinematic = true; }
             gameObject.SetActive(false);
         }
     }
+
+    /// <summary>Gerili ip: vurulunca asker duser.</summary>
+    public class IpBag : MonoBehaviour { public Enemy e; }
 }

@@ -32,9 +32,9 @@ namespace Alabora
             Prims.Shadows(root.gameObject, true, true);
         }
 
-        public override void FootBroken(bool v)
+        public override void BotDurum(int kalan, int toplam)
         {
-            for (int i = 0; i < feet.Length; i++) if (feet[i] != null) feet[i].sharedMaterial = Prims.Mat(v ? Pal.EnemyDark : Pal.Metal);
+            for (int i = 0; i < feet.Length; i++) if (feet[i] != null) feet[i].sharedMaterial = Prims.Mat(kalan <= 0 || i == 1 && kalan * 2 <= toplam ? Pal.EnemyDark : Pal.Metal);
         }
 
         static Color ColorOf(RigColor c)

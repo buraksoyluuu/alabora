@@ -19,14 +19,15 @@ namespace Alabora
         int lastAmmo = -1, lastWeapon = -1, lastRemain = -1, lastHp = -1, lastAngle = -1;
         bool lastReload;
 
-        GameObject tam;
+        GameObject tam; RectTransform grup; DronEkrani dronEkran; Image durbunHalka, durbunSol, durbunSag; Levha bombaImg; Image bombaIkon; Text bombaYazi; Button omuzBtn; readonly Vector3[] temelOlcek = new Vector3[1];
+        public DronEkrani Dron_ { get { return dronEkran; } }
         public Vector2 NisanYeri { get { return cross.rectTransform.position; } }
         void OnEnable() { if (tam != null) tam.SetActive(true); }
         void OnDisable() { if (tam != null) tam.SetActive(false); }
 
         public RectTransform TiltRect { get { return tiltImg.rectTransform; } }
         /// <summary>Ham dokunusla okunan dugmeler (Unity Button degil).</summary>
-        public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform, ziplaImg.rectTransform, comelImg.rectTransform, dronImg.rectTransform }; } }
+        public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform, ziplaImg.rectTransform, comelImg.rectTransform, dronImg.rectTransform, bombaImg.rectTransform }; } }
         bool bakDendi;
         Image hedefZemin, hedefDolgu; float hedefT, hedefOran;
         Text puanText, puanArti; float puanT;
@@ -48,7 +49,7 @@ namespace Alabora
         public void Build(GameRoot root, Canvas cv, Transform canvasRoot)
         {
             g = root; canvas = cv;
-            Transform p = transform;
+            grup = UIKit.Rect("Grup", transform); UIKit.Stretch(grup); Transform p = grup;
 
             // Tam ekran katmani: nisan noktasi ekranin tam ortasinda olmali, centikli telefonda guvenli alana gore kaymamali
             RectTransform tr = UIKit.Rect("TamEkran", canvasRoot); UIKit.Stretch(tr); tr.SetAsFirstSibling(); tam = tr.gameObject;
@@ -79,7 +80,7 @@ namespace Alabora
             healthText = Sert(UIKit.LabelAt(p, "100", 24, new Vector2(0f, 1f), new Vector2(195f, -12f), new Vector2(46f, 28f), TextAnchor.MiddleLeft));
 
             enemyText = Sert(UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(168f, 26f)));
-            puanText = Sert(UIKit.LabelAt(p, "", 25, new Vector2(1f, 1f), new Vector2(-76f, -13f), new Vector2(120f, 28f), TextAnchor.MiddleRight)); puanText.color = Pal.UiVurgu;
+            puanText = Sert(UIKit.LabelAt(p, "", 25, new Vector2(1f, 1f), new Vector2(-126f, -13f), new Vector2(120f, 28f), TextAnchor.MiddleRight)); puanText.color = Pal.UiVurgu;
             puanArti = Sert(UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(92f, 6f), new Vector2(110f, 28f), TextAnchor.MiddleLeft)); puanArti.color = Pal.UiVurgu;
             messageText = UIKit.LabelAt(p, "", 20, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(410f, 36f)); UIKit.Iz(messageText);
 
@@ -98,19 +99,21 @@ namespace Alabora
 
             Button pause = UIKit.Btn(p, "", new Vector2(1f, 1f), new Vector2(-14f, -12f), new Vector2(50f, 46f), g.PauseGame, 22); pause.targetGraphic.color = Pal.UiDim; UIKit.Ikon(pause.transform, Ik.Dur, new Vector2(0.5f, 0.5f), Vector2.zero, 20f, Pal.UiYazi);
             g.touch.blockers.Add((RectTransform)pause.transform);
+            omuzBtn = UIKit.Btn(p, "", new Vector2(1f, 1f), new Vector2(-70f, -12f), new Vector2(50f, 46f), g.OmuzDegis, 22); omuzBtn.targetGraphic.color = Pal.UiDim; UIKit.Ikon(omuzBtn.transform, Ik.Kamera, new Vector2(0.5f, 0.5f), Vector2.zero, 24f, Pal.UiYazi); g.touch.blockers.Add((RectTransform)omuzBtn.transform);
 
             // Sag basparmak: ates ve durbun. Ikisi de suruklenince bakar.
             Image bos; atesImg = Ham(p, "ATEŞ", Ik.Mermi, new Vector2(-32f, 30f), 118f, 28, new Color(0.80f, 0.36f, 0.09f), out atesIkon); durbunImg = Ham(p, "DÜRBÜN", Ik.Nisan, new Vector2(-16f, 158f), 82f, 0, Soguk, out bos);
             ziplaImg = Ham(p, "ZIPLA", Ik.Zipla, new Vector2(-110f, 156f), 62f, 0, Soguk, out bos); comelImg = Ham(p, "ÇÖMEL", Ik.Comel, new Vector2(-180f, 150f), 62f, 0, Soguk, out bos); g.touch.jumpButton = ziplaImg.rectTransform; g.touch.crouchButton = comelImg.rectTransform;
+            bombaImg = Ham(p, "BOMBA", Ik.Bomba, Vector2.zero, 66f, 0, Soguk, out bombaIkon); bombaYazi = bombaImg.GetComponentInChildren<Text>(); bombaYazi.fontSize = bombaYazi.resizeTextMaxSize = 19; bombaYazi.alignment = TextAnchor.LowerRight; UIKit.Place(bombaYazi.rectTransform, new Vector2(1f, 0f), new Vector2(-11f, 5f), new Vector2(24f, 22f)); g.touch.bombButton = bombaImg.rectTransform;
             g.touch.fireButton = atesImg.rectTransform; g.touch.aimButton = durbunImg.rectTransform;
 
             // EG dugmesi solda: egerken sag el nisan alip ates edebilir. Ham dokunusla okunur (basili tutma + surukleme)
             // Gostergedeki sivi kalan enerjidir ve geminin yatisiyla yatar
-            tiltImg = Ham(p, "EĞ", Ik.Egme, Vector2.zero, 112f, 32, new Color(0.17f, 0.47f, 0.52f), out tiltIkon); UIKit.Place(tiltImg.rectTransform, Vector2.zero, new Vector2(46f, 122f), new Vector2(112f, 112f)); tiltLabel = tiltImg.GetComponentInChildren<Text>(); tiltImg.raycastTarget = false;
-            tiltText = Sert(UIKit.LabelAt(p, "", 18, Vector2.zero, new Vector2(50f, 238f), new Vector2(104f, 20f)));
+            tiltImg = Ham(p, "EĞ", Ik.Egme, Vector2.zero, 112f, 32, new Color(0.17f, 0.47f, 0.52f), out tiltIkon); tiltLabel = tiltImg.GetComponentInChildren<Text>(); tiltImg.raycastTarget = false;
+            tiltText = Sert(UIKit.LabelAt(p, "", 18, Vector2.zero, new Vector2(18f, 290f), new Vector2(104f, 20f)));
 
             // DRON: solda, EG'in ustunde; durbunun onune gelmez. Cizgi dolunca hazir.
-            dronImg = Ham(p, "DRON", Ik.Dron, Vector2.zero, 70f, 24, new Color(0.36f, 0.50f, 0.30f), out dronIkon); UIKit.Place(dronImg.rectTransform, Vector2.zero, new Vector2(67f, 266f), new Vector2(70f, 70f)); dronYazi = dronImg.GetComponentInChildren<Text>(); UIKit.Stretch(dronYazi.rectTransform); dronYazi.text = ""; dronIkon.rectTransform.anchoredPosition = Vector2.zero; g.touch.dronButton = dronImg.rectTransform;
+            dronImg = Ham(p, "DRON", Ik.Dron, Vector2.zero, 70f, 24, new Color(0.36f, 0.50f, 0.30f), out dronIkon); dronYazi = dronImg.GetComponentInChildren<Text>(); UIKit.Stretch(dronYazi.rectTransform); dronYazi.text = ""; dronIkon.rectTransform.anchoredPosition = Vector2.zero; g.touch.dronButton = dronImg.rectTransform;
 
             swapBtn = UIKit.Btn(p, "", new Vector2(1f, 0f), new Vector2(-160f, 88f), new Vector2(124f, 46f), g.touch.PressSwap, 18); swapYazi = swapBtn.GetComponentInChildren<Text>(); swapYazi.alignment = TextAnchor.MiddleLeft; swapYazi.rectTransform.offsetMin = new Vector2(38f, 3f); swapBtn.targetGraphic.color = Pal.UiDim; UIKit.Ikon(swapBtn.transform, Ik.Degis, new Vector2(0f, 0.5f), new Vector2(11f, 0f), 20f, Pal.UiVurgu);
             g.touch.blockers.Add((RectTransform)swapBtn.transform);
@@ -133,7 +136,20 @@ namespace Alabora
             joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false);
 
             g.touch.tiltButton = tiltImg.rectTransform;
+
+            // Tam ekran durbun: Mizrak ve 4x nisangah
+            durbunSol = UIKit.Box("DurbunSol", tr, Color.black); durbunSag = UIKit.Box("DurbunSag", tr, Color.black); RectTransform a = durbunSol.rectTransform, b = durbunSag.rectTransform; a.anchorMin = Vector2.zero; a.anchorMax = new Vector2(0.5f, 1f); a.offsetMin = Vector2.zero; a.offsetMax = new Vector2(-194f, 0f); b.anchorMin = new Vector2(0.5f, 0f); b.anchorMax = Vector2.one; b.offsetMin = new Vector2(194f, 0f); b.offsetMax = Vector2.zero;
+            durbunHalka = UIKit.Resim2(tr, "durbun_halka", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(390f, 390f)); durbunHalka.transform.SetAsFirstSibling(); durbunSol.transform.SetAsFirstSibling(); durbunSag.transform.SetAsFirstSibling(); DurbunGoster(0f);
+            dronEkran = new DronEkrani(g, tr, transform); DuzenUygula();
         }
+        void DurbunGoster(float k) { bool v = k > 0.01f; if (durbunHalka.gameObject.activeSelf != v) { durbunHalka.gameObject.SetActive(v); durbunSol.gameObject.SetActive(v); durbunSag.gameObject.SetActive(v); } if (!v) return; Color c = new Color(1f, 1f, 1f, k); durbunHalka.color = c; durbunSol.color = durbunSag.color = new Color(0f, 0f, 0f, k); }
+        /// <summary>Dugmeleri oyuncunun kaydettigi yere koyar.</summary>
+        public void DuzenUygula()
+        {
+            RectTransform[] r = Dugmeler; for (int i = 0; i < r.Length; i++) DugmeDuzeni.Koy(r[i], i, g.save.dugmeler); Olcekle(tiltImg, 0.36f, 0.13f, 0.20f); Olcekle(atesImg, 0.36f, 0.13f, 0.20f); foreach (Levha l in new[] { ziplaImg, comelImg, durbunImg, bombaImg, dronImg }) l.transform.GetChild(0).GetComponent<RectTransform>().sizeDelta = Vector2.one * (l.rectTransform.sizeDelta.x * 0.46f);
+        }
+        static void Olcekle(Levha l, float simge, float ust, float alt) { float b = l.rectTransform.sizeDelta.x; RectTransform s = (RectTransform)l.transform.GetChild(0), y = (RectTransform)l.transform.GetChild(1); s.sizeDelta = Vector2.one * (b * simge); s.anchoredPosition = new Vector2(0f, b * ust); y.sizeDelta = new Vector2(b * 0.8f, b * 0.34f); y.anchoredPosition = new Vector2(0f, -b * alt); }
+        public RectTransform[] Dugmeler { get { return new[] { tiltImg.rectTransform, ziplaImg.rectTransform, comelImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform, bombaImg.rectTransform, dronImg.rectTransform, (RectTransform)swapBtn.transform, mermiImg.rectTransform }; } }
 
         static readonly Color Soguk = new Color(0.30f, 0.46f, 0.54f), CanYesil = new Color(0.42f, 0.56f, 0.24f), CanTurun = new Color(0.80f, 0.42f, 0.10f), CanKan = new Color(0.78f, 0.13f, 0.08f); Text ammoAlt;
         static Text Sert(Text t) { UIKit.Vur(t); t.color = Pal.UiYazi; return t; }
@@ -185,41 +201,7 @@ namespace Alabora
         {
             DronModel d = g.dron; string s = d.Hazir || d.Acik ? "" : Mathf.CeilToInt(d.SarjSn).ToString(); if (dronYazi.text != s) dronYazi.text = s;
             bool ik = s == ""; if (dronIkon.enabled != ik) dronIkon.enabled = ik; dronImg.Duzey(d.Doluluk); dronImg.Renk(d.Acik ? new Color(0.90f, 0.42f, 0.10f) : (d.Hazir ? new Color(0.36f, 0.50f, 0.30f) : new Color(0.28f, 0.33f, 0.36f)));
-            bool nis = !d.Acik; if (cross.enabled != nis) cross.enabled = nis; TermalTick();
-        }
-
-        // ---------- Termal dron ekrani ----------
-
-        class Hedef_ { public Image cerceve; public Text ad; } readonly System.Collections.Generic.List<Hedef_> hedefler = new System.Collections.Generic.List<Hedef_>(); RectTransform termal; Image ben, lazerCizgi; Text termalYazi;
-        static readonly string[] TurAd = { "", "KALKANLI", "MIKNATISLI", "", "NİŞANCI", "KAPTAN", "KOMUTAN" };
-        /// <summary>Dunyadaki nokta, tam ekran katmaninda nereye duser (pt, sol alt kose 0).</summary>
-        Vector2 Ekranda(Vector3 w, out bool icinde)
-        {
-            Vector3 v = g.cam.WorldToViewportPoint(w); Rect r = termal.rect; Vector2 p = new Vector2(v.x * r.width, v.y * r.height), q = new Vector2(Mathf.Clamp(p.x, 22f, r.width - 22f), Mathf.Clamp(p.y, 44f, r.height - 76f)); icinde = (p - q).sqrMagnitude < 1f; return q;
-        }
-        void TermalTick()
-        {
-            bool v = g.dronGorus.Acik && g.dronGorus.Pay > 0.75f; if (termal == null) { if (!v) return; TermalKur(); } if (termal.gameObject.activeSelf != v) termal.gameObject.SetActive(v); if (!v) return;
-            int n = 0; bool ic, lz = false; Vector2 bp = Ekranda(g.player.transform.position + Vector3.up, out ic); ben.rectTransform.anchoredPosition = bp; ben.rectTransform.localRotation = Quaternion.Euler(0f, 0f, g.dronGorus.yaw - g.player.yaw);
-            for (int i = 0; i < g.enemies.Count; i++)
-            {
-                Enemy e = g.enemies[i]; if (!e.Alive) continue;
-                if (n == hedefler.Count) { Hedef_ y = new Hedef_(); y.cerceve = UIKit.Resim2(termal, "hedef", Vector2.zero, Vector2.zero, new Vector2(46f, 46f)); y.cerceve.rectTransform.pivot = new Vector2(0.5f, 0.5f); y.ad = UIKit.Vur(UIKit.Label("Tur", y.cerceve.transform, "", 15, Pal.UiYazi, TextAnchor.MiddleLeft)); UIKit.Place(y.ad.rectTransform, new Vector2(1f, 1f), Vector2.zero, new Vector2(90f, 18f)); y.ad.rectTransform.pivot = new Vector2(0f, 1f); hedefler.Add(y); }
-                Hedef_ h = hedefler[n++]; if (!h.cerceve.gameObject.activeSelf) h.cerceve.gameObject.SetActive(true); Vector2 p = Ekranda(e.transform.position + Vector3.up, out ic); bool bos = e == g.boss || e.kind == EnemyKind.Kaptan, kom = e.kind == EnemyKind.Komutan;
-                float b = bos ? 64f : (kom ? 56f : 44f); h.cerceve.rectTransform.anchoredPosition = p; h.cerceve.rectTransform.sizeDelta = new Vector2(b, b); Color c = bos || e.kind == EnemyKind.Nisanci ? new Color(1f, 0.30f, 0.18f) : (kom ? new Color(1f, 0.78f, 0.30f) : new Color(0.92f, 0.95f, 0.97f)); c.a = ic ? 0.95f : 0.45f; h.cerceve.color = c;
-                string s = e.Tirmaniyor ? "TIRMANIYOR" : TurAd[(int)e.kind]; if (h.ad.text != s) h.ad.text = s; h.ad.color = c;
-                if (e.kind == EnemyKind.Nisanci && !lz) { lz = true; Vector2 f = bp - p; RectTransform l = lazerCizgi.rectTransform; l.anchoredPosition = p; l.sizeDelta = new Vector2(f.magnitude, 1.5f); l.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(f.y, f.x) * Mathf.Rad2Deg); }
-            }
-            for (int i = n; i < hedefler.Count; i++) if (hedefler[i].cerceve.gameObject.activeSelf) hedefler[i].cerceve.gameObject.SetActive(false);
-            if (lazerCizgi.gameObject.activeSelf != lz) lazerCizgi.gameObject.SetActive(lz); string ty = "TERMAL   " + n + " HEDEF"; if (termalYazi.text != ty) termalYazi.text = ty;
-        }
-        void TermalKur()
-        {
-            termal = UIKit.Rect("Termal", tam.transform); UIKit.Stretch(termal); Color c = new Color(0.80f, 0.88f, 0.92f, 0.35f);
-            for (int i = 0; i < 4; i++) for (int k = 0; k < 2; k++) { Vector2 a = new Vector2(i % 2 == 0 ? 0.30f : 0.70f, i < 2 ? 0.07f : 0.82f); Image q = UIKit.Box("Kose", termal, c); UIKit.Place(q.rectTransform, a, Vector2.zero, k == 0 ? new Vector2(24f, 1.5f) : new Vector2(1.5f, 24f)); q.rectTransform.pivot = new Vector2(i % 2, i < 2 ? 0f : 1f); }
-            lazerCizgi = UIKit.Box("Lazer", termal, new Color(1f, 0.20f, 0.10f, 0.75f)); UIKit.Place(lazerCizgi.rectTransform, Vector2.zero, Vector2.zero, new Vector2(10f, 1.5f)); lazerCizgi.rectTransform.pivot = new Vector2(0f, 0.5f);
-            ben = UIKit.Resim2(termal, "ben", Vector2.zero, Vector2.zero, new Vector2(150f, 150f)); ben.rectTransform.pivot = new Vector2(0.5f, 0.28f); ben.color = new Color(0.55f, 0.95f, 1f);
-            termalYazi = UIKit.Vur(UIKit.LabelAt(termal, "", 17, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(220f, 20f))); termalYazi.color = new Color(0.86f, 0.92f, 0.95f);
+            bool nis = !d.Acik; if (cross.enabled != nis) cross.enabled = nis; bool gr = !g.dronGorus.Acik; if (grup.gameObject.activeSelf != gr) grup.gameObject.SetActive(gr); if (!gr) { joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false); bakHalka.gameObject.SetActive(false); } dronEkran.Tick(Time.unscaledDeltaTime);
         }
         public void DamageFlash() { flash = 1f; }
         public void Isabet(bool kill) { isabetT = kill ? 0.32f : 0.14f; if (isabet != null) isabet.color = kill ? new Color(1f, 0.2f, 0.12f) : Color.white; }
@@ -232,7 +214,7 @@ namespace Alabora
             if (!visible && buyuk != null) { odulT = 0f; odulKart.gameObject.SetActive(false); dalgaYazi.text = ""; canKutu.localScale = Vector3.one; buyukT = 0f; buyuk.text = ders.text = dersAlt.text = ""; karart.color = new Color(0f, 0f, 0f, 0f); flash = 0f; }
             if (!visible && bakHalka != null) bakHalka.gameObject.SetActive(false);
             if (!visible && joyBase != null) { joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false); }
-            if (!visible) Shader.SetGlobalVector("_AlTermal", Vector4.zero); if (termal != null && !visible) termal.gameObject.SetActive(false);
+            if (!visible) { Shader.SetGlobalVector("_AlTermal", Vector4.zero); if (dronEkran != null) { dronEkran.Kapat(); DurbunGoster(0f); grup.gameObject.SetActive(true); } }
             lastAmmo = lastWeapon = lastRemain = lastHp = lastAngle = -1;
         }
 
@@ -318,18 +300,19 @@ namespace Alabora
             bool ates = g.touch.Fire && !GameRoot.BotMode, nis = g.touch.Aim; WeaponModel wm = pl.Weapon;
             atesImg.Basili(ates); atesImg.Duzey(wm.Reloading ? 0.02f : (float)wm.Ammo / Mathf.Max(1, wm.cfg.magazine)); atesImg.Renk(wm.Ammo * 4 <= wm.cfg.magazine ? new Color(0.62f, 0.12f, 0.06f) : new Color(0.80f, 0.36f, 0.09f));
             durbunImg.Duzey(nis ? 1f : 0f); comelImg.Duzey(pl.Comelik ? 1f : 0f); ziplaImg.Duzey(pl.Havada ? 1f : 0f);
-            if (durbunImg.gameObject.activeSelf != (pl.current != 1)) durbunImg.gameObject.SetActive(pl.current != 1);
+            if (durbunImg.gameObject.activeSelf != pl.DurbunVar) durbunImg.gameObject.SetActive(pl.DurbunVar);
+            DurbunGoster(pl.TamDurbun); bool bv = pl.bomba > 0; bombaImg.Duzey(pl.BombaNisan ? 1f : (bv ? 0.45f : 0f)); bombaImg.Basili(pl.BombaNisan); string bs_ = pl.bomba.ToString(); if (bombaYazi.text != bs_) bombaYazi.text = bs_; bombaIkon.color = bv ? Pal.UiYazi : new Color(0.5f, 0.52f, 0.54f, 0.7f);
             int ang = Mathf.RoundToInt(g.world.tilt.Angle);
             if (ang != lastAngle) { lastAngle = ang; tiltText.text = ang > 0 ? "EĞİM " + ang + "°" : ""; }
 
-            float cb = nis && pl.current != 1 ? 8f : 6f; if (cross.rectTransform.sizeDelta.x != cb) cross.rectTransform.sizeDelta = new Vector2(cb, cb);
-            cross.color = pl.OnTarget || (nis && pl.current != 1) ? (Gercek.Var ? new Color(1f, 0.12f, 0.08f) : Pal.Warn) : new Color(1f, 1f, 1f, 0.8f);
+            float cb = nis && pl.DurbunVar ? 8f : 6f; if (cross.rectTransform.sizeDelta.x != cb) cross.rectTransform.sizeDelta = new Vector2(cb, cb);
+            cross.enabled = !g.dron.Acik && pl.TamDurbun < 0.5f; cross.color = pl.OnTarget || (nis && pl.DurbunVar) ? (Gercek.Var ? new Color(1f, 0.12f, 0.08f) : Pal.Warn) : new Color(1f, 1f, 1f, 0.8f);
 
             WeaponModel w = pl.Weapon;
             if (w.Ammo != lastAmmo || pl.current != lastWeapon || w.Reloading != lastReload)
             {
                 lastAmmo = w.Ammo; lastWeapon = pl.current; lastReload = w.Reloading;
-                swapYazi.text = Metin.Buyuk(g.cfg.weapons[pl.donanim.Sonraki(pl.current)].name); ammoText.text = w.Ammo + " / " + w.cfg.magazine; ammoAlt.text = Metin.Buyuk(w.cfg.name) + (w.Reloading ? ": DOLUYOR" : (w.Ammo < w.cfg.magazine ? ": DOLDUR" : ""));
+                swapYazi.text = pl.durumlar[pl.donanim.Sonraki(pl.current)].tanim.ad; ammoText.text = w.Ammo + " / " + w.cfg.magazine; ammoAlt.text = pl.Durum.tanim.ad + (w.Reloading ? ": DOLUYOR" : (w.Ammo < w.cfg.magazine ? ": DOLDUR" : ""));
                 bool az = !w.Reloading && w.Ammo * 4 <= w.cfg.magazine; mermiImg.Renk(az ? Pal.UiKan : Pal.UiDim); mermiImg.Isik(az ? 1f : 0f); ammoText.rectTransform.offsetMin = new Vector2(az ? 22f : 14f, 17f);
             }
             if (swapBtn.gameObject.activeSelf != pl.hasShotgun) swapBtn.gameObject.SetActive(pl.hasShotgun);
@@ -342,11 +325,13 @@ namespace Alabora
 
             TouchInput ti = g.touch;
             bool joy = ti.JoyActive && !GameRoot.BotMode;
-            if (joyBase.gameObject.activeSelf != joy) { joyBase.gameObject.SetActive(joy); joyKnob.gameObject.SetActive(joy); }
+            if (joyKnob.gameObject.activeSelf != joy) { joyBase.gameObject.SetActive(joy); joyKnob.gameObject.SetActive(joy); }
             bool bh = ti.AimActive && !GameRoot.BotMode; if (bakHalka.gameObject.activeSelf != bh) bakHalka.gameObject.SetActive(bh);
             if (bh) bakHalka.rectTransform.anchoredPosition = ti.AimPos / Mathf.Max(0.01f, canvas.scaleFactor);
+            if (!joy && !GameRoot.BotMode && !g.dronGorus.Acik) { if (!joyBase.gameObject.activeSelf) joyBase.gameObject.SetActive(true); joyBase.color = new Color(1f, 1f, 1f, 0.07f); joyBase.rectTransform.anchoredPosition = DugmeDuzeni.Cubuk + new Vector2(Screen.safeArea.xMin, Screen.safeArea.yMin) / Mathf.Max(0.01f, canvas.scaleFactor); }
             if (joy)
             {
+                joyBase.color = new Color(1f, 1f, 1f, 0.15f);
                 float sf = Mathf.Max(0.01f, canvas.scaleFactor);
                 Vector2 o = ti.JoyOrigin / sf;
                 Vector2 d = Vector2.ClampMagnitude(ti.JoyPos / sf - o, g.cfg.player.joystickRadiusPt);

@@ -213,6 +213,11 @@ namespace Alabora
         }
         static readonly Color AtesTopu = new Color(1f, 0.62f, 0.25f, 1f), AtesDuman = new Color(0.55f, 0.20f, 0.06f, 0.55f), KaraDuman = new Color(0.05f, 0.045f, 0.04f, 0.6f);
 
+        /// <summary>Kopan metal parca: savrulur, guvertede seker.</summary>
+        public void Parca(Vector3 p, Vector3 vel, float boy) { Item it = Get(Pal.Metal, false); it.t.SetPositionAndRotation(p, Random.rotation); it.t.localScale = new Vector3(boy * 0.7f, boy * 0.55f, boy * 1.3f); it.vel = vel; it.gravity = true; it.bounce = true; it.life = 1.8f; }
+        /// <summary>Yanan askerden yukselen alev dili.</summary>
+        public void Alev(Vector3 p) { if (!real) return; float b = Random.Range(0.22f, 0.42f); Item q = Quad(p, AtesTopu, "isilti", true, b, b * 1.5f, Random.Range(0.18f, 0.34f)); q.vel = Vector3.up * Random.Range(0.8f, 1.7f); if (Random.value < 0.35f) { q = Quad(p + Vector3.up * 0.4f, KaraDuman, "leke", false, b, b, 0.6f); q.vel = Vector3.up * 1.3f; q.buyume = 0.8f; } }
+
         public void Burst(Vector3 p, Color c, int count, float speed)
         {
             if (real)

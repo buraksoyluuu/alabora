@@ -20,6 +20,8 @@ namespace Alabora
         bool ConsumeJump();
         bool Crouch { get; } // comelme acik
         bool ConsumeDron();
+        bool BombaTut { get; }     // el bombasi dugmesi basili: yay gorunur, birakinca atilir
+        bool BombaIptal { get; }
     }
 
     public static class Layers

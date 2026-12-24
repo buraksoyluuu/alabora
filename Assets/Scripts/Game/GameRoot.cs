@@ -10,6 +10,7 @@ namespace Alabora
         public static GameRoot I;
         public static bool BotMode;                 // testlerde otomatik oyuncu
         public static float SpeedMul = 1f;          // testlerde zaman hizlandirma
+        public static int BotSilah = -1;            // olcum: bot bu silahla oynar
         public static bool CizimKapali;             // paket denemesi: 3B cizim parca parca acilir
         public static ISaveStore StoreOverride;     // testlerde cihaz kaydina dokunmamak icin
 
@@ -41,6 +42,8 @@ namespace Alabora
         float hitStop, cutT;
         readonly List<Enemy> dying = new List<Enemy>();
         public readonly Yardim yardim = new Yardim();
+        /// <summary>Kancali asker sirasi; her bolumde bastan sayilir.</summary>
+        public int askerSira; public BombaYay yay; public Gelir gelir; public int ekBomba, bolumCp, bolumXp; public bool canlandi, cpKatlandi;
         /// <summary>Bu bolumde kac kez egildi: hic egmeyene ogretici ipucu gosterilir.</summary>
         public int egmeSayisi, bolumDenize;
         public bool Usta { get { return Sonsuz ? Kademe >= KariyerKurali.SonKademe : save.usta; } }
@@ -48,11 +51,34 @@ namespace Alabora
         /// <summary>Kariyerde o anki zorluk kademesi (0 kolay .. 3 usta).</summary>
         public int Kademe { get { return KariyerKurali.Kademe(Akin); } }
         public bool Sonsuz { get { return levelIndex == GameConfig.SonsuzNo; } }
-        public readonly Puan puan = new Puan(); public int EgimNo, avlanan, sonToplam; public bool ArtArdaEgim, rekorOldu; int artArda;
-        /// <summary>Ust uste ikinci egiste %60, ucuncude %80.</summary>
-        public float TutunmaSansi { get { return artArda >= 2 ? 0.8f : 0.6f; } }
-        float sonEgim; bool tutunduDendi; int sonDalga;
-        public void TutunduSoyle() { if (tutunduDendi) return; tutunduDendi = true; ui.hud.Message("Tutundular! Vurunca bırakırlar ya da dalgayı bekle", 4f); }
+        public readonly Puan puan = new Puan(); public int EgimNo, avlanan, sonToplam; public bool rekorOldu; bool kancaDendi; int sonDalga;
+        public void KancaSoyle() { if (kancaDendi) return; kancaDendi = true; ui.hud.Message("Kancalı asker! İpi vur ya da EĞ'i 2 saniye bırakma", 4f); }
+
+        // ---------- Sayac, gorev, olcum ----------
+
+        /// <summary>Profil ve gorev sayaci; biten gorev oyun durmadan bildirilir.</summary>
+        public void Say(Sayac t, int n = 1)
+        {
+            if (BotMode) return; string b = save.iler.Ekle(t, n); if (b == null) return; Kaydet(); ui.hud.OdulKarti("GÖREV TAMAM", Metin.Buyuk(b), "Ödülünü GÖREVLER ekranından al"); audioHub.Play(Sfx.Odul, 0.7f); Olcum.Olay("mission_done", ("name", b));
+        }
+        public void Kaydet() { save.Store(store); }
+        int atis, bombaAtis, dronAcis; public void OlayAtis() { atis++; } public void OlayBomba() { bombaAtis++; }
+        void BolumOlay(string ad) { Olcum.Olay(ad, ("chapter", Sonsuz ? 0 : levelIndex + 1), ("career", Sonsuz), ("hard", save.usta), ("sec", Mathf.RoundToInt(levelTime)), ("hp", Mathf.CeilToInt(Mathf.Max(0f, player.health.Hp))), ("tilts", egmeSayisi), ("sea", bolumDenize), ("kills", director != null ? director.Killed : 0), ("shots", atis), ("grenades", bombaAtis), ("drone", dronAcis), ("wave", Akin + 1), ("weapon", player.durumlar[Gercek.Var ? 2 : 0].tanim.kod), ("shoulder", save.omuz)); }
+        void CpVer(int n) { if (BotMode || n <= 0) return; save.env.cp += n; bolumCp += n; }
+        void XpVer(int n) { if (BotMode || n <= 0) return; save.XpEkle(n); bolumXp += n; }
+        /// <summary>Odullu reklam: bolum sonunda CP iki katina cikar.</summary>
+        public void CpKatla() { if (cpKatlandi) return; gelir.Odullu("cp_x2", () => { cpKatlandi = true; save.env.cp += bolumCp; bolumCp *= 2; Kaydet(); ui.Yenile(); }); }
+        /// <summary>Odullu reklam: bolumde bir kez, kaldigi yerden yarim canla.</summary>
+        public bool CanlanVar { get { return !Sonsuz && !canlandi && level != null && gelir.OdulluVar && flow.Current == ScreenId.Lose; } }
+        public void Canlan() { if (CanlanVar) gelir.Odullu("revive", CanlanSimdi); }
+        public void CanlanSimdi()
+        {
+            if (canlandi || level == null || flow.Current != ScreenId.Lose) return; canlandi = true; losses--; yardim.Geri(); player.health.Canlan(0.6f); foreach (Enemy e in enemies.ToArray()) if (e.Alive && !e.cfg.yuvada && (e.transform.position - player.transform.position).sqrMagnitude < 36f) e.Savrul((e.transform.position - player.transform.position).normalized * 6f + Vector3.up * 2f, 0f, Kaynak.Silah);
+            flow.Go(ScreenId.Game); ui.hud.Buyuk("AYAĞA KALK!", 1.4f);
+        }
+        /// <summary>Odullu reklam: kaptan bolumunden once bir bomba ve dolu dron.</summary>
+        public bool TakviyeVar { get { return gelir.OdulluVar && ekBomba == 0; } } public void Takviye() { gelir.Odullu("captain_boost", () => { ekBomba = 1; PlayLatest(); }); }
+        public void SilahDene(int no) { gelir.Odullu("try_weapon", () => { player.denemeSilah = no; Olcum.Olay("weapon_try", ("weapon", Cephane.Silahlar[no].kod)); ui.Bilgi(Cephane.Silahlar[no].ad + " sıradaki bölümde sende"); ui.Yenile(); }); }
         public void SonsuzOyna() { if (save.unlocked > 6 || BotMode) Play(GameConfig.SonsuzNo); }
 
         /// <summary>Gorev tamam mi.</summary>
@@ -89,7 +115,7 @@ namespace Alabora
         void KariyerKaydet()
         {
             if (!Sonsuz || director == null || level == null) return;
-            save.kariyer = (int)System.Math.Min(int.MaxValue / 2, (long)save.kariyer + Mathf.Max(0, puan.Toplam - yazilan)); yazilan = puan.Toplam;
+            save.XpEkle(puan.Toplam - yazilan); bolumXp += Mathf.Max(0, puan.Toplam - yazilan); yazilan = puan.Toplam;
             save.enIyiAkin = Mathf.Max(save.enIyiAkin, Akin + 1); if (puan.Toplam > 0) rekorOldu |= save.RekorMu(levelIndex, puan.Toplam);
             save.Store(store);
         }
@@ -98,15 +124,10 @@ namespace Alabora
         public void KariyerBitir()
         {
             if (!Sonsuz || !flow.CanGo(ScreenId.Lose)) return;
-            KariyerKaydet(); KariyerBitti = true; audioHub.Play(rekorOldu ? Sfx.Odul : Sfx.Win, 0.9f); flow.Go(ScreenId.Lose);
+            KariyerKaydet(); KariyerBitti = true; BolumOlay("career_end"); audioHub.Play(rekorOldu ? Sfx.Odul : Sfx.Win, 0.9f); flow.Go(ScreenId.Lose);
         }
 
         public static int Bugun { get { return (System.DateTime.Now.Date - new System.DateTime(2026, 1, 1)).Days; } }
-        void Gunluk(GunTur t)
-        {
-            if (BotMode || !GunlukGorev.Ekle(save, t)) return;
-            save.Store(store); ui.hud.OdulKarti("GÜNLÜK GÖREV", "TAMAMLANDI", "+" + KariyerKurali.Sayi(GunlukGorev.Odul(save.gunSeri)) + " rütbe puanı"); audioHub.Play(Sfx.Odul, 0.9f); Haptic(1);
-        }
         /// <summary>Kariyerin baslayacagi kademe: ulasilmis kademeler arasinda doner.</summary>
         public void KademeSec() { save.basKademe = (Mathf.Min(save.basKademe, KariyerKurali.AcikKademe(save.enIyiAkin)) + 1) % (KariyerKurali.AcikKademe(save.enIyiAkin) + 1); save.Store(store); ui.Show(flow.Current); }
 
@@ -125,14 +146,14 @@ namespace Alabora
         void KomutanDustu()
         {
             KomutanOdulu o = KariyerKurali.Odul(komutanSayisi++); player.KomutanOduluAl(o);
-            ui.hud.OdulKarti("KOMUTAN ÖDÜLÜ", KariyerKurali.OdulAd(o), KariyerKurali.OdulNot(o)); audioHub.Play(Sfx.Odul, 0.8f); Haptic(1);
+            ui.hud.OdulKarti("KOMUTAN ÖDÜLÜ", KariyerKurali.OdulAd(o), KariyerKurali.OdulNot(o)); audioHub.Play(Sfx.Odul, 0.8f); Haptic(1); CpVer(CpKurali.Komutan);
         }
 
         /// <summary>Kariyerde her akinda kayit ve kademe; iki akinda bir yeni patlayan variller.</summary>
         void SonsuzTick()
         {
             if (!Sonsuz || director.WaveIndex == sonDalga) return;
-            sonDalga = director.WaveIndex; Gunluk(GunTur.Akin); director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + sonDalga / 2); KariyerKaydet(); KademeKur(false); if (sonDalga % 2 == 1) return;
+            sonDalga = director.WaveIndex; Say(Sayac.Akin); CpVer(CpKurali.Akin); player.bomba = Mathf.Min(player.BombaHak + 1, player.bomba + 1); director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + sonDalga / 2); KariyerKaydet(); KademeKur(false); if (sonDalga % 2 == 1) return;
             int acik = 0; for (int i = 0; i < level.barrels.Count; i++) if (level.barrels[i].gameObject.activeSelf) acik++;
             for (int i = acik; i < 5; i++)
                 for (int d = 0; d < 12; d++)
@@ -156,7 +177,7 @@ namespace Alabora
         /// <summary>Egme dersi: 1. bolumde dusman yaklasinca zaman agirlasir ve oyuncu ilk kez eger.</summary>
         public bool Ders { get { return dersT > 0f; } }
         float dersT, agirT, miknatisT; bool dersOldu, miknatisDendi;
-        public bool Cutscene; bool kartGecildi; KacisSahnesi kacis; bool karartildi; float karartT;
+        public bool Cutscene; public bool kartGecildi; KacisSahnesi kacis; bool karartildi; float karartT;
         Vector3 cutFrom; Quaternion cutRot;
 
         void Awake()
@@ -199,9 +220,10 @@ namespace Alabora
             touch = gameObject.AddComponent<TouchInput>();
             touch.save = save; touch.cfg = cfg;
 
+            gelir = new Gelir(this); yay = new BombaYay(transform);
             player = Child("Oyuncu").AddComponent<PlayerController>();
             player.Init(this, cam.transform);
-            player.gun.SetVisible(false);
+            player.Goster(false);
             player.gameObject.SetActive(false);
 
             ui = gameObject.AddComponent<UIManager>();
@@ -210,8 +232,8 @@ namespace Alabora
             gameObject.AddComponent<Kalite>();
             if (BotMode) { bot = new BotInput(this); input = bot; } else input = touch;
             ApplySettings();
-            ui.Show(flow.Current);
-            ApplyTime();
+            save.iler.Hazirla(Bugun); if (!BotMode && StoreOverride == null && save.dogum == 0) flow.Go(ScreenId.Yas); else ui.Show(flow.Current);
+            ApplyTime(); if (!BotMode) gelir.Basla();
         }
 
         GameObject Child(string name)
@@ -237,13 +259,16 @@ namespace Alabora
         }
 
         public void Restart() { Play(levelIndex); }
-        public void NextLevel() { if (!BotMode && Techizat.Bekleyen(save) > 0 && (!kartGecildi || levelIndex >= cfg.levels.Length - 1)) { kartGecildi = true; OpenGelistir(); return; } Play(Mathf.Min(levelIndex + 1, cfg.levels.Length - 1)); }
+        public void NextLevel() { if (!BotMode && Techizat.Bekleyen(save) > 0 && (!kartGecildi || levelIndex >= cfg.levels.Length - 1)) { kartGecildi = true; OpenGelistir(); return; } int s = Mathf.Min(levelIndex + 1, cfg.levels.Length - 1); if (BotMode) Play(s); else gelir.BolumArasi("next_chapter", () => Play(s)); }
         public void Resume() { if (flow.Current == ScreenId.Pause) flow.Go(ScreenId.Game); }
         public void PauseGame() { if (flow.Current == ScreenId.Game) flow.Go(ScreenId.Pause); }
         public void OpenOyna() { flow.Go(ScreenId.Oyna); }
         public void OpenLevelSelect() { flow.Go(ScreenId.LevelSelect); }
         public void OpenSettings() { flow.Go(ScreenId.Settings); }
         public void OpenGelistir() { flow.Go(ScreenId.Gelistir); }
+        ScreenId cepDon = ScreenId.MainMenu; public void OpenCephanelik() { cepDon = flow.Current; if (flow.Go(ScreenId.Cephanelik)) Olcum.Olay("screen", ("name", "armory")); } public void CephaneliktenDon() { if (!flow.Go(cepDon)) flow.Go(ScreenId.MainMenu); }
+        public void OpenGorev() { save.iler.Hazirla(Bugun); if (flow.Go(ScreenId.Gorev)) Olcum.Olay("screen", ("name", "missions")); } public void OpenProfil() { if (flow.Go(ScreenId.Profil)) Olcum.Olay("screen", ("name", "profile")); } public void OpenDugmeler() { flow.Go(ScreenId.Dugmeler); }
+        public void OmuzDegis() { save.omuz = !save.omuz; Kaydet(); if (ui.hud != null && flow.Current == ScreenId.Game) ui.hud.Buyuk(save.omuz ? "OMUZ KAMERASI" : "GÖZ KAMERASI", 0.8f, true); Olcum.Olay("camera", ("shoulder", save.omuz)); }
         public void KartSec(int i)
         {
             Guc[] k = Techizat.Kartlar(save); if (i >= k.Length || !Techizat.Sec(save, k[i])) return;
@@ -255,7 +280,7 @@ namespace Alabora
         {
             if (flow.Current == ScreenId.MainMenu) return;
             if (!flow.CanGo(ScreenId.MainMenu)) return;
-            UnloadLevel(); acilisBolum = -1;
+            if (level != null && flow.Current == ScreenId.Pause && !BotMode) BolumOlay("chapter_quit"); UnloadLevel(); acilisBolum = -1;
             flow.Go(ScreenId.MainMenu);
         }
 
@@ -276,14 +301,14 @@ namespace Alabora
 
         void LoadLevel(int index)
         {
-            dronGorus.Kapat(this); UnloadLevel(); yazilan = komutanSayisi = 0; KariyerBitti = false; rutbeOnce = save.Rutbe;
+            dronGorus.Kapat(this); touch.DronModu = false; yay.Kapat(); UnloadLevel(); yazilan = komutanSayisi = 0; KariyerBitti = false; rutbeOnce = save.Rutbe; askerSira = 0; bolumCp = bolumXp = atis = bombaAtis = dronAcis = 0; canlandi = cpKatlandi = false; kancaDendi = false;
             levelIndex = index; yardim.Basla(index);
             world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
             world.dalga = new DalgaModel(cfg.Bolum(index).dalgaAralik, cfg.Bolum(index).seed + yardim.Seri); introT = 0f;
             level = LevelBuilder.Build(cfg, cfg.Bolum(index));
             int ilkKademe = Sonsuz ? Mathf.Min(save.basKademe, KariyerKurali.AcikKademe(save.enIyiAkin)) : 0, ilkAkin = ilkKademe * KariyerKurali.Boy;
             director = new WaveDirector(level.cfg, Usta ? cfg.feel.maxAliveEnemies : Mathf.Max(3, cfg.feel.maxAliveEnemies - yardim.Seri * 2), Usta ? UstaKurali.Aralik : 1f, ilkAkin); if (ilkAkin > 0) director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + ilkAkin / 2);
-            player.gameObject.SetActive(true);
+            player.gameObject.SetActive(true); if (index != cfg.levels.Length - 1) ekBomba = 0;
             kartGecildi = false; karartildi = false; karartT = 0f; Isit();
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
             world.EgimSuresi(player.donanim.egimSure); world.ResetState();
@@ -294,9 +319,9 @@ namespace Alabora
             string yeni = BolumNotu(index); if (yeni != null) msg = yeni;
             ui.hud.Message(msg, index == 0 ? 5.5f : (yeni != null ? 5f : 3f));
             if (index == 6) { AdaGirisi(); player.SilahAl(3); }
-            puan.Reset(); EgimNo = 0; sonEgim = -99f; ArtArdaEgim = false; tutunduDendi = false; avlanan = 0; sonDalga = ilkAkin; rekorOldu = false; if (Sonsuz) KademeKur(true);
+            puan.Reset(); EgimNo = 0; avlanan = 0; sonDalga = ilkAkin; rekorOldu = false; if (Sonsuz) KademeKur(true);
             for (int i = 0; i < ilkKademe; i++) player.KomutanOduluAl(KariyerKurali.Odul(komutanSayisi++));   // atlanan kademelerin komutan odulleri elinde baslar
-            dron = new DronModel(player.donanim.dron); tirmanDendi = false; AcilisBasla(index);
+            dron = new DronModel(player.donanim.dron); tirmanDendi = false; ekBomba = 0; AcilisBasla(index); if (!BotMode) BolumOlay("chapter_start");
         }
 
         /// <summary>Adada her bolum yeni bir seyi tek satirla tanitir.</summary>
@@ -342,7 +367,7 @@ namespace Alabora
             if (level != null) { level.Dispose(); level = null; }
             kacis = null; heli = null; iskele = null; director = null; Escaping = false;
             world.ResetState();
-            if (player != null) { player.gameObject.SetActive(false); player.gun.SetVisible(false); }
+            if (player != null) { player.gameObject.SetActive(false); player.Goster(false); }
         }
 
         bool TrySpawn(EnemyKind kind)
@@ -386,7 +411,7 @@ namespace Alabora
         {
             acilisT -= Mathf.Min(udt, 0.1f); bool gec = Input.GetMouseButtonDown(0); for (int i = 0; i < Input.touchCount; i++) gec |= Input.GetTouch(i).phase == TouchPhase.Began; if (gec) acilisT = 0f;
             Vector3 goz = player.EyePos; Quaternion son = Quaternion.Euler(0f, player.yaw, 0f);
-            if (acilisT <= 0f) { acilisT = 0f; ui.hud.gameObject.SetActive(true); player.gun.SetVisible(true); touch.ResetTouches(); cam.transform.SetPositionAndRotation(goz, son); return; }
+            if (acilisT <= 0f) { acilisT = 0f; ui.hud.gameObject.SetActive(true); player.Goster(true); touch.ResetTouches(); cam.transform.SetPositionAndRotation(goz, son); return; }
             float u = 1f - acilisT / AcilisSure, k = Mathf.Clamp01((u - 0.35f) / 0.65f); k = k * k * (3f - 2f * k);
             Vector3 ust = new Vector3(Mathf.Lerp(2.5f, 0f, u), 32f, -3f + 3f * u);
             cam.transform.SetPositionAndRotation(Vector3.Lerp(ust, goz, k) + new Vector3(0f, 0f, -6f * Mathf.Sin(k * Mathf.PI)), Quaternion.Slerp(Quaternion.Euler(86f, 0f, 0f), son, Mathf.Clamp01(k * 1.08f)));
@@ -395,15 +420,16 @@ namespace Alabora
         void AcilisBasla(int index)
         {
             acilisT = 0f; if (BotMode || AcilisKapali || !Gercek.Var || acilisBolum == index) { acilisBolum = index; return; }
-            acilisBolum = index; acilisT = AcilisSure; player.gun.SetVisible(false);
+            acilisBolum = index; acilisT = AcilisSure; player.Goster(false);
         }
         float sayacT;
         void DronTick(float udt)
         {
-            bool bas = input.ConsumeDron();
+            bool bas = input.ConsumeDron(); bool dolu = dron.Hazir;
             if (bas && dron.Acik) { dron.Kapat(); audioHub.Play(Sfx.Click, 0.6f); }
-            else if (bas && dron.Ac()) { audioHub.Play(Sfx.Dron, 0.8f); dronGorus.Ac(this); player.gun.SetVisible(false); }
-            bool once = dronGorus.Acik; dron.Tick(udt); if (once) dronGorus.Ciz(this, udt); if (once && !dron.Acik) { dronGorus.Kapat(this); player.gun.SetVisible(true); }
+            else if (bas && dron.Ac()) { audioHub.Play(Sfx.Dron, 0.8f); dronGorus.Ac(this, dolu); player.Goster(false); touch.ResetTouches(); touch.DronModu = true; dronAcis++; Olcum.Olay("drone_open", ("chapter", levelIndex + 1)); }
+            bool once = dronGorus.Acik; dron.Tick(udt); if (once) { Vector2 gz = touch.ConsumeGez(); float ya = touch.ConsumeYaklas(); if (gz != Vector2.zero) dronGorus.Gez(this, gz); if (ya != 1f) dronGorus.Yaklas(ya); dronGorus.Ciz(this, udt); }
+            if (once && !dron.Acik) { dronGorus.Kapat(this); touch.DronModu = false; touch.ResetTouches(); player.Goster(true); }
         }
 
         public Enemy boss;
@@ -443,8 +469,9 @@ namespace Alabora
         public void OnEnemyDead(Enemy e, bool fell, bool corpse, Vector3 pos)
         {
             enemies.Remove(e); if (e == boss) { boss = null; ui.hud.Buyuk(fell ? "KAPTAN DENİZDE!" : "KAPTAN DÜŞTÜ", 2.4f); if (SpeedMul <= 1.01f) agirT = 1.2f; }
-            if (e == komutan) { komutan = null; KomutanDustu(); Gunluk(GunTur.Komutan); }
-            Gunluk(GunTur.Indir); if (fell) Gunluk(GunTur.Deniz); else if (e.SonKafa) Gunluk(GunTur.Kafa); if (e.varildan) Gunluk(GunTur.Varil);
+            if (e == komutan) { komutan = null; KomutanDustu(); Say(Sayac.Komutan); }
+            if (e.kind == EnemyKind.Kaptan) { Say(Sayac.Kaptan); Say(Sayac.KaptanSeviye, Sonsuz ? KariyerKurali.BossSeviye(Akin) : 1); CpVer(Sonsuz ? CpKurali.Kaptan / 3 * Mathf.Min(6, KariyerKurali.BossSeviye(Akin)) : 0); }
+            Say(Sayac.Indir); if (fell) Say(Sayac.Deniz); else if (e.SonKafa) Say(Sayac.Kafa); if (e.kaynak == Kaynak.Varil || e.kaynak == Kaynak.Bomba) Say(Sayac.Varil); if (e.kaynak == Kaynak.Bomba) Say(Sayac.Bomba); if (e.kaynak == Kaynak.Silah && !BotMode) save.iler.silahOlum[player.Durum.tanim.no]++;
             if (corpse) dying.Add(e); else pool[e.kind].Push(e);
             if (director != null) director.OnDead();
             if (e.kind == EnemyKind.Nisanci) avlanan++;
@@ -491,7 +518,7 @@ namespace Alabora
         {
             bool inGame = flow.Current == ScreenId.Game;
             float s = TimeRule.Scale(!inGame, hitStop > 0f, world.tilt.Active, cfg.tilt.timeScale) * SpeedMul;
-            if (inGame && Ders && !world.tilt.Active) s *= 0.08f; else if (inGame && dron.Acik) s *= 0.3f; else if (inGame && agirT > 0f) s *= 0.4f;
+            if (inGame && Ders && !world.tilt.Active) s *= 0.08f; else if (inGame && dron.Acik) s *= 0.3f; else if (inGame && player.BombaNisan) s *= 0.6f; else if (inGame && agirT > 0f) s *= 0.4f;
             Time.timeScale = s;
             Time.fixedDeltaTime = 0.02f * Mathf.Clamp(s, 0.25f, 1f);
         }
@@ -516,8 +543,7 @@ namespace Alabora
             bool egik = world.tilt.Active;
             Karart(dt);
             world.Tick(input, player.yaw, player.transform.position, udt);
-            if (world.tilt.Active && !egik) { egmeSayisi++; EgimNo++; bool ard = levelTime - sonEgim < 9f; artArda = ard ? artArda + 1 : 0; ArtArdaEgim = (levelIndex >= 4 || Usta) && ard; }
-            if (world.tilt.Active) sonEgim = levelTime;
+            if (world.tilt.Active && !egik) { egmeSayisi++; EgimNo++; }
             puan.Tick(udt); SonsuzTick();
             zincir.Tick(udt); DersTick(udt);
             player.Tick(input, dt); DronTick(udt);
@@ -635,9 +661,9 @@ namespace Alabora
 
         void BeginEscape()
         {
-            Cutscene = true; cutT = 0f; dron.Kapat(); dronGorus.Kapat(this);
+            Cutscene = true; cutT = 0f; dron.Kapat(); dronGorus.Kapat(this); touch.DronModu = false; yay.Kapat();
             cutFrom = cam.transform.position; cutRot = cam.transform.rotation;
-            player.gun.SetVisible(false);
+            player.Goster(false);
             ui.hud.OnShown(false); ui.hud.gameObject.SetActive(false);
             if (iskele != null) return;
             Helicopter.AdaGoster(level.root.transform, level.heliPad, cfg.feel.seaLevel);
@@ -679,9 +705,10 @@ namespace Alabora
         public int sonYildiz, kazanilan = -1;
         void Win()
         {
-            wins++; yardim.Kazandi(); kazanilan = !Sonsuz && levelIndex >= Techizat.Biten(save) ? levelIndex : -1;
+            wins++; yardim.Kazandi(); BolumOlay("chapter_win"); int eskiY = save.YildizAl(levelIndex); bool ilkKaptan = levelIndex == cfg.levels.Length - 1 && Techizat.Biten(save) < cfg.levels.Length; kazanilan = !Sonsuz && levelIndex >= Techizat.Biten(save) ? levelIndex : -1;
             save.CompleteLevel(levelIndex, cfg.levels.Length);
             sonToplam = Mathf.Max(1, director.Killed); sonYildiz = Yildiz.Hesap(player.health.Toplam, bolumDenize, sonToplam); puan.Toplam += sonYildiz * 500; rekorOldu = save.RekorMu(levelIndex, puan.Toplam); save.YildizVer(levelIndex, sonYildiz);
+            CpVer(CpKurali.Bolum(eskiY, sonYildiz) + (ilkKaptan ? CpKurali.Kaptan * 2 : 0)); XpVer(puan.Toplam); Say(Sayac.Bolum); Say(Sayac.Yildiz, Mathf.Max(0, sonYildiz - eskiY)); player.denemeSilah = -1; if (!BotMode) { gelir.kural.Kazandi(); gelir.BildirimKur(); }
             save.Store(store);
             audioHub.Play(kazanilan >= 0 ? Sfx.Odul : Sfx.Win, 0.9f);
             flow.Go(ScreenId.Win);
@@ -689,7 +716,7 @@ namespace Alabora
 
         void Lose()
         {
-            losses++; if (Sonsuz) KariyerKaydet(); else yardim.Kaybetti();
+            losses++; if (!canlandi) player.denemeSilah = -1; BolumOlay("chapter_lose"); if (Sonsuz) KariyerKaydet(); else yardim.Kaybetti();
             audioHub.Play(Sfx.Lose, 0.9f);
             Haptic(2);
             flow.Go(ScreenId.Lose);

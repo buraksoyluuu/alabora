@@ -220,6 +220,7 @@ namespace Alabora
 
         /// <summary>Komutan odulu: en cok can artar ve can dolar.</summary>
         public void EkCan(float v) { c.hp += v; Hp = c.hp; }
+        public void Canlan(float oran) { Hp = c.hp * oran; SinceDamage = 0f; }
         public void Heal(float v) { if (!Dead) Hp = Mathf.Min(c.hp, Hp + v); }
 
         public void Tick(float dt)
@@ -256,6 +257,14 @@ namespace Alabora
         /// <summary>Govdesi guverte kenarini gecen dusman artik duser; egim bitse de geri cekilmez.</summary>
         public static bool KenariGecti(float x, float z, float halfW, float halfL) { return Mathf.Abs(x) > halfW - 0.12f || Mathf.Abs(z) > halfL - 0.12f; }
 
+        /// <summary>Kancali asker: kemerinde halat tasir, gemi yatinca bir kez tutunur. Sayisi bellidir; sans yoktur.</summary>
+        public static bool Kancali(EnemyKind k, int bolum, int kademe, bool usta, int sira)
+        {
+            if (k != EnemyKind.Asker && k != EnemyKind.Kosucu || bolum < 4) return false; int her = usta || kademe >= 3 ? 3 : bolum >= 12 && kademe == 0 ? 6 : 4; return sira % her == her - 1;
+        }
+        /// <summary>Kancaya asili kalabildigi sure (oyun saniyesi; egerken zaman 0,75 aktigi icin yaklasik 2 gercek saniye).</summary>
+        public const float KancaSure = 1.5f;
+
         public static bool IsHeadHit(EnemyCfg c, float heightFromGround)
         {
             return heightFromGround >= c.height * 0.84f;
@@ -284,6 +293,8 @@ namespace Alabora
         public void Basla(int index) { if (index != bolum) { bolum = index; seri = 0; } }
         public void Kaybetti() { seri = Math.Min(seri + 1, 4); }
         public void Kazandi() { seri = 0; }
+        /// <summary>Kayip geri alindi (yeniden canlanma).</summary>
+        public void Geri() { seri = Math.Max(0, seri - 1); }
         /// <summary>Dusman hasari carpani: 1, 0.72, 0.52, 0.40, 0.32.</summary>
         public float Hasar { get { return seri == 0 ? 1f : (seri == 1 ? 0.72f : (seri == 2 ? 0.52f : (seri == 3 ? 0.40f : 0.32f))); } }
         /// <summary>Iki kez ust uste kaybedince kalkan cok sayida onden isabetle kirilir: egmeyi cozemeyen oyuncu da tikanmaz.</summary>
@@ -347,7 +358,7 @@ namespace Alabora
     /// <summary>DRON: birkac saniye tepeden bakis, sonra sarj.</summary>
     public class DronModel
     {
-        public const float Sure = 3f, Sarj = 20f; readonly float sure, sarj; float kalan, bekle;
+        public const float Sure = 10f, Sarj = 24f; readonly float sure, sarj; float kalan, bekle;
         public DronModel(float gelistirme) { sure = Sure + 1.5f * gelistirme; sarj = Sarj - 4f * gelistirme; }
         public bool Acik { get { return kalan > 0f; } }
         public bool Hazir { get { return kalan <= 0f && bekle <= 0f; } }

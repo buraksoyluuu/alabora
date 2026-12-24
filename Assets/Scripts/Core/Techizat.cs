@@ -94,7 +94,7 @@ namespace Alabora
 
         public WeaponCfg Silah(WeaponCfg c, int i)
         {
-            WeaponCfg w = c.Kopya(); w.magazine = Mathf.RoundToInt(c.magazine * sarjor); w.reloadSeconds = c.reloadSeconds * dolum; if (i == 2) w.damage += tufekHasar; return w;
+            WeaponCfg w = c.Kopya(); w.magazine = Mathf.RoundToInt(c.magazine * sarjor); w.reloadSeconds = c.reloadSeconds * dolum; if (i == 2) w.damage *= 1f + tufekHasar / 20f; return w;   // seckin tufek: ana yuvadaki her silaha ayni oranda
         }
         /// <summary>Degistir dugmesi: acik silahlar arasinda sirayla gecer.</summary>
         public int Sonraki(int i)

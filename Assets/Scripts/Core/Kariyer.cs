@@ -59,30 +59,6 @@ namespace Alabora
         public static string Sayi(int n) { string s = n.ToString(System.Globalization.CultureInfo.InvariantCulture); for (int i = s.Length - 3; i > 0; i -= 3) s = s.Insert(i, "."); return s; }
     }
 
-    public enum GunTur { Indir, Deniz, Kafa, Varil, Akin, Komutan }
-
-    /// <summary>Gunluk gorev: gune gore secilir, internet istemez. Bitirince rutbe puani; ust uste gunlerde artar.</summary>
-    public static class GunlukGorev
-    {
-        static readonly int[] hedef = { 40, 15, 12, 6, 5, 2 }; static readonly string[] ad = { "40 DÜŞMAN İNDİR", "15 DÜŞMANI DENİZE DÖK", "12 KAFA VURUŞU", "VARİLLE 6 DÜŞMAN", "KARİYERDE 5 AKIN GEÇ", "2 KOMUTAN İNDİR" };
-        public static int Hedef(GunTur t) { return hedef[(int)t]; }
-        public static string Ad(GunTur t) { return ad[(int)t]; }
-        public static GunTur Tur(int gun, bool kariyer) { int n = kariyer ? 6 : 4; return (GunTur)(((gun * 5 + 1) % n + n) % n); }
-        public static int Odul(int seri) { return 1500 + 500 * Mathf.Clamp(seri - 1, 0, 5); }
-        /// <summary>Yeni gunde gorevi yeniler. Saat geri alinirsa gorev degismez.</summary>
-        public static void Hazirla(SaveData s, int gun)
-        {
-            if (gun <= s.gun) return; if (!s.gunBitti || s.gun != gun - 1) s.gunSeri = 0;
-            s.gun = gun; s.gunSayac = 0; s.gunBitti = false; s.gunTur = Tur(gun, s.unlocked > 6);
-        }
-        /// <summary>Gorev bu adimda bittiyse true doner ve odul islenir.</summary>
-        public static bool Ekle(SaveData s, GunTur t, int n = 1)
-        {
-            if (s.gun <= 0 || s.gunBitti || s.gunTur != t) return false; s.gunSayac = Mathf.Min(Hedef(t), s.gunSayac + n); if (s.gunSayac < Hedef(t)) return false;
-            s.gunBitti = true; s.gunSeri++; s.kariyer += Odul(s.gunSeri); return true;
-        }
-    }
-
     /// <summary>Levha yazilari buyuk harf: Turkce i ve ı kurallariyla.</summary>
     public static class Metin
     {

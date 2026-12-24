@@ -8,6 +8,9 @@ Shader "Alabora/Canli"
         _Ayar ("puruz carpani, yansima, normal gucu, gorus carpani", Vector) = (0.5,0.05,1,1)
         _Boya ("Boya", Color) = (1,1,1,1)
         _Isi ("Termal isi", Float) = 0
+        _Desen ("Kaplama deseni", 2D) = "white" {}
+        _DesenRenk ("Kaplama rengi", Color) = (1,1,1,1)
+        _DesenAyar ("guc, sikllik, taban, ten koru", Vector) = (0,3,0.03,0)
     }
     SubShader
     {
@@ -20,12 +23,14 @@ Shader "Alabora/Canli"
             #pragma fragment frag
             #pragma target 3.5
             #include "AlaboraOrtak.cginc"
-            TEX(_Renk) TEX(_Normal) TEX(_Puruz)
-            float4 _Ayar, _Boya; float _Isi;
+            TEX(_Renk) TEX(_Normal) TEX(_Puruz) TEX(_Desen)
+            float4 _Ayar, _Boya, _DesenRenk, _DesenAyar; float _Isi;
             Ara vert(Gir v) { Ara o = Dik(v); o.pos.xy *= _Ayar.w; return o; }
             float4 frag(Ara i) : SV_Target
             {
-                float3 alb = Ac(T2(_Renk, i.uv).rgb) * _Boya.rgb, pz = T2(_Puruz, i.uv).rgb;
+                float3 dok = Ac(T2(_Renk, i.uv).rgb), pz = T2(_Puruz, i.uv).rgb, alb = dok * _Boya.rgb;
+                float ten = saturate((dok.r - dok.b * 1.7) * 14.0) * _DesenAyar.w;   // yuz boyanmaz
+                alb = lerp(alb, T2(_Desen, i.uv * _DesenAyar.y).rgb * _DesenRenk.rgb * (_DesenAyar.z + dot(dok, float3(0.33, 0.34, 0.33))), _DesenAyar.x * (1.0 - ten));
                 float3 v = _WorldSpaceCameraPos - i.p; float d = length(v); v /= max(d, 1e-3);
                 float3 n = HaritaNormal(normalize(i.n), i.p, i.uv, (T2(_Normal, i.uv).xyz * 2 - 1) * float3(_Ayar.z, _Ayar.z, 1)), dif, sp;
                 float r = saturate(pz.r * _Ayar.x), ao = pz.g;

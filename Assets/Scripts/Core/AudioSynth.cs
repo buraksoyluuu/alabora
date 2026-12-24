@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama, Vizilti, Hafif, Odul, SarjorCik, SarjorTak, Kurma, Kalp, Kart, Kanca, Dron }
+    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama, Vizilti, Hafif, Odul, SarjorCik, SarjorTak, Kurma, Kalp, Kart, Kanca, Dron, Susturuculu, Agir, Bombaatar, Pim, DronBirak }
 
     /// <summary>Butun sesler kodla uretilir, dis dosya yok.</summary>
     public static class AudioSynth
@@ -25,6 +25,11 @@ namespace Alabora
                 case Sfx.Orman: return Orman(r);
                 case Sfx.Dalga: return DalgaSesi(r);
                 case Sfx.Patlama: return Patlama(r);
+                case Sfx.Susturuculu: return Shot(r, 0.12f, 900f, 46f, 0.34f);
+                case Sfx.Agir: return Shot(r, 0.5f, 380f, 8f, 1f);
+                case Sfx.Bombaatar: return Shot(r, 0.30f, 120f, 14f, 0.9f);
+                case Sfx.Pim: return Mekanik(r, 0.22f, new[] { 0.01f, 0.09f }, 3200f, 0.5f, false);
+                case Sfx.DronBirak: return Mekanik(r, 0.3f, new[] { 0.01f, 0.05f }, 900f, 0.7f, true);
                 case Sfx.Shotgun: return Shot(r, 0.42f, 260f, 9f, 1f);
                 case Sfx.Hit: return Tone(0.07f, 1400f, 700f, 40f, 0.6f, r, 0.3f);
                 case Sfx.Block: return Tone(0.12f, 2600f, 2400f, 30f, 0.5f, r, 0.1f);

@@ -307,8 +307,8 @@ namespace Alabora.Tests
         [Test]
         public void Dron_SureSarjVeTirmanis()
         {
-            DronModel d = new DronModel(0f); Assert.IsTrue(d.Hazir && d.Ac()); Assert.IsFalse(d.Ac()); d.Tick(2.9f); Assert.IsTrue(d.Acik); d.Tick(0.2f); Assert.IsFalse(d.Acik); Assert.IsFalse(d.Hazir); d.Tick(19f); Assert.IsFalse(d.Hazir); d.Tick(1.1f); Assert.IsTrue(d.Hazir);
-            d.Ac(); d.Kapat(); Assert.IsFalse(d.Hazir, "erken kapatmak sarji atlatmaz"); DronModel g = new DronModel(2f); g.Ac(); g.Tick(5.5f); Assert.IsTrue(g.Acik);
+            DronModel d = new DronModel(0f); Assert.IsTrue(d.Hazir && d.Ac()); Assert.IsFalse(d.Ac()); d.Tick(DronModel.Sure - 0.1f); Assert.IsTrue(d.Acik); d.Tick(0.2f); Assert.IsFalse(d.Acik); Assert.IsFalse(d.Hazir); d.Tick(DronModel.Sarj - 1f); Assert.IsFalse(d.Hazir); d.Tick(1.1f); Assert.IsTrue(d.Hazir);
+            d.Ac(); d.Kapat(); Assert.IsFalse(d.Hazir, "erken kapatmak sarji atlatmaz"); DronModel g = new DronModel(2f); g.Ac(); g.Tick(DronModel.Sure + 2.5f); Assert.IsTrue(g.Acik);
             float y, dis; Tirmanis.Yer(0f, out y, out dis); Assert.IsTrue(y < -2f && dis > 0f); Tirmanis.Yer(Tirmanis.Toplam, out y, out dis); Assert.AreEqual(0f, y, 1e-3f); Assert.AreEqual(-0.9f, dis, 1e-3f); Assert.AreEqual(0, Tirmanis.Siklik(0));
         }
 
@@ -670,11 +670,32 @@ namespace Alabora.Tests
         [Test]
         public void Gunluk_BirKezOdul_SeriArtar_KaciranSifirlar_KayittaKalir()
         {
-            SaveData s = new SaveData(); GunlukGorev.Hazirla(s, 100); GunTur t = s.gunTur; int h = GunlukGorev.Hedef(t); Assert.IsTrue((int)t < 4, "kariyer kapaliyken kariyer gorevi gelmez");
-            for (int i = 0; i < h - 1; i++) Assert.IsFalse(GunlukGorev.Ekle(s, t)); SaveData y = SaveData.Parse(s.Serialize(), 12); Assert.AreEqual(h - 1, y.gunSayac); Assert.AreEqual(100, y.gun);
-            Assert.IsTrue(GunlukGorev.Ekle(y, t)); Assert.AreEqual(1500, y.kariyer); Assert.IsFalse(GunlukGorev.Ekle(y, t), "ayni gun ikinci odul yok"); Assert.AreEqual(1500, y.kariyer);
-            GunlukGorev.Hazirla(y, 99); Assert.IsTrue(y.gunBitti, "saati geri almak yenilemez"); GunlukGorev.Hazirla(y, 101); Assert.IsFalse(y.gunBitti); Assert.AreEqual(1, y.gunSeri);
-            Assert.IsTrue(GunlukGorev.Ekle(y, y.gunTur, 99)); Assert.AreEqual(3500, y.kariyer); GunlukGorev.Hazirla(y, 103); Assert.AreEqual(0, y.gunSeri, "gun kacarsa seri sifirlanir");
+            SaveData s = new SaveData(); Ilerleme l = s.iler; l.Hazirla(100); int cp0 = s.env.cp; GorevTanim t = Gorevler.Gunluk[l.gunNo[0]]; Assert.IsFalse(l.GunAl(s, 0), "bitmeden alinmaz");
+            l.Ekle(t.tur, t.hedef - 1); Assert.IsFalse(l.GunBitti(0)); SaveData y = SaveData.Parse(s.Serialize(), 12); Assert.AreEqual(t.hedef - 1, y.iler.gunSay[0]); Assert.AreEqual(100, y.iler.gun); l = y.iler;
+            l.Ekle(t.tur, 1); Assert.IsTrue(l.GunAl(y, 0)); Assert.AreEqual(cp0 + t.cp, y.env.cp); Assert.IsFalse(l.GunAl(y, 0), "ayni gorev iki kez odemez");
+            for (int i = 1; i < 3; i++) { GorevTanim q = Gorevler.Gunluk[l.gunNo[i]]; l.Ekle(q.tur, q.hedef); Assert.IsTrue(l.GunAl(y, i)); } Assert.AreEqual(1, l.seri);
+            l.Hazirla(99); Assert.IsTrue(l.gunAl[0], "saati geri almak yenilemez"); l.Hazirla(101); Assert.IsFalse(l.gunAl[0]); Assert.AreEqual(1, l.seri); l.Hazirla(103); Assert.AreEqual(0, l.seri, "gun kacarsa seri sifirlanir");
+        }
+
+        [Test]
+        public void Envanter_AlTakYaz_OkuncaAyni_ParasizAlinmaz()
+        {
+            Envanter e = new SaveData().env; e.cp = 0; Assert.IsFalse(e.SilahAl(4)); e.cp = Cephane.Silahlar[4].fiyat; Assert.IsTrue(e.SilahAl(4)); Assert.AreEqual(0, e.cp); Assert.IsFalse(e.SilahAl(4)); Assert.IsFalse(e.SilahAl(9), "paralı silah CP ile alinmaz");
+            Assert.IsTrue(e.UrunVer("silah_firtina", "t1")); Assert.IsTrue(e.silah[9]); Envanter y = Envanter.Oku(e.Yaz()); Assert.AreEqual(e.Yaz(), y.Yaz()); Assert.IsTrue(y.silah[4] && y.silah[9]);
+        }
+
+        [Test]
+        public void ParaliSilah_EsitOlanEsit_UstunOlanGercektenUstun()
+        {
+            GameConfig c = new GameConfig(); Donanim d = Donanim.Hesapla(12, new int[Techizat.GucSayisi], true); Envanter e = new SaveData().env; for (int i = 0; i < e.silah.Length; i++) e.silah[i] = true; float[] g = new float[Cephane.Silahlar.Length];
+            for (int i = 0; i < g.Length; i++) { WeaponCfg w = e.Kur(c, Cephane.Silahlar[i].yuva, d, i).cfg; float bosalt = w.magazine / w.shotsPerSecond; g[i] = w.damage * w.pellets * w.magazine / (bosalt + w.reloadSeconds) * (Cephane.Silahlar[i].patlar ? 1.5f : 1f); }   // patlama ortalama 1,5 hedefe isabet sayilir; asil olcu oyun ici testte
+            for (int i = 0; i < g.Length; i++) { SilahTanim t = Cephane.Silahlar[i]; if (t.yol != Edinme.Para) continue; float cp = 0f; for (int k = 0; k < g.Length; k++) if (Cephane.Silahlar[k].yuva == t.yuva && Cephane.Silahlar[k].yol != Edinme.Para) cp = Mathf.Max(cp, g[k]); System.Console.WriteLine(t.ad + " " + g[i] + " / " + cp); if (t.ustun) Assert.Greater(g[i], cp * 1.08f, t.ad + " ustun satiliyor ama degil"); else Assert.Less(Mathf.Abs(g[i] / cp - 1f), 0.20f, t.ad + " esit satiliyor ama degil"); }
+        }
+
+        [Test]
+        public void ReklamKurali_IlkUcBolumdeYok_SikGosterilmez()
+        {
+ReklamKurali r = new ReklamKurali(); r.Kazandi(); r.Kazandi(); Assert.IsFalse(r.Goster(3, false, 999f)); Assert.IsFalse(r.Goster(5, true, 999f), "reklamsiz alan gormez"); Assert.IsTrue(r.Goster(5, false, 999f)); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 9999f), "tek kazanma yetmez"); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 1100f), "3 dakika dolmadi"); Assert.IsTrue(r.Goster(5, false, 1180f));
         }
 }
 }

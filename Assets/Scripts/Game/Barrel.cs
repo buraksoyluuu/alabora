@@ -72,19 +72,12 @@ namespace Alabora
             if (fitil < 0f) { fitil = 1.4f; if (Gercek.Var) { kor = Gercek.Dortgen("Kor", transform, "isilti", true, new Color(1f, 0.5f, 0.15f, 1f)).transform; kor.localPosition = Vector3.up * 0.75f; kor.localScale = Vector3.one * 1.6f; kor.gameObject.AddComponent<Parilti>(); } }
         }
 
+        /// <summary>Yakindaki patlama fitili kisaltir.</summary>
+        public void Tutustur() { isabet = 1; if (fitil < 0f || fitil > 0.18f) fitil = 0.18f; }
+
         void Patla()
         {
-            GameRoot g = GameRoot.I; patlar = false; fitil = -1f; Vector3 p = transform.position; gameObject.SetActive(false);
-            float R = 4.2f + g.player.donanim.patlamaAlan, HK = g.player.donanim.patlamaHasar; g.fx.Patla(p); g.audioHub.Play(Sfx.Patlama, 1f); g.player.Sars(1.3f); g.Haptic(2); int n = 0;
-            for (int i = g.enemies.Count - 1; i >= 0; i--)
-            {
-                if (i >= g.enemies.Count) continue; Enemy e = g.enemies[i]; if (!e.Alive) continue;
-                Vector3 v = e.Center - p; float d = v.magnitude; if (d > R) continue;
-                v.y = 0f; e.Savrul(v.normalized * Mathf.Lerp(11f, 5f, d / R) + Vector3.up * 3.5f, Mathf.Lerp(150f, 45f, d / R) * HK); n++;
-            }
-            if (n > 1) g.ui.hud.Buyuk("PATLAMA x" + n, 1.1f);
-            float od = (g.player.AimPoint - p).magnitude; if (od < 3f) g.player.Damage(Mathf.Lerp(30f, 10f, od / 3f) * g.HasarK, p);
-            for (int i = 0; i < g.level.barrels.Count; i++) { Barrel b = g.level.barrels[i]; if (b != this && b.patlar && b.gameObject.activeSelf && (b.transform.position - p).magnitude < R) { b.isabet = 1; if (b.fitil < 0f || b.fitil > 0.18f) b.fitil = 0.18f; } }
+            GameRoot g = GameRoot.I; patlar = false; fitil = -1f; Vector3 p = transform.position; gameObject.SetActive(false); Patlama.Yap(g, p, 4.2f + g.player.donanim.patlamaAlan, 150f * g.player.donanim.patlamaHasar, 11f, Kaynak.Varil, this);
         }
 
         void Update()

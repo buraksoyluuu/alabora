@@ -28,6 +28,7 @@ namespace Alabora
         public bool ConsumeJump() { return false; }
         public bool ConsumeDron() { return false; }
         public bool Crouch { get { return false; } }
+        float bombaT, bombaBek = 6f; public bool BombaTut { get { return bombaT > 0f; } } public bool BombaIptal { get { return false; } }
 
         public void Tick(float dt)
         {
@@ -91,6 +92,13 @@ namespace Alabora
                     Quaternion q = Quaternion.Euler(0f, p.yaw, 0f);
                     drag = new Vector2(Vector3.Dot(dir, q * Vector3.right), Vector3.Dot(dir, q * Vector3.forward)) * g.cfg.tilt.maxAngle;
                 }
+            }
+
+            // Bomba: menzildeki kalabaliga, arada bir
+            bombaBek -= dt; if (bombaT > 0f) bombaT -= dt; else if (Kisi.ates && target != null && fark <= 0f && bombaBek <= 0f && p.bomba > 0 && !tiltHeld)
+            {
+                float bd = (target.transform.position - pos).magnitude; int yak = 0; for (int i = 0; i < g.enemies.Count; i++) if (g.enemies[i].Alive && (g.enemies[i].transform.position - target.transform.position).sqrMagnitude < 9f) yak++;
+                if (bd > 7f && bd < 11.5f && yak >= 2 && p.OnTarget) { bombaT = 0.35f; bombaBek = 11f; }
             }
 
             // Kenarlardan uzak dur

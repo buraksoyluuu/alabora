@@ -137,6 +137,7 @@ namespace UnityEngine
 
     public enum RigidbodyConstraints { None = 0, FreezeRotation = 112, FreezeAll = 126 }
     public enum RigidbodyInterpolation { None, Interpolate, Extrapolate }
+    public enum CollisionDetectionMode { Discrete, Continuous, ContinuousDynamic }
     public enum ForceMode { Force, Acceleration, Impulse, VelocityChange }
 
     public class Rigidbody : Component
@@ -145,7 +146,7 @@ namespace UnityEngine
         public RigidbodyConstraints constraints { get; set; } public RigidbodyInterpolation interpolation { get; set; }
         public float linearDamping { get; set; } public float angularDamping { get; set; }
         public Vector3 linearVelocity { get; set; } public Vector3 angularVelocity { get; set; }
-        public void WakeUp() { }
+        public void WakeUp() { } public CollisionDetectionMode collisionDetectionMode { get; set; }
         public void AddForce(Vector3 f, ForceMode m) { }
         public void AddTorque(Vector3 t, ForceMode m) { }
     }
@@ -159,6 +160,7 @@ namespace UnityEngine
         public static Vector3 gravity { get; set; }
         public static bool Raycast(Vector3 o, Vector3 d, out RaycastHit hit, float max, int mask) { hit = default(RaycastHit); return false; }
         public static void IgnoreLayerCollision(int a, int b, bool ignore) { }
+        public static void IgnoreCollision(Collider a, Collider b) { } public static int RaycastNonAlloc(Vector3 o, Vector3 d, RaycastHit[] h, float m, int k) { return 0; } public static bool SphereCast(Vector3 o, float r, Vector3 d, out RaycastHit h, float m, int k) { h = default(RaycastHit); return false; }
         public static bool Raycast(Vector3 o, Vector3 d, float m, int mask) { return false; }
         public static bool Linecast(Vector3 a, Vector3 b, int mask) { return false; }
         public static bool Linecast(Vector3 a, Vector3 b, out RaycastHit h, int mask) { h = new RaycastHit(); return false; }
@@ -173,7 +175,7 @@ namespace UnityEngine
     }
     public enum SkinQuality { Auto = 0, Bone1 = 1, Bone2 = 2, Bone4 = 4 }
     public struct BoneWeight { public int boneIndex0 { get; set; } public int boneIndex1 { get; set; } public int boneIndex2 { get; set; } public int boneIndex3 { get; set; } public float weight0 { get; set; } public float weight1 { get; set; } public float weight2 { get; set; } public float weight3 { get; set; } }
-    public class SkinnedMeshRenderer : Renderer { public Mesh sharedMesh { get; set; } public Transform[] bones { get; set; } public Transform rootBone { get; set; } public Bounds localBounds { get; set; } public SkinQuality quality { get; set; } }
+    public class SkinnedMeshRenderer : Renderer { public Material[] sharedMaterials { get; set; } public Mesh sharedMesh { get; set; } public Transform[] bones { get; set; } public Transform rootBone { get; set; } public Bounds localBounds { get; set; } public SkinQuality quality { get; set; } }
     public class MeshRenderer : Renderer { }
     public class MeshFilter : Component { public Mesh sharedMesh { get; set; } public Mesh mesh { get; set; } }
 
@@ -182,7 +184,7 @@ namespace UnityEngine
         public Vector3[] vertices { get; set; } public Vector2[] uv { get; set; } public Color[] colors { get; set; } public BoneWeight[] boneWeights { get; set; } public Matrix4x4[] bindposes { get; set; } public Rendering.IndexFormat indexFormat { get; set; } public int vertexCount { get { return 0; } }
         public int[] triangles { get; set; }
         public Vector3[] normals { get; set; }
-        public void MarkDynamic() { }
+        public void MarkDynamic() { } public int subMeshCount { get; set; } public int[] GetTriangles(int i) { return new int[0]; } public void SetTriangles(System.Collections.Generic.List<int> t, int i) { }
         public Bounds bounds { get; set; }
         public void RecalculateBounds() { }
     }
@@ -194,7 +196,7 @@ namespace UnityEngine
         public Material(Shader s) { }
         public Material(Material m) { }
         public Color color { get; set; }
-        public bool HasProperty(string n) { return false; }
+        public Color GetColor(string n) { return default(Color); } public bool HasProperty(string n) { return false; }
         public void SetColor(string n, Color c) { }
         public void SetFloat(string n, float v) { } public void SetTexture(string n, Texture t) { } public void SetVector(string n, Vector4 v) { }
     }
@@ -225,14 +227,14 @@ namespace UnityEngine
     }
 
     public enum CameraClearFlags { Skybox = 1, SolidColor = 2, Depth = 3, Nothing = 4 }
-    public enum TextureFormat { RGB24 = 3 }
-    public class RenderTexture : Object { public RenderTexture(int w, int h, int d) { } public static RenderTexture active { get; set; } }
+    public enum TextureFormat { RGB24 = 3, RGBA32 = 4 }
+    public class RenderTexture : Texture { public RenderTexture(int w, int h, int d) { } public static RenderTexture active { get; set; } }
     public enum TextureWrapMode { Repeat, Clamp } public enum FilterMode { Point, Bilinear, Trilinear }
-    public class Texture : Object { }
+    public class Texture : Object { public TextureWrapMode wrapMode { get; set; } }
     public class TextAsset : Object { public byte[] bytes { get { return null; } } public string text { get { return null; } } }
     public enum SpriteMeshType { FullRect }
     public class Sprite : Object { public static Sprite Create(Texture2D t, Rect r, Vector2 p, float ppu, uint e, SpriteMeshType m) { return null; } public static Sprite Create(Texture2D t, Rect r, Vector2 p, float ppu, uint e, SpriteMeshType m, Vector4 b) { return null; } }
-    public class Texture2D : Texture { public int width { get { return 0; } } public int height { get { return 0; } } public static Texture2D whiteTexture { get { return null; } } public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public Color32[] GetPixels32() { return null; } }
+    public class Texture2D : Texture { public int width { get { return 0; } } public int height { get { return 0; } } public static Texture2D whiteTexture { get { return null; } } public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public void Apply(bool a, bool b) { } public void SetPixels32(Color32[] c) { } public Color32[] GetPixels32() { return null; } }
     public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D t) { return null; } }
     public class Camera : Behaviour
     { public Vector3 WorldToViewportPoint(Vector3 p) { return p; }
@@ -272,7 +274,7 @@ namespace UnityEngine
 
     public enum TouchPhase { Began, Moved, Stationary, Ended, Canceled }
     public struct Touch { public int fingerId { get; set; } public Vector2 position { get; set; } public TouchPhase phase { get; set; } }
-    public enum KeyCode { E, V, C, LeftControl, F, None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
+    public enum KeyCode { G, E, V, C, LeftControl, F, None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
 
     public static class Input
     {
@@ -290,6 +292,7 @@ namespace UnityEngine
         public static int width { get; } public static int height { get; } public static Rect safeArea { get; } public static int sleepTimeout { get; set; }
     }
     public static class SystemInfo { public static bool supportsAccelerometer { get; } public static bool supportsGyroscope { get; } }
+    public enum RuntimePlatform { IPhonePlayer, Android, LinuxPlayer } public enum TouchScreenKeyboardType { Default } public class TouchScreenKeyboard { public enum Status { Visible, Done, Canceled, LostFocus } public static bool isSupported { get; } public string text { get; set; } public Status status { get; } public static TouchScreenKeyboard Open(string t, TouchScreenKeyboardType k, bool a, bool b, bool c, bool d, string p) { return null; } }
     public enum LogType { Error, Assert, Warning, Log, Exception }
     public enum RuntimeInitializeLoadType { AfterSceneLoad, BeforeSceneLoad }
     [AttributeUsage(AttributeTargets.Method)] public class RuntimeInitializeOnLoadMethodAttribute : Attribute { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t) { } }
@@ -298,7 +301,7 @@ namespace UnityEngine
         public static bool runInBackground;
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceived; public static bool isMobilePlatform { get; } public static void Quit(int code) { }
-        public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
+        public static string version { get { return "0.8.0"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
     }
     public enum AnisotropicFiltering { Disable, Enable, ForceEnable }
     public static class QualitySettings
@@ -386,7 +389,7 @@ namespace UnityEngine.EventSystems
 {
     public class EventSystem : MonoBehaviour { public static EventSystem current { get; set; } }
     public class StandaloneInputModule : MonoBehaviour { }
-    public class PointerEventData { }
+    public class PointerEventData { public Vector2 delta { get; set; } public Vector2 position { get; set; } } public interface IDragHandler { void OnDrag(PointerEventData e); }
     public interface IPointerDownHandler { void OnPointerDown(PointerEventData e); } public interface IPointerUpHandler { void OnPointerUp(PointerEventData e); } public interface IPointerExitHandler { void OnPointerExit(PointerEventData e); }
 }
 
@@ -403,7 +406,8 @@ namespace UnityEngine.UI
     public class MaskableGraphic : Graphic { }
     public class VertexHelper { public void Clear() { } public void AddVert(UIVertex v) { } public void AddTriangle(int a, int b, int c) { } }
     public class Shadow : MonoBehaviour { public Color effectColor { get; set; } public Vector2 effectDistance { get; set; } }
-    public class Image : Graphic { public enum Type { Simple, Sliced } public Sprite sprite { get; set; } public Type type { get; set; } public float pixelsPerUnitMultiplier { get; set; } public bool preserveAspect { get; set; } }
+    public class Image : Graphic { public enum Type { Simple, Sliced, Tiled, Filled } public Sprite sprite { get; set; } public Type type { get; set; } public float pixelsPerUnitMultiplier { get; set; } public bool preserveAspect { get; set; } }
+    public class RawImage : Graphic { public Texture texture { get; set; } }
     public class Text : Graphic
     {
         public Font font { get; set; } public virtual string text { get; set; } public int fontSize { get; set; } public TextAnchor alignment { get; set; }
