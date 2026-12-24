@@ -27,7 +27,7 @@ float4 _AlYer;           // yerden yansiyan isik carpani
 float4 _AlDeniz;         // denizin derin rengi, w: dalga yuksekligi carpani
 float4 _AlDenizTepe;     // dalga tepesinin rengi, w: kopuk miktari
 float4 _AlKopukRenk;
-float4 _AlTermal;        // x: termal goruntu payi, y: dron kamerasi (soluk, sert) payi
+float4 _AlTermal;        // x: termal goruntu payi, y: dron kamerasi (soluk, sert) payi, z: karanlikta kamera kazanci
 TEX(_AlOrtam)
 
 float3 Ac(float3 c) { return c * c * (c * 0.305306011 + 0.682171111) + c * 0.012522878; }
@@ -46,15 +46,15 @@ float3 Ton(float3 c)
 // Termal kamera: cansiz her sey soguk mavi-gri, canli beden isi kadar yanar
 float3 Termal(float3 c, float isi)
 {
-    float l = dot(c, float3(0.30, 0.59, 0.11)); l = saturate((l - 0.10) * 1.25);
-    float3 s = lerp(float3(0.012, 0.026, 0.050), float3(0.34, 0.44, 0.52), l * sqrt(l));
-    float t = saturate(isi * (0.62 + 0.55 * l)); float3 h = lerp(float3(0.42, 0.04, 0.16), float3(0.98, 0.34, 0.05), saturate(t * 2.6)); h = lerp(h, float3(1.0, 0.80, 0.30), saturate(t * 2.6 - 1.0)); h = lerp(h, float3(1.0, 0.99, 0.90), saturate(t * 2.8 - 1.9));
+    float l = dot(c, float3(0.30, 0.59, 0.11)); l = saturate((l - 0.04) * 1.2);
+    float3 s = lerp(float3(0.055, 0.075, 0.095), float3(0.50, 0.58, 0.62), l) * (isi < 0 ? 0.42 : 1);   // deniz guverteden soguk
+    float t = saturate(max(isi, 0) * (0.62 + 0.55 * l)); float3 h = lerp(float3(0.42, 0.04, 0.16), float3(0.98, 0.34, 0.05), saturate(t * 2.6)); h = lerp(h, float3(1.0, 0.80, 0.30), saturate(t * 2.6 - 1.0)); h = lerp(h, float3(1.0, 0.99, 0.90), saturate(t * 2.8 - 1.9));
     return lerp(s, h, saturate(isi * 6.0));
 }
 
 float4 CikIsi(float3 c, float a, float isi)
 {
-    c = Ton(c); float dl = dot(c, float3(0.30, 0.59, 0.11)); float3 dk = lerp(float3(dl, dl, dl), c, 0.42); dk = saturate((dk - 0.05) * 1.34) * float3(0.93, 1.02, 1.0);
+    c = Ton(c * (1 + _AlTermal.y * _AlTermal.z)); float dl = dot(c, float3(0.30, 0.59, 0.11)); float3 dk = lerp(float3(dl, dl, dl), c, 0.42); dk = saturate((dk - 0.05) * 1.34) * float3(0.93, 1.02, 1.0);
     c = lerp(c, dk, _AlTermal.y); c = lerp(c, Termal(c, isi), _AlTermal.x);
 #if !defined(ONIZLEME) && !defined(UNITY_COLORSPACE_GAMMA)
     c = Ac(c);

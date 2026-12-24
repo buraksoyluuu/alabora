@@ -307,7 +307,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
         }
         public const string GizlilikAdres = "https://buraksoyluuu.github.io/alabora/gizlilik.html"; Button omuzBtn, bildirimBtn;
         static Vector2 AyarYer(int i) { return new Vector2(i % 2 == 0 ? -160f : 160f, 96f - i / 2 * 56f); }
-        static Transform AyarKutu(Transform p, int i, string ad) { Levha k = Levha.Koy("Ayar", p, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.76f), 10f); UIKit.Place(k.rectTransform, C, AyarYer(i), new Vector2(312f, 51f)); UIKit.LabelAt(k.transform, ad, 18, new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(146f, 30f), TextAnchor.MiddleLeft); return k.transform; }
+        static Transform AyarKutu(Transform p, int i, string ad) { Levha k = Levha.Koy("Ayar", p, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.76f), 10f); UIKit.Place(k.rectTransform, C, AyarYer(i), new Vector2(312f, 51f)); UIKit.LabelAt(k.transform, ad, 18, new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(138f, 30f), TextAnchor.MiddleLeft); return k.transform; }
         Slider AyarSurgu(Transform p, int i, string ad, float a, float b, float v, Action<float> f) { return UIKit.SliderAt(AyarKutu(p, i, ad), new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(146f, 44f), a, b, v, f); }
         Button AyarDugme(Transform p, int i, string ad, Action a) { return UIKit.Btn(AyarKutu(p, i, ad), "", new Vector2(1f, 0.5f), new Vector2(-4f, 0f), new Vector2(118f, 44f), Click(() => { a(); g.SaveSettings(); RefreshSettings(); }), 18); }
 

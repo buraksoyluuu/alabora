@@ -51,7 +51,7 @@ Shader "Alabora/Deniz"
                 float3 dif, sp; Isiklar(i.p, normalize(mul((float3x3)unity_ObjectToWorld, n)), v, 0.2, 0.3, 0.6, dif, sp);
                 c += sp * 0.03 + dif * 0.02;
                 c = lerp(Sisle(c, d), _AlSis.rgb * 1.12 + _AlSis.a, smoothstep(60, 620, d) * 0.8);
-                return Cik(c, 1);
+                return CikIsi(c, 1, -1);
             }
             ENDHLSL
         }

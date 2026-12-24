@@ -37,7 +37,7 @@ namespace Alabora
             Quaternion y = Quaternion.Euler(0f, yaw, 0f); float ger = Yukseklik / Mathf.Tan(Egiklik * Mathf.Deg2Rad); Vector3 titre = new Vector3(Mathf.Sin(sallan * 1.3f) * 0.16f + Mathf.Sin(sallan * 7.1f) * 0.012f, Mathf.Sin(sallan * 0.9f) * 0.12f, Mathf.Cos(sallan * 1.1f) * 0.14f);
             Vector3 yer = Merkez - y * Vector3.forward * ger + Vector3.up * Yukseklik + titre; Quaternion q = Quaternion.LookRotation(Merkez - yer + titre * 0.4f) * Quaternion.Euler(0f, 0f, Mathf.Sin(sallan * 0.8f) * 0.5f);
             c.SetPositionAndRotation(Vector3.Lerp(c.position, yer, k), Quaternion.Slerp(c.rotation, q, k)); g.cam.fieldOfView = Mathf.Lerp(g.cam.fieldOfView, Fov, k);
-            float g_ = Mathf.Clamp01((k - 0.45f) / 0.4f); Shader.SetGlobalVector("_AlTermal", new Vector4(Termal ? g_ : 0f, g_, 0f, 0f)); if (g_ >= 1f) Isaretle(g, udt);
+            float g_ = Mathf.Clamp01((k - 0.45f) / 0.4f); Shader.SetGlobalVector("_AlTermal", new Vector4(Termal ? g_ : 0f, g_, GercekDunya.Acik ? Mathf.Lerp(0.55f, 6.5f, GercekDunya.I.Karanlik) : 0f, 0f)); if (g_ >= 1f) Isaretle(g, udt);
         }
         /// <summary>Goruntude yarim saniye kalan asker isaretlenir; isaret, siperin arkasinda bile 10 saniye gorunur.</summary>
         void Isaretle(GameRoot g, float udt)

@@ -161,7 +161,7 @@ namespace Alabora
             // Ada: sabah, ogle, ikindi, muson, aksamustu, gun batimi
             new Color(1f, 0.98f, 0.94f), new Color(1.06f, 1.02f, 0.96f), new Color(1.12f, 0.95f, 0.76f), new Color(0.44f, 0.54f, 0.60f), new Color(0.36f, 0.43f, 0.66f), new Color(1.22f, 0.76f, 0.48f), new Color(1.10f, 0.86f, 0.62f) };
         /// <summary>Isiklar kesilince 1'e gider: sahne kararir, el feneri guclenir.</summary>
-        public float karart; float karartN; Color hava = Color.white, havaHedef = Color.white;
+        public float karart; float karartN; public float Karanlik { get { return karartN; } } Color hava = Color.white, havaHedef = Color.white;
         /// <summary>Kariyer kademesi: hava yavasca degisir.</summary>
         public void Gecis(int ton, bool yagmurlu, bool karanlik) { havaHedef = Hava_[Mathf.Clamp(ton, 0, Hava_.Length - 1)]; if (yagmurlu != yagar) Yagmur(yagmurlu); karart = karanlik ? 1f : 0f; }
         public void Hava(int bolum)
