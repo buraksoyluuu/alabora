@@ -10,7 +10,7 @@ namespace Alabora
         bool tiltHeld;
         float strafeSign = 1f, strafeTimer, wobble, fark, egKarar;
         Enemy son; float yon = 1f; bool dur;
-        float takT, dolan, dolanYon = 1f; Vector3 takP;
+        float gorT, takT, dolan, dolanYon = 1f; Vector3 takP;
         public static BotKisi Kisi = BotKisi.Olagan;
 
         public BotInput(GameRoot root) { g = root; }
@@ -69,6 +69,10 @@ namespace Alabora
                 if (dist < 7f) wish = -n + side * 0.6f;
                 else if (dist > 13f) wish = n;
                 else wish = side;
+
+                // Siperin arkasinda kalan hedef: insan gibi yerini degistirir, oldugu yerde beklemez
+                gorT = p.OnTarget ? 0f : gorT + dt;
+                if (gorT > 10f) { float gy = gorT - 10f; wish = gy % 6f < 3.5f ? new Vector3(n.z, 0f, -n.x) * ((int)(gy / 6f) % 2 == 0 ? 1f : -1f) : n; dur = false; }
 
                 bool feet = target.cfg.footHitsNeeded > 0 && target.footHits < target.cfg.footHitsNeeded;
                 if (fark <= 0f) AimAt(p, feet ? target.Feet : target.Center, dt);

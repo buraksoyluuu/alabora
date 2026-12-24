@@ -397,6 +397,7 @@ namespace Alabora
             acilisT = 0f; if (BotMode || AcilisKapali || !Gercek.Var || acilisBolum == index) { acilisBolum = index; return; }
             acilisBolum = index; acilisT = AcilisSure; player.gun.SetVisible(false);
         }
+        float sayacT;
         void DronTick(float udt)
         {
             bool bas = input.ConsumeDron();
@@ -520,6 +521,8 @@ namespace Alabora
             puan.Tick(udt); SonsuzTick();
             zincir.Tick(udt); DersTick(udt);
             player.Tick(input, dt); DronTick(udt);
+            // Guvence: sayac listeyle uyusmazsa yeni akin gelmez; uc saniye suren fark duzeltilir
+            sayacT = director.Alive > enemies.Count ? sayacT + dt : 0f; if (sayacT > 3f) { sayacT = 0f; director.Alive = enemies.Count; Debug.LogWarning("[Alabora] Dusman sayaci duzeltildi"); }
             director.Tick(dt, TrySpawn);
             levelTime += dt;
             for (int i = enemies.Count - 1; i >= 0; i--)
