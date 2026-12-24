@@ -205,7 +205,7 @@ namespace Alabora
             devamOdul = UIKit.LabelAt(devamBtn.transform, "", 15, new Vector2(1f, 0f), new Vector2(-14f, 12f), new Vector2(180f, 22f));
             devamResim = UIKit.Box("Resim", devamBtn.transform, Color.white); UIKit.Place(devamResim.rectTransform, new Vector2(1f, 1f), new Vector2(-44f, -10f), new Vector2(120f, 52f)); devamResim.preserveAspect = true;
             kariyerBtn = UIKit.Btn(p, "KARİYER", C, new Vector2(-143f, -78f), new Vector2(274f, 152f), Yukle(() => g.save.unlocked > 6 ? GameConfig.SonsuzNo : -1, g.SonsuzOyna), 26);
-            KartYazi(kariyerBtn, 18f, 12f, 106f, 10f); kariyerAlt = AltYazi(kariyerBtn.transform, "", 17, new Vector2(18f, 76f), new Vector2(240f, 28f));
+            ColorBlock cbk = kariyerBtn.colors; cbk.disabledColor = Color.white; kariyerBtn.colors = cbk; KartYazi(kariyerBtn, 18f, 12f, 106f, 10f); kariyerAlt = AltYazi(kariyerBtn.transform, "", 17, new Vector2(18f, 76f), new Vector2(240f, 28f));
             Image yol = UIKit.Box("Yol", kariyerBtn.transform, new Color(1f, 1f, 1f, 0.16f)); UIKit.Place(yol.rectTransform, Vector2.zero, new Vector2(18f, 62f), new Vector2(238f, 8f)); kariyerDolgu = UIKit.Box("Dolgu", yol.transform, YildizDolu); UIKit.Stretch(kariyerDolgu.rectTransform);
             kariyerRekor = AltYazi(kariyerBtn.transform, "", 16, new Vector2(18f, 10f), new Vector2(240f, 46f));
             bolumBtn = UIKit.Btn(p, "BÖLÜMLER", C, new Vector2(143f, -78f), new Vector2(274f, 152f), Click(g.OpenLevelSelect), 26);

@@ -256,6 +256,9 @@ namespace Alabora.Tests
             Assert.AreEqual(ScreenId.Game, g.flow.Current); Assert.IsFalse(g.Isiniyor);
         }
 
+        /// <summary>Hareketsiz test oyuncusu beklerken olmesin.</summary>
+        IEnumerator Dayan(float sn) { float end = Time.realtimeSinceStartup + sn; while (Time.realtimeSinceStartup < end) { g.player.health.Reset(); yield return null; } }
+
         UnityEngine.UI.Button Bul(string yazi)
         {
             foreach (UnityEngine.UI.Button b in g.ui.canvas.GetComponentsInChildren<UnityEngine.UI.Button>(false)) { UnityEngine.UI.Text t = b.GetComponentInChildren<UnityEngine.UI.Text>(); if (t != null && t.text == yazi) return b; }
@@ -276,13 +279,13 @@ namespace Alabora.Tests
             GameRoot.SpeedMul = 4f; yield return Bekle(() => { g.player.health.Reset(); if (g.komutan == null) Temizle(); return g.komutan != null; }, 200f); GameRoot.SpeedMul = 1f; Enemy ko = g.komutan; Assert.IsTrue(ko != null, "komutan gelmeli"); Assert.AreEqual(2, g.Akin % KariyerKurali.Boy);
             yield return Bekle(() => { g.player.health.Reset(); return (ko.Center - g.player.EyePos).magnitude < 12f; }, 20f);
             Vector3 v = ko.Center - g.player.EyePos; g.player.yaw = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + 5f; g.player.pitch = 1f; yield return null; yield return Capture("kariyer_1_komutan.png", pt, null);
-            inp.dron = true; yield return Bekle(() => g.dron.Acik, 3f); Assert.IsTrue(g.dron.Acik); yield return WaitReal(0.6f); yield return Capture("dron_1.png", pt, null); Assert.Greater(g.cam.transform.position.y, 15f, "kamera tepede");
-            yield return Bekle(() => !g.dron.Acik, 12f); Assert.IsFalse(g.dron.Hazir, "sarj olmali"); yield return null; Assert.Less(g.cam.transform.position.y, 4f, "kamera geri iner");
+            inp.dron = true; yield return Bekle(() => g.dron.Acik, 3f); Assert.IsTrue(g.dron.Acik); yield return Dayan(0.6f); yield return Capture("dron_1.png", pt, null); Assert.Greater(g.cam.transform.position.y, 15f, "kamera tepede");
+            yield return Bekle(() => { g.player.health.Reset(); return !g.dron.Acik; }, 12f); Assert.IsFalse(g.dron.Hazir, "sarj olmali"); yield return null; Assert.Less(g.cam.transform.position.y, 4f, "kamera geri iner");
             float h0 = g.player.kosuHasar; int p0 = g.puan.Toplam; for (int i = 0; i < 40 && ko.Alive; i++) ko.TakeHit(ko.Center, -ko.transform.forward, 40f, 900 + i);
-            Assert.IsFalse(ko.Alive); Assert.Greater(g.player.kosuHasar, h0, "ilk komutan hasar verir"); Assert.IsTrue(g.puan.Toplam - p0 >= 1500); yield return WaitReal(1.2f); yield return Capture("kariyer_2_odul.png", pt, null);
+            Assert.IsFalse(ko.Alive); Assert.Greater(g.player.kosuHasar, h0, "ilk komutan hasar verir"); Assert.IsTrue(g.puan.Toplam - p0 >= 1500); yield return Dayan(1.2f); yield return Capture("kariyer_2_odul.png", pt, null);
 
             GameRoot.SpeedMul = 4f; yield return Bekle(() => { g.player.health.Reset(); if (g.boss == null) Temizle(); return g.boss != null; }, 200f); GameRoot.SpeedMul = 1f; Assert.IsTrue(g.boss != null); yield return Capture("kariyer_3_boss.png", pt, null);
-            GameRoot.SpeedMul = 4f; yield return Bekle(() => { g.player.health.Reset(); Temizle(); return g.Akin >= 6; }, 300f); GameRoot.SpeedMul = 1f; Assert.AreEqual(1, g.Kademe); Assert.IsTrue(GercekDunya.I.Yagiyor, "normal kademede firtina"); yield return WaitReal(1.5f); yield return Capture("kariyer_4_normal.png", pt, null);
+            GameRoot.SpeedMul = 4f; yield return Bekle(() => { g.player.health.Reset(); Temizle(); return g.Akin >= 6; }, 300f); GameRoot.SpeedMul = 1f; Assert.AreEqual(1, g.Kademe); Assert.IsTrue(GercekDunya.I.Yagiyor, "normal kademede firtina"); yield return Dayan(1.5f); yield return Capture("kariyer_4_normal.png", pt, null);
             g.PauseGame(); g.KariyerBitir(); yield return null; g.ui.KartlariBitir(); yield return Shot(ScreenId.Lose, "_kariyer"); g.ToMenu(); yield return null;
 
             g.OpenGelistir(); yield return WaitReal(0.38f); yield return Capture("kart_1_acilis.png", pt, null); g.ui.KartlariBitir(); int b0 = Techizat.Bekleyen(g.save);

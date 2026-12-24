@@ -402,8 +402,10 @@ namespace UnityEngine.UI
         public bool resizeTextForBestFit { get; set; } public int resizeTextMinSize { get; set; } public int resizeTextMaxSize { get; set; }
     }
     public class Selectable : MonoBehaviour { public Graphic targetGraphic { get; set; } public bool interactable { get; set; } }
+    public struct ColorBlock { public Color disabledColor; }
     public class Button : Selectable
     {
+        public ColorBlock colors { get; set; }
         public class ButtonClickedEvent : UnityEvent { }
         public ButtonClickedEvent onClick { get; set; }
     }

@@ -45,7 +45,7 @@ jobs:
           adb shell input swipe $(python3 -c "print(int(.7*$W),int(.5*$H),int(.55*$W),int(.48*$H))") 2500; sleep 5; cek 4_bakis
           # Gercek parmakla DURBUN ve ATES (yerler: yukseklik 390 pt kabul edilir)
           px() { python3 -c "s=$H/390; print(int($W-$1*s), int($H-$2*s))"; }
-          adb shell input tap $(px 58 198); sleep 1; A=$(px 90 90); adb shell input swipe $A $A 2500 & sleep 1; cek 4b_ates; wait %1; cek 4c_ates; adb shell input swipe $(px 330 230) $(px 80 230) 300; sleep 4; cek 4d_hizli; E="$(python3 -c "print(int(200*$H/390), int($H-180*$H/390))")"; adb shell input swipe $E $E 3500 & sleep 2; cek 4e_eg; wait %2 2>/dev/null; wait; adb shell input tap $(px 58 198); sleep 4; adb shell input tap $(python3 -c "print(int(203*$H/390), int($H-240*$H/390))"); sleep 3; cek 4f_dron; sleep 18; cek 5_son
+          adb shell input tap $(px 58 198); sleep 1; A=$(px 90 90); adb shell input swipe $A $A 2500 & sleep 1; cek 4b_ates; wait %1; cek 4c_ates; adb shell input swipe $(px 330 230) $(px 80 230) 300; sleep 4; cek 4d_hizli; E="$(python3 -c "print(int(200*$H/390), int($H-180*$H/390))")"; adb shell input swipe $E $E 3500 & sleep 2; cek 4e_eg; wait %2 2>/dev/null; wait; adb shell input tap $(px 58 198); sleep 4; adb shell input tap $(python3 -c "print(int(203*$H/390), int($H-309*$H/390))"); sleep 3; cek 4f_dron; sleep 18; cek 5_son
           adb logcat -d > /tmp/l.txt; grep -E " Unity |AndroidRuntime|DEBUG  " /tmp/l.txt | tail -400 > out/kayit.txt
           grep -cE "Exception|FATAL" out/kayit.txt >> out/ozet.txt; adb shell pidof $PKG >> out/ozet.txt || echo "oyun kapanmis" >> out/ozet.txt
           # Ikinci acilis: her parcanin cizim suresi ve bot
