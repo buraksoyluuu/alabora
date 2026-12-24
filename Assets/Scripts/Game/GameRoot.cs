@@ -267,7 +267,7 @@ namespace Alabora
 
         void LoadLevel(int index)
         {
-            dronGorus.Kapat(); UnloadLevel(); yazilan = komutanSayisi = 0; KariyerBitti = false; rutbeOnce = save.Rutbe;
+            dronGorus.Kapat(this); UnloadLevel(); yazilan = komutanSayisi = 0; KariyerBitti = false; rutbeOnce = save.Rutbe;
             levelIndex = index; yardim.Basla(index);
             world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
             world.dalga = new DalgaModel(cfg.Bolum(index).dalgaAralik, cfg.Bolum(index).seed + yardim.Seri); introT = 0f;
@@ -368,7 +368,7 @@ namespace Alabora
 
         // ---------- Dron ve acilis ----------
 
-        public DronModel dron = new DronModel(0f); readonly DronGorus dronGorus = new DronGorus(); public static bool AcilisKapali; int acilisBolum = -1; float acilisT; const float AcilisSure = 2.8f;
+        public DronModel dron = new DronModel(0f); public readonly DronGorus dronGorus = new DronGorus(); public static bool AcilisKapali; int acilisBolum = -1; float acilisT; const float AcilisSure = 2.8f;
         public bool Acilis { get { return acilisT > 0f; } }
         /// <summary>Bolum basi: gemi ustten gorunur, kamera oyuncunun omzuna iner. Dokununca gecilir.</summary>
         void AcilisTick(float udt)
@@ -391,7 +391,7 @@ namespace Alabora
             bool bas = input.ConsumeDron();
             if (bas && dron.Acik) { dron.Kapat(); audioHub.Play(Sfx.Click, 0.6f); }
             else if (bas && dron.Ac()) { audioHub.Play(Sfx.Dron, 0.8f); dronGorus.Ac(this); player.gun.SetVisible(false); }
-            bool once = dronGorus.Acik; dron.Tick(udt); if (once) dronGorus.Ciz(this, udt); if (once && !dron.Acik) { dronGorus.Kapat(); player.gun.SetVisible(true); }
+            bool once = dronGorus.Acik; dron.Tick(udt); if (once) dronGorus.Ciz(this, udt); if (once && !dron.Acik) { dronGorus.Kapat(this); player.gun.SetVisible(true); }
         }
 
         public Enemy boss;
@@ -620,7 +620,7 @@ namespace Alabora
 
         void BeginEscape()
         {
-            Cutscene = true; cutT = 0f; dron.Kapat(); dronGorus.Kapat();
+            Cutscene = true; cutT = 0f; dron.Kapat(); dronGorus.Kapat(this);
             cutFrom = cam.transform.position; cutRot = cam.transform.rotation;
             player.gun.SetVisible(false);
             ui.hud.OnShown(false); ui.hud.gameObject.SetActive(false);

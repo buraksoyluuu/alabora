@@ -21,6 +21,27 @@ namespace Alabora
             }
         }
 
+        static Font sert;
+        /// <summary>Tersane levhasi yazisi: basliklar ve dugmeler.</summary>
+        public static Font Sert { get { if (sert == null) sert = Resources.Load<Font>("Yazi/BigShoulders"); return sert != null ? sert : Font; } }
+        /// <summary>Yaziyi sert yazi tipine cevirir ve sacin ustunde okunsun diye koyu iz verir.</summary>
+        public static Text Vur(Text t) { t.font = Sert; Iz(t); return t; }
+        public static Text Iz(Text t) { Shadow g = t.gameObject.AddComponent<Shadow>(); g.effectColor = new Color(0f, 0f, 0f, 0.85f); g.effectDistance = new Vector2(1f, -1.4f); return t; }
+
+        static readonly Sprite[] ikon = new Sprite[18];
+        /// <summary>Tek dokudaki simgeler (5 sutun, 102 px adim).</summary>
+        public static Image Ikon(Transform p, Ik n, Vector2 anchor, Vector2 pos, float boy, Color c)
+        {
+            Image i = Box("Simge", p, c); Place(i.rectTransform, anchor, pos, new Vector2(boy, boy)); int k = (int)n;
+            if (ikon[k] == null) { Texture2D t = Resources.Load<Texture2D>("Arayuz/ikon"); if (t == null) { i.enabled = false; return i; } float o = t.width / 512f; ikon[k] = Sprite.Create(t, new Rect((k % 5 * 102 + 4) * o, (512 - (k / 5 * 102 + 98)) * o, 94f * o, 94f * o), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect); }
+            i.sprite = ikon[k]; i.type = Image.Type.Simple; return i;
+        }
+        public static Image Resim2(Transform p, string ad, Vector2 anchor, Vector2 pos, Vector2 boy)
+        {
+            Image i = Box(ad, p, Color.white); Place(i.rectTransform, anchor, pos, boy); i.preserveAspect = true; Texture2D t = Resources.Load<Texture2D>("Arayuz/" + ad); if (t == null) { i.enabled = false; return i; }
+            i.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect); i.type = Image.Type.Simple; return i;
+        }
+
         public static RectTransform Rect(string name, Transform parent)
         {
             GameObject go = new GameObject(name, typeof(RectTransform));
@@ -92,14 +113,15 @@ namespace Alabora
         public static Button Btn(Transform parent, string s, Vector2 anchor, Vector2 pos, Vector2 size, Action onClick, int fontSize = 20)
         {
             size = new Vector2(Mathf.Max(size.x, MinTouch), Mathf.Max(size.y, MinTouch));
-            Image img = Box("Dugme " + s, parent, Pal.UiButton, true);
-            Place(img.rectTransform, anchor, pos, size); Yuvarla(img);
+            Levha img = Levha.Koy("Dugme " + s, parent, LevhaTur.Plaka, Pal.UiButton, Mathf.Clamp(Mathf.Min(size.x, size.y) * 0.2f, 8f, 18f), true);
+            Place(img.rectTransform, anchor, pos, size);
             Button b = img.gameObject.AddComponent<Button>();
-            b.targetGraphic = img;
-            Text t = Label("Yazi", img.transform, s, fontSize, Color.white);
+            b.targetGraphic = img; ColorBlock cb = b.colors; cb.pressedColor = new Color(0.82f, 0.82f, 0.82f, 1f); cb.disabledColor = new Color(0.62f, 0.62f, 0.62f, 1f); b.colors = cb;
+            Basma bs = img.gameObject.AddComponent<Basma>(); bs.l = img; bs.b = b;
+            Text t = Vur(Label("Yazi", img.transform, s, fontSize, Pal.UiYazi));
             Stretch(t.rectTransform);
-            t.rectTransform.offsetMin = new Vector2(6f, 4f);
-            t.rectTransform.offsetMax = new Vector2(-6f, -4f);
+            t.rectTransform.offsetMin = new Vector2(8f, 3f);
+            t.rectTransform.offsetMax = new Vector2(-8f, -3f);
             if (onClick != null) b.onClick.AddListener(() => onClick());
             return b;
         }
@@ -114,15 +136,22 @@ namespace Alabora
             r.SetParent(parent, false);
             Place(r, anchor, pos, new Vector2(size.x, Mathf.Max(size.y, MinTouch)));
             Image[] imgs = go.GetComponentsInChildren<Image>(true);
-            for (int i = 0; i < imgs.Length; i++)
-            {
-                Yuvarla(imgs[i], i == 2); if (i == 2) imgs[i].preserveAspect = true;
-                imgs[i].color = i == 0 ? Pal.UiDim : (i == 1 ? Pal.UiButton : Color.white);
-            }
+            for (int i = 0; i < imgs.Length; i++) imgs[i].color = new Color(0f, 0f, 0f, 0f);   // Unity'nin duz parcalari gorunmez kalir, dokunma alani onlarda
+            Levha yuva = Levha.Koy("Yuva", go.transform, LevhaTur.Cubuk, Pal.UiVurgu, 5f); Place(yuva.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size.x, 22f)); yuva.transform.SetAsFirstSibling();
             Slider sl = go.GetComponent<Slider>();
-            sl.minValue = min; sl.maxValue = max; sl.wholeNumbers = false; sl.value = value;
+            sl.minValue = min; sl.maxValue = max; sl.wholeNumbers = false; sl.value = value; go.AddComponent<SurguGosterge>().Kur(sl, yuva);
             if (onChange != null) sl.onValueChanged.AddListener(v => onChange(v));
             return sl;
         }
+    }
+
+    public enum Ik { Egme, Nisan, Mermi, Comel, Zipla, Dron, Yildiz, Dur, Geri, Oyna, Harita, Rutbe, Degis, Ayar, Kilit, Tekrar, Ev, Kapat }
+
+    /// <summary>Sessizce degisen (kayittan gelen) deger de cubukta gorunsun.</summary>
+    public class SurguGosterge : MonoBehaviour
+    {
+        Slider s; Levha l; public void Kur(Slider a, Levha b) { s = a; l = b; }
+        void OnEnable() { Yaz(); } void LateUpdate() { Yaz(); }
+        void Yaz() { if (s != null) l.Doluluk(Mathf.InverseLerp(s.minValue, s.maxValue, s.value)); }
     }
 }

@@ -56,4 +56,10 @@ namespace Alabora
         /// <summary>Okunakli sayi: 15300 -> 15.300</summary>
         public static string Sayi(int n) { string s = n.ToString(System.Globalization.CultureInfo.InvariantCulture); for (int i = s.Length - 3; i > 0; i -= 3) s = s.Insert(i, "."); return s; }
     }
+
+    /// <summary>Levha yazilari buyuk harf: Turkce i ve ı kurallariyla.</summary>
+    public static class Metin
+    {
+        public static string Buyuk(string s) { return s == null ? "" : s.Replace('i', 'İ').Replace('ı', 'I').ToUpperInvariant(); }
+    }
 }

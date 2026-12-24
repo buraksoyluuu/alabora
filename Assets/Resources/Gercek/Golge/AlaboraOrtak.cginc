@@ -27,6 +27,7 @@ float4 _AlYer;           // yerden yansiyan isik carpani
 float4 _AlDeniz;         // denizin derin rengi, w: dalga yuksekligi carpani
 float4 _AlDenizTepe;     // dalga tepesinin rengi, w: kopuk miktari
 float4 _AlKopukRenk;
+float4 _AlTermal;        // x: termal goruntu payi (dron)
 TEX(_AlOrtam)
 
 float3 Ac(float3 c) { return c * c * (c * 0.305306011 + 0.682171111) + c * 0.012522878; }
@@ -42,14 +43,25 @@ float3 Ton(float3 c)
     return c * lerp(float3(0.96, 1.01, 1.06), float3(1.04, 1.0, 0.96), l);
 }
 
-float4 Cik(float3 c, float a)
+// Termal kamera: cansiz her sey soguk mavi-gri, canli beden isi kadar yanar
+float3 Termal(float3 c, float isi)
 {
-    c = Ton(c);
+    float l = dot(c, float3(0.30, 0.59, 0.11)); l = saturate((l - 0.10) * 1.25);
+    float3 s = lerp(float3(0.012, 0.026, 0.050), float3(0.34, 0.44, 0.52), l * sqrt(l));
+    float t = saturate(isi * (0.62 + 0.55 * l)); float3 h = lerp(float3(0.42, 0.04, 0.16), float3(0.98, 0.34, 0.05), saturate(t * 2.6)); h = lerp(h, float3(1.0, 0.80, 0.30), saturate(t * 2.6 - 1.0)); h = lerp(h, float3(1.0, 0.99, 0.90), saturate(t * 2.8 - 1.9));
+    return lerp(s, h, saturate(isi * 6.0));
+}
+
+float4 CikIsi(float3 c, float a, float isi)
+{
+    c = Ton(c); c = lerp(c, Termal(c, isi), _AlTermal.x);
 #if !defined(ONIZLEME) && !defined(UNITY_COLORSPACE_GAMMA)
     c = Ac(c);
 #endif
     return float4(c, a);
 }
+
+float4 Cik(float3 c, float a) { return CikIsi(c, a, 0); }
 
 float3 Sisle(float3 c, float d)
 {

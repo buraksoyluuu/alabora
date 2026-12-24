@@ -235,7 +235,7 @@ namespace UnityEngine
     public class Texture2D : Texture { public int width { get { return 0; } } public int height { get { return 0; } } public static Texture2D whiteTexture { get { return null; } } public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public Color32[] GetPixels32() { return null; } }
     public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D t) { return null; } }
     public class Camera : Behaviour
-    {
+    { public Vector3 WorldToViewportPoint(Vector3 p) { return p; }
         public bool allowMSAA { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { }
         public CameraClearFlags clearFlags { get; set; } public Color backgroundColor { get; set; }
         public float fieldOfView { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; }
@@ -317,12 +317,14 @@ namespace UnityEngine
     public static class ScreenCapture { public static void CaptureScreenshot(string file) { } }
     public static class Handheld { public static void Vibrate() { } }
 
+    [Flags] public enum AdditionalCanvasShaderChannels { None = 0, TexCoord1 = 1, TexCoord2 = 2, TexCoord3 = 4 }
+    public struct UIVertex { public Vector3 position; public Color color; public Vector4 uv0, uv1, uv2, uv3; public static UIVertex simpleVert; }
     public enum RenderMode { ScreenSpaceOverlay, ScreenSpaceCamera, WorldSpace }
     public class Canvas : Behaviour
     {
         public Camera worldCamera { get; set; } public float planeDistance { get; set; }
         public RenderMode renderMode { get; set; } public float scaleFactor { get; set; }
-        public static void ForceUpdateCanvases() { }
+        public static void ForceUpdateCanvases() { } public AdditionalCanvasShaderChannels additionalShaderChannels { get; set; }
     }
     public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight }
     public enum HorizontalWrapMode { Wrap, Overflow }
@@ -383,6 +385,8 @@ namespace UnityEngine.EventSystems
 {
     public class EventSystem : MonoBehaviour { public static EventSystem current { get; set; } }
     public class StandaloneInputModule : MonoBehaviour { }
+    public class PointerEventData { }
+    public interface IPointerDownHandler { void OnPointerDown(PointerEventData e); } public interface IPointerUpHandler { void OnPointerUp(PointerEventData e); } public interface IPointerExitHandler { void OnPointerExit(PointerEventData e); }
 }
 
 namespace UnityEngine.UI
@@ -392,8 +396,12 @@ namespace UnityEngine.UI
     public class Graphic : MonoBehaviour
     {
         public virtual Color color { get; set; } public virtual bool raycastTarget { get; set; }
-        public RectTransform rectTransform { get; }
+        public RectTransform rectTransform { get; } public virtual Material material { get; set; } public virtual Texture mainTexture { get { return null; } }
+        public virtual void SetVerticesDirty() { } public virtual void SetMaterialDirty() { } protected virtual void OnPopulateMesh(VertexHelper vh) { } protected virtual void OnDisable() { }
     }
+    public class MaskableGraphic : Graphic { }
+    public class VertexHelper { public void Clear() { } public void AddVert(UIVertex v) { } public void AddTriangle(int a, int b, int c) { } }
+    public class Shadow : MonoBehaviour { public Color effectColor { get; set; } public Vector2 effectDistance { get; set; } }
     public class Image : Graphic { public enum Type { Simple, Sliced } public Sprite sprite { get; set; } public Type type { get; set; } public float pixelsPerUnitMultiplier { get; set; } public bool preserveAspect { get; set; } }
     public class Text : Graphic
     {
@@ -402,7 +410,7 @@ namespace UnityEngine.UI
         public bool resizeTextForBestFit { get; set; } public int resizeTextMinSize { get; set; } public int resizeTextMaxSize { get; set; }
     }
     public class Selectable : MonoBehaviour { public Graphic targetGraphic { get; set; } public bool interactable { get; set; } }
-    public struct ColorBlock { public Color disabledColor; }
+    public struct ColorBlock { public Color disabledColor, pressedColor; }
     public class Button : Selectable
     {
         public ColorBlock colors { get; set; }

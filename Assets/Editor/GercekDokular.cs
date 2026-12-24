@@ -6,10 +6,24 @@ namespace Alabora.EditorTools
     /// <summary>Resources/Gercek dokularinin ice alma ayarlari: hepsi dogrusal, mobilde ASTC, isik haritasi daha az sikistirilir.</summary>
     public class GercekDokular : AssetPostprocessor
     {
-        public override uint GetVersion() { return 3; }
+        public override uint GetVersion() { return 4; }
+
+        /// <summary>Arayuz: celik ve damla haritalari dogrusal ve doseli, fotograflar sRGB.</summary>
+        void Arayuz()
+        {
+            TextureImporter t = (TextureImporter)assetImporter; string ad = System.IO.Path.GetFileNameWithoutExtension(assetPath); bool harita = ad == "celik" || ad == "damla";
+            t.textureType = TextureImporterType.Default; t.sRGBTexture = !harita; t.alphaIsTransparency = !harita; t.mipmapEnabled = true; t.npotScale = TextureImporterNPOTScale.None; t.maxTextureSize = 1024;
+            t.wrapMode = harita ? TextureWrapMode.Repeat : TextureWrapMode.Clamp; t.filterMode = FilterMode.Trilinear; t.anisoLevel = 1; t.textureCompression = TextureImporterCompression.CompressedHQ;
+            foreach (string p in new[] { "Standalone", "iPhone", "Android" })
+            {
+                TextureImporterPlatformSettings s = new TextureImporterPlatformSettings(); s.name = p; s.overridden = true; s.maxTextureSize = 1024; s.compressionQuality = 50;
+                s.format = p == "Standalone" ? TextureImporterFormat.RGBA32 : (harita || ad == "ikon" ? TextureImporterFormat.ASTC_4x4 : TextureImporterFormat.ASTC_5x5); t.SetPlatformTextureSettings(s);
+            }
+        }
 
         void OnPreprocessTexture()
         {
+            if (assetPath.Contains("Resources/Arayuz/")) { Arayuz(); return; }
             if (!assetPath.Contains("Resources/Gercek/")) return;
             TextureImporter t = (TextureImporter)assetImporter;
             string ad = System.IO.Path.GetFileNameWithoutExtension(assetPath);

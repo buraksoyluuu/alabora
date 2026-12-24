@@ -57,6 +57,7 @@ namespace Alabora
         }
         void TirmanDus() { HalatKaldir(); transform.position = tirIc + tirDis * 1.7f + Vector3.up * Mathf.Min(0f, transform.position.y); EnterSlide(Vector3.zero); rb.linearVelocity = tirDis * 3f + Vector3.up * 0.8f; }
 
+        public void Buyut(float k) { if (rig != null) rig.Buyut(k); }
         public bool Sliding { get { return st == St.Slide; } }
         public Vector3 Center { get { return transform.TransformPoint(new Vector3(0f, cfg.height * 0.55f, 0f)); } }
         public Vector3 Feet { get { return transform.TransformPoint(new Vector3(0f, cfg.height * 0.12f, 0f)); } }

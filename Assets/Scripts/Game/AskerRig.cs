@@ -10,6 +10,8 @@ namespace Alabora
         public abstract void Tick(PoseState st, float t, float speed, float maxSpeed, Vector2 slide, float dt);
         public virtual void FootBroken(bool v) { }
         public virtual void ShieldBroken(bool v) { }
+        /// <summary>Kusbakisinda okunsun diye yalniz goruntu buyur; carpisma ayni kalir.</summary>
+        public virtual void Buyut(float k) { }
         public virtual Vector3 Muzzle(Transform t, float h) { return t.TransformPoint(new Vector3(0f, h * 0.55f, 0.6f)); }
     }
 
@@ -27,7 +29,7 @@ namespace Alabora
         {
             model = new GameObject("Model").transform; model.SetParent(root, false);
             float s = kind == EnemyKind.Kaptan ? 1.28f : kind == EnemyKind.Komutan ? 1.14f : kind == EnemyKind.Miknatisli ? 1.1f : (kind == EnemyKind.Kalkanli ? 1.04f : 1f);
-            model.localScale = kind == EnemyKind.Miknatisli || kind == EnemyKind.Kaptan ? new Vector3(s + 0.1f, s, s + 0.1f) : Vector3.one * s;
+            olcek = kind == EnemyKind.Miknatisli || kind == EnemyKind.Kaptan ? new Vector3(s + 0.1f, s, s + 0.1f) : Vector3.one * s; model.localScale = olcek;
             o = Gercek.Govde("asker", "asker_anim", model, Gercek.Asker((int)kind));
             GameObject g = Gercek.Dortgen("Golge", root, "leke", false, new Color(0f, 0f, 0f, 0.62f));
             golge = g.transform; golge.localRotation = Quaternion.Euler(90f, 0f, 0f); golge.localScale = new Vector3(1.25f, 1.25f, 1f); golge.localPosition = new Vector3(0f, 0.02f, 0f);
@@ -55,9 +57,11 @@ namespace Alabora
         {
             sarsil = Vector2.zero; egilX = egilY = 0f; son = PoseState.Move;
             o.Gec("kosu", 0f, true); o.zaman = phase; o.Ilerle(0f, 1f);
-            model.localRotation = Quaternion.identity; model.localPosition = Vector3.zero;
+            model.localRotation = Quaternion.identity; model.localPosition = Vector3.zero; model.localScale = olcek;
             FootBroken(false);
         }
+
+        readonly Vector3 olcek; public override void Buyut(float k) { model.localScale = olcek * k; }
 
         public override void FootBroken(bool v) { for (int i = 0; i < 2; i++) if (bot[i] != null) bot[i].SetActive(!v); }
 

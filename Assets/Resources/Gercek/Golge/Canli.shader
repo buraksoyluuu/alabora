@@ -7,6 +7,7 @@ Shader "Alabora/Canli"
         _Puruz ("Puruz", 2D) = "white" {}
         _Ayar ("puruz carpani, yansima, normal gucu, gorus carpani", Vector) = (0.5,0.05,1,1)
         _Boya ("Boya", Color) = (1,1,1,1)
+        _Isi ("Termal isi", Float) = 0
     }
     SubShader
     {
@@ -20,7 +21,7 @@ Shader "Alabora/Canli"
             #pragma target 3.5
             #include "AlaboraOrtak.cginc"
             TEX(_Renk) TEX(_Normal) TEX(_Puruz)
-            float4 _Ayar, _Boya;
+            float4 _Ayar, _Boya; float _Isi;
             Ara vert(Gir v) { Ara o = Dik(v); o.pos.xy *= _Ayar.w; return o; }
             float4 frag(Ara i) : SV_Target
             {
@@ -32,7 +33,7 @@ Shader "Alabora/Canli"
                 float3 gok = lerp(float3(0.055, 0.046, 0.038) * _AlYer.rgb, float3(0.24, 0.285, 0.32) * _AlGok.rgb, n.y * 0.5 + 0.5) + _AlSis.a * 0.5;
                 float f = _Ayar.y + (1 - r) * 0.55 * Fres(dot(n, v));
                 float3 c = alb * (gok * ao + dif * (0.4 + 0.6 * ao)) + (Ortam(reflect(-v, n), max(r, 0.25)) * ao + sp) * f;
-                return Cik(Sisle(c, d), 1);
+                float nv = saturate(dot(normalize(i.n), v)); return CikIsi(Sisle(c, d), 1, _Isi * (0.35 + 0.65 * nv * nv));
             }
             ENDHLSL
         }

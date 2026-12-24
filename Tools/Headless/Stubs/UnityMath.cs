@@ -168,7 +168,7 @@ namespace UnityEngine
     }
 
     public struct Rect
-    {
+    { public Vector2 center { get { return new Vector2(x + width * 0.5f, y + height * 0.5f); } }
         public float x, y, width, height;
         public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; }
         public float xMin { get { return x; } }
