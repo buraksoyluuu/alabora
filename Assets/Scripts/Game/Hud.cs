@@ -84,7 +84,7 @@ namespace Alabora
             enemyText = UIKit.LabelAt(p, "", 18, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(158f, 26f));
             puanText = UIKit.LabelAt(p, "", 19, new Vector2(1f, 1f), new Vector2(-72f, -12f), new Vector2(130f, 24f), TextAnchor.MiddleRight); puanText.color = new Color(1f, 0.86f, 0.35f);
             puanArti = UIKit.LabelAt(p, "", 20, new Vector2(0.5f, 0.5f), new Vector2(92f, 6f), new Vector2(110f, 26f), TextAnchor.MiddleLeft); puanArti.color = new Color(1f, 0.86f, 0.35f);
-            messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(520f, 32f));
+            messageText = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(410f, 36f));
 
             bossZemin = UIKit.Box("KaptanCani", p, new Color(0f, 0f, 0f, 0.65f)); UIKit.Place(bossZemin.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(280f, 10f));
             bossDolgu = UIKit.Box("Dolgu", bossZemin.transform, new Color(0.95f, 0.18f, 0.12f)); UIKit.Stretch(bossDolgu.rectTransform); bossAd = UIKit.Label("Ad", bossZemin.transform, "KAPTAN", 13, Color.white); UIKit.Place(bossAd.rectTransform, new Vector2(0f, 0.5f), new Vector2(-62f, 0f), new Vector2(58f, 18f)); bossZemin.gameObject.SetActive(false);

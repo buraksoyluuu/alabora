@@ -305,7 +305,7 @@ namespace Alabora
         void BuildLose()
         {
             Transform p = Panel(ScreenId.Lose, "Kaybettin", Gercek.Var ? 0.6f : 0.9f);
-            loseBaslik = UIKit.LabelAt(p, "KAYBETTİN", 46, C, new Vector2(0f, 110f), new Vector2(420f, 60f)); rutbeYazi = UIKit.LabelAt(p, "", 17, C, new Vector2(0f, 36f), new Vector2(520f, 20f)); rutbeYazi.color = YildizDolu; rutbeKart = new Kart(this, p, 262f, -58f); rutbeKutu = Odul_(rutbeKart.on, 0f, 61f);
+            loseBaslik = UIKit.LabelAt(p, "KAYBETTİN", 46, C, new Vector2(0f, 110f), new Vector2(420f, 60f)); rutbeYazi = UIKit.LabelAt(p, "", 17, C, new Vector2(0f, 36f), new Vector2(520f, 20f)); rutbeYazi.color = YildizDolu; rutbeKart = new Kart(this, p, 262f, -58f); rutbeKutu = Odul_(rutbeKart.on, 0f, 61f); foreach (Text rt_ in new[] { rutbeKutu.ust, rutbeKutu.ad, rutbeKutu.acik }) rt_.rectTransform.sizeDelta = new Vector2(148f, rt_.rectTransform.sizeDelta.y);
             loseInfo = UIKit.LabelAt(p, "Bölüm baştan başlar", 18, C, new Vector2(0f, 60f), new Vector2(520f, 28f));
             UIKit.Btn(p, "TEKRAR DENE", C, new Vector2(0f, 0f), BtnSize, Click(g.Restart));
             UIKit.Btn(p, "ANA MENÜ", C, new Vector2(0f, -58f), BtnSize, Click(g.ToMenu));
