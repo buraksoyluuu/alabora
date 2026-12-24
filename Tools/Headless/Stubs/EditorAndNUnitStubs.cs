@@ -119,6 +119,7 @@ namespace UnityEditor.SceneManagement
 
 namespace NUnit.Framework
 {
+    [AttributeUsage(AttributeTargets.Method)] public class ExplicitAttribute : Attribute { }
     [AttributeUsage(AttributeTargets.Method)] public class TestAttribute : Attribute { }
     [AttributeUsage(AttributeTargets.Method)] public class TimeoutAttribute : Attribute { public TimeoutAttribute(int ms) { } }
     public class AssertionException : Exception { public AssertionException(string m) : base(m) { } }

@@ -125,7 +125,7 @@ namespace Alabora.Tests
                                   .Append(g.director.Killed).Append(';').Append(g.fellCount - fell0).Append(';').Append(Mathf.RoundToInt(g.world.tilt.Angle)).Append(';').Append(g.director.WaveIndex + 1).Append('\n');
                             }
                             if (!k.ates && g.levelTime > 240f) { g.PauseGame(); break; }   // ates etmeden ilerleyemiyor: kayip sayilir
-                            if (g.levelTime > 700f || Time.realtimeSinceStartup - t0 > 300f) Assert.Fail("Takildi: " + k.ad + " bolum " + (lv + 1) + " kalan " + g.director.Remaining);
+                            if (g.levelTime > 700f || Time.realtimeSinceStartup - t0 > 300f) Assert.Fail("Takildi: " + k.ad + " bolum " + (lv + 1) + " kalan " + g.director.Remaining + " " + Durum());
                             yield return null;
                         }
                         sb.Append(k.ad).Append(';').Append(lv + 1).Append(';').Append(run + 1).Append(';').Append(g.flow.Current == ScreenId.Win ? 1 : 0)
@@ -155,6 +155,27 @@ namespace Alabora.Tests
                           .Append(Mathf.CeilToInt(g.player.health.Hp)).Append(';').Append(Mathf.RoundToInt(g.player.health.Toplam)).Append(';').Append(g.flow.Current == ScreenId.Win ? g.sonYildiz : 0).Append('\n'); g.ToMenu(); yield return null;
                     }
                 File.WriteAllText(Path.Combine(OutDir, "tipler.csv"), sb.ToString()); Object.Destroy(g.gameObject); g = null; yield return null;
+            }
+            BotInput.Kisi = BotKisi.Olagan;
+        }
+
+        /// <summary>Bir bolum uzarsa neyin takildigini yazar.</summary>
+        string Durum()
+        {
+            StringBuilder b = new StringBuilder(); Vector3 p = g.player.transform.position; b.Append("oyuncu ").Append(p.ToString("0.0")).Append(" can ").Append(Mathf.RoundToInt(g.player.health.Hp)).Append(" av ").Append(g.avlanan).Append(" akin ").Append(g.director.WaveIndex + 1).Append(" canli ").Append(g.director.Alive).Append(" liste ").Append(g.enemies.Count);
+            foreach (Enemy e in g.enemies) b.Append(" | ").Append(e.kind).Append(' ').Append(e.transform.position.ToString("0.0")).Append(" can ").Append(Mathf.RoundToInt(e.hp)).Append(" kayar ").Append(e.Sliding).Append(" tirman ").Append(e.Tirmaniyor).Append(" etkin ").Append(e.gameObject.activeSelf).Append(" gorur ").Append(!Physics.Linecast(g.player.EyePos, e.Center, Layers.LevelMask));
+            return b.ToString();
+        }
+
+        [UnityTest, Explicit, Timeout(1200000)]
+        public IEnumerator Tani_AcemiBolum8()
+        {
+            BotInput.Kisi = BotKisi.Hepsi[0]; yield return Boot(true, 5f); g.cam.enabled = false; StringBuilder sb = new StringBuilder(); float bas = Time.realtimeSinceStartup;
+            for (int i = 0; i < 40 && Time.realtimeSinceStartup - bas < 600f; i++)
+            {
+                g.Play(7); float son = 130f; int y = 0;
+                while (g.flow.Current == ScreenId.Game && y < 4) { if (g.levelTime > son) { son += 15f; y++; sb.Append(i).Append(" sn ").Append(Mathf.RoundToInt(g.levelTime)).Append(' ').Append(Durum()).Append('\n'); } yield return null; }
+                sb.Append(i).Append(' ').Append(g.flow.Current).Append(' ').Append(Mathf.RoundToInt(g.levelTime)).Append('\n'); if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); yield return null; File.WriteAllText(Path.Combine(OutDir, "tani.txt"), sb.ToString());
             }
             BotInput.Kisi = BotKisi.Olagan;
         }
