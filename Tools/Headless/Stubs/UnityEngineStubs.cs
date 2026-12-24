@@ -239,7 +239,7 @@ namespace UnityEngine
     public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D t) { return null; } }
     public class Camera : Behaviour
     { public Vector3 WorldToViewportPoint(Vector3 p) { return p; }
-        public bool allowMSAA { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { }
+        public int cullingMask { get; set; } public bool allowMSAA { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { }
         public CameraClearFlags clearFlags { get; set; } public Color backgroundColor { get; set; }
         public float fieldOfView { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; }
     }
