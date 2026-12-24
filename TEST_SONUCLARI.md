@@ -1,5 +1,25 @@
 # Test sonuçları
 
+## 0.5.0 (GitHub Actions 51466728726, 2026-12-24, `main` 2e8703e)
+| Denetim | Sonuç |
+|---|---|
+| EditMode | 44 / 44 |
+| PlayMode (motor) | 15 / 15 |
+| Android emülatörü: OYNA'ya dokunma, YÜKLENİYOR, oyun, ateş; bot 12 bölüm | geçti (görüntüler gözle bakıldı) |
+| Google Play iç test | yüklendi |
+
+Yapay oyuncu tipleri (tip başına 12 bölüm x 2 tur):
+- 13 yaş acemi, 13 yaş heyecanlı, 16 yaş hızlı, Usta, yetişkin, kötü nişancı: 24/24.
+- Eğmeyi keşfetmeyen: 9/24 (3-7 ve 9. bölümü geçemez).
+- Hiç ateş etmeyen (yeni): 12/24; 5, 6, 8, 10, 11 ve 12. bölümü geçemez.
+- Sonsuz mod: acemi ve hızlı tip yenilir, Usta süre sonuna kadar dayanır.
+- USTA zorluğu: iki tip de 15/15; hâlâ kolay.
+
+Bağımsız ajanlar, 3. tur (13, 15, 17, 24, 41 yaş): heyecan 7 / 6,5 / 6,5 / 6,5 / 6,5 (ort. 6,6), derinlik 5,5 / 5 / 6 / 5,5 / 5 (ort. 5,4). Elle oynamadılar; kural, ölçüm ve görüntüyle puanladılar. Puanlar son düzeltmelerden öncedir.
+
+Bilinen: önceki koşuda emülatör denetimi menüde kalan oyunu yanlışlıkla geçirdi; denetim düğme rengine çevrildi.
+Ölçülemeyen: gerçek telefonda ada akıcılığı, eğme hissi, titreşim.
+
 ## Gerçek Unity (GitHub Actions, Unity 6000.0.58f2, 2026-12-22, `gorsel` a94a0be)
 | Denetim | Sonuç |
 |---|---|
