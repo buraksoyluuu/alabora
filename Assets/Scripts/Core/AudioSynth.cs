@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama, Vizilti, Hafif, Odul }
+    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama, Vizilti, Hafif, Odul, SarjorCik, SarjorTak, Kurma, Kalp, Kart, Kanca, Dron }
 
     /// <summary>Butun sesler kodla uretilir, dis dosya yok.</summary>
     public static class AudioSynth
@@ -36,6 +36,13 @@ namespace Alabora
                 case Sfx.Creak: return Creak(r, 1.2f);
                 case Sfx.Warn: return Beeps(0.3f, 1760f, 2);
                 case Sfx.Reload: return Clicks(r, 0.3f, new[] { 0.02f, 0.2f });
+                case Sfx.SarjorCik: return Mekanik(r, 0.24f, new[] { 0.01f, 0.07f }, 1500f, 0.55f, true);
+                case Sfx.SarjorTak: return Mekanik(r, 0.22f, new[] { 0.01f, 0.05f }, 760f, 1f, false);
+                case Sfx.Kurma: return Mekanik(r, 0.30f, new[] { 0.01f, 0.13f }, 1900f, 0.85f, true);
+                case Sfx.Kalp: return Kalp();
+                case Sfx.Kanca: return Mekanik(r, 0.5f, new[] { 0.01f, 0.16f, 0.22f }, 1150f, 1f, true);
+                case Sfx.Dron: return Tone(0.45f, 420f, 1250f, 3f, 0.35f, r, 0.12f);
+                case Sfx.Kart: return Vizilti(new System.Random(5));
                 case Sfx.Swap: return Clicks(r, 0.18f, new[] { 0.02f, 0.09f });
                 case Sfx.Click: return Tone(0.05f, 900f, 900f, 60f, 0.4f, r, 0f);
                 case Sfx.Hurt: return Tone(0.22f, 220f, 110f, 12f, 0.8f, r, 0.4f);
@@ -233,6 +240,37 @@ namespace Alabora
                 for (int i = 0; i < 600 && s + i < n; i++)
                     d[s + i] += N(r) * Mathf.Exp(-i / 90f) * 0.7f + Mathf.Sin(i * 0.5f) * Mathf.Exp(-i / 150f) * 0.3f;
             }
+            return d;
+        }
+
+        /// <summary>Metal parca sesi: kisa tok vurus + cinlama; surtme varsa araya hisirti girer.</summary>
+        static float[] Mekanik(System.Random r, float len, float[] at, float f, float guc, bool surt)
+        {
+            int n = (int)(len * Rate); float[] d = new float[n]; float l = 0f;
+            for (int k = 0; k < at.Length; k++)
+            {
+                int s = (int)(at[k] * Rate); float a = 0f;
+                for (int i = 0; s + i < n; i++)
+                {
+                    float t = (float)i / Rate; a += (N(r) - a) * 0.5f;
+                    d[s + i] += (a * Mathf.Exp(-t * 95f) * 1.3f + Mathf.Sin(6.2832f * f * t) * Mathf.Exp(-t * 60f) * 0.35f + Mathf.Sin(6.2832f * f * 2.76f * t) * Mathf.Exp(-t * 85f) * 0.2f + Mathf.Sin(6.2832f * 150f * t) * Mathf.Exp(-t * 48f) * 0.5f) * guc * (k == 0 ? 0.7f : 1f);
+                }
+            }
+            if (surt) for (int i = 0; i < n; i++) { float u = (float)i / n; l += (N(r) - l) * 0.35f; d[i] += l * 0.16f * Mathf.Sin(3.1416f * Mathf.Min(1f, u * 1.8f)); }
+            for (int i = 0; i < n; i++) d[i] = Mathf.Clamp(d[i] * Mathf.Min(1f, (n - i) / 300f), -1f, 1f);
+            return d;
+        }
+
+        /// <summary>Kalp: iki tok vurus. Telefon hoparloru cok pes sesi vermedigi icin ust titresim eklenir.</summary>
+        static float[] Kalp()
+        {
+            int n = (int)(0.42f * Rate); float[] d = new float[n];
+            for (int k = 0; k < 2; k++)
+            {
+                int s = (int)((0.01f + k * 0.17f) * Rate); float ph = 0f, g = k == 0 ? 1f : 0.7f;
+                for (int i = 0; s + i < n; i++) { float t = (float)i / Rate; ph += 6.2832f * (58f + 70f * Mathf.Exp(-t * 40f)) / Rate; d[s + i] += (Mathf.Sin(ph) + 0.5f * Mathf.Sin(ph * 2f) + 0.3f * Mathf.Sin(ph * 3f)) * Mathf.Min(1f, t * 250f) * Mathf.Exp(-t * 20f) * 0.62f * g; }
+            }
+            for (int i = 0; i < n; i++) d[i] = Mathf.Clamp(d[i] * Mathf.Min(1f, (n - i) / 400f), -1f, 1f);
             return d;
         }
 

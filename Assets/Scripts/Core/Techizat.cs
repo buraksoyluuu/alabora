@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Alabora
 {
     public enum Odul { Gelistirme, Pompali, Tabanca, Hafif, Yelek, DeliciMermi, KaptanTufegi }
-    public enum Guc { Denge, Sarjor, Zirh, Barut, Eldiven, Akinti }
+    public enum Guc { Denge, Sarjor, Zirh, Barut, Eldiven, Akinti, Dron }
 
     /// <summary>
     /// Ilerledikce verilen soz: her bolumun sonunda belli bir odul var. Silah ve techizat kalici acilir,
@@ -17,7 +17,7 @@ namespace Alabora
             Odul.Gelistirme, Odul.Gelistirme, Odul.Pompali, Odul.Gelistirme, Odul.Tabanca, Odul.Hafif,
             Odul.Gelistirme, Odul.Yelek, Odul.DeliciMermi, Odul.Gelistirme, Odul.KaptanTufegi, Odul.Gelistirme
         };
-        public const int GucSayisi = 6, EnCok = 2;
+        public const int GucSayisi = 7, EnCok = 2;
 
         public static string Ad(Odul o)
         {
@@ -47,10 +47,10 @@ namespace Alabora
             }
         }
 
-        public static string Ad(Guc g) { return new[] { "DENGE", "GENİŞ ŞARJÖR", "ZIRH", "BARUT", "HIZLI EL", "AKINTI" }[(int)g]; }
+        public static string Ad(Guc g) { return new[] { "DENGE", "GENİŞ ŞARJÖR", "ZIRH", "BARUT", "HIZLI EL", "AKINTI", "DRON PİLİ" }[(int)g]; }
         public static string Aciklama(Guc g)
         {
-            return new[] { "EĞ 1 saniye daha uzun sürer", "Bütün silahlarda %30 fazla mermi", "+20 can", "Varil daha geniş ve daha güçlü patlar", "Şarjör %25 hızlı dolar, silah çabuk değişir", "Denize dökünce enerjinin dörtte biri geri gelir" }[(int)g];
+            return new[] { "EĞ 1 saniye daha uzun sürer", "Bütün silahlarda %30 fazla mermi", "+20 can", "Varil daha geniş ve daha güçlü patlar", "Şarjör %25 hızlı dolar, silah çabuk değişir", "Denize dökünce enerjinin dörtte biri geri gelir", "DRON 1,5 saniye daha uzun kalır, daha çabuk dolar" }[(int)g];
         }
 
         /// <summary>Bitirilmis bolum sayisi.</summary>
@@ -76,7 +76,7 @@ namespace Alabora
     public class Donanim
     {
         public readonly bool[] silah = new bool[4];   // 0 tabanca, 1 pompali, 2 tufek, 3 hafif makineli
-        public float can, egimSure, sarjor = 1f, dolum = 1f, patlamaAlan, patlamaHasar = 1f, enerjiIade, tufekHasar;
+        public float can, egimSure, sarjor = 1f, dolum = 1f, patlamaAlan, patlamaHasar = 1f, enerjiIade, tufekHasar, dron;
         public bool delici;
 
         public static Donanim Hesapla(int biten, int[] guc, bool anaTufek)
@@ -85,7 +85,7 @@ namespace Alabora
             d.silah[1] = Techizat.Var(Odul.Pompali, biten); if (anaTufek) { d.silah[0] = Techizat.Var(Odul.Tabanca, biten); d.silah[3] = Techizat.Var(Odul.Hafif, biten); }
             d.can = (Techizat.Var(Odul.Yelek, biten) ? 25f : 0f) + 20f * guc[(int)Guc.Zirh];
             d.egimSure = guc[(int)Guc.Denge]; d.sarjor = 1f + 0.3f * guc[(int)Guc.Sarjor]; d.dolum = Mathf.Pow(0.75f, guc[(int)Guc.Eldiven]);
-            d.patlamaAlan = guc[(int)Guc.Barut]; d.patlamaHasar = 1f + 0.3f * guc[(int)Guc.Barut]; d.enerjiIade = 0.25f * guc[(int)Guc.Akinti];
+            d.patlamaAlan = guc[(int)Guc.Barut]; d.patlamaHasar = 1f + 0.3f * guc[(int)Guc.Barut]; d.enerjiIade = 0.25f * guc[(int)Guc.Akinti]; d.dron = guc[(int)Guc.Dron];
             d.delici = Techizat.Var(Odul.DeliciMermi, biten); d.tufekHasar = Techizat.Var(Odul.KaptanTufegi, biten) ? 7f : 0f; return d;
         }
 
@@ -113,7 +113,7 @@ namespace Alabora
         public void Reset() { Toplam = 0; Carpan = 1; kalan = 0f; }
         public int Ekle(int taban) { Carpan = kalan > 0f ? Math.Min(5, Carpan + 1) : 1; kalan = Sure; int p = taban * Carpan; Toplam += p; return p; }
         public void Tick(float dt) { if (kalan > 0f) { kalan -= dt; if (kalan <= 0f) Carpan = 1; } }
-        public static int Taban(EnemyKind k, bool deniz, bool kafa, bool varil) { return (k == EnemyKind.Kaptan ? 1000 : (k == EnemyKind.Nisanci ? 200 : 100)) + (varil ? 100 : 0) + (deniz ? 50 : 0) + (kafa ? 100 : 0); }
+        public static int Taban(EnemyKind k, bool deniz, bool kafa, bool varil) { return (k == EnemyKind.Kaptan ? 1000 : k == EnemyKind.Komutan ? 1500 : (k == EnemyKind.Nisanci ? 200 : 100)) + (varil ? 100 : 0) + (deniz ? 50 : 0) + (kafa ? 100 : 0); }
     }
 
     /// <summary>Uzaktan atesin isabet sansi: yana kosan, comelen, ziplayan oyuncu daha zor vurulur.</summary>

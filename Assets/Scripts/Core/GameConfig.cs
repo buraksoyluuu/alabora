@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum EnemyKind { Kosucu = 0, Kalkanli = 1, Miknatisli = 2, Asker = 3, Nisanci = 4, Kaptan = 5 }
+    public enum EnemyKind { Kosucu = 0, Kalkanli = 1, Miknatisli = 2, Asker = 3, Nisanci = 4, Kaptan = 5, Komutan = 6 }
     public enum WeaponKind { Tabanca = 0, Pompali = 1, Tufek = 2 }
 
     [Serializable]
@@ -13,7 +13,8 @@ namespace Alabora
         public float hp = 100f;
         public float speed = 5f;
         public float regenDelay = 5f;
-        public float regenPerSecond = 20f;
+        public float regenPerSecond = 10f;
+        public float regenTavan = 0.6f;      // can kendiliginden en cok bu orana kadar dolar; gerisi denize dokmekten gelir
         public float height = 1.8f;
         public float radius = 0.4f;
         public float eyeHeight = 1.6f;
@@ -97,13 +98,13 @@ namespace Alabora
         public int shields;
         public int magnets;
         public int soldiers;
-        public int nisanci, kaptan;
+        public int nisanci, kaptan, komutan;
         public float interval = 5f;
         public float firstDelay = 1.5f;
         public WaveCfg() { }
         public WaveCfg(int r, int s, int m, float interval) { runners = r; shields = s; magnets = m; this.interval = interval; }
         public WaveCfg(int r, int s, int m, int soldiers, float interval, float firstDelay) { runners = r; shields = s; magnets = m; this.soldiers = soldiers; this.interval = interval; this.firstDelay = firstDelay; }
-        public int Total { get { return runners + shields + magnets + soldiers + nisanci + kaptan; } }
+        public int Total { get { return runners + shields + magnets + soldiers + nisanci + kaptan + komutan; } }
     }
 
     /// <summary>Bolumun gorevi. Hicbiri tek basina cikmaz sokak degildir: butun dusman bitince de kazanilir.</summary>
@@ -188,8 +189,11 @@ namespace Alabora
             new EnemyCfg { name = "Nişancı", hp = 60f, speed = 0f, damage = 30f, attackRange = 60f, attackCooldown = 2.4f, warnTime = 2.6f, ranged = true,
                            slideAngle = 0f, height = 1.8f, radius = 0.45f, yuvada = true },
             // Kaptan: bes ayak isabetine kadar guverteye tutunur, yarisinda ofkelenir
-            new EnemyCfg { name = "Kaptan", hp = 620f, speed = 2.6f, damage = 7f, attackRange = 14f, attackCooldown = 2.2f, warnTime = 0.9f, ranged = true,
+            new EnemyCfg { name = "Kaptan", hp = 1000f, speed = 2.6f, damage = 7f, attackRange = 14f, attackCooldown = 2.2f, warnTime = 0.9f, ranged = true,
                            slideAngle = 0f, footHitsNeeded = 5, slideAngleAfterFoot = 9f, height = 2.3f, radius = 0.55f, seri = 3 },
+            // Komutan (kariyer): cevresindekileri hizlandirir; indiren aninda odul alir
+            new EnemyCfg { name = "Komutan", hp = 320f, speed = 3.4f, damage = 8f, attackRange = 14f, attackCooldown = 1.9f, warnTime = 0.75f, ranged = true,
+                           slideAngle = 0f, footHitsNeeded = 3, slideAngleAfterFoot = 9f, height = 2.05f, radius = 0.42f, seri = 3 },
         };
 
         // Butun bolumler ayni 11 x 34 m platformda gecer. WaveCfg: kosucu, kalkanli, miknatisli, asker, aralik, ilk bekleme
@@ -223,15 +227,8 @@ namespace Alabora
         };
 
         public const int SonsuzNo = 12;
-        /// <summary>Sonsuz mod: dalgalar giderek kalabalik ve sik gelir; olene kadar surer, rekor kaydedilir.</summary>
-        public LevelCfg sonsuz = new LevelCfg { title = "Sonsuz", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 5, shotgun = true, hareket = 1f, dalgaAralik = 15f, seed = 500, waves = SonsuzDalgalar(60) };
-        public static WaveCfg[] SonsuzDalgalar(int n)
-        {
-            WaveCfg[] w = new WaveCfg[n];
-            for (int i = 0; i < n; i++)
-                w[i] = new WaveCfg(3 + i / 2, i >= 2 ? 1 + i / 5 : 0, i >= 4 && i % 2 == 0 ? 1 + i / 8 : 0, 2 + i / 2, Mathf.Max(0.8f, 2.6f - i * 0.14f), 2f) { nisanci = i >= 1 && i % 3 == 1 ? Mathf.Min(2, 1 + i / 6) : 0, kaptan = i % 6 == 5 ? 1 : 0 };
-            return w;
-        }
+        /// <summary>Kariyer: akinlar kolaydan ustaya kademe kademe zorlasir; olene ya da birakana kadar surer.</summary>
+        public LevelCfg sonsuz = new LevelCfg { title = "Kariyer", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 5, shotgun = true, hareket = 1f, dalgaAralik = 16f, seed = 500, waves = KariyerKurali.Akinlar(120) };
         public LevelCfg Bolum(int i) { return i == SonsuzNo ? sonsuz : levels[Mathf.Clamp(i, 0, levels.Length - 1)]; }
 
         public EnemyCfg Enemy(EnemyKind k) { return enemies[(int)k]; }

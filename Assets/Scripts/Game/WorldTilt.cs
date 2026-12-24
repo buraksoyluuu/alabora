@@ -162,7 +162,7 @@ namespace Alabora
             }
             // Buyuk dalga: gemi kendiliginden yatar; oyun durunca o da durur
             bool uyari; float da = input != null && dalga != null ? dalga.Tick(Time.deltaTime, out uyari) : DalgaYok(out uyari);
-            if (uyari) { GameRoot.I.audioHub.Play(Sfx.Dalga, 1f); GameRoot.I.ui.hud.DalgaUyari(dalga.Yon); }
+            if (uyari) { GameRoot.I.audioHub.Play(Sfx.Dalga, 1f); }
             Vector3 dl = Quaternion.Euler(0f, -yaw, 0f) * new Vector3(da, 0f, 0f);
             tilt.Update(raw, unscaledDt, new Vector2(dl.x, dl.z));
 

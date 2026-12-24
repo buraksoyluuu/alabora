@@ -272,7 +272,7 @@ namespace UnityEngine
 
     public enum TouchPhase { Began, Moved, Stationary, Ended, Canceled }
     public struct Touch { public int fingerId { get; set; } public Vector2 position { get; set; } public TouchPhase phase { get; set; } }
-    public enum KeyCode { V, C, LeftControl, F, None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
+    public enum KeyCode { E, V, C, LeftControl, F, None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
 
     public static class Input
     {

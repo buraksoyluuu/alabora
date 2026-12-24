@@ -126,7 +126,7 @@ namespace Alabora
             else if (dolum)
             {
                 o.Gec("doldur", 0.12f, false); HareketSeti.Klip k = o.set.klipler["doldur"];
-                o.zaman = (1f - w.ReloadLeft / w.cfg.reloadSeconds) * (k.Sure - 1f / k.fps); o.Ilerle(0f, 1f); o.Ilerle(dt, 0f);
+                o.zaman = (1f - w.ReloadLeft / w.cfg.reloadSeconds) * 0.70f * (k.Sure - 1f / k.fps);   // klibin sonundaki bekleme atilir: el, sarjor ve mermi ayni anda biter o.Ilerle(0f, 1f); o.Ilerle(dt, 0f);
             }
             else { o.Gec(nisan > 0.02f && birak > 0f ? "nisan" : "bos", 0.17f, false); o.Ilerle(dt, 1f); }
 

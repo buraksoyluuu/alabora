@@ -19,6 +19,7 @@ namespace Alabora
         bool Aim { get; }    // durbun acik
         bool ConsumeJump();
         bool Crouch { get; } // comelme acik
+        bool ConsumeDron();
     }
 
     public static class Layers

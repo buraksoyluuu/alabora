@@ -19,13 +19,13 @@ jobs:
       - uses: actions/download-artifact@v5
         with: { pattern: "al-android-apk-*", merge-multiple: true, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}", path: apk }
       - run: |
-          # Menu: BOLUMLER ve AYARLAR dugmelerinin turuncusu gorunuyor mu (sallanan kamera kare farkini yaniltiyor)
+          # Menu: OYNA ve AYARLAR dugmelerinin turuncusu gorunuyor mu (sallanan kamera kare farkini yaniltiyor)
           cat > menu.py <<'EOF'
           def menude(im):
               W, H = im.size
               def tur(x, y):
                   r, g, b = im.getpixel((int(x*W), int(y*H))); return r > 170 and 70 < g < 160 and b < 90
-              return sum(tur(x, y) for x in (0.44, 0.47) for y in (0.68, 0.835)) >= 3
+              return sum(tur(x, y) for x in (0.44, 0.47) for y in (0.535, 0.73)) >= 3
           EOF
           cat > run.sh <<'EOF'
           APK=$(find apk -name "*.apk" | head -1); PKG=com.kilimgames.alabora; mkdir -p out
@@ -35,7 +35,7 @@ jobs:
           for k in $(seq 100); do sleep 8; cek 1_menu; [ $(stat -c %s out/1_menu.png) -gt 60000 ] && break; done; sleep 6; cek 1_menu; echo "menu $((k*8)) sn"
           read W H < <(python3 -c "import struct; print(*struct.unpack('>II', open('out/1_menu.png','rb').read()[16:24]))"); echo "ekran $W x $H" > out/ozet.txt
           dok() { adb shell input tap $(python3 -c "print(int($1*$W), int($2*$H))"); }
-          dok 0.5 0.526; sleep 25; cek 2_oyna; date +%T
+          dok 0.5 0.526; sleep 8; cek 2_secim; dok 0.45 0.33; sleep 25; cek 2_oyna; date +%T
           # Yazilimla cizen emulator dokulari dakikalarca acar: ekran menuden belirgin ayrilana kadar bekle
           for k in $(seq 75); do sleep 8; cek 3_oyun; python3 -c "
           import sys
@@ -45,7 +45,7 @@ jobs:
           adb shell input swipe $(python3 -c "print(int(.7*$W),int(.5*$H),int(.55*$W),int(.48*$H))") 2500; sleep 5; cek 4_bakis
           # Gercek parmakla DURBUN ve ATES (yerler: yukseklik 390 pt kabul edilir)
           px() { python3 -c "s=$H/390; print(int($W-$1*s), int($H-$2*s))"; }
-          adb shell input tap $(px 58 198); sleep 1; A=$(px 90 90); adb shell input swipe $A $A 2500 & sleep 1; cek 4b_ates; wait %1; cek 4c_ates; adb shell input swipe $(px 330 230) $(px 80 230) 300; sleep 4; cek 4d_hizli; E="$(python3 -c "print(int(200*$H/390), int($H-180*$H/390))")"; adb shell input swipe $E $E 3500 & sleep 2; cek 4e_eg; wait %2 2>/dev/null; wait; adb shell input tap $(px 58 198); sleep 20; cek 5_son
+          adb shell input tap $(px 58 198); sleep 1; A=$(px 90 90); adb shell input swipe $A $A 2500 & sleep 1; cek 4b_ates; wait %1; cek 4c_ates; adb shell input swipe $(px 330 230) $(px 80 230) 300; sleep 4; cek 4d_hizli; E="$(python3 -c "print(int(200*$H/390), int($H-180*$H/390))")"; adb shell input swipe $E $E 3500 & sleep 2; cek 4e_eg; wait %2 2>/dev/null; wait; adb shell input tap $(px 58 198); sleep 4; adb shell input tap $(python3 -c "print(int(203*$H/390), int($H-240*$H/390))"); sleep 3; cek 4f_dron; sleep 18; cek 5_son
           adb logcat -d > /tmp/l.txt; grep -E " Unity |AndroidRuntime|DEBUG  " /tmp/l.txt | tail -400 > out/kayit.txt
           grep -cE "Exception|FATAL" out/kayit.txt >> out/ozet.txt; adb shell pidof $PKG >> out/ozet.txt || echo "oyun kapanmis" >> out/ozet.txt
           # Ikinci acilis: her parcanin cizim suresi ve bot

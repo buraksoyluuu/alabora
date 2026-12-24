@@ -17,6 +17,7 @@ namespace UnityEngine
         public static float Pow(float f, float p) { return (float)Math.Pow(f, p); }
         public static float Abs(float f) { return Math.Abs(f); }
         public static float Sign(float f) { return f >= 0f ? 1f : -1f; }
+        public static float Round(float f) { return (float)System.Math.Round(f); }
         public static float Floor(float f) { return (float)Math.Floor(f); }
         public static int FloorToInt(float f) { return (int)Math.Floor(f); }
         public static int CeilToInt(float f) { return (int)Math.Ceiling(f); }
@@ -147,6 +148,7 @@ namespace UnityEngine
     {
         public static Color operator *(Color a, float b) { return new Color(a.r * b, a.g * b, a.b * b, a.a * b); }
         public Color linear { get { return this; } }
+        public static Color Lerp(Color a, Color b, float t) { t = Mathf.Clamp01(t); return new Color(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t); }
         public static bool operator ==(Color a, Color b) { return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a; }
         public static bool operator !=(Color a, Color b) { return !(a == b); }
         public override bool Equals(object o) { return o is Color && this == (Color)o; }
@@ -187,6 +189,6 @@ namespace UnityEngine
         public Bounds(Vector3 c, Vector3 s) { center = c; size = s; }
     }
 
-    public struct Vector4 { public static Vector4 zero { get { return new Vector4(0f, 0f, 0f, 0f); } } public static Vector4 one { get { return new Vector4(1f, 1f, 1f, 1f); } } public float x, y, z, w; public Vector4(float x, float y, float z, float w) { this.x = x; this.y = y; this.z = z; this.w = w; } public static implicit operator Vector3(Vector4 v) { return new Vector3(v.x, v.y, v.z); } public static implicit operator Vector4(Vector3 v) { return new Vector4(v.x, v.y, v.z, 0f); } public static implicit operator Vector4(Color c) { return new Vector4(c.r, c.g, c.b, c.a); } }
-    public struct Matrix4x4 { public static Matrix4x4 identity { get { return new Matrix4x4(); } } public float this[int r, int c] { get { return 0f; } set { } } }
+    public struct Vector4 { public static Vector4 MoveTowards(Vector4 a, Vector4 b, float d) { float x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, w = b.w - a.w, m = (float)System.Math.Sqrt(x * x + y * y + z * z + w * w); if (m <= d || m == 0f) return b; float k = d / m; return new Vector4(a.x + x * k, a.y + y * k, a.z + z * k, a.w + w * k); } public static Vector4 zero { get { return new Vector4(0f, 0f, 0f, 0f); } } public static Vector4 one { get { return new Vector4(1f, 1f, 1f, 1f); } } public float x, y, z, w; public Vector4(float x, float y, float z, float w) { this.x = x; this.y = y; this.z = z; this.w = w; } public static implicit operator Vector3(Vector4 v) { return new Vector3(v.x, v.y, v.z); } public static implicit operator Vector4(Vector3 v) { return new Vector4(v.x, v.y, v.z, 0f); } public static implicit operator Vector4(Color c) { return new Vector4(c.r, c.g, c.b, c.a); } }
+    public struct Matrix4x4 { public Vector3 lossyScale { get { return new Vector3(1f, 1f, 1f); } } public Vector3 MultiplyPoint3x4(Vector3 v) { return v; } public static Matrix4x4 identity { get { return new Matrix4x4(); } } public float this[int r, int c] { get { return 0f; } set { } } }
 }

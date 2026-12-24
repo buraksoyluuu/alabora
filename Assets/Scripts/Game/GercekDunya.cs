@@ -155,11 +155,13 @@ namespace Alabora
             // Ada: sabah, ogle, ikindi, muson, aksamustu, gun batimi
             new Color(1f, 0.98f, 0.94f), new Color(1.06f, 1.02f, 0.96f), new Color(1.12f, 0.95f, 0.76f), new Color(0.44f, 0.54f, 0.60f), new Color(0.36f, 0.43f, 0.66f), new Color(1.22f, 0.76f, 0.48f), new Color(1.10f, 0.86f, 0.62f) };
         /// <summary>Isiklar kesilince 1'e gider: sahne kararir, el feneri guclenir.</summary>
-        public float karart; float karartN; Color hava = Color.white;
+        public float karart; float karartN; Color hava = Color.white, havaHedef = Color.white;
+        /// <summary>Kariyer kademesi: hava yavasca degisir.</summary>
+        public void Gecis(int ton, bool yagmurlu, bool karanlik) { havaHedef = Hava_[Mathf.Clamp(ton, 0, Hava_.Length - 1)]; if (yagmurlu != yagar) Yagmur(yagmurlu); karart = karanlik ? 1f : 0f; }
         public void Hava(int bolum)
         {
             LevelCfg c = GameRoot.I.cfg.Bolum(bolum); Mekan(c.mekan); Yagmur(c.yagmur);
-            karart = karartN = 0f; hava = Hava_[Mathf.Clamp(bolum, 0, Hava_.Length - 1)]; Shader.SetGlobalVector(Ton, hava);
+            karart = karartN = 0f; hava = havaHedef = Hava_[Mathf.Clamp(bolum, 0, Hava_.Length - 1)]; Shader.SetGlobalVector(Ton, hava);
         }
 
         public bool Yagiyor { get { return yagar; } }
@@ -176,6 +178,7 @@ namespace Alabora
         {
             GameRoot g = GameRoot.I; if (g == null || g.cam == null) return;
             float dt = Time.deltaTime; zaman += dt;
+            if (hava != havaHedef) { Vector4 hv = Vector4.MoveTowards(hava, havaHedef, dt * 0.25f); hava = new Color(hv.x, hv.y, hv.z, hv.w); Shader.SetGlobalVector(Ton, hava * Mathf.Lerp(1f, 0.30f, karartN)); }
             if (karartN != karart) { karartN = Mathf.MoveTowards(karartN, karart, dt * (karart > karartN ? 5f : 0.8f)); Shader.SetGlobalVector(Ton, hava * Mathf.Lerp(1f, 0.30f, karartN)); for (int i = 0; i < lambaI.Count; i++) lambaI[i].SetActive(karartN < 0.5f); }
             Transform c = g.cam.transform;
             alev = Mathf.MoveTowards(alev, 0f, dt * 26f);

@@ -26,7 +26,7 @@ namespace Alabora
         public AskerRig(EnemyKind kind, EnemyCfg c, Transform root)
         {
             model = new GameObject("Model").transform; model.SetParent(root, false);
-            float s = kind == EnemyKind.Kaptan ? 1.28f : kind == EnemyKind.Miknatisli ? 1.1f : (kind == EnemyKind.Kalkanli ? 1.04f : 1f);
+            float s = kind == EnemyKind.Kaptan ? 1.28f : kind == EnemyKind.Komutan ? 1.14f : kind == EnemyKind.Miknatisli ? 1.1f : (kind == EnemyKind.Kalkanli ? 1.04f : 1f);
             model.localScale = kind == EnemyKind.Miknatisli || kind == EnemyKind.Kaptan ? new Vector3(s + 0.1f, s, s + 0.1f) : Vector3.one * s;
             o = Gercek.Govde("asker", "asker_anim", model, Gercek.Asker((int)kind));
             GameObject g = Gercek.Dortgen("Golge", root, "leke", false, new Color(0f, 0f, 0f, 0.62f));
@@ -39,7 +39,11 @@ namespace Alabora
                 kalkan.transform.localPosition = new Vector3(0.03f, 1.0f, 0.66f); kalkan.transform.localRotation = Quaternion.Euler(-4f, 6f, 0f);
                 o.kemik[o.set.kemik - 1].localScale = Vector3.zero;   // kalkanlida tufek yok
             }
-            if (kind == EnemyKind.Miknatisli || kind == EnemyKind.Kaptan)
+            if (kind == EnemyKind.Komutan)   // altin isaret: kalabalikta once onu bul
+            {
+                GameObject y = Gercek.Dortgen("KomutanIsareti", root, "isilti", true, new Color(1f, 0.74f, 0.15f, 1f)); y.transform.localPosition = new Vector3(0f, c.height + 0.32f, 0f); y.transform.localScale = Vector3.one * 0.9f; y.AddComponent<Parilti>();
+            }
+            if (kind == EnemyKind.Miknatisli || kind == EnemyKind.Kaptan || kind == EnemyKind.Komutan)
                 for (int i = 0; i < 2; i++)
                 {
                     bot[i] = Gercek.Dortgen("BotIsigi", root, "isilti", true, new Color(0.25f, 0.65f, 1f, 1f));

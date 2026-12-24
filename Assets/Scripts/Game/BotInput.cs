@@ -26,6 +26,7 @@ namespace Alabora
         public bool Aim { get { return nisan; } }
         public bool ConsumeSwap() { return false; }
         public bool ConsumeJump() { return false; }
+        public bool ConsumeDron() { return false; }
         public bool Crouch { get { return false; } }
 
         public void Tick(float dt)

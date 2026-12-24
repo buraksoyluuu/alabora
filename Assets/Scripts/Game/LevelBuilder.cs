@@ -13,6 +13,7 @@ namespace Alabora
         public float halfW, halfL;
         public readonly List<Vector3> spawns = new List<Vector3>();
         public readonly List<Vector3> backSpawns = new List<Vector3>();
+        public readonly List<Vector3> kenarlar = new List<Vector3>();   // yan kupestelerde tirmanma yerleri (ic nokta)
         public readonly List<Barrel> barrels = new List<Barrel>();
         public readonly List<LooseProp> props = new List<LooseProp>();
         public Vector3 playerStart;
@@ -31,6 +32,8 @@ namespace Alabora
     public static class LevelBuilder
     {
         public const float CrateSize = 1.3f;
+        /// <summary>Oyuncunun arkasinda kalan guverte: geri cekilip sagi solu kontrol edebilsin.</summary>
+        public const float BaslangicPayi = 6f;
 
         public static LevelRuntime Build(GameConfig cfg, LevelCfg lv)
         {
@@ -67,7 +70,7 @@ namespace Alabora
                 Prims.Make(PrimitiveType.Cube, "Serit", root, new Vector3(0f, 0.01f, sz * (rt.halfL - 0.15f)),
                            new Vector3(lv.width, 0.02f, 0.3f), Pal.PlatformDark);
 
-            rt.playerStart = new Vector3(0f, 0.05f, -rt.halfL + 2.5f);
+            rt.playerStart = new Vector3(0f, 0.05f, -rt.halfL + BaslangicPayi);
             rt.heliPad = new Vector3(0f, 0f, rt.halfL - 5f);
 
             // Sandiklar: siper. Orta seridi ve baslangici bos birak.
@@ -113,7 +116,7 @@ namespace Alabora
                 float x = Mathf.Lerp(-rt.halfW + 1.2f, rt.halfW - 1.2f, cols == 1 ? 0.5f : (float)i / (cols - 1));
                 rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 1.5f));
                 if (lv.length >= 34f) rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 4.5f));
-                rt.backSpawns.Add(new Vector3(x, 0f, -rt.halfL + 1.5f));   // oyuncu uzak uca yerlesirse kullanilir
+                rt.backSpawns.Add(new Vector3(x, 0f, -rt.halfL + 0.9f));   // oyuncu uzak uca yerlesirse kullanilir
             }
 
             Decor.Build(cfg, rt, new System.Random(lv.seed + 500));
@@ -133,7 +136,7 @@ namespace Alabora
                 sources.Add(BoxSource(Collide(root, "Siper", p, new Vector3(k[3], k[4], k[5])), Vector3.one, 1));
                 placed.Add(p);
             }
-            rt.playerStart = new Vector3(0f, 0.05f, -rt.halfL + 2.5f);
+            rt.playerStart = new Vector3(0f, 0.05f, -rt.halfL + BaslangicPayi);
             rt.heliPad = new Vector3(0f, 0f, rt.halfL - 5f);
             for (int i = 0; i < rt.cfg.barrels; i++)
                 for (int attempt = 0; attempt < 30; attempt++)
@@ -146,7 +149,7 @@ namespace Alabora
             {
                 float x = Mathf.Lerp(-rt.halfW + 1.2f, rt.halfW - 1.2f, i / 3f);
                 rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 1.5f)); rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 4.5f));
-                rt.backSpawns.Add(new Vector3(x, 0f, -rt.halfL + 1.5f));
+                rt.backSpawns.Add(new Vector3(x, 0f, -rt.halfL + 0.9f));
             }
         }
 
@@ -159,6 +162,7 @@ namespace Alabora
 
         static LevelRuntime Finish(LevelRuntime rt, List<NavMeshBuildSource> sources)
         {
+            for (int k = -1; k <= 1; k += 2) for (int i = 0; i < 5; i++) { float z = -rt.halfL + 3.5f + i * (rt.halfL * 2f - 12f) / 4f; Vector3 ic = new Vector3(k * (rt.halfW - 0.9f), 0f, z); bool dolu = false; foreach (NavMeshBuildSource b0 in sources) if (b0.area == 1) { Vector3 m = b0.transform.MultiplyPoint3x4(Vector3.zero), e = b0.transform.lossyScale; if (Mathf.Abs(m.x - ic.x) < e.x * 0.5f + 0.6f && Mathf.Abs(m.z - z) < e.z * 0.5f + 0.6f) dolu = true; } if (!dolu) rt.kenarlar.Add(ic); }
             LevelCfg lv = rt.cfg;
             // NavMesh: calisma aninda, paket gerektirmeden
             NavMeshBuildSettings s = NavMesh.GetSettingsByID(0);

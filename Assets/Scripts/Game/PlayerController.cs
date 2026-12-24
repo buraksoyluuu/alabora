@@ -55,7 +55,7 @@ namespace Alabora
         public void Place(Vector3 pos, float startYaw, float levelHalfW, float levelHalfL, bool shotgun)
         {
             halfW = levelHalfW; halfL = levelHalfL; donanim = g.Donanimim(shotgun); hasShotgun = donanim.Adet > 1; Comelik = Havada = false; boy = 1f; Boyla();
-            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can; if (g.Usta) kc.regenDelay = UstaKurali.CanGecikme; health = new HealthModel(kc);
+            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can + (g.Sonsuz ? KariyerKurali.RutbeCan * g.save.Rutbe : 0f); kosuHasar = 1f; dengeSayisi = 0; if (g.Usta) kc.regenDelay = UstaKurali.CanGecikme; health = new HealthModel(kc);
             for (int i = 0; i < weapons.Length; i++) weapons[i] = new WeaponModel(donanim.Silah(g.cfg.weapons[i], i));
             cc.enabled = false;
             transform.SetPositionAndRotation(pos, Quaternion.identity);
@@ -109,7 +109,7 @@ namespace Alabora
 
             // Silah
             WeaponModel w = Weapon;
-            if (w.Tick(dt)) g.audioHub.Play(Sfx.Click, 0.7f);
+            w.Tick(dt); if (w.Adim > 0) g.audioHub.Play(w.Adim == 1 ? Sfx.SarjorCik : (w.Adim == 2 ? Sfx.SarjorTak : Sfx.Kurma), 0.9f);
             if (inp.ConsumeSwap() && hasShotgun)
             {
                 current = donanim.Sonraki(current);
@@ -133,7 +133,7 @@ namespace Alabora
             nisanli = ((inp.Aim && !dip && !yatik) || (Oto && OnTarget && !g.world.tilt.Active)) && current != 1;
             gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, nisanli, dt);
             if (gun.Fov > 0f) g.cam.fieldOfView = gun.Fov;
-            if ((inp.Fire || (Oto && OnTarget)) && w.CanFire) Shoot(w, o, dir);
+            if ((inp.Fire || (Oto && OnTarget)) && w.CanFire && !g.dron.Acik) Shoot(w, o, dir);
 
             if (flashT > 0f) { flashT -= Time.unscaledDeltaTime; if (flashT <= 0f) flash.SetActive(false); }
         }
@@ -147,6 +147,16 @@ namespace Alabora
         }
         bool Oto { get { return g.save.autoFire && !GameRoot.BotMode; } }
 
+        /// <summary>Komutan odulleri: yalniz bu kosuda gecerli.</summary>
+        public float kosuHasar = 1f; int dengeSayisi;
+        public void KomutanOduluAl(KomutanOdulu o)
+        {
+            if (o == KomutanOdulu.Hasar) kosuHasar += 0.15f;
+            else if (o == KomutanOdulu.Can) health.EkCan(20f);
+            else if (o == KomutanOdulu.Sarjor) { for (int i = 0; i < weapons.Length; i++) { weapons[i].cfg.magazine = Mathf.CeilToInt(weapons[i].cfg.magazine * 1.25f); weapons[i].Doldur(); } }
+            else { dengeSayisi++; g.world.EgimSuresi(donanim.egimSure + 0.5f * dengeSayisi); }
+        }
+
         /// <summary>Yeni kazanilan silahla basla.</summary>
         public void SilahAl(int i) { if (!donanim.silah[i]) return; current = i; gun.Reset(i); }
 
@@ -154,7 +164,7 @@ namespace Alabora
         public void Yenile()
         {
             WeaponModel w = Weapon; if (w.Reloading || w.Ammo >= w.cfg.magazine) return;
-            w.StartReload(); g.audioHub.Play(Sfx.Reload, 0.8f);
+            w.StartReload(); g.audioHub.Play(Sfx.Click, 0.4f);
         }
 
         void UpdateCamera(float dt)
@@ -221,7 +231,7 @@ namespace Alabora
                     Enemy e = h.collider.GetComponent<Enemy>();
                     if (e != null)
                     {
-                        HitKind r = e.TakeHit(h.point, d, w.cfg.damage * WeaponModel.MesafeCarpani(w.cfg, h.distance), shotId, w.cfg.kafa);
+                        HitKind r = e.TakeHit(h.point, d, w.cfg.damage * kosuHasar * WeaponModel.MesafeCarpani(w.cfg, h.distance), shotId, w.cfg.kafa);
                         if (r == HitKind.Blocked) { blocked = true; g.fx.Burst(h.point, Pal.Metal, 2, 3f); }
                         else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.hpMax); kafa |= e.SonKafa && r == HitKind.Kill; g.fx.Kan_(h.point, d, h.distance, e.SonKafa || r == HitKind.Kill); }
                     }
@@ -234,7 +244,7 @@ namespace Alabora
             if (kafa && current != 1) g.ui.hud.Buyuk("TAM İSABET", 0.6f, true);
             if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); if (oldu) g.HitStop(); }   // seri ateste her isabette durmak takilma gibi geliyordu
             else if (blocked) g.audioHub.Play(Sfx.Block, 0.7f);
-            if (w.Reloading) g.audioHub.Play(Sfx.Reload, 0.8f);
+            
             gun.Fire();
             g.fx.Shell(gun.Eject, cam.right * Random.Range(1.4f, 2.2f) + Vector3.up * Random.Range(1.2f, 2f), current == 1);
             flash.transform.position = muzzle;

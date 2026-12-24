@@ -109,3 +109,13 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Puan, bolum rekoru, sonsuz mod (6. bolumden sonra) ve USTA zorlugu.
 - Takilma: her isabetteki 0,04 sn durus yalniz oldurmede; dusman, silah ve helikopter modelleri bolum acilirken karartma altinda bir kez cizilir.
 - "Ates yokken mermi sesi" gok gurultusu ve varil dususuydu: ikisi yeniden yapildi; varil dususu titresim vermez. Titresim iPhone'da dokunsal motor, Android'de 14-55 ms.
+
+## 0.6.0 (Burak'in video geri bildirimi, 2026-12-24)
+- Kariyer (eski sonsuz mod): 5 akinda bir kademe (Kolay, Normal, Zor, Usta); 3. akinda Komutan, 5. akinda seviyesi artan Kaptan. Rekor her akinda, duraklatinca ve cikarken kaydedilir. Puan birikir, rutbe olur (rutbe basina +3 can, yalniz kariyerde).
+- Can kendiliginden saniyede 10 ve en cok %60'a kadar dolar. Denize dokmek sarjor doldurmaz: +3 can, +%8 EG enerjisi.
+- Sarjor: cikar, tak (mermi burada gelir), kur; her adimin sesi var.
+- Oyuncu arkasinda 6 m guverteyle baslar. Yandan ve arkadan gelen halatla tirmanir; tirmanirken vurulan ya da egimde kalan denize duser.
+- DRON: 3 sn tepeden bakis (zaman x0,3), 20 sn sarj; bastan acik, DRON PILI karti uzatir. Dronda ates edilmez.
+- Bolum basinda 2,8 sn kusbakisi; dokununca gecilir, tekrar denemede gosterilmez.
+- Dalga uyarisi ayri yerde ve dalga gecene kadar gorunur; dusman dalgasina "akin" denir.
+- OYNA ekrani: Devam et, Kariyer, Bolumler. Odul ve gelistirme kartlari donerek acilir.

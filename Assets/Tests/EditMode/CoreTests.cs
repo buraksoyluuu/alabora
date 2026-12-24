@@ -192,9 +192,9 @@ namespace Alabora.Tests
             for (int i = 0; i < 490; i++) h.Tick(0.01f);
             Assert.AreEqual(40f, h.Hp, 1e-3f);               // 5 sn dolmadan yenilenmez
             for (int i = 0; i < 110; i++) h.Tick(0.01f);
-            Assert.AreEqual(60f, h.Hp, 1.5f);                // sonra saniyede 20
+            Assert.AreEqual(50f, h.Hp, 1.5f);                // sonra saniyede 10
             for (int i = 0; i < 1000; i++) h.Tick(0.01f);
-            Assert.AreEqual(100f, h.Hp, 1e-3f);
+            Assert.AreEqual(60f, h.Hp, 1e-3f, "kendiliginden yuzde 60'a kadar"); h.Heal(30f); h.Tick(1f); Assert.AreEqual(90f, h.Hp, 1e-3f, "ustundeki can azalmaz");
             h.Damage(500f);
             Assert.IsTrue(h.Dead);
             h.Tick(10f);
@@ -281,8 +281,35 @@ namespace Alabora.Tests
             }
             Puan p = new Puan(); Assert.AreEqual(100, p.Ekle(100)); p.Tick(1f); Assert.AreEqual(200, p.Ekle(100)); for (int i = 0; i < 6; i++) p.Ekle(100); Assert.AreEqual(5, p.Carpan); p.Tick(Puan.Sure + 0.1f); Assert.AreEqual(1, p.Carpan);
             Assert.IsTrue(Puan.Taban(EnemyKind.Asker, true, false, true) > Puan.Taban(EnemyKind.Asker, false, true, false));
-            WaveCfg[] d = c.Bolum(GameConfig.SonsuzNo).waves; for (int i = 6; i < d.Length; i++) { Assert.IsTrue(d[i].Total > d[i - 6].Total, "dalga " + i); Assert.IsTrue(d[i].nisanci <= 2); }
+            WaveCfg[] d = c.Bolum(GameConfig.SonsuzNo).waves; for (int i = 10; i < d.Length; i++) { Assert.IsTrue(d[i].Total > d[i - 10].Total, "akin " + i); Assert.IsTrue(d[i].nisanci <= 2); }
             MemoryStore st = new MemoryStore(); SaveData s = SaveData.Load(st, 12); Assert.IsTrue(s.RekorMu(12, 5400)); Assert.IsFalse(s.RekorMu(12, 300)); s.usta = true; s.YildizVer(3, 2); s.Store(st); SaveData r = SaveData.Load(st, 12); Assert.AreEqual(5400, r.rekor[12]); Assert.IsTrue(r.usta); Assert.AreEqual(2, r.YildizAl(3)); r.usta = false; Assert.AreEqual(0, r.YildizAl(3));
+        }
+
+        [Test]
+        public void Kariyer_KademeBossKomutanRutbe()
+        {
+            WaveCfg[] d = Cfg().Bolum(GameConfig.SonsuzNo).waves; for (int i = 0; i < 30; i++) { Assert.AreEqual(i % 5 == 4 ? 1 : 0, d[i].kaptan, "akin " + i); if (i % 5 == 2) Assert.AreEqual(1, d[i].komutan); }
+            for (int i = 1; i < 40; i++) { Assert.IsTrue(KariyerKurali.Kademe(i) >= KariyerKurali.Kademe(i - 1)); Assert.IsTrue(KariyerKurali.Hasar(i) > KariyerKurali.Hasar(i - 1)); Assert.IsTrue(KariyerKurali.Uyari(i) <= KariyerKurali.Uyari(i - 1) + 1e-4f); }
+            Assert.AreEqual(0, KariyerKurali.Kademe(0)); Assert.AreEqual(3, KariyerKurali.Kademe(15)); Assert.IsTrue(KariyerKurali.BossCan(9) > KariyerKurali.BossCan(4) * 1.4f);
+            Assert.AreEqual(0, KariyerKurali.Rutbe(9999)); Assert.AreEqual(1, KariyerKurali.Rutbe(10000)); Assert.AreEqual(KariyerKurali.Rutbeler.Length, KariyerKurali.Esik.Length); Assert.AreEqual("1.215.300", KariyerKurali.Sayi(1215300)); Assert.AreEqual("900", KariyerKurali.Sayi(900));
+            SaveData s = SaveData.Parse("v=1;unlocked=9;rekor=0,0,0,0,0,0,0,0,0,0,0,0,15300", 12); Assert.AreEqual(15300, s.kariyer, "eski rekor rutbeye sayilir"); s.kariyer = 70000; s.enIyiAkin = 8; SaveData r = SaveData.Parse(s.Serialize(), 12); Assert.AreEqual(70000, r.kariyer); Assert.AreEqual(8, r.enIyiAkin); Assert.AreEqual(3, r.Rutbe);
+        }
+
+        [Test]
+        public void Sarjor_AdimAdim_MermiTakilincaGelir()
+        {
+            WeaponModel w = new WeaponModel(Cfg().weapons[2]); w.Ammo = 4; w.StartReload(); string a = ""; float t = 0f, tak = 0f;
+            while (w.Reloading && t < 5f) { w.Tick(0.01f); t += 0.01f; if (w.Adim > 0) a += w.Adim; if (w.Adim == 1) Assert.AreEqual(4, w.Ammo); if (w.Adim == 2) { tak = t; Assert.AreEqual(20, w.Ammo); Assert.IsFalse(w.CanFire); } }
+            Assert.AreEqual("123", a); Assert.AreEqual(2f, t, 0.03f); Assert.IsTrue(tak > 0.9f && tak < 1.4f, "" + tak);
+            WeaponModel b = new WeaponModel(Cfg().weapons[2]); b.Ammo = 1; b.StartReload(); b.Tick(5f); Assert.AreEqual(20, b.Ammo, "tek uzun karede de dolar"); Assert.IsTrue(b.CanFire);
+        }
+
+        [Test]
+        public void Dron_SureSarjVeTirmanis()
+        {
+            DronModel d = new DronModel(0f); Assert.IsTrue(d.Hazir && d.Ac()); Assert.IsFalse(d.Ac()); d.Tick(2.9f); Assert.IsTrue(d.Acik); d.Tick(0.2f); Assert.IsFalse(d.Acik); Assert.IsFalse(d.Hazir); d.Tick(19f); Assert.IsFalse(d.Hazir); d.Tick(1.1f); Assert.IsTrue(d.Hazir);
+            d.Ac(); d.Kapat(); Assert.IsFalse(d.Hazir, "erken kapatmak sarji atlatmaz"); DronModel g = new DronModel(2f); g.Ac(); g.Tick(5.5f); Assert.IsTrue(g.Acik);
+            float y, dis; Tirmanis.Yer(0f, out y, out dis); Assert.IsTrue(y < -2f && dis > 0f); Tirmanis.Yer(Tirmanis.Toplam, out y, out dis); Assert.AreEqual(0f, y, 1e-3f); Assert.AreEqual(-0.9f, dis, 1e-3f); Assert.AreEqual(0, Tirmanis.Siklik(0));
         }
 
         [Test]
@@ -398,8 +425,8 @@ namespace Alabora.Tests
         [Test]
         public void Can_RenkVeEkranEsikleri()
         {
-            Assert.AreEqual(0, CanGosterge.Kademe(0.46f)); Assert.AreEqual(1, CanGosterge.Kademe(0.45f)); Assert.AreEqual(1, CanGosterge.Kademe(0.26f)); Assert.AreEqual(2, CanGosterge.Kademe(0.25f));
-            Assert.AreEqual(0f, CanGosterge.Kan(0.3f), 0f); Assert.AreEqual(0f, CanGosterge.Kan(0f), 0f);
+            Assert.AreEqual(0, CanGosterge.Kademe(0.61f)); Assert.AreEqual(1, CanGosterge.Kademe(0.6f)); Assert.AreEqual(1, CanGosterge.Kademe(0.36f)); Assert.AreEqual(2, CanGosterge.Kademe(0.35f));
+            Assert.AreEqual(0f, CanGosterge.Kan(0.36f), 0f); Assert.AreEqual(0f, CanGosterge.Kan(0f), 0f); Assert.Less(CanGosterge.KalpAraligi(0.05f), CanGosterge.KalpAraligi(0.34f));
             Assert.Greater(CanGosterge.Kan(0.24f), 0.2f); Assert.Greater(CanGosterge.Kan(0.05f), CanGosterge.Kan(0.2f));
         }
 

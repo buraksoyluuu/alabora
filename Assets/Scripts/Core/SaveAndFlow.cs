@@ -32,6 +32,8 @@ namespace Alabora
         public int[] Yildizlar { get { return usta ? yildizUsta : yildiz; } }
         public int[] rekor = new int[GameConfig.SonsuzNo + 1];
         public bool RekorMu(int i, int p) { if (i < 0 || i >= rekor.Length || p <= rekor[i]) return false; rekor[i] = p; return true; }
+        public int kariyer, enIyiAkin;   // kariyerde biriken puan (rutbe) ve ulasilan en ileri akin
+        public int Rutbe { get { return KariyerKurali.Rutbe(kariyer); } }
         public int[] guc = new int[Techizat.GucSayisi];   // secilen gelistirmeler
         public bool autoFire = false;    // hedefe gelince silah kendi ateslesin mi
 
@@ -44,12 +46,12 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0");
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0");
         }
 
         public static SaveData Parse(string s, int levelCount)
         {
-            SaveData d = new SaveData(); d.yildiz = new int[Mathf.Max(1, levelCount)]; d.yildizUsta = new int[Mathf.Max(1, levelCount)]; bool eski = true;
+            SaveData d = new SaveData(); d.yildiz = new int[Mathf.Max(1, levelCount)]; d.yildizUsta = new int[Mathf.Max(1, levelCount)]; bool eski = true, kar = false;
             if (string.IsNullOrEmpty(s)) return d;
             CultureInfo ci = CultureInfo.InvariantCulture;
             string[] parts = s.Split(';');
@@ -71,10 +73,13 @@ namespace Alabora
                     case "usta": d.usta = v == "1"; break;
                     case "yusta": for (int k4 = 0; k4 < v.Length && k4 < d.yildizUsta.Length; k4++) d.yildizUsta[k4] = Mathf.Clamp(v[k4] - '0', 0, 3); break;
                     case "rekor": string[] rp = v.Split(','); for (int k5 = 0; k5 < rp.Length && k5 < d.rekor.Length; k5++) if (int.TryParse(rp[k5], NumberStyles.Integer, ci, out iv)) d.rekor[k5] = Mathf.Max(0, iv); break;
+                    case "kariyer": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) { d.kariyer = Mathf.Max(0, iv); kar = true; } break;
+                    case "akin": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.enIyiAkin = Mathf.Max(0, iv); break;
                     case "guc": for (int k3 = 0; k3 < v.Length && k3 < d.guc.Length; k3++) d.guc[k3] = Mathf.Clamp(v[k3] - '0', 0, Techizat.EnCok); break;
                     case "shake": d.shake = v == "1"; break;
                 }
             }
+            if (!kar) d.kariyer = d.rekor[GameConfig.SonsuzNo];   // eski sonsuz rekoru rutbeye sayilir
             if (eski && d.unlocked == 6) d.unlocked = 7;   // ada gelmeden once son bolume ulasmis oyuncu adaya gecebilsin
             d.unlocked = Mathf.Clamp(d.unlocked, 1, Mathf.Max(1, levelCount));
             d.sensitivity = Mathf.Clamp(d.sensitivity, 0.3f, 2f);
@@ -104,19 +109,20 @@ namespace Alabora
         public bool IsUnlocked(int levelIndex) { return levelIndex < unlocked; }
     }
 
-    public enum ScreenId { MainMenu, LevelSelect, Settings, Game, Pause, Win, Lose, Gelistir }
+    public enum ScreenId { MainMenu, LevelSelect, Settings, Game, Pause, Win, Lose, Gelistir, Oyna }
 
     /// <summary>Ekran gecisleri. Izin verilmeyen gecis reddedilir.</summary>
     public class ScreenFlow
     {
         static readonly Dictionary<ScreenId, ScreenId[]> allowed = new Dictionary<ScreenId, ScreenId[]>
         {
-            { ScreenId.MainMenu, new[] { ScreenId.LevelSelect, ScreenId.Settings, ScreenId.Game, ScreenId.Gelistir } },
-            { ScreenId.LevelSelect, new[] { ScreenId.MainMenu, ScreenId.Game } },
+            { ScreenId.MainMenu, new[] { ScreenId.Oyna, ScreenId.LevelSelect, ScreenId.Settings, ScreenId.Game, ScreenId.Gelistir } },
+            { ScreenId.Oyna, new[] { ScreenId.MainMenu, ScreenId.LevelSelect, ScreenId.Game } },
+            { ScreenId.LevelSelect, new[] { ScreenId.Oyna, ScreenId.MainMenu, ScreenId.Game } },
             { ScreenId.Settings, new ScreenId[0] },
             { ScreenId.Gelistir, new ScreenId[0] },
             { ScreenId.Game, new[] { ScreenId.Pause, ScreenId.Win, ScreenId.Lose } },
-            { ScreenId.Pause, new[] { ScreenId.Game, ScreenId.Settings, ScreenId.MainMenu } },
+            { ScreenId.Pause, new[] { ScreenId.Game, ScreenId.Settings, ScreenId.MainMenu, ScreenId.Lose } },
             { ScreenId.Win, new[] { ScreenId.Game, ScreenId.MainMenu, ScreenId.LevelSelect, ScreenId.Gelistir } },
             { ScreenId.Lose, new[] { ScreenId.Game, ScreenId.MainMenu } },
         };

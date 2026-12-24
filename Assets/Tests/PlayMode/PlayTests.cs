@@ -27,6 +27,7 @@ namespace Alabora.Tests
         public bool jump, crouch;
         public bool ConsumeJump() { bool j = jump; jump = false; return j; }
         public bool Crouch { get { return crouch; } }
+        public bool dron; public bool ConsumeDron() { bool d = dron; dron = false; return d; }
     }
 
     /// <summary>Gercek Unity fizigi, NavMesh ve arayuz uzerinde calisan testler.</summary>
@@ -41,7 +42,7 @@ namespace Alabora.Tests
             if (GameRoot.I != null) Object.Destroy(GameRoot.I.gameObject);
             yield return null;
             GameRoot.BotMode = bot;
-            GameRoot.SpeedMul = speed;
+            GameRoot.SpeedMul = speed; GameRoot.AcilisKapali = true;
             store = new MemoryStore();
             GameRoot.StoreOverride = store;
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;   // yazilimla cizen sunucuda cok yavas
@@ -249,12 +250,59 @@ namespace Alabora.Tests
         public IEnumerator Oyna_Dugmesi_YukleniyorSonraOyun()
         {
             yield return Boot(false, 1f);
-            UnityEngine.UI.Button oyna = null;
-            foreach (UnityEngine.UI.Button b in g.ui.canvas.GetComponentsInChildren<UnityEngine.UI.Button>(false)) { UnityEngine.UI.Text t = b.GetComponentInChildren<UnityEngine.UI.Text>(); if (t != null && t.text == "OYNA") oyna = b; }
-            Assert.IsTrue(oyna != null, "OYNA dugmesi gorunmeli");
-            oyna.onClick.Invoke(); oyna.onClick.Invoke();
+            Bul("OYNA").onClick.Invoke(); yield return null; Assert.AreEqual(ScreenId.Oyna, g.flow.Current);
+            UnityEngine.UI.Button oyna = Bul("DEVAM ET"); oyna.onClick.Invoke(); oyna.onClick.Invoke();
             yield return Bekle(() => g.flow.Current == ScreenId.Game && !g.Isiniyor, 60f);
             Assert.AreEqual(ScreenId.Game, g.flow.Current); Assert.IsFalse(g.Isiniyor);
+        }
+
+        UnityEngine.UI.Button Bul(string yazi)
+        {
+            foreach (UnityEngine.UI.Button b in g.ui.canvas.GetComponentsInChildren<UnityEngine.UI.Button>(false)) { UnityEngine.UI.Text t = b.GetComponentInChildren<UnityEngine.UI.Text>(); if (t != null && t.text == yazi) return b; }
+            Assert.Fail(yazi + " dugmesi gorunmeli"); return null;
+        }
+
+        /// <summary>Kariyer: olmeden birakinca rekor ve rutbe kalir; komutan odul verir; dron ve kart goruntuleri.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator A_Kariyer_RekorKaybolmaz_KomutanDronKart()
+        {
+            Vector2 pt = Sizes[0]; yield return Boot(false, 1f); g.save.unlocked = 7; ScriptedInput inp = new ScriptedInput(); g.input = inp;
+            g.SonsuzOyna(); yield return null; Assert.IsTrue(g.Sonsuz); g.puan.Toplam = 12500; g.PauseGame(); yield return null;
+            SaveData k = SaveData.Load(store, 12); Assert.AreEqual(12500, k.rekor[GameConfig.SonsuzNo], "duraklatinca kaydedilir"); Assert.AreEqual(12500, k.kariyer);
+            yield return Shot(ScreenId.Pause, "_kariyer"); g.Resume(); g.puan.Toplam = 14000; g.PauseGame(); g.ToMenu(); yield return null;
+            k = SaveData.Load(store, 12); Assert.AreEqual(14000, k.rekor[GameConfig.SonsuzNo], "ana menu rekoru silmez"); Assert.AreEqual(14000, k.kariyer, "ayni puan iki kez sayilmaz"); Assert.AreEqual(1, k.Rutbe);
+            g.OpenOyna(); yield return Shot(ScreenId.Oyna, "_kariyer"); g.SonsuzOyna(); yield return null;
+
+            GameRoot.SpeedMul = 4f; yield return Bekle(() => { g.player.health.Reset(); if (g.komutan == null) Temizle(); return g.komutan != null; }, 200f); GameRoot.SpeedMul = 1f; Enemy ko = g.komutan; Assert.IsTrue(ko != null, "komutan gelmeli"); Assert.AreEqual(2, g.Akin % KariyerKurali.Boy);
+            yield return Bekle(() => { g.player.health.Reset(); return (ko.Center - g.player.EyePos).magnitude < 12f; }, 20f);
+            Vector3 v = ko.Center - g.player.EyePos; g.player.yaw = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + 5f; g.player.pitch = 1f; yield return null; yield return Capture("kariyer_1_komutan.png", pt, null);
+            inp.dron = true; yield return Bekle(() => g.dron.Acik, 3f); Assert.IsTrue(g.dron.Acik); yield return WaitReal(0.6f); yield return Capture("dron_1.png", pt, null); Assert.Greater(g.cam.transform.position.y, 15f, "kamera tepede");
+            yield return Bekle(() => !g.dron.Acik, 12f); Assert.IsFalse(g.dron.Hazir, "sarj olmali"); yield return null; Assert.Less(g.cam.transform.position.y, 4f, "kamera geri iner");
+            float h0 = g.player.kosuHasar; int p0 = g.puan.Toplam; for (int i = 0; i < 40 && ko.Alive; i++) ko.TakeHit(ko.Center, -ko.transform.forward, 40f, 900 + i);
+            Assert.IsFalse(ko.Alive); Assert.Greater(g.player.kosuHasar, h0, "ilk komutan hasar verir"); Assert.IsTrue(g.puan.Toplam - p0 >= 1500); yield return WaitReal(1.2f); yield return Capture("kariyer_2_odul.png", pt, null);
+
+            GameRoot.SpeedMul = 4f; yield return Bekle(() => { g.player.health.Reset(); if (g.boss == null) Temizle(); return g.boss != null; }, 200f); GameRoot.SpeedMul = 1f; Assert.IsTrue(g.boss != null); yield return Capture("kariyer_3_boss.png", pt, null);
+            GameRoot.SpeedMul = 4f; yield return Bekle(() => { g.player.health.Reset(); Temizle(); return g.Akin >= 6; }, 300f); GameRoot.SpeedMul = 1f; Assert.AreEqual(1, g.Kademe); Assert.IsTrue(GercekDunya.I.Yagiyor, "normal kademede firtina"); yield return WaitReal(1.5f); yield return Capture("kariyer_4_normal.png", pt, null);
+            g.PauseGame(); g.KariyerBitir(); yield return null; g.ui.KartlariBitir(); yield return Shot(ScreenId.Lose, "_kariyer"); g.ToMenu(); yield return null;
+
+            g.OpenGelistir(); yield return WaitReal(0.38f); yield return Capture("kart_1_acilis.png", pt, null); g.ui.KartlariBitir(); int b0 = Techizat.Bekleyen(g.save);
+            foreach (UnityEngine.UI.Button b in g.ui.panels[ScreenId.Gelistir].GetComponentsInChildren<UnityEngine.UI.Button>(false)) if (b.name == "Dugme ") { b.onClick.Invoke(); break; }
+            yield return WaitReal(1.45f); yield return Capture("kart_2_secim.png", pt, null); yield return Bekle(() => Techizat.Bekleyen(g.save) < b0, 6f); Assert.AreEqual(b0 - 1, Techizat.Bekleyen(g.save), "kart bir kez islenir");
+        }
+
+        /// <summary>Halatla tirmanan asker: yolda vurulursa denize duser, vurulmazsa guverteye cikip yurur. Acilista kamera tepeden iner.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator A_Tirmanma_VeKusbakisiAcilis()
+        {
+            Vector2 pt = Sizes[0]; yield return Boot(false, 1f); GameRoot.AcilisKapali = false; g.save.unlocked = 7; g.Play(6); yield return Bekle(() => !g.Isiniyor, 60f);
+            Assert.IsTrue(g.Acilis); yield return WaitReal(0.3f); yield return Capture("acilis_1.png", pt, null); yield return Bekle(() => !g.Acilis, 60f); Assert.IsFalse(g.Acilis); GameRoot.AcilisKapali = true;
+            Assert.IsTrue(g.ui.hud.gameObject.activeSelf); Assert.Less(g.cam.transform.position.y, 3f); Assert.Greater(g.player.transform.position.z, -g.level.halfL + 5f, "arkada bosluk");
+            Assert.IsTrue(g.level.kenarlar.Count >= 4, "yanlarda tirmanma yeri"); Vector3 ic = g.level.kenarlar[0]; Vector3 d = new Vector3(Mathf.Sign(ic.x), 0f, 0f); Enemy[] e = new Enemy[2];
+            for (int i = 0; i < 2; i++) { Vector3 y = g.level.kenarlar[i]; e[i] = Enemy.Create(g, EnemyKind.Asker, g.transform); g.enemies.Add(e[i]); g.director.Alive++; e[i].Spawn(y, g.player.transform.position); e[i].Tirman(y, d); }
+            g.player.Place(new Vector3(-ic.x * 0.4f, 0.05f, ic.z), 0f, g.level.halfW, g.level.halfL, true); g.player.yaw = d.x * 90f; g.player.pitch = 6f;
+            yield return Bekle(() => e[0].transform.position.y > -0.9f, 8f); Assert.IsTrue(e[0].Tirmaniyor); yield return Capture("tirmanma_1.png", pt, null);
+            int d0 = g.bolumDenize; e[1].TakeHit(e[1].Center, d, 5f, 77); yield return Bekle(() => !e[1].Alive, 8f); Assert.IsFalse(e[1].Alive, "tirmanirken vurulan duser"); Assert.Greater(g.bolumDenize, d0);
+            yield return Bekle(() => { g.player.health.Reset(); return !e[0].Tirmaniyor; }, 8f); Assert.IsTrue(e[0].Alive && !e[0].Sliding, "guverteye cikar"); Assert.Less(Mathf.Abs(e[0].transform.position.x), g.level.halfW - 0.3f);
         }
 
         IEnumerator Bekle(System.Func<bool> ok, float sn) { float end = Time.realtimeSinceStartup + sn; while (!ok() && Time.realtimeSinceStartup < end) yield return null; }
@@ -464,12 +512,12 @@ namespace Alabora.Tests
         {
             yield return Boot(false, 1f);
             yield return Shot(ScreenId.MainMenu);
-            g.OpenLevelSelect(); yield return Shot(ScreenId.LevelSelect);
+            g.OpenOyna(); yield return Shot(ScreenId.Oyna); g.OpenLevelSelect(); yield return Shot(ScreenId.LevelSelect);
             g.ToMenu(); g.OpenSettings(); yield return Shot(ScreenId.Settings);
             g.Back(); g.Play(3); yield return Shot(ScreenId.Game);
             g.PauseGame(); yield return Shot(ScreenId.Pause);
-            g.Resume(); g.ForceWin(); yield return Shot(ScreenId.Win);
-            g.Restart(); g.ForceLose(); yield return Shot(ScreenId.Lose); g.ToMenu(); g.save.unlocked = 7; g.OpenGelistir(); yield return Shot(ScreenId.Gelistir); g.Back(); yield return Shot(ScreenId.MainMenu, "_ileri");
+            g.Resume(); g.ForceWin(); yield return null; g.ui.KartlariBitir(); yield return Shot(ScreenId.Win);
+            g.Restart(); g.ForceLose(); yield return Shot(ScreenId.Lose); g.ToMenu(); g.save.unlocked = 7; g.OpenGelistir(); yield return null; g.ui.KartlariBitir(); yield return Shot(ScreenId.Gelistir); g.Back(); yield return Shot(ScreenId.MainMenu, "_ileri");
         }
 
         // Hedef olculer: iPhone 12, iPhone SE, uzun Android (pt; goruntu 2 kat)
