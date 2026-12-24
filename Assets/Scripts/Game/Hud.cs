@@ -195,7 +195,7 @@ namespace Alabora
         /// <summary>Dunyadaki nokta, tam ekran katmaninda nereye duser (pt, sol alt kose 0).</summary>
         Vector2 Ekranda(Vector3 w, out bool icinde)
         {
-            Vector3 v = g.cam.WorldToViewportPoint(w); Rect r = termal.rect; Vector2 p = new Vector2(v.x * r.width, v.y * r.height), q = new Vector2(Mathf.Clamp(p.x, 22f, r.width - 22f), Mathf.Clamp(p.y, 44f, r.height - 58f)); icinde = (p - q).sqrMagnitude < 1f; return q;
+            Vector3 v = g.cam.WorldToViewportPoint(w); Rect r = termal.rect; Vector2 p = new Vector2(v.x * r.width, v.y * r.height), q = new Vector2(Mathf.Clamp(p.x, 22f, r.width - 22f), Mathf.Clamp(p.y, 44f, r.height - 76f)); icinde = (p - q).sqrMagnitude < 1f; return q;
         }
         void TermalTick()
         {

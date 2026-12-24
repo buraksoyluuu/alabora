@@ -119,3 +119,12 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Bolum basinda 2,8 sn kusbakisi; dokununca gecilir, tekrar denemede gosterilmez.
 - Dalga uyarisi ayri yerde ve dalga gecene kadar gorunur; dusman dalgasina "akin" denir.
 - OYNA ekrani: Devam et, Kariyer, Bolumler. Odul ve gelistirme kartlari donerek acilir.
+
+## 0.7.0: sert arayüz
+- Bütün arayüz tek malzeme: ıslak, yıpranmış çelik (`Arayuz/Celik.shader`, `Levha.cs`). Şeker renk, çıkartma kontur ve yuvarlak köşe kullanılmaz.
+- EĞ, ATEŞ ve DRON göstergelerindeki sıvı kalan enerji, mermi ve şarjdır; geminin yatışıyla yatar. Ayrı enerji çubuğu kaldırıldı.
+- Dron termal kameraya geçti: düşman ısısıyla parlar, kalkan soğuktur, tür adı yazar. Kuşbakışında yalnız görüntü büyür, çarpışma aynı kalır.
+- Ödül fotoğrafları oyunun kendi modellerinden Cycles ile çekildi.
+- Kariyer, ulaşılmış kademeden başlatılabilir; atlanan kademelerin komutan ödülleri verilir, puan sıfırdan başlar.
+- Günlük görev cihazın gününe göre seçilir, internet istemez; ödülü yalnız rütbe puanıdır.
+- Başlık yazı tipi Big Shoulders (SIL Open Font License 1.1).
