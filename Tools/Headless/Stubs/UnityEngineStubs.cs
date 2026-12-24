@@ -317,6 +317,7 @@ namespace UnityEngine
     public static class ScreenCapture { public static void CaptureScreenshot(string file) { } }
     public static class Handheld { public static void Vibrate() { } }
 
+    [AttributeUsage(AttributeTargets.Class)] public class RequireComponent : Attribute { public RequireComponent(Type t) { } } public class CanvasRenderer : Component { }
     [Flags] public enum AdditionalCanvasShaderChannels { None = 0, TexCoord1 = 1, TexCoord2 = 2, TexCoord3 = 4 }
     public struct UIVertex { public Vector3 position; public Color color; public Vector4 uv0, uv1, uv2, uv3; public static UIVertex simpleVert; }
     public enum RenderMode { ScreenSpaceOverlay, ScreenSpaceCamera, WorldSpace }

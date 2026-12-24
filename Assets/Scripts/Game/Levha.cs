@@ -10,6 +10,7 @@ namespace Alabora
     /// Arayuzun tek malzemesi: islak, yipranmis celik. Golgelendirici (Arayuz/Celik) her olcude keskin cizer;
     /// butun levhalar ayni malzemeyi paylasir, ayarlar kose verisinde tasinir.
     /// </summary>
+    [RequireComponent(typeof(CanvasRenderer))]
     public class Levha : MaskableGraphic
     {
         public LevhaTur tur; public float kesik = 10f, islak = 0.8f, asinma = 0.5f, isik, karartma, faz; public bool acik = true;
