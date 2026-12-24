@@ -1,5 +1,18 @@
 # Test sonuçları
 
+## 0.6.0 (GitHub Actions 51577481005, 2026-12-24, `main` d2f553c)
+| Denetim | Sonuç |
+|---|---|
+| EditMode | 47 / 47 |
+| PlayMode (motor) | 17 / 17 |
+| Android emülatörü: OYNA, DEVAM ET, kuşbakışı, ateş; bot 12 bölüm | geçti |
+| Google Play iç test | yüklendi |
+
+- Ateş eden ve eğen altı tip: 144 turun 144'ü (12 bölüm x 2 tur). Aynı dengeyle önceki koşuda 13 yaş acemi 22/24, yetişkin 23/24.
+- Eğmeyi keşfetmeyen 9/24, hiç ateş etmeyen 12/24.
+- Kariyerde ulaşılan akın: 13 yaş acemi 4, 10 ve 12 (üç koşu); 16 yaş hızlı 16-20; Usta 13-25. Hepsi sonunda yenildi.
+- Ölçülmedi: Kaptan'ı indirme süresi, gerçek telefonda dron ve halat hissi, kalp sesinin hoparlörde duyulması.
+
 ## 0.5.0 (GitHub Actions 51466728726, 2026-12-24, `main` 2e8703e)
 | Denetim | Sonuç |
 |---|---|
