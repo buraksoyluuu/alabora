@@ -98,7 +98,18 @@ namespace Alabora
                 t += udt; float k = Mathf.Clamp01(t / (0.32f + 0.18f * tur)); Ciz(k); if (k >= 1f) t = -1f;
             }
         }
-        readonly List<Kart> kartlar_ = new List<Kart>(); readonly Kart[] secKart = new Kart[3]; Kart winKart; int secilen = -1; float secT; Text kartBaslik; Image kartIsik;
+        readonly List<Kart> kartlar_ = new List<Kart>(); readonly Kart[] secKart = new Kart[3]; Kart winKart; int secilen = -1; float secT; Text kartBaslik; Image kartIsik; readonly Image[] sacilan = new Image[14];
+        /// <summary>Kart yerine oturunca cevresine yildizlar sacilir.</summary>
+        void Sac(float t)
+        {
+            for (int i = 0; i < sacilan.Length; i++)
+            {
+                float d = (i % 3) * 0.05f, u = Mathf.Clamp01((t - d) / 0.95f); bool v = t > d && u < 1f; if (sacilan[i].gameObject.activeSelf != v) sacilan[i].gameObject.SetActive(v); if (!v) continue;
+                float a = i * 2f * Mathf.PI / sacilan.Length + (i % 2) * 0.2f, e = 1f - (1f - u) * (1f - u), r = 90f + (150f + 40f * (i % 3)) * e; RectTransform s = sacilan[i].rectTransform;
+                s.anchoredPosition = new Vector2(Mathf.Cos(a) * r * 1.25f, -28f + Mathf.Sin(a) * r * 0.75f - 40f * u * u); s.localRotation = Quaternion.Euler(0f, 0f, u * 220f * (i % 2 == 0 ? 1f : -1f)); float b = (0.7f + 0.3f * (i % 3)) * (1f - 0.5f * u); s.localScale = new Vector3(b, b, 1f);
+                Color c = YildizDolu; c.a = Mathf.Clamp01((1f - u) * 2.2f); sacilan[i].color = c;
+            }
+        }
 
         /// <summary>Secilen kart doner, buyuyup ortaya gelir; otekiler cekilir. Sonra odul islenir.</summary>
         void KartaBas(int i)
@@ -119,7 +130,7 @@ namespace Alabora
                 else r.localScale = Vector3.one * Mathf.Max(0.001f, 1f - u);
             }
             Color c = kartIsik.color; c.a = 0.55f * Mathf.Clamp01((secT - 0.5f) / 0.4f) * Mathf.Clamp01((2.1f - secT) / 0.3f); kartIsik.color = c; float b = 1f + 0.06f * Mathf.Sin(secT * 7f); kartIsik.rectTransform.localScale = new Vector3(b, b, 1f);
-            if (secT >= 2.1f) { int s = secilen; secilen = -1; g.KartSec(s); }
+            Sac(secT - 0.85f); if (secT >= 2.1f) { Sac(-1f); int s = secilen; secilen = -1; g.KartSec(s); }
         }
         static Vector2 KartYeri(int i) { return new Vector2((i - 1) * 204f, -28f); }
 
@@ -145,7 +156,8 @@ namespace Alabora
             Transform p = Panel(ScreenId.Gelistir, "Gelistir", Gercek.Var ? 0.7f : 1f);
             kartBaslik = UIKit.LabelAt(p, "", 30, Top, new Vector2(0f, -16f), new Vector2(420f, 44f)); kartBaslik.color = Pal.UiButton; kartIsik = UIKit.Box("Isik", p, new Color(1f, 0.78f, 0.25f, 0f)); UIKit.Place(kartIsik.rectTransform, C, new Vector2(0f, -28f), new Vector2(420f, 420f)); if (Gercek.Var) UIKit.Resim(kartIsik, "isilti");
             kartKalan = UIKit.LabelAt(p, "", 16, Top, new Vector2(0f, -62f), new Vector2(420f, 22f));
-            UIKit.Btn(p, "SONRA", TopLeft, new Vector2(16f, -16f), new Vector2(96f, 44f), Click(g.Back), 18);
+            UIKit.Btn(p, "SONRA", TopLeft, new Vector2(16f, -16f), new Vector2(96f, 44f), Click(() => { if (secilen < 0) g.Back(); }), 18);
+            for (int i = 0; i < sacilan.Length; i++) { sacilan[i] = UIKit.Box("Sacilan", p, YildizDolu); UIKit.Place(sacilan[i].rectTransform, C, Vector2.zero, new Vector2(34f, 34f)); if (Gercek.Var) UIKit.Resim(sacilan[i], "yildiz"); sacilan[i].gameObject.SetActive(false); }
             for (int i = 0; i < 3; i++)
             {
                 int k = i; kartlar[i] = UIKit.Btn(p, "", C, new Vector2((i - 1) * 204f, -28f), new Vector2(188f, 176f), Click(() => KartaBas(k)), 15);
@@ -157,7 +169,7 @@ namespace Alabora
 
         void GelistirDoldur()
         {
-            secilen = -1; kartBaslik.text = "GELİŞTİRME SEÇ"; Color ik = kartIsik.color; ik.a = 0f; kartIsik.color = ik; for (int i = 0; i < 3; i++) { secKart[i].rt.localScale = Vector3.one; secKart[i].rt.anchoredPosition = KartYeri(i); secKart[i].Cevir(0.25f + 0.22f * i, 1); }
+            secilen = -1; Sac(-1f); kartBaslik.text = "GELİŞTİRME SEÇ"; Color ik = kartIsik.color; ik.a = 0f; kartIsik.color = ik; for (int i = 0; i < 3; i++) { secKart[i].rt.localScale = Vector3.one; secKart[i].rt.anchoredPosition = KartYeri(i); secKart[i].Cevir(0.25f + 0.22f * i, 1); }
             int n = Techizat.Bekleyen(g.save); Guc[] k = Techizat.Kartlar(g.save); kartKalan.text = n > 1 ? n + " seçim hakkın var, seçtiğin kalıcı" : "Seçtiğin kalıcı olarak sende kalır";
             for (int i = 0; i < 3; i++) { kartAd[i].text = Techizat.Ad(k[i]); kartAcik[i].text = Techizat.Aciklama(k[i]) + (g.save.guc[(int)k[i]] > 0 ? "\n(2. kademe)" : ""); }
         }
