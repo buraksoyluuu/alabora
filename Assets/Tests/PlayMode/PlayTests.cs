@@ -291,7 +291,7 @@ namespace Alabora.Tests
             g.OpenGelistir(); yield return WaitReal(0.38f); yield return Capture("kart_1_acilis.png", pt, null); g.ui.KartlariBitir(); int b0 = Techizat.Bekleyen(g.save);
             foreach (UnityEngine.UI.Button b in g.ui.panels[ScreenId.Gelistir].GetComponentsInChildren<UnityEngine.UI.Button>(false)) if (b.name == "Dugme ") { b.onClick.Invoke(); break; }
             yield return WaitReal(1.45f); yield return Capture("kart_2_secim.png", pt, null); yield return Bekle(() => Techizat.Bekleyen(g.save) < b0, 6f); Assert.AreEqual(b0 - 1, Techizat.Bekleyen(g.save), "kart bir kez islenir");
-            g.ToMenu(); g.save.enIyiAkin = 11; g.save.basKademe = 1; g.OpenOyna(); yield return Shot(ScreenId.Oyna, "_kademe"); Bul("BAŞLANGIÇ: NORMAL").onClick.Invoke(); yield return null; Bul("BAŞLANGIÇ: ZOR"); g.SonsuzOyna(); yield return null; Assert.AreEqual(10, g.Akin, "secilen kademeden baslar"); Assert.AreEqual(2, g.Kademe); Assert.Greater(g.player.kosuHasar, 1f, "atlanan komutanlarin odulu verilir");
+            g.Back(); yield return null; g.save.enIyiAkin = 11; g.save.basKademe = 1; g.OpenOyna(); yield return Shot(ScreenId.Oyna, "_kademe"); Bul("BAŞLANGIÇ: NORMAL").onClick.Invoke(); yield return null; Bul("BAŞLANGIÇ: ZOR"); g.SonsuzOyna(); yield return null; Assert.AreEqual(10, g.Akin, "secilen kademeden baslar"); Assert.AreEqual(2, g.Kademe); Assert.Greater(g.player.kosuHasar, 1f, "atlanan komutanlarin odulu verilir");
         }
 
         /// <summary>Halatla tirmanan asker: yolda vurulursa denize duser, vurulmazsa guverteye cikip yurur. Acilista kamera tepeden iner.</summary>
