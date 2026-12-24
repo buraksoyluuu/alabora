@@ -92,7 +92,7 @@ Shader "Alabora/Celik"
                 #if !defined(ONIZLEME) && !defined(UNITY_COLORSPACE_GAMMA)
                     ft = LinearToGammaSpace(ft);
                 #endif
-                    ft *= lerp(0.16, 1, smoothstep(-0.46, -0.02, p.y / boy.y + i.d.w)); ft *= 0.55 + 0.45 * smoothstep(0, -26, ic); ft = lerp(ft, dot(ft, float3(0.3, 0.6, 0.1)) * 0.5, saturate(i.d.y < 0.5 ? 0.85 : 0)); ft *= i.d.y < 0.5 ? 0.6 : 1;
+                    ft *= lerp(0.16, 1, smoothstep(-0.46, -0.02, p.y / boy.y + i.d.w)); ft *= 0.55 + 0.45 * smoothstep(0, -26, ic); ft = lerp(ft, dot(ft, float3(0.3, 0.6, 0.1)) * 0.5, saturate(i.d.y < 0.5 ? 0.85 : 0)); ft *= i.d.y < 0.5 ? 0.85 : 1;
                     ft *= lerp(0.35, 1, smoothstep(0, -5, ic - (gr.y > 0.5 ? 0 : -2)));   // cercevenin golgesi
                     h = lerp(h, ft, Kapla(ic, fw)); h *= lerp(1, 0.25, Kapla(abs(ic) - 0.6, fw));
                 }
@@ -110,7 +110,7 @@ Shader "Alabora/Celik"
                     float R = y.x, kb = clamp(R * 0.13, 4.5, 8), l = length(p), ic = l - (R - kb), an = atan2(p.y, p.x) / 6.2831853;
                     float ge = _Su.y * 0.6 + i.b.y, yz = -R + 2 * R * i.a.z + yat * 0.85 * p.x + (0.5 + 3.0 * ge) * (sin(p.x * 0.085 + t * 1.7 + faz) + 0.4 * sin(p.x * 0.19 - t * 2.6)); if (i.a.z > 0.995) yz = 1e4; if (i.a.z < 0.005) yz = -1e4;
                     float s = p.y - yz, sv = Kapla(s, fw); float3 cam = lerp(float3(0.020, 0.028, 0.033), float3(0.065, 0.085, 0.098), saturate(p.y / R * 0.5 + 0.5));
-                    float3 si = kap * (0.30 + 0.70 * exp(min(s, 0) / (R * 0.50))); si += kap * 0.60 * exp(-min(abs(s), 40) / 1.4); h = lerp(h, lerp(cam, si, sv), Kapla(ic, fw)); float camA = lerp(0.70, 0.93, sv);
+                    float3 si = kap * (0.52 + 0.55 * exp(max(min(s, 0), -400) / (R * 0.60)) + 0.42 * saturate(1 - length(p + float2(0, R * 0.45)) / (R * 1.1))); si += kap * 0.60 * exp(-min(abs(s), 40) / 1.4); h = lerp(h, lerp(cam, si, sv), Kapla(ic, fw)); float camA = lerp(0.70, 0.93, sv);
                     float ci = abs(frac(an * (R > 40 ? 60 : 36)) - 0.5), uz = R > 40 ? 5 : 3.5, ct = saturate((ci - 0.36) * 40) * Kapla(abs(ic + uz * 0.5 + 1.5) - uz * 0.5, fw); h = lerp(h, float3(0.75, 0.80, 0.82), ct * 0.55);
                     float yan = length(p - float2(-R * 0.10, -R * 0.32) + float2(yat * R * 0.5, 0)) - R * 1.02, par = Kapla(ic + 2, fw) * smoothstep(-R * 0.02, R * 0.14, yan) * saturate(p.y / R); h += par * 0.13;   // camdaki yansima
                     h *= lerp(1, lerp(0.45, 1, smoothstep(0, -7, ic)), Kapla(ic, fw)); ah = lerp(1, camA, Kapla(ic, fw)); h += kap * bas * 0.35 * Kapla(ic, fw);

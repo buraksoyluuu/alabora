@@ -33,6 +33,7 @@ namespace Alabora
         public int[] rekor = new int[GameConfig.SonsuzNo + 1];
         public bool RekorMu(int i, int p) { if (i < 0 || i >= rekor.Length || p <= rekor[i]) return false; rekor[i] = p; return true; }
         public int kariyer, enIyiAkin;   // kariyerde biriken puan (rutbe) ve ulasilan en ileri akin
+        public int basKademe, gun, gunSayac, gunSeri; public bool gunBitti; public GunTur gunTur;   // kariyerin baslangic kademesi ve gunluk gorev
         public int Rutbe { get { return KariyerKurali.Rutbe(kariyer); } }
         public int[] guc = new int[Techizat.GucSayisi];   // secilen gelistirmeler
         public bool autoFire = false;    // hedefe gelince silah kendi ateslesin mi
@@ -46,7 +47,7 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0");
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";gun=" + string.Join(",", new[] { gun, (int)gunTur, gunSayac, gunSeri, gunBitti ? 1 : 0 }) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0");
         }
 
         public static SaveData Parse(string s, int levelCount)
@@ -75,6 +76,10 @@ namespace Alabora
                     case "rekor": string[] rp = v.Split(','); for (int k5 = 0; k5 < rp.Length && k5 < d.rekor.Length; k5++) if (int.TryParse(rp[k5], NumberStyles.Integer, ci, out iv)) d.rekor[k5] = Mathf.Max(0, iv); break;
                     case "kariyer": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) { d.kariyer = Mathf.Max(0, iv); kar = true; } break;
                     case "akin": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.enIyiAkin = Mathf.Max(0, iv); break;
+                    case "bas": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.basKademe = Mathf.Clamp(iv, 0, KariyerKurali.SonKademe); break;
+                    case "gun":
+                        string[] gp = v.Split(','); int[] gi = new int[5]; bool iyi = gp.Length == 5; for (int k6 = 0; k6 < 5 && iyi; k6++) iyi = int.TryParse(gp[k6], NumberStyles.Integer, ci, out gi[k6]) && gi[k6] >= 0;
+                        if (iyi && gi[1] < 6) { d.gun = gi[0]; d.gunTur = (GunTur)gi[1]; d.gunSayac = gi[2]; d.gunSeri = gi[3]; d.gunBitti = gi[4] == 1; } break;
                     case "guc": for (int k3 = 0; k3 < v.Length && k3 < d.guc.Length; k3++) d.guc[k3] = Mathf.Clamp(v[k3] - '0', 0, Techizat.EnCok); break;
                     case "shake": d.shake = v == "1"; break;
                 }

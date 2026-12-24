@@ -101,6 +101,15 @@ namespace Alabora
             KariyerKaydet(); KariyerBitti = true; audioHub.Play(rekorOldu ? Sfx.Odul : Sfx.Win, 0.9f); flow.Go(ScreenId.Lose);
         }
 
+        public static int Bugun { get { return (System.DateTime.Now.Date - new System.DateTime(2026, 1, 1)).Days; } }
+        void Gunluk(GunTur t)
+        {
+            if (BotMode || !GunlukGorev.Ekle(save, t)) return;
+            save.Store(store); ui.hud.OdulKarti("GÜNLÜK GÖREV", "TAMAMLANDI", "+" + KariyerKurali.Sayi(GunlukGorev.Odul(save.gunSeri)) + " rütbe puanı"); audioHub.Play(Sfx.Odul, 0.9f); Haptic(1);
+        }
+        /// <summary>Kariyerin baslayacagi kademe: ulasilmis kademeler arasinda doner.</summary>
+        public void KademeSec() { save.basKademe = (Mathf.Min(save.basKademe, KariyerKurali.AcikKademe(save.enIyiAkin)) + 1) % (KariyerKurali.AcikKademe(save.enIyiAkin) + 1); save.Store(store); ui.Show(flow.Current); }
+
         void KademeKur(bool ilk)
         {
             int a = Akin, k = Kademe; if (world.dalga != null) world.dalga.Sikligi(KariyerKurali.DalgaAralik(a));
@@ -123,7 +132,7 @@ namespace Alabora
         void SonsuzTick()
         {
             if (!Sonsuz || director.WaveIndex == sonDalga) return;
-            sonDalga = director.WaveIndex; director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + sonDalga / 2); KariyerKaydet(); KademeKur(false); if (sonDalga % 2 == 1) return;
+            sonDalga = director.WaveIndex; Gunluk(GunTur.Akin); director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + sonDalga / 2); KariyerKaydet(); KademeKur(false); if (sonDalga % 2 == 1) return;
             int acik = 0; for (int i = 0; i < level.barrels.Count; i++) if (level.barrels[i].gameObject.activeSelf) acik++;
             for (int i = acik; i < 5; i++)
                 for (int d = 0; d < 12; d++)
@@ -272,7 +281,8 @@ namespace Alabora
             world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
             world.dalga = new DalgaModel(cfg.Bolum(index).dalgaAralik, cfg.Bolum(index).seed + yardim.Seri); introT = 0f;
             level = LevelBuilder.Build(cfg, cfg.Bolum(index));
-            director = new WaveDirector(level.cfg, Usta ? cfg.feel.maxAliveEnemies : Mathf.Max(3, cfg.feel.maxAliveEnemies - yardim.Seri * 2), Usta ? UstaKurali.Aralik : 1f);
+            int ilkKademe = Sonsuz ? Mathf.Min(save.basKademe, KariyerKurali.AcikKademe(save.enIyiAkin)) : 0, ilkAkin = ilkKademe * KariyerKurali.Boy;
+            director = new WaveDirector(level.cfg, Usta ? cfg.feel.maxAliveEnemies : Mathf.Max(3, cfg.feel.maxAliveEnemies - yardim.Seri * 2), Usta ? UstaKurali.Aralik : 1f, ilkAkin); if (ilkAkin > 0) director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + ilkAkin / 2);
             player.gameObject.SetActive(true);
             kartGecildi = false; karartildi = false; karartT = 0f; Isit();
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
@@ -284,7 +294,8 @@ namespace Alabora
             string yeni = BolumNotu(index); if (yeni != null) msg = yeni;
             ui.hud.Message(msg, index == 0 ? 5.5f : (yeni != null ? 5f : 3f));
             if (index == 6) { AdaGirisi(); player.SilahAl(3); }
-            puan.Reset(); EgimNo = 0; sonEgim = -99f; ArtArdaEgim = false; tutunduDendi = false; avlanan = 0; sonDalga = 0; rekorOldu = false; if (Sonsuz) KademeKur(true);
+            puan.Reset(); EgimNo = 0; sonEgim = -99f; ArtArdaEgim = false; tutunduDendi = false; avlanan = 0; sonDalga = ilkAkin; rekorOldu = false; if (Sonsuz) KademeKur(true);
+            for (int i = 0; i < ilkKademe; i++) player.KomutanOduluAl(KariyerKurali.Odul(komutanSayisi++));   // atlanan kademelerin komutan odulleri elinde baslar
             dron = new DronModel(player.donanim.dron); tirmanDendi = false; AcilisBasla(index);
         }
 
@@ -431,7 +442,8 @@ namespace Alabora
         public void OnEnemyDead(Enemy e, bool fell, bool corpse, Vector3 pos)
         {
             enemies.Remove(e); if (e == boss) { boss = null; ui.hud.Buyuk(fell ? "KAPTAN DENİZDE!" : "KAPTAN DÜŞTÜ", 2.4f); if (SpeedMul <= 1.01f) agirT = 1.2f; }
-            if (e == komutan) { komutan = null; KomutanDustu(); }
+            if (e == komutan) { komutan = null; KomutanDustu(); Gunluk(GunTur.Komutan); }
+            Gunluk(GunTur.Indir); if (fell) Gunluk(GunTur.Deniz); else if (e.SonKafa) Gunluk(GunTur.Kafa); if (e.varildan) Gunluk(GunTur.Varil);
             if (corpse) dying.Add(e); else pool[e.kind].Push(e);
             if (director != null) director.OnDead();
             if (e.kind == EnemyKind.Nisanci) avlanan++;

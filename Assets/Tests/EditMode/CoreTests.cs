@@ -659,5 +659,22 @@ namespace Alabora.Tests
                     Assert.IsFalse(same);
                 }
         }
-    }
+    
+        [Test]
+        public void Kariyer_AcilanKademedenBaslanir()
+        {
+            Assert.AreEqual(0, KariyerKurali.AcikKademe(0)); Assert.AreEqual(0, KariyerKurali.AcikKademe(5)); Assert.AreEqual(1, KariyerKurali.AcikKademe(6)); Assert.AreEqual(3, KariyerKurali.AcikKademe(40));
+            WaveDirector d = new WaveDirector(new GameConfig().Bolum(GameConfig.SonsuzNo), 8, 1f, 10); Assert.AreEqual(10, d.WaveIndex); Assert.AreEqual(2, KariyerKurali.Kademe(d.WaveIndex));
+        }
+
+        [Test]
+        public void Gunluk_BirKezOdul_SeriArtar_KaciranSifirlar_KayittaKalir()
+        {
+            SaveData s = new SaveData(); GunlukGorev.Hazirla(s, 100); GunTur t = s.gunTur; int h = GunlukGorev.Hedef(t); Assert.IsTrue((int)t < 4, "kariyer kapaliyken kariyer gorevi gelmez");
+            for (int i = 0; i < h - 1; i++) Assert.IsFalse(GunlukGorev.Ekle(s, t)); SaveData y = SaveData.Parse(s.Serialize(), 12); Assert.AreEqual(h - 1, y.gunSayac); Assert.AreEqual(100, y.gun);
+            Assert.IsTrue(GunlukGorev.Ekle(y, t)); Assert.AreEqual(1500, y.kariyer); Assert.IsFalse(GunlukGorev.Ekle(y, t), "ayni gun ikinci odul yok"); Assert.AreEqual(1500, y.kariyer);
+            GunlukGorev.Hazirla(y, 99); Assert.IsTrue(y.gunBitti, "saati geri almak yenilemez"); GunlukGorev.Hazirla(y, 101); Assert.IsFalse(y.gunBitti); Assert.AreEqual(1, y.gunSeri);
+            Assert.IsTrue(GunlukGorev.Ekle(y, y.gunTur, 99)); Assert.AreEqual(3500, y.kariyer); GunlukGorev.Hazirla(y, 103); Assert.AreEqual(0, y.gunSeri, "gun kacarsa seri sifirlanir");
+        }
+}
 }

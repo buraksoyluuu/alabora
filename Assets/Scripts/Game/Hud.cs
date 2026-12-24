@@ -75,10 +75,10 @@ namespace Alabora
             cross = UIKit.Box("Nisan", tr, Color.white);
             UIKit.Place(cross.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 6f)); UIKit.Yuvarla(cross, true);
 
-            canCubuk = Levha.Koy("Can", p, LevhaTur.Cubuk, CanYesil, 6f); UIKit.Place(canCubuk.rectTransform, new Vector2(0f, 1f), new Vector2(16f, -14f), new Vector2(196f, 24f)); canKutu = canCubuk.rectTransform;
-            healthText = Sert(UIKit.LabelAt(p, "100", 24, new Vector2(0f, 1f), new Vector2(219f, -12f), new Vector2(46f, 28f), TextAnchor.MiddleLeft));
+            canCubuk = Levha.Koy("Can", p, LevhaTur.Cubuk, CanYesil, 6f); UIKit.Place(canCubuk.rectTransform, new Vector2(0f, 1f), new Vector2(16f, -14f), new Vector2(172f, 24f)); canKutu = canCubuk.rectTransform;
+            healthText = Sert(UIKit.LabelAt(p, "100", 24, new Vector2(0f, 1f), new Vector2(195f, -12f), new Vector2(46f, 28f), TextAnchor.MiddleLeft));
 
-            enemyText = Sert(UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(176f, 26f)));
+            enemyText = Sert(UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(168f, 26f)));
             puanText = Sert(UIKit.LabelAt(p, "", 25, new Vector2(1f, 1f), new Vector2(-76f, -14f), new Vector2(120f, 30f), TextAnchor.MiddleRight)); puanText.color = Pal.UiVurgu;
             puanArti = Sert(UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(92f, 6f), new Vector2(110f, 28f), TextAnchor.MiddleLeft)); puanArti.color = Pal.UiVurgu;
             messageText = UIKit.LabelAt(p, "", 20, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(410f, 36f)); UIKit.Iz(messageText);
@@ -92,7 +92,7 @@ namespace Alabora
             odulFoto = Levha.Koy("Foto", oo, LevhaTur.Foto, Pal.UiDim, 7f); odulFoto.karartma = 0.5f; UIKit.Place(odulFoto.rectTransform, os, new Vector2(6f, 0f), new Vector2(66f, 62f));
             odulUst = UIKit.Vur(UIKit.LabelAt(oo, "", 13, os, new Vector2(79f, 22f), new Vector2(130f, 16f), TextAnchor.MiddleLeft)); odulUst.color = Pal.UiVurgu; odulAd = UIKit.Vur(UIKit.LabelAt(oo, "", 23, os, new Vector2(79f, 2f), new Vector2(130f, 26f), TextAnchor.MiddleLeft)); odulAd.color = Pal.UiYazi; odulNot = UIKit.LabelAt(oo, "", 12, os, new Vector2(79f, -21f), new Vector2(130f, 16f), TextAnchor.MiddleLeft); odulNot.color = Pal.UiSoluk;
             Levha oa = Levha.Koy("Arka", odulKart, LevhaTur.Plaka, Pal.UiButton, 10f); UIKit.Stretch(oa.rectTransform); odulArka = oa.gameObject; odulKart.gameObject.SetActive(false);
-            buyuk = Sert(UIKit.LabelAt(p, "", 46, new Vector2(0.5f, 0.5f), new Vector2(0f, 82f), new Vector2(440f, 54f))); buyuk.color = Pal.UiYazi;
+            buyuk = Sert(UIKit.LabelAt(p, "", 46, new Vector2(0.5f, 0.5f), new Vector2(0f, 66f), new Vector2(440f, 54f))); buyuk.color = Pal.UiYazi;
             ders = Sert(UIKit.LabelAt(p, "", 50, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(560f, 60f))); ders.color = Pal.UiVurgu;
             dersAlt = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(560f, 36f));
 
@@ -195,7 +195,7 @@ namespace Alabora
         /// <summary>Dunyadaki nokta, tam ekran katmaninda nereye duser (pt, sol alt kose 0).</summary>
         Vector2 Ekranda(Vector3 w, out bool icinde)
         {
-            Vector3 v = g.cam.WorldToViewportPoint(w); Rect r = termal.rect; Vector2 p = new Vector2(v.x * r.width, v.y * r.height), q = new Vector2(Mathf.Clamp(p.x, 22f, r.width - 22f), Mathf.Clamp(p.y, 20f, r.height - 20f)); icinde = (p - q).sqrMagnitude < 1f; return q;
+            Vector3 v = g.cam.WorldToViewportPoint(w); Rect r = termal.rect; Vector2 p = new Vector2(v.x * r.width, v.y * r.height), q = new Vector2(Mathf.Clamp(p.x, 22f, r.width - 22f), Mathf.Clamp(p.y, 44f, r.height - 58f)); icinde = (p - q).sqrMagnitude < 1f; return q;
         }
         void TermalTick()
         {

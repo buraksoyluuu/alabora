@@ -19,7 +19,7 @@ namespace Alabora
         readonly List<Button> levelButtons = new List<Button>();
         readonly List<Text> levelLabels = new List<Text>();
         Text winInfo, loseInfo; readonly Image[] winYildiz = new Image[3]; readonly List<Image[]> bolumYildiz = new List<Image[]>(); Text toplamYildiz;
-        static readonly Color YildizDolu = new Color(0.95f, 0.66f, 0.28f), YildizBos = new Color(0.42f, 0.46f, 0.49f, 0.55f);
+        static readonly Color YildizDolu = new Color(0.95f, 0.66f, 0.28f), YildizBos = new Color(0.05f, 0.06f, 0.07f, 0.75f);
         static Image YildizKoy(Transform p, Vector2 yer, float boy) { return UIKit.Ikon(p, Ik.Yildiz, C, yer, boy, YildizBos); }
         Button nextBtn, hapticBtn, sensorBtn, shakeBtn, otoBtn;
         Slider sensSlider, volSlider;
@@ -164,7 +164,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             kartBaslik = Baslik(p, "", 38, Top, new Vector2(0f, -10f), new Vector2(430f, 44f)); kartIsik = UIKit.Box("Isik", p, new Color(1f, 0.45f, 0.12f, 0f)); UIKit.Place(kartIsik.rectTransform, C, new Vector2(0f, -32f), new Vector2(520f, 520f)); if (Gercek.Var) UIKit.Resim(kartIsik, "isilti");
             kartKalan = UIKit.LabelAt(p, "", 15, Top, new Vector2(0f, -56f), new Vector2(430f, 20f)); kartKalan.color = Pal.UiSoluk;
             Geri(p, () => { if (secilen < 0) g.Back(); });
-            for (int i = 0; i < sacilan.Length; i++) { sacilan[i] = UIKit.Box("Kivilcim", p, YildizDolu); UIKit.Place(sacilan[i].rectTransform, C, Vector2.zero, new Vector2(12f + 5f * (i % 3), 2f)); sacilan[i].gameObject.SetActive(false); }
+            for (int i = 0; i < sacilan.Length; i++) { sacilan[i] = UIKit.Box("Kivilcim", p, YildizDolu); UIKit.Place(sacilan[i].rectTransform, C, Vector2.zero, new Vector2(18f + 8f * (i % 3), 2.5f)); sacilan[i].gameObject.SetActive(false); }
             for (int i = 0; i < 3; i++)
             {
                 int k = i; kartlar[i] = UIKit.Btn(p, "", C, KartYeri(i), new Vector2(188f, 226f), Click(() => KartaBas(k)), 15); Levha l = (Levha)kartlar[i].targetGraphic; l.tur = LevhaTur.Foto; l.kesik = 18f; l.karartma = 0.10f; l.color = Pal.UiDim;
@@ -228,7 +228,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
         void BuildOyna()
         {
             Transform p = Panel(ScreenId.Oyna, "Oyna", Gercek.Var ? 0.70f : 1f); Kahraman(p);
-            Baslik(p, "OYNA", 36, TopLeft, new Vector2(82f, -15f), new Vector2(200f, 44f), TextAnchor.MiddleLeft); Geri(p, g.ToMenu);
+            Baslik(p, "OYNA", 36, TopLeft, new Vector2(82f, -15f), new Vector2(120f, 44f), TextAnchor.MiddleLeft); Geri(p, g.ToMenu);
             devamBtn = UIKit.Btn(p, "DEVAM ET", Sol, new Vector2(26f, 54f), new Vector2(476f, 130f), Yukle(() => g.SonBolum, g.PlayLatest), 52); ((Levha)devamBtn.targetGraphic).isik = 1f;
             KartYazi(devamBtn, 26f, 190f, 62f, 8f); devamAlt = AltYazi(devamBtn.transform, "", 19, new Vector2(27f, 36f), new Vector2(268f, 24f)); devamOdul = AltYazi(devamBtn.transform, "", 17, new Vector2(27f, 13f), new Vector2(268f, 20f)); devamOdul.color = new Color(1f, 0.80f, 0.58f);
             devamFoto = Levha.Koy("Bolum", devamBtn.transform, LevhaTur.Foto, Pal.UiDim, 10f); devamFoto.karartma = 0.45f; UIKit.Place(devamFoto.rectTransform, new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(158f, 100f));
@@ -236,8 +236,24 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             KartYazi(kariyerBtn, 18f, 50f, 92f, 6f); kariyerAlt = AltYazi(kariyerBtn.transform, "", 18, new Vector2(19f, 72f), new Vector2(200f, 22f)); UIKit.Ikon(kariyerBtn.transform, Ik.Rutbe, new Vector2(1f, 1f), new Vector2(-16f, -14f), 30f, Pal.UiVurgu);
             kariyerDolgu = Levha.Koy("Yol", kariyerBtn.transform, LevhaTur.Cubuk, Pal.UiVurgu, 4f); UIKit.Place(kariyerDolgu.rectTransform, Vector2.zero, new Vector2(18f, 54f), new Vector2(196f, 15f));
             kariyerRekor = AltYazi(kariyerBtn.transform, "", 16, new Vector2(19f, 8f), new Vector2(200f, 42f)); kariyerRekor.color = Pal.UiSoluk;
+            kademeBtn = Simgeli(UIKit.Btn(p, "", Sol, new Vector2(26f, -142f), new Vector2(232f, 44f), Click(g.KademeSec), 19), Ik.Degis);
+            Levha gz = Levha.Koy("Gunluk", p, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.74f), 9f); UIKit.Place(gz.rectTransform, TopLeft, new Vector2(214f, -14f), new Vector2(288f, 46f));
+            gunUst = Baslik(gz.transform, "", 14, Sol, new Vector2(13f, 11f), new Vector2(264f, 16f), TextAnchor.MiddleLeft); gunUst.color = Pal.UiVurgu; gunAd = Baslik(gz.transform, "", 20, Sol, new Vector2(13f, -9f), new Vector2(208f, 22f), TextAnchor.MiddleLeft); gunSay = Baslik(gz.transform, "", 22, new Vector2(1f, 0.5f), new Vector2(-12f, -9f), new Vector2(50f, 24f), TextAnchor.MiddleRight);
             bolumBtn = UIKit.Btn(p, "BÖLÜMLER", Sol, new Vector2(270f, -95f), new Vector2(232f, 138f), Click(g.OpenLevelSelect), 36); UIKit.Ikon(bolumBtn.transform, Ik.Harita, new Vector2(1f, 1f), new Vector2(-16f, -14f), 30f, Pal.UiVurgu);
             KartYazi(bolumBtn, 18f, 50f, 92f, 6f); bolumAlt = AltYazi(bolumBtn.transform, "", 17, new Vector2(19f, 12f), new Vector2(200f, 76f)); bolumBtn.targetGraphic.color = Pal.UiDim;
+        }
+        Button kademeBtn; Text gunAd, gunSay, gunUst;
+        /// <summary>Kademe acildiysa kariyer karti kisalir, altina baslangic secimi gelir.</summary>
+        void KademeDoldur(bool ac)
+        {
+            int en = ac ? KariyerKurali.AcikKademe(g.save.enIyiAkin) : 0; bool v = en > 0; kademeBtn.gameObject.SetActive(v); if (v) kademeBtn.GetComponentInChildren<Text>().text = "BAŞLANGIÇ: " + KariyerKurali.KademeAd[Mathf.Min(en, g.save.basKademe)];
+            RectTransform k = (RectTransform)kariyerBtn.transform; k.sizeDelta = new Vector2(232f, v ? 88f : 138f); k.anchoredPosition = new Vector2(26f, v ? -70f : -95f); Text t = kariyerBtn.GetComponentInChildren<Text>(); t.rectTransform.offsetMin = new Vector2(18f, v ? 48f : 92f);
+            kariyerAlt.rectTransform.anchoredPosition = new Vector2(19f, v ? 27f : 72f); kariyerDolgu.rectTransform.anchoredPosition = new Vector2(18f, v ? 9f : 54f); kariyerRekor.gameObject.SetActive(!v); ((Levha)kariyerBtn.targetGraphic).SetVerticesDirty();
+        }
+        void GunDoldur()
+        {
+            GunlukGorev.Hazirla(g.save, GameRoot.Bugun); SaveData d = g.save; int h = GunlukGorev.Hedef(d.gunTur); gunAd.text = d.gunBitti ? "TAMAMLANDI" : GunlukGorev.Ad(d.gunTur); gunSay.text = d.gunBitti ? "" : d.gunSayac + "/" + h;
+            gunUst.text = "GÜNLÜK GÖREV   " + (d.gunBitti ? (d.gunSeri > 1 ? d.gunSeri + " GÜN ÜST ÜSTE" : "YARIN YENİSİ GELİR") : "+" + KariyerKurali.Sayi(GunlukGorev.Odul(d.gunSeri + 1)) + " PUAN");
         }
         static void KartYazi(Button b, float sol, float sag, float alt, float ust) { Text t = b.GetComponentInChildren<Text>(); t.alignment = TextAnchor.MiddleLeft; t.rectTransform.offsetMin = new Vector2(sol, alt); t.rectTransform.offsetMax = new Vector2(-sag, -ust); }
         static Text AltYazi(Transform p, string s, int punto, Vector2 yer, Vector2 boy) { Text t = UIKit.Vur(UIKit.LabelAt(p, s, punto, Vector2.zero, yer, boy, TextAnchor.MiddleLeft)); t.color = Pal.UiYazi; return t; }
@@ -249,7 +265,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             bool ac = g.save.unlocked > 6; int k = g.save.kariyer, ru = g.save.Rutbe; kariyerBtn.interactable = ac; kariyerBtn.targetGraphic.color = ac ? Pal.UiKan : Pal.UiDim;
             kariyerAlt.text = ac ? "RÜTBE: " + KariyerKurali.Rutbeler[ru] : "6. BÖLÜMÜ BİTİRİNCE AÇILIR"; kariyerDolgu.Doluluk(ac ? KariyerKurali.Yol(k) : 0f);
             int rk = g.save.rekor[GameConfig.SonsuzNo]; kariyerRekor.text = !ac ? "KOLAYDAN USTAYA\nBİTMEYEN AKINLAR" : (rk > 0 ? "REKOR " + KariyerKurali.Sayi(rk) + (g.save.enIyiAkin > 0 ? "\nEN İYİ AKIN " + g.save.enIyiAkin : "") : "KOLAYDAN USTAYA\nDAYANABİLDİĞİN KADAR");
-            bolumAlt.text = "PLATFORM VE ADA\nYILDIZ " + g.save.ToplamYildiz + " / " + g.cfg.levels.Length * 3 + "\nZORLUK: " + (g.save.usta ? "USTA" : "NORMAL");
+            KademeDoldur(ac); GunDoldur(); bolumAlt.text = "PLATFORM VE ADA\nYILDIZ " + g.save.ToplamYildiz + " / " + g.cfg.levels.Length * 3 + "\nZORLUK: " + (g.save.usta ? "USTA" : "NORMAL");
         }
         static string Gorev(LevelCfg l)
         {
@@ -272,8 +288,8 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
                 Levha l = (Levha)b.targetGraphic; l.tur = LevhaTur.Foto; l.kesik = 12f; l.karartma = 0.30f; l.color = Pal.UiDim; l.Foto("bolum_" + i);
                 Text ad = b.GetComponentInChildren<Text>(); ad.alignment = TextAnchor.LowerLeft; ad.rectTransform.offsetMin = new Vector2(10f, 7f); ad.rectTransform.offsetMax = new Vector2(-6f, -58f);
                 Text no = UIKit.Vur(UIKit.LabelAt(b.transform, (i + 1).ToString(), 30, new Vector2(0f, 1f), new Vector2(10f, -5f), new Vector2(40f, 34f), TextAnchor.MiddleLeft)); no.color = Pal.UiYazi;
-                string rs = i < Techizat.Tablo.Length ? Resim_(Techizat.Tablo[i]) : null; if (rs != null && Gercek.Var) { Image ri = UIKit.Box("Odul", b.transform, Pal.UiVurgu); UIKit.Place(ri.rectTransform, new Vector2(1f, 0.5f), new Vector2(-9f, 6f), new Vector2(46f, 21f)); UIKit.Resim(ri, rs); ri.preserveAspect = true; }
-                Image[] ys = new Image[3]; for (int k = 0; k < 3; k++) ys[k] = YildizKoy(b.transform, new Vector2(3f + k * 15f, 32f), 13f); bolumYildiz.Add(ys); kilitler.Add(UIKit.Ikon(b.transform, Ik.Kilit, C, new Vector2(0f, 8f), 26f, Pal.UiSoluk));
+                string rs = i < Techizat.Tablo.Length ? Resim_(Techizat.Tablo[i]) : null; if (rs != null && Gercek.Var) { Image ri = UIKit.Box("Odul", b.transform, Pal.UiVurgu); UIKit.Place(ri.rectTransform, new Vector2(1f, 0.5f), new Vector2(-12f, 2f), new Vector2(50f, 23f)); UIKit.Resim(ri, rs); ri.preserveAspect = true; }
+                Image[] ys = new Image[3]; for (int k = 0; k < 3; k++) ys[k] = YildizKoy(b.transform, new Vector2(3f + k * 15f, 32f), 13f); bolumYildiz.Add(ys); kilitler.Add(UIKit.Ikon(b.transform, Ik.Kilit, new Vector2(1f, 1f), new Vector2(-14f, -9f), 18f, Pal.UiSoluk));
                 levelButtons.Add(b);
                 levelLabels.Add(ad);
             }
@@ -413,7 +429,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             {
                 bool k = g.Sonsuz; loseBaslik.text = k ? "AKIN " + (g.Akin + 1) + "  " + KariyerKurali.KademeAd[g.Kademe] : "KAYBETTİN"; loseBaslik.color = k ? Pal.UiYazi : new Color(0.80f, 0.20f, 0.14f); int ru = g.save.Rutbe; bool terfi = k && ru > g.rutbeOnce;
                 loseInfo.text = k ? "Puan " + KariyerKurali.Sayi(g.puan.Toplam) + (g.rekorOldu ? "   YENİ REKOR!" : "   ·   rekor " + KariyerKurali.Sayi(g.save.rekor[GameConfig.SonsuzNo])) : Ipucu();
-                rutbeYazi.text = !k ? "" : "Rütbe: " + KariyerKurali.Rutbeler[ru] + (ru < KariyerKurali.Esik.Length - 1 ? "   ·   " + KariyerKurali.Rutbeler[ru + 1] + " için " + KariyerKurali.Sayi(KariyerKurali.Esik[ru + 1] - g.save.kariyer) + " puan" : "");
+                rutbeYazi.text = !k ? "" : "RÜTBE: " + KariyerKurali.Rutbeler[ru] + (ru < KariyerKurali.Esik.Length - 1 ? "     " + KariyerKurali.Rutbeler[ru + 1] + " İÇİN " + KariyerKurali.Sayi(KariyerKurali.Esik[ru + 1] - g.save.kariyer) + " PUAN" : "");
                 rutbeKart.Goster(terfi); if (terfi) { rutbeKutu.ust.text = "TERFİ ETTİN"; rutbeKutu.ad.text = KariyerKurali.Rutbeler[ru]; rutbeKutu.acik.text = "Kariyerde +" + Mathf.RoundToInt(KariyerKurali.RutbeCan * ru) + " can"; rutbeKutu.foto.Foto("odul_yelek"); rutbeKart.Cevir(0.5f, 3); }
             }
         }

@@ -401,11 +401,11 @@ namespace Alabora
         public void Takviye(EnemyKind k, int n) { for (int i = 0; i < n; i++) queue.Insert(0, k); Total += n; timer = Mathf.Min(timer, 0.4f); }
 
         readonly float aralikK;
-        public WaveDirector(LevelCfg level, int maxAliveEnemies, float aralikCarpani = 1f)
+        public WaveDirector(LevelCfg level, int maxAliveEnemies, float aralikCarpani = 1f, int ilkAkin = 0)
         {
             aralikK = aralikCarpani;
             lv = level; maxAlive = maxAliveEnemies; Total = level.Total;
-            NextWave();
+            wave = ilkAkin - 1; NextWave();
         }
 
         public int WaveIndex { get { return wave; } }
