@@ -47,7 +47,7 @@ namespace Alabora
             new SilahTanim { no = Mizrak, yuva = 2, ad = "MIZRAK", not = "Mermisi arka arkaya üç düşmanı deler", kod = "mizrak", yol = Edinme.Para, deler = true,
                 ayar = new WeaponCfg { name = "Mızrak", damage = 56f, shotsPerSecond = 2.3f, magazine = 10, reloadSeconds = 2.1f, range = 46f, hipSpread = 1.6f, gorus = 12f, kafa = 2.2f, tepki = 0.5f, kosu = 0.96f } },
             new SilahTanim { no = Lodos, yuva = 1, ad = "LODOS", not = "Geniş saçma: kalabalığı küpeşteye iter", kod = "lodos", yol = Edinme.Para, savur = 4.3f,
-                ayar = new WeaponCfg { name = "Lodos", damage = 11.5f, pellets = 11, shotsPerSecond = 1.15f, magazine = 5, reloadSeconds = 2f, spread = 4.2f, range = 27f, fullDamageRange = 12f, tepki = 0f } },
+                ayar = new WeaponCfg { name = "Lodos", damage = 11f, pellets = 11, shotsPerSecond = 1.15f, magazine = 5, reloadSeconds = 2f, spread = 4.2f, range = 27f, fullDamageRange = 12f, tepki = 0f } },
             new SilahTanim { no = Firtina, yuva = 2, ad = "FIRTINA", not = "75 mermi, hiç susmaz; taşıması ağır", kod = "firtina", yol = Edinme.Para, ustun = true,
                 ayar = new WeaponCfg { name = "Fırtına", damage = 24f, shotsPerSecond = 9f, magazine = 75, reloadSeconds = 3.6f, range = 36f, hipSpread = 1.5f, kosu = 0.86f, gorus = 28f, tepki = 1.5f } },
             new SilahTanim { no = Kraken, yuva = 1, ad = "KRAKEN", not = "Bombaatar: patlar, çevresindekileri uçurur", kod = "kraken", yol = Edinme.Para, ustun = true, patlar = true, savur = 9f,
