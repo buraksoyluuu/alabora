@@ -67,8 +67,9 @@ namespace Alabora
                 if (target != son) { son = target; fark = Kisi.tepki; }
                 fark -= dt;
                 Vector3 side = new Vector3(n.z, 0f, -n.x) * strafeSign;
-                if (dist < 7f) wish = -n + side * 0.6f;
-                else if (dist > 13f) wish = n;
+                float tam = p.Durum.cfg.fullDamageRange, uz = tam > 0f ? Mathf.Clamp(tam * 0.85f, 7f, 13f) : 13f, yk = Mathf.Min(7f, uz * 0.6f);   // kisa menzilli silahla insan gibi sokulur
+                if (dist < yk) wish = -n + side * 0.6f;
+                else if (dist > uz) wish = n;
                 else wish = side;
 
                 // Siperin arkasinda kalan hedef: insan gibi yerini degistirir, oldugu yerde beklemez

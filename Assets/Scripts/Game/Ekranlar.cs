@@ -101,7 +101,7 @@ namespace Alabora
             for (int i = 0; i < 3; i++) { int k = i; sekmeB[i] = UIKit.Btn(p, sa[i], Top, new Vector2((i - 1) * 130f - 28f, -14f), new Vector2(122f, 46f), Click(() => { sekme = k; eklentiTur = -1; CepDoldur(); }), 23); }
             RectTransform v = UIKit.Rect("Vitrin", p); UIKit.Stretch(v); vitrinKok = v.gameObject;
             for (int i = 0; i < 5; i++) { int k = i; solB[i] = UIKit.Btn(v, "", C, new Vector2(-264f, 104f - i * 52f), new Vector2(108f, 47f), Click(() => SolBas(k)), 17); }
-            Levha z = Levha.Koy("Zemin", v, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.55f), 14f); UIKit.Place(z.rectTransform, C, new Vector2(-46f, 26f), new Vector2(316f, 204f)); vitrinCep = Vitrin.Kur(g, v, C, new Vector2(-46f, 26f), new Vector2(312f, 200f));
+            Levha z = Levha.Koy("Zemin", v, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.55f), 14f); UIKit.Place(z.rectTransform, C, new Vector2(-46f, 26f), new Vector2(316f, 204f)); vitrinCep = Vitrin.Kur(g, v, C, new Vector2(-46f, 26f), new Vector2(312f, 200f)); if (vitrinCep != null) vitrinCep.kadraj = 2;
             urunAd = Baslik(v, "", 28, C, new Vector2(-46f, 110f), new Vector2(296f, 32f), TextAnchor.MiddleLeft); urunNot = UIKit.LabelAt(v, "", 15, C, new Vector2(-46f, 88f), new Vector2(296f, 20f), TextAnchor.MiddleLeft); urunNot.color = Pal.UiVurgu;
             RectTransform o = UIKit.Rect("Olculer", v); UIKit.Stretch(o); olcuKok = o.gameObject; for (int i = 0; i < 5; i++) { float x = -174f + i * 64f; olcuY[i] = Baslik(o, "", 12, C, new Vector2(x, -52f), new Vector2(62f, 14f)); olcuY[i].color = Pal.UiSoluk; olcu[i] = Levha.Koy("Olcu", o, LevhaTur.Cubuk, Pal.UiVurgu, 3f); UIKit.Place(olcu[i].rectTransform, C, new Vector2(x, -65f), new Vector2(56f, 9f)); }
             RectTransform e = UIKit.Rect("Eklentiler", v); UIKit.Stretch(e); ekKok = e.gameObject; for (int i = 0; i < 5; i++) { int k = i; ekB[i] = UIKit.Btn(e, "", C, new Vector2(-174f + i * 64f, -104f), new Vector2(60f, 48f), Click(() => { eklentiTur = eklentiTur == k ? -1 : k; eklentiSec = -1; CepDoldur(); }), 13); }
@@ -205,7 +205,7 @@ namespace Alabora
         }
         void IsimYaz() { if (!TouchScreenKeyboard.isSupported) { Bilgi("Ad değiştirme telefonda çalışır"); return; } StartCoroutine(IsimBekle(TouchScreenKeyboard.Open(g.save.isim, TouchScreenKeyboardType.Default, false, false, false, false, "En çok 14 harf"))); }
         System.Collections.IEnumerator IsimBekle(TouchScreenKeyboard k) { while (k.status == TouchScreenKeyboard.Status.Visible) yield return null; if (k.status == TouchScreenKeyboard.Status.Done) { g.save.IsimVer(k.text); g.Kaydet(); Yenile(); } }
-        static readonly Color[] MadalyaRenk = { YildizBos, new Color(0.72f, 0.42f, 0.22f), new Color(0.76f, 0.80f, 0.84f), new Color(0.96f, 0.72f, 0.26f) };
+        static readonly Color[] MadalyaRenk = { new Color(0.27f, 0.31f, 0.34f), new Color(0.72f, 0.42f, 0.22f), new Color(0.76f, 0.80f, 0.84f), new Color(0.96f, 0.72f, 0.26f) };
         void ProfilDoldur()
         {
             CpYaz(); SaveData s = g.save; Ilerleme l = s.iler; proAd.text = s.isim; proLevel.text = "LV " + Level.Hesap(s.kariyer); proRutbe.text = KariyerKurali.Rutbeler[s.Rutbe]; proYol.Doluluk(Level.Yol(s.kariyer)); int kal = Level.Kalan(s.kariyer); proKalan.text = kal > 0 ? KariyerKurali.Sayi(kal) + " puan" : "EN ÜST"; if (vitrinPro != null) vitrinPro.Asker(s.env, -1);

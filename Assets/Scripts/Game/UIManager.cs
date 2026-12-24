@@ -214,7 +214,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
         static readonly Vector2 Sol = new Vector2(0f, 0.5f);
         void BuildMenu()
         {
-            Transform p = Panel(ScreenId.MainMenu, "AnaMenu", Gercek.Var ? 0.50f : 1f); menuKahraman = Kahraman(p); vitrinMenu = Vitrin.Kur(g, p, new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(300f, 380f));
+            Transform p = Panel(ScreenId.MainMenu, "AnaMenu", Gercek.Var ? 0.50f : 1f); menuKahraman = Kahraman(p); vitrinMenu = Vitrin.Kur(g, p, new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(300f, 380f)); if (vitrinMenu != null) vitrinMenu.kadraj = 1;
             UIKit.Resim2(p, "logo", TopLeft, new Vector2(22f, -8f), new Vector2(330f, 122f));
             Button o = Simgeli(UIKit.Btn(p, "OYNA", Sol, new Vector2(26f, 14f), new Vector2(330f, 84f), Click(g.OpenOyna), 50), Ik.Oyna, true); o.GetComponentInChildren<Text>().rectTransform.offsetMin = new Vector2(58f, 24f);
             menuAlt = UIKit.Vur(UIKit.LabelAt(o.transform, "", 17, Vector2.zero, new Vector2(59f, 9f), new Vector2(262f, 20f), TextAnchor.MiddleLeft)); menuAlt.color = new Color(1f, 0.84f, 0.66f);

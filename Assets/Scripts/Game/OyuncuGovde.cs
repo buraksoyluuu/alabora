@@ -37,7 +37,7 @@ namespace Alabora
         public void Giydir(Envanter e, int dene = -1)
         {
             int[] g = { e.giyili[0], e.giyili[1], e.giyili[2] }; if (dene >= 0 && (int)Cephane.Giysiler[dene].tur < 3) g[(int)Cephane.Giysiler[dene].tur] = dene; mal = Malzeme(g[0]); deri.sharedMaterial = mal;
-            foreach (GameObject o in giysi) if (o != null) Object.Destroy(o); giysi.Clear(); parca = SilahModel.Kapla(onek + "giysi_parca", "parca", 1.7f, Cephane.Ilk(GiysiTur.Kaplama));
+            foreach (GameObject o in giysi) if (o != null) Object.Destroy(o); giysi.Clear(); parca = SilahModel.Kapla(onek + "giysi_parca", "parca", 0.62f, Cephane.Ilk(GiysiTur.Kaplama));
             for (int i = 1; i < 3; i++)
             {
                 string kod = Cephane.Giysiler[g[i]].kod; if (kod.EndsWith("_standart")) continue; int b = i == 1 ? 5 : 3; Matrix4x4 m = set.bind[b]; Transform t = Gercek.Koy(kod, kemik[b], parca).transform; t.localPosition = m.GetColumn(3); t.localRotation = m.rotation; giysi.Add(t.gameObject);

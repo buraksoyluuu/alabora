@@ -12,7 +12,7 @@ namespace Alabora
         const int Katman = 30;   // deniz ve gok kamerayi izler; vitrine girmesinler
         static void Katla(Transform t) { t.gameObject.layer = Katman; for (int i = 0; i < t.childCount; i++) Katla(t.GetChild(i)); }
         static readonly Vector3 Yer = new Vector3(0f, 900f, 0f); readonly GameRoot g; readonly Transform kok, doner; readonly Camera cam; readonly RenderTexture rt; public readonly RawImage resim;
-        SilahModel silah; OyuncuGovde asker; string anahtar = ""; float aci, sure; bool askerMi; float boy = 1f, elle;
+        SilahModel silah; OyuncuGovde asker; string anahtar = ""; float aci, sure; bool askerMi; float boy = 1f, elle; public int kadraj;   // 0 tam boy, 1 menude bel ustu, 2 cephanelikte goguste
 
         public static Vitrin Kur(GameRoot g, Transform ust, Vector2 capa, Vector2 yer, Vector2 boyut)
         {
@@ -43,7 +43,7 @@ namespace Alabora
         {
             if (!kok.gameObject.activeSelf || !resim.gameObject.activeInHierarchy) return; sure += udt; elle -= udt; if (elle <= 0f && !askerMi) aci = Mathf.Lerp(aci, -28f + Mathf.Sin(sure * 0.55f) * 46f, udt * 2f); else if (elle <= 0f) aci = Mathf.Lerp(aci, 158f + Mathf.Sin(sure * 0.5f) * 14f, udt * 1.5f);
             Transform c = cam.transform; Vector3 b;
-            if (askerMi) { doner.localRotation = Quaternion.Euler(0f, aci, 0f); asker.Tick(Vector2.zero, 0f, 0f, false, false, udt); c.localPosition = new Vector3(0f, 1.28f, -2.55f); b = new Vector3(0f, 1.12f, 0f); cam.fieldOfView = 40f; }
+            if (askerMi) { doner.localRotation = Quaternion.Euler(0f, aci, 0f); asker.Tick(Vector2.zero, 0f, 0f, false, false, udt); float yk = kadraj == 1 ? 1.36f : kadraj == 2 ? 1.30f : 0.98f, uz = kadraj == 1 ? 1.62f : kadraj == 2 ? 1.75f : 2.75f, x = kadraj == 2 ? -0.24f : 0f; c.localPosition = new Vector3(x, yk + 0.10f, -uz); b = new Vector3(x, yk, 0f); cam.fieldOfView = 40f; }
             else { doner.localRotation = Quaternion.Euler(8f, 90f + aci, 0f); c.localPosition = new Vector3(0f, boy * 0.10f, -boy * 1.42f); b = Vector3.zero; cam.fieldOfView = 34f; }
             c.localRotation = Quaternion.LookRotation(b - c.localPosition);
             // Sicak yan isik, soguk karsi isik, ustten dolgu: menudeki kahraman resmiyle ayni duzen
