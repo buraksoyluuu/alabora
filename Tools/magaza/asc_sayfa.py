@@ -10,7 +10,8 @@ YAS = {"violenceRealistic": "FREQUENT_OR_INTENSE", "violenceCartoonOrFantasy": "
        "gunsOrOtherWeapons": "FREQUENT_OR_INTENSE", "profanityOrCrudeHumor": "NONE", "matureOrSuggestiveThemes": "NONE", "horrorOrFearThemes": "NONE",
        "medicalOrTreatmentInformation": "NONE", "alcoholTobaccoOrDrugUseOrReferences": "NONE", "gamblingSimulated": "NONE", "sexualContentOrNudity": "NONE",
        "sexualContentGraphicAndNudity": "NONE", "contests": "NONE", "gambling": False, "unrestrictedWebAccess": False, "lootBox": False,
-       "advertising": True, "userGeneratedContent": False, "messagingAndChat": False, "parentalControls": False, "ageAssurance": False, "healthOrWellnessTopics": False}
+       "advertising": True, "userGeneratedContent": False, "messagingAndChat": False, "parentalControls": False, "ageAssurance": False, "healthOrWellnessTopics": False,
+       "datingAndRelationships": False, "sharedLocation": False, "socialMedia": False, "socialMediaAgeRestricted": False}
 
 
 def surum(aid):
