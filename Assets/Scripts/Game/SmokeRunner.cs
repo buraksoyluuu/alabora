@@ -60,6 +60,13 @@ namespace Alabora
                 g.ToMenu();
                 yield return null;
             }
+            // Ozel oyun: her moddan bir erken, bir ileri bolum
+            for (int m = 0; m < OzelKurali.Adet; m++) for (int k = 0; k < 2; k++)
+                {
+                    g.Play(OzelKurali.No(m, k == 0 ? 1 : 12)); yield return null; if (g.flow.Current != ScreenId.Game) { Finish("ozel " + m + " acilmadi"); yield break; }
+                    float t0 = Time.realtimeSinceStartup; while (g.flow.Current == ScreenId.Game) { if (firstError != null) { Finish("hata"); yield break; } if (Time.realtimeSinceStartup - t0 > 240f) { Finish("ozel " + m + " takildi"); yield break; } yield return null; }
+                    Debug.Log("[SMOKE] ozel " + (m + 1) + " -> " + g.flow.Current + " sure " + g.levelTime.ToString("0")); g.ToMenu(); yield return null;
+                }
             Finish(null);
         }
 

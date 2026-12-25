@@ -138,3 +138,11 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - SDK'lar `Assets/Sdk` altında ayrı derlemede; SDK'sız oyun eksiksiz çalışır. Reklam 1.0'a kadar Google deneme birimleriyle.
 - Firebase kapısı hazır ama kapalı (`AL_FIREBASE`): ayar dosyaları gelince `Tools/firebase/bagla.py` bağlar ve başka uygulamanın dosyasını reddeder.
 - Tüfekli asker 4,8 m'den yakına girmez, yer değiştirir.
+
+## 0.9.0: ÖZEL OYUN
+- OYNA içinde ÖZEL OYUN: İSYAN, TEK MERMİ, SİLAH MERDİVENİ, KARARTMA. Her modun bölümü bitmez; ilk 10 görev elle yazıldı, sonrası `OzelKurali` ile üretilir ve aynı numara hep aynı bölümü verir.
+- Her 5. bölüm Kaptan, 11., 21. ve 31. bölümde yeni kural (fırtına, gece, pusu), sonra karışımları. Zorluk 40. bölüm dolayında tavanda durur.
+- Hikâye ilerlemesi ve yıldızlar özel oyundan etkilenmez. İlk geçiş 32-70 CP (Kaptan +60), tekrar 10 CP: aynı bölümü döndürmek kazanç yolu değildir.
+- Silah merdiveni satılan silahları da ücretsiz denetir. Deneme bölümle sınırlıdır, envantere geçmez.
+- Hasar sınırlı bölümde sınır aşılınca reklamla kalkma sunulmaz: kalkınca bölüm yine kaybedilirdi.
+- Firebase ayarı depoya konmaz (depo herkese açık); `FIREBASE_ANDROID` ve `FIREBASE_IOS` gizli değişkenlerinden derlemede bağlanır.
