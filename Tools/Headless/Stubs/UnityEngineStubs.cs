@@ -306,7 +306,7 @@ namespace UnityEngine
         public static bool runInBackground;
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceived; public static bool isMobilePlatform { get; } public static void Quit(int code) { }
-        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.9.5"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
+        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.9.6"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
     }
     public enum AnisotropicFiltering { Disable, Enable, ForceEnable }
     public static class QualitySettings
