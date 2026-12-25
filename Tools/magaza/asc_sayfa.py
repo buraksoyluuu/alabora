@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""ALABORA App Store sayfası: metinler, ekran görüntüleri, yaş anketi. İncelemeye GÖNDERMEZ.
+Kullanım (CI): python asc_sayfa.py durum | metin | gorsel | yas"""
+import glob, hashlib, json, os, sys
+import requests
+from asc_urun import call, app_id
+B = os.path.dirname(os.path.abspath(__file__))
+SITE = "https://buraksoyluuu.github.io/alabora/"
+YAS = {"violenceRealistic": "FREQUENT_OR_INTENSE", "violenceCartoonOrFantasy": "NONE", "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+       "gunsOrOtherWeapons": "FREQUENT_OR_INTENSE", "profanityOrCrudeHumor": "NONE", "matureOrSuggestiveThemes": "NONE", "horrorOrFearThemes": "NONE",
+       "medicalOrTreatmentInformation": "NONE", "alcoholTobaccoOrDrugUseOrReferences": "NONE", "gamblingSimulated": "NONE", "sexualContentOrNudity": "NONE",
+       "sexualContentGraphicAndNudity": "NONE", "contests": "NONE", "gambling": False, "unrestrictedWebAccess": False, "lootBox": False,
+       "advertising": True, "userGeneratedContent": False, "messagingAndChat": False, "parentalControls": False, "ageAssurance": False, "healthOrWellnessTopics": False}
+
+
+def surum(aid):
+    v = call("GET", f"/v1/apps/{aid}/appStoreVersions", params={"limit": 5, "filter[platform]": "IOS"})["data"]
+    for x in v:
+        print("sürüm", x["attributes"]["versionString"], x["attributes"].get("appStoreState"))
+    return [x for x in v if x["attributes"].get("appStoreState") in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "METADATA_REJECTED", "REJECTED")][0]["id"]
+
+
+def bilgi(aid):
+    d = call("GET", f"/v1/apps/{aid}/appInfos")["data"]
+    return [x for x in d if x["attributes"].get("appStoreState") != "READY_FOR_SALE"][0]
+
+
+def dosyalar():
+    return [json.load(open(p, encoding="utf-8")) for p in sorted(glob.glob(B + "/metin/*.json"))]
+
+
+def durum():
+    aid = app_id(); vid = surum(aid); i = bilgi(aid)
+    print("yaş:", i["attributes"].get("appStoreAgeRating"), i["attributes"].get("australiaAgeRating"), i["attributes"].get("brazilAgeRatingV2"))
+    for x in call("GET", f"/v1/appInfos/{i['id']}/appInfoLocalizations")["data"]:
+        print("bilgi", {k: x["attributes"].get(k) for k in ("locale", "name", "subtitle", "privacyPolicyUrl")})
+    for x in call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]:
+        a = x["attributes"]; print("sayfa", a["locale"], "açıklama", len(a.get("description") or ""), "anahtar", a.get("keywords"), a.get("supportUrl"))
+        for s in call("GET", f"/v1/appStoreVersionLocalizations/{x['id']}/appScreenshotSets")["data"]:
+            n = call("GET", f"/v1/appScreenshotSets/{s['id']}/appScreenshots")["data"]
+            print("  görsel", s["attributes"]["screenshotDisplayType"], [q["attributes"]["assetDeliveryState"]["state"] for q in n])
+    print("anket", json.dumps(call("GET", f"/v1/appInfos/{i['id']}/ageRatingDeclaration")["data"]["attributes"]))
+
+
+def yaz(tur, ust_tur, ust, mevcut, loc, attr):
+    if loc in mevcut:
+        call("PATCH", f"/v1/{tur}/{mevcut[loc]}", {"data": {"type": tur, "id": mevcut[loc], "attributes": attr}}); return mevcut[loc]
+    ad = ust_tur[:-1]
+    return call("POST", f"/v1/{tur}", {"data": {"type": tur, "attributes": {"locale": loc, **attr}, "relationships": {ad: {"data": {"type": ust_tur, "id": ust}}}}})["data"]["id"]
+
+
+def metin():
+    aid = app_id(); vid = surum(aid); iid = bilgi(aid)["id"]
+    m1 = {x["attributes"]["locale"]: x["id"] for x in call("GET", f"/v1/appInfos/{iid}/appInfoLocalizations")["data"]}
+    m2 = {x["attributes"]["locale"]: x["id"] for x in call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]}
+    for d in dosyalar():
+        assert len(d["subtitle"]) <= 30 and len(d["keywords"]) <= 100 and len(d["promotionalText"]) <= 170 and len(d["description"]) <= 4000, d["locale"]
+        tr = d["locale"] == "tr"
+        a = {"subtitle": d["subtitle"], "privacyPolicyUrl": SITE + ("gizlilik/" if tr else "privacy/")}
+        if d["locale"] not in m1:
+            a["name"] = "ALABORA"
+        yaz("appInfoLocalizations", "appInfos", iid, m1, d["locale"], a)
+        yaz("appStoreVersionLocalizations", "appStoreVersions", vid, m2, d["locale"], {"description": d["description"], "keywords": d["keywords"], "promotionalText": d["promotionalText"], "supportUrl": SITE, "marketingUrl": SITE})
+        print("metin yazıldı:", d["locale"])
+    call("PATCH", f"/v1/appInfos/{iid}", {"data": {"type": "appInfos", "id": iid, "relationships": {"primaryCategory": {"data": {"type": "appCategories", "id": "GAMES"}}, "primarySubcategoryOne": {"data": {"type": "appCategories", "id": "GAMES_ACTION"}}}}})
+    durum()
+
+
+def yas():
+    aid = app_id(); iid = bilgi(aid)["id"]; d = call("GET", f"/v1/appInfos/{iid}/ageRatingDeclaration")["data"]
+    a = {k: v for k, v in YAS.items() if k in d["attributes"]}
+    print("ankette olup bizde olmayan:", [k for k in d["attributes"] if k not in YAS])
+    call("PATCH", f"/v1/ageRatingDeclarations/{d['id']}", {"data": {"type": "ageRatingDeclarations", "id": d["id"], "attributes": a}})
+    durum()
+
+
+def gorsel():
+    """gorsel/ios/<dil>/*.jpg (2796x1290) -> APP_IPHONE_67; eskiler silinir."""
+    aid = app_id(); vid = surum(aid)
+    for x in call("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]:
+        fs = sorted(glob.glob(f"{B}/gorsel/ios/{x['attributes']['locale']}/*.jpg"))
+        if not fs:
+            continue
+        sets = {s["attributes"]["screenshotDisplayType"]: s["id"] for s in call("GET", f"/v1/appStoreVersionLocalizations/{x['id']}/appScreenshotSets")["data"]}
+        sid = sets.get("APP_IPHONE_67") or call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
+            "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": x["id"]}}}}})["data"]["id"]
+        for q in call("GET", f"/v1/appScreenshotSets/{sid}/appScreenshots")["data"]:
+            call("DELETE", f"/v1/appScreenshots/{q['id']}")
+        for f in fs:
+            data = open(f, "rb").read()
+            r = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": os.path.basename(f), "fileSize": len(data)},
+                "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": sid}}}}})["data"]
+            for op in r["attributes"]["uploadOperations"]:
+                requests.request(op["method"], op["url"], data=data[op["offset"]:op["offset"] + op["length"]], headers={h["name"]: h["value"] for h in op["requestHeaders"]}, timeout=120).raise_for_status()
+            call("PATCH", f"/v1/appScreenshots/{r['id']}", {"data": {"type": "appScreenshots", "id": r["id"], "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+            print("yüklendi", x["attributes"]["locale"], os.path.basename(f))
+
+
+if __name__ == "__main__":
+    {"durum": durum, "metin": metin, "gorsel": gorsel, "yas": yas}[sys.argv[1]]()
