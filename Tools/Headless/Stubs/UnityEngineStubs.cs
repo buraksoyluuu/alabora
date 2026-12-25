@@ -416,7 +416,7 @@ namespace UnityEngine.UI
     public class Image : Graphic { public enum Type { Simple, Sliced, Tiled, Filled } public Sprite sprite { get; set; } public Type type { get; set; } public float pixelsPerUnitMultiplier { get; set; } public bool preserveAspect { get; set; } }
     public class RawImage : Graphic { public Texture texture { get; set; } }
     public class Text : Graphic
-    {
+    { public float preferredWidth { get { return 100f; } }
         public Font font { get; set; } public virtual string text { get; set; } public int fontSize { get; set; } public TextAnchor alignment { get; set; }
         public bool supportRichText { get; set; } public HorizontalWrapMode horizontalOverflow { get; set; } public VerticalWrapMode verticalOverflow { get; set; }
         public bool resizeTextForBestFit { get; set; } public int resizeTextMinSize { get; set; } public int resizeTextMaxSize { get; set; }

@@ -299,7 +299,7 @@ namespace Alabora
             }
             g.audioHub.Play(AtisSesi(sd), current == 3 ? 0.75f : 0.9f); if (w.cfg.pellets == 1) tepki.At(w.cfg);
             if (any) g.ui.hud.Isabet(oldu);
-            if (kafa) g.ui.hud.Buyuk("TAM İSABET", 0.6f, true);
+            if (kafa) g.ui.hud.Basari("TAM İSABET");
             if (any) { g.audioHub.Play(Sfx.Hit, 0.8f); if (oldu) g.HitStop(); }   // seri ateste her isabette durmak takilma gibi geliyordu
             else if (blocked) g.audioHub.Play(Sfx.Block, 0.7f);
             

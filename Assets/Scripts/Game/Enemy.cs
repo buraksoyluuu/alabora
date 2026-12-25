@@ -74,7 +74,7 @@ namespace Alabora
         {
             zipAt = false; zipT = ZipkinKurali.Bekleme * (kind == EnemyKind.Kaptan ? 1.3f : 1f); cooldown = 1.6f; strikeT = g.cfg.feel.strikeSeconds; g.audioHub.PlayUzak(Sfx.Bombaatar, d); Vector3 m = Namlu;
             Vector3 yanY = Vector3.Cross(Vector3.up, (p.transform.position - transform.position).normalized); bool kacti = Mathf.Abs(Vector3.Dot(p.Hizi, yanY)) > g.cfg.player.speed * 0.72f || p.Havada;
-            if (kacti || !HasLos(p) || g.zipkin.Takili) { g.fx.DusmanAtisi(m, p.EyePos + yanY * 0.9f - Vector3.up * 0.4f); g.audioHub.Play(Sfx.Vizilti, 0.5f); g.ui.hud.Buyuk("ZIPKIN ISKALADI", 0.7f, true); return; }
+            if (kacti || !HasLos(p) || g.zipkin.Takili) { g.fx.DusmanAtisi(m, p.EyePos + yanY * 0.9f - Vector3.up * 0.4f); g.audioHub.Play(Sfx.Vizilti, 0.5f); g.ui.hud.Basari("ZIPKIN ISKALADI"); return; }
             g.fx.DusmanAtisi(m, p.AimPoint); p.Damage(6f * g.HasarK, transform.position); g.zipkin.Tak(this);
         }
 
@@ -116,14 +116,14 @@ namespace Alabora
         /// <summary>vuruldu: oyuncu ipi ya da askeri vurdu; degilse eli kaydi.</summary>
         public void IpKopar(bool vuruldu)
         {
-            if (!Asili || !Alive) return; IpKaldir(); if (vuruldu) { g.puan.Toplam += 100; g.ui.hud.PuanGoster(100, 1); g.ui.hud.Buyuk("İPİ KOPTU!", 0.9f); g.audioHub.Play(Sfx.Kart, 0.8f); g.Say(Sayac.Ip); } if (g.world.tilt.Angle > 4f) EnterSlide(Vector3.zero); else if (agent.isOnNavMesh) agent.isStopped = false;
+            if (!Asili || !Alive) return; IpKaldir(); if (vuruldu) { g.puan.Toplam += 100; g.ui.hud.PuanGoster(100, 1); g.ui.hud.Basari("İPİ KOPTU"); g.audioHub.Play(Sfx.Kart, 0.8f); g.Say(Sayac.Ip); } if (g.world.tilt.Angle > 4f) EnterSlide(Vector3.zero); else if (agent.isOnNavMesh) agent.isStopped = false;
         }
 
         /// <summary>Kaptan duserken cevresindekilere tutunur ve onlari da suruklar.</summary>
         void Surukle()
         {
             int n = 0; for (int i = 0; i < g.enemies.Count; i++) { Enemy e = g.enemies[i]; if (e == this || !e.Alive || e.cfg.yuvada || e.st == St.Slide || e.st == St.Tirman || (e.transform.position - transform.position).sqrMagnitude > 12f) continue; e.IpKaldir(); if (!e.agent.enabled) continue; e.knock = Mathf.Max(e.knock, 0.8f); e.EnterSlide((transform.position - e.transform.position).normalized * 0.8f + g.world.SlideVector() * 2f); n++; }
-            if (n > 0) g.ui.hud.Buyuk(n == 1 ? "BİRİNİ DE ÇEKTİ!" : n + " KİŞİYİ DE ÇEKTİ!", 1.4f);
+            if (n > 0) g.ui.hud.Basari(n == 1 ? "BİRİNİ DE ÇEKTİ" : n + " KİŞİYİ DE ÇEKTİ");
         }
 
         /// <summary>Akrep: vurulan asker yanar, sendeler.</summary>
@@ -245,7 +245,7 @@ namespace Alabora
                 if (cfg.topples && flatTime < 1.3f) return;
                 if (TryRecover(flatTime > 2.5f ? 4f : 0.7f))
                 {
-                    if (cfg.frontShield && !kalkanKirik) { kalkanKirik = true; rig.ShieldBroken(true); g.ui.hud.Buyuk("KALKANI DÜŞTÜ", 1.2f); }
+                    if (cfg.frontShield && !kalkanKirik) { kalkanKirik = true; rig.ShieldBroken(true); g.ui.hud.Basari("KALKANI DÜŞTÜ"); }
                     return;
                 }
                 if (flatTime > 5f) Die(true);   // donemedi: duser
@@ -257,7 +257,7 @@ namespace Alabora
             if (Asili)
             {
                 if (knock > 0f) { IpKaldir(); EnterSlide(Vector3.zero); return; }
-                if (!EnemyRules.ShouldSlide(cfg, footHits, angle + g.BuzEk + 2f)) { IpKaldir(); if (agent.isOnNavMesh) agent.isStopped = false; } else { asiliT += dt; if (asiliT < EnemyRules.KancaSure) return; IpKopar(false); g.ui.hud.Buyuk("ELİ KAYDI!", 0.8f, true); return; }
+                if (!EnemyRules.ShouldSlide(cfg, footHits, angle + g.BuzEk + 2f)) { IpKaldir(); if (agent.isOnNavMesh) agent.isStopped = false; } else { asiliT += dt; if (asiliT < EnemyRules.KancaSure) return; IpKopar(false); g.ui.hud.Basari("ELİ KAYDI"); return; }
             }
             else if (slide && knock <= 0f && kancali) { IpAt(); return; }
             if (slide) { EnterSlide(Vector3.zero); return; }
@@ -380,7 +380,7 @@ namespace Alabora
             g.fx.DusmanAtisi(goz, lazerYer + Vector3.up * 0.4f); g.audioHub.PlayUzak(Sfx.Rifle, 4f);
             Vector3 sap = lazerYer - h; sap.y *= 0.5f;
             if (sap.magnitude < 0.75f && gorur) p.Damage(cfg.damage * g.HasarK, transform.position);
-            else { g.fx.Burst(lazerYer, Pal.PlatformDark, 3, 3f); g.ui.hud.Buyuk("ISKALADI", 0.6f, true); }
+            else { g.fx.Burst(lazerYer, Pal.PlatformDark, 3, 3f); g.ui.hud.Basari("ISKALADI"); }
         }
 
         /// <summary>Kirmizi lazer cizgisi ve oyuncudaki nokta.</summary>
@@ -590,12 +590,12 @@ namespace Alabora
             {
                 lastFootShot = shotId;
                 footHits++; rig.BotDurum(Mathf.Max(0, cfg.footHitsNeeded - footHits), cfg.footHitsNeeded); g.fx.Burst(point, Pal.Metal, footHits < cfg.footHitsNeeded ? 7 : 14, 5f); g.audioHub.Play(Sfx.Block, 0.6f);
-                if (footHits <= cfg.footHitsNeeded) g.ui.hud.Buyuk(footHits < cfg.footHitsNeeded ? "BOT " + footHits + "/" + cfg.footHitsNeeded : "BOTLARI SÖNDÜ, ŞİMDİ EĞ!", 1.4f);
+                if (footHits <= cfg.footHitsNeeded) if (footHits < cfg.footHitsNeeded) g.ui.hud.Basari("BOT " + footHits + "/" + cfg.footHitsNeeded); else g.ui.hud.Buyuk("BOTLARI SÖNDÜ, ŞİMDİ EĞ!", 1.4f);
                 if (footHits >= cfg.footHitsNeeded && kind == EnemyKind.Kaptan && !ofkeli)
                 {
                     // Kaptan yari candan once birakmaz: sendeler ve agir hasar alir, ayagini yeniden basar
                     footHits = 0; rig.BotDurum(1, 1); damage += 90f; yavas = 1.2f; cooldown = Mathf.Max(cooldown, 1f); if (st == St.Windup) { st = St.Walk; warn.SetActive(false); if (agent.isOnNavMesh) agent.isStopped = false; }
-                    g.ui.hud.Buyuk(g.BossAd + " SENDELEDİ", 1.2f); g.audioHub.Play(Sfx.Block, 0.9f);
+                    g.ui.hud.Basari(g.BossAd + " SENDELEDİ"); g.audioHub.Play(Sfx.Block, 0.9f);
                 }
                 if (footHits == cfg.footHitsNeeded) for (int b = 0; b < 2; b++) g.fx.Parca(transform.TransformPoint(new Vector3(b == 0 ? -0.16f : 0.16f, 0.15f, 0f)), new Vector3(Random.Range(-2f, 2f), 3.2f, Random.Range(-2f, 2f)), 0.17f);
             }
@@ -605,7 +605,7 @@ namespace Alabora
             yavas = 0.35f; g.zipkin.Vuruldu(this);
             if (st == St.Windup && uyariEk > 0f) { windup += 0.1f; uyariEk -= 0.1f; }   // ates altinda nisani bozulur
             hp -= damage;
-            if (kind == EnemyKind.Kaptan && !ofkeli && hp > 0f && hp < hpMax * 0.5f) { ofkeli = true; cooldown = 0f; g.ui.hud.Buyuk(g.BossAd + " ÖFKELENDİ", 1.6f); g.Destek(); g.audioHub.Play(Sfx.Thunder, 0.5f); }
+            if (kind == EnemyKind.Kaptan && !ofkeli && hp > 0f && hp < hpMax * 0.5f) { ofkeli = true; cooldown = 0f; g.ui.hud.Tehlike(g.BossAd + " ÖFKELENDİ", 1.6f); g.Destek(); g.audioHub.Play(Sfx.Thunder, 0.5f); }
             if (hp <= 0f) { Die(false); return HitKind.Kill; }
             return HitKind.Hit;
         }

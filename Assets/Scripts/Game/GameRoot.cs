@@ -60,7 +60,7 @@ namespace Alabora
         float egKilitT; int egAkin; bool silahDendi; public bool EgKilitli { get { return egKilitT > 0f; } } public int EgKilitSn { get { return Mathf.CeilToInt(egKilitT); } }
         void EgKilitTick(float dt)
         {
-            if (director == null) return; if (director.WaveIndex != egAkin) { egAkin = director.WaveIndex; if (EgKurali.Kilit(level.cfg.egKilit, egAkin)) { egKilitT = EgKurali.KilitSn; ui.hud.Message("Dümen kilitlendi! 15 saniye silahla ve bombayla dayan", 4f); audioHub.Play(Sfx.Block, 0.9f); audioHub.Play(Sfx.Creak, 0.6f); } }
+            if (director == null) return; if (director.WaveIndex != egAkin) { egAkin = director.WaveIndex; if (EgKurali.Kilit(level.cfg.egKilit, egAkin)) { egKilitT = EgKurali.KilitSn; ui.hud.Tehlike("DÜMEN KİLİTLENDİ", 3f); ui.hud.Message("15 saniye silahla ve bombayla dayan", 3f); audioHub.Play(Sfx.Block, 0.9f); audioHub.Play(Sfx.Creak, 0.6f); } }
             if (egKilitT > 0f) { egKilitT -= dt; if (egKilitT <= 0f) { ui.hud.Buyuk("DÜMEN AÇILDI", 1.2f); audioHub.Play(Sfx.Kart, 0.8f); world.energy.Ekle(0.5f); } }
         }
         /// <summary>18. bolum: Kaptan'in yerinde Amiral var.</summary>
@@ -98,7 +98,7 @@ namespace Alabora
         public void CanlanSimdi()
         {
             if (canlandi || level == null || flow.Current != ScreenId.Lose) return; canlandi = true; losses--; yardim.Geri(); player.health.Canlan(0.6f); foreach (Enemy e in enemies.ToArray()) if (e.Alive && !e.cfg.yuvada && (e.transform.position - player.transform.position).sqrMagnitude < 36f) e.Savrul((e.transform.position - player.transform.position).normalized * 6f + Vector3.up * 2f, 0f, Kaynak.Silah);
-            flow.Go(ScreenId.Game); ui.hud.Buyuk("AYAĞA KALK!", 1.4f);
+            flow.Go(ScreenId.Game); ui.hud.Tehlike("AYAĞA KALK!", 1.4f);
         }
         /// <summary>Odullu reklam: kaptan bolumunden once bir bomba ve dolu dron.</summary>
         public bool TakviyeVar { get { return gelir.OdulluVar && ekBomba == 0; } } public void Takviye() { gelir.Odullu("captain_boost", () => { ekBomba = 1; PlayLatest(); }); }
@@ -459,7 +459,7 @@ namespace Alabora
             float x = level.halfW - Mathf.Abs(ic.x), z = level.halfL - Mathf.Abs(ic.z); Vector3 d = x < z ? new Vector3(Mathf.Sign(ic.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(ic.z));
             e.Tirman(ic, d); Vector3 v = ic - player.transform.position; float a = Mathf.DeltaAngle(player.yaw, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg), m = Mathf.Abs(a);
             if (!tirmanDendi) { tirmanDendi = true; ui.hud.Message("Halatla tırmanıyorlar! Güverteye çıkmadan vur, denize düşsün", 4.5f); }
-            else if (m > 40f) ui.hud.Buyuk(m > 135f ? "ARKANDA!" : (a > 0f ? "SAĞINDA!" : "SOLUNDA!"), 0.9f, true);
+            else if (m > 40f) ui.hud.Tehlike(m > 135f ? "ARKANDA!" : (a > 0f ? "SAĞINDA!" : "SOLUNDA!"), 0.9f, true);
         }
 
         // ---------- Dron ve acilis ----------
@@ -541,12 +541,12 @@ namespace Alabora
                 fellCount++; bolumDenize++; OnSplash(pos);
                 // Denize dokmek odullu: EG enerjisi ve az can gelir (sarjor dolmaz); zincir kisa agir cekim yapar
                 int z = zincir.Dustu(); player.health.Heal(3f); world.energy.Ekle((0.08f + player.donanim.enerjiIade + (z > 1 ? 0.15f : 0f)) * EgKurali.DenizK(EgNo) * Zincir.IadeK(z) * level.cfg.iadeK);
-                if (e.kind != EnemyKind.Kaptan) ui.hud.Buyuk(z > 1 ? "DENİZE x" + z : "DENİZE!", 1.2f);
+                if (e.kind != EnemyKind.Kaptan) ui.hud.Basari(z > 1 ? "DENİZE x" + z : "DENİZE");
                 if (z > 1 && SpeedMul <= 1.01f) agirT = 0.4f;
             }
             else
             {
-                fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f); float eg = EgKurali.Silah(e.kind, e.SonKafa, e.kaynak != Kaynak.Silah); if (world.energy.Value < 0.99f && !(ozel != null && ozel.EgKapali)) ui.hud.EgDoldu(); world.energy.Ekle(eg);
+                if (e.kind != EnemyKind.Kaptan) ui.hud.Basari(e.kaynak == Kaynak.Bomba ? "BOMBAYLA" : e.kaynak == Kaynak.Varil ? "VARİLLE" : e.SonKafa ? "KAFADAN" : "İNDİRDİN"); fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f); float eg = EgKurali.Silah(e.kind, e.SonKafa, e.kaynak != Kaynak.Silah); if (world.energy.Value < 0.99f && !(ozel != null && ozel.EgKapali)) ui.hud.EgDoldu(); world.energy.Ekle(eg);
                 if (!silahDendi && !Ozel && levelIndex >= 3 && !BotMode && world.energy.Value < 0.9f) { silahDendi = true; ui.hud.Message("Silahla ve bombayla indirdikçe EĞ dolar", 4f); }
             }
         }
@@ -659,7 +659,7 @@ namespace Alabora
         {
             if (buzVurusu == null) return; if (boss == null || !boss.Alive) { world.zorla = Mathf.MoveTowards(world.zorla, 0f, dt * 12f); return; }
             bool uy, vur; world.zorla = buzVurusu.Tick(dt, boss.CanOrani, out uy, out vur);
-            if (uy) { audioHub.Play(Sfx.Warn, 1f); audioHub.Play(Sfx.Dalga, 0.8f); Haptic(0); ui.hud.Buyuk("BUZA VURUYOR, ÇÖMEL!", 1.7f); }
+            if (uy) { audioHub.Play(Sfx.Warn, 1f); audioHub.Play(Sfx.Dalga, 0.8f); Haptic(0); ui.hud.Tehlike("BUZA VURUYOR, ÇÖMEL!", 1.9f); }
             if (vur) { audioHub.Play(Sfx.Patlama, 0.9f); audioHub.Play(Sfx.Creak, 1f); player.Sars(1.5f); Haptic(2); fx.Splash(new Vector3(buzVurusu.Yon * level.halfW, 0.4f, player.transform.position.z + 6f), Vector3.up, 1.6f); }
         }
 
@@ -706,7 +706,7 @@ namespace Alabora
         void Karart(float dt)
         {
             if (!GercekDunya.Acik) return; if (level.cfg.gece) { GercekDunya.I.karart = 1f; return; } if (!level.cfg.karartma) return;
-            if (!karartildi && levelTime > 9f) { karartildi = true; karartT = 99f; GercekDunya.I.karart = 1f; ui.hud.Buyuk("IŞIKLAR KESİLDİ", 1.8f); audioHub.Play(Sfx.Block, 0.8f); audioHub.Play(Sfx.Dalga, 0.5f); }
+            if (!karartildi && levelTime > 9f) { karartildi = true; karartT = 99f; GercekDunya.I.karart = 1f; ui.hud.Tehlike("IŞIKLAR KESİLDİ", 1.8f); audioHub.Play(Sfx.Block, 0.8f); audioHub.Play(Sfx.Dalga, 0.5f); }
             if (karartT > 0f) { karartT -= dt; if (karartT <= 0f) GercekDunya.I.karart = 0f; }
         }
 

@@ -124,10 +124,16 @@ namespace Alabora
         /// <summary>Uc mekan birden 115 MB doku tutar: yalniz icinde olunan kalir.</summary>
         void Bosalt(int m)
         {
-            if (!Hazir(m)) return; Transform k = m == 0 ? platform : m == 1 ? ada : buz, y = m == 1 ? adaKiyi : m == 2 ? buzKiyi : null; string e = m == 0 ? "" : m == 1 ? "ada_" : "buz_", s = m == 0 ? "" : m == 1 ? "_ada" : "_buz";
+            if (!Hazir(m)) return; Transform k = m == 0 ? platform : m == 1 ? ada : buz, y = m == 1 ? adaKiyi : m == 2 ? buzKiyi : null;
             for (int i = lambaI.Count - 1; i >= 0; i--) if (lambaI[i].transform.IsChildOf(k)) lambaI.RemoveAt(i);
             k.gameObject.SetActive(false); Destroy(k.gameObject); if (y != null) { y.gameObject.SetActive(false); Destroy(y.gameObject); }
             if (m == 0) platform = null; else if (m == 1) ada = adaKiyi = null; else buz = buzKiyi = null;
+            VarlikAt(m);
+        }
+        /// <summary>Mekanin ortak doku, malzeme ve aglari; o mekani kullanan nesne kalmamis olmali.</summary>
+        public static void VarlikAt(int m)
+        {
+            string e = m == 0 ? "" : m == 1 ? "ada_" : "buz_", s = m == 0 ? "" : m == 1 ? "_ada" : "_buz";
             List<string> ml = new List<string> { e + "sabit", e + "guverte", "gok" + s, "deniz" + s }, al = new List<string> { e + "sabit", e + "guverte" }, dl = new List<string> { e + "sabit_renk", e + "sabit_puruz", e + "sabit_isik", e + "guverte_renk", e + "guverte_puruz", e + "guverte_isik", e + "gok" };
             if (m == 1) { ml.Add("ada_kiyi"); ml.Add("ada_kart"); al.Add("ada_kiyi"); al.Add("ada_kartlar"); dl.Add("ada_kiyi_renk"); dl.Add("ada_kart"); } if (m == 2) { ml.Add("buz_kiyi"); al.Add("buz_kiyi"); dl.Add("buz_kiyi_renk"); }
             Gercek.Birak(ml.ToArray(), al.ToArray(), dl.ToArray());

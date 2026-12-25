@@ -703,11 +703,33 @@ namespace Alabora.Tests
             yield return Bekle(() => { if (g.Cutscene) return true; g.player.health.Reset(); g.player.Place(g.level.heliPad + new Vector3(0f, 0.05f, -2f), 0f, g.level.halfW, g.level.halfL, true); return g.Cutscene; }, 30f); Assert.IsTrue(g.Cutscene); for (int i = 0; i < 9; i++) { yield return WaitReal(1.5f); if (g.Cutscene && g.flow.Current == ScreenId.Game) yield return Capture("amiral_5_kacis_" + i + ".png", pt, null); } yield return Bekle(() => g.flow.Current == ScreenId.Win, 40f); g.ui.KartlariBitir(); yield return Shot(ScreenId.Win, "_amiral"); Assert.IsTrue(g.save.env.giysi[24]); YerlesimBitti();
         }
         void Temizle_(Enemy kalsin) { for (int i = g.enemies.Count - 1; i >= 0; i--) if (i < g.enemies.Count && g.enemies[i] != kalsin && g.enemies[i].Alive) g.enemies[i].TakeHit(g.enemies[i].Center, Vector3.forward, 9999f, -1, 1f); }
+        /// <summary>Oyun ici yazilar: her tur kendi levhasinda, hicbir ekran boyunda baska yaziya ya da dugmeye binmez. Kar, gunduz ve gece uzerinde.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator A_Duyuru()
+        {
+            yield return Boot(false, 1f); g.save.unlocked = 18; ScriptedInput inp = new ScriptedInput(); g.input = inp; yield return null; Hud h = g.ui.hud; int say = 0;
+            foreach (int b in new[] { 12, 7, 4 })
+            {
+                if (g.flow.Current == ScreenId.Game) { g.PauseGame(); g.ToMenu(); yield return null; } g.Play(b); yield return Bekle(() => !g.Isiniyor, 60f); g.world.dalga = null; yield return Dayan(1f); Face(EnYakin());
+                for (int k = 0; k < (b == 12 ? Sizes.Length : 1); k++)
+                {
+                    Vector2 pt = Sizes[k]; string on = "duyuru_" + b + "_" + k + "_";
+                    h.Duyurular.Temizle(); h.Tehlike("BUZA VURUYOR, ÇÖMEL!", 9f); h.PuanGoster(300, 1); h.Basari("DENİZE x3"); yield return WaitReal(0.3f); yield return Capture(on + "tehlike.png", pt, () => CheckLayout(ScreenId.Game)); say++;
+                    h.Duyurular.Temizle(); h.Buyuk("KOMUTAN GELDİ", 9f); h.Message("Altın ışıklı komutanı indir: ödül onda", 9f); h.PuanGoster(150, 1); h.Basari("KAFADAN"); yield return WaitReal(0.05f); h.PuanGoster(100, 1); h.Basari("BOMBAYLA"); yield return WaitReal(0.3f); yield return Capture(on + "haber.png", pt, () => CheckLayout(ScreenId.Game));
+                    h.Duyurular.Temizle(); h.Message("Mıknatıslı eğimde kaymaz! Önce ayağındaki mavi ışığı vur", 9f); yield return WaitReal(0.3f); yield return Capture(on + "ipucu.png", pt, () => CheckLayout(ScreenId.Game));
+                }
+                // Sira: tehlike haberi, haber ipucunu bekletir; kimse kimsenin ustune yazmaz
+                h.Duyurular.Temizle(); h.Message("ipucu", 5f); h.Tehlike("SAĞINDA!", 0.6f); Assert.AreEqual("SAĞINDA!  >>>", h.Duyurular.Yazi); h.Buyuk("DALGA 3", 0.5f); Assert.AreEqual("SAĞINDA!  >>>", h.Duyurular.Yazi, "haber tehlikeyi silmez"); yield return Dayan(0.8f); Assert.AreEqual("DALGA 3", h.Duyurular.Yazi); yield return Dayan(1.1f); Assert.AreEqual("ipucu", h.Duyurular.Yazi);
+                h.Duyurular.Kal(DuyuruTur.Tehlike, "TUTUN", "Kaptan gemiyi yatırıyor"); Assert.AreEqual("TUTUN", h.Duyurular.Yazi); yield return Dayan(0.4f); Assert.AreEqual("ipucu", h.Duyurular.Yazi, "durum bitince alttaki geri gelir"); h.Duyurular.Temizle(); Assert.AreEqual("", h.Duyurular.Yazi);
+            }
+            Assert.Greater(say, 2); YerlesimBitti();
+        }
+
         /// <summary>Mekan degisince eskisi bellekten atilir; geri donunce ayni goruntuyle yeniden kurulur. Uc turda bellek buyumez.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator A_Mekan_BellektenAtilir()
         {
-            Vector2 pt = Sizes[0]; GercekDunya.Tut = false; yield return Boot(false, 1f); g.save.unlocked = 18; ScriptedInput inp = new ScriptedInput(); g.input = inp; yield return null; Assert.IsTrue(GercekDunya.I.Hazir(2) || GercekDunya.I.Hazir(0)); long ilk = 0, son = 0; StringBuilder sb = new StringBuilder();
+            Vector2 pt = Sizes[0]; GercekDunya.Tut = false; yield return Boot(false, 1f); g.save.unlocked = 18; ScriptedInput inp = new ScriptedInput(); g.input = inp; yield return null; yield return null; for (int i = 0; i < 3; i++) if (!GercekDunya.I.Hazir(i)) GercekDunya.VarlikAt(i); Assert.IsTrue(GercekDunya.I.Hazir(2) || GercekDunya.I.Hazir(0)); long ilk = 0, son = 0; StringBuilder sb = new StringBuilder();
             for (int tur = 0; tur < 3; tur++) foreach (int b in new[] { 0, 6, 12 })
             {
                 if (g.flow.Current == ScreenId.Game) { g.PauseGame(); g.ToMenu(); yield return null; } int oncekiM = GercekDunya.I.MekanNo; g.Play(b); yield return Bekle(() => !g.Isiniyor, 60f); g.world.dalga = null; yield return Dayan(0.5f); int m = b / 6; Assert.AreEqual(m, GercekDunya.I.MekanNo);
