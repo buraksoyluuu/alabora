@@ -719,8 +719,8 @@ namespace Alabora.Tests
                     h.Duyurular.Temizle(); h.Message("Mıknatıslı eğimde kaymaz! Önce ayağındaki mavi ışığı vur", 9f); yield return WaitReal(0.3f); yield return Capture(on + "ipucu.png", pt, () => CheckLayout(ScreenId.Game));
                 }
                 // Sira: tehlike haberi, haber ipucunu bekletir; kimse kimsenin ustune yazmaz
-                Time.timeScale = 0f; h.Duyurular.Temizle(); h.Message("ipucu", 5f); h.Tehlike("SAĞINDA!", 0.6f); Assert.AreEqual("SAĞINDA!  >>>", h.Duyurular.Yazi); h.Buyuk("DALGA 3", 0.5f); Assert.AreEqual("SAĞINDA!  >>>", h.Duyurular.Yazi, "haber tehlikeyi silmez"); yield return Dayan(0.8f); Assert.AreEqual("DALGA 3", h.Duyurular.Yazi); yield return Dayan(1.1f); Assert.AreEqual("ipucu", h.Duyurular.Yazi);
-                h.Duyurular.Kal(DuyuruTur.Tehlike, "TUTUN", "Kaptan gemiyi yatırıyor"); Assert.AreEqual("TUTUN", h.Duyurular.Yazi); yield return Dayan(0.4f); Assert.AreEqual("ipucu", h.Duyurular.Yazi, "durum bitince alttaki geri gelir"); h.Duyurular.Temizle(); Assert.AreEqual("", h.Duyurular.Yazi); Time.timeScale = 1f;
+                GameRoot.SpeedMul = 0f; h.Duyurular.Temizle(); h.Message("ipucu", 5f); h.Tehlike("SAĞINDA!", 0.6f); Assert.AreEqual("SAĞINDA!  >>>", h.Duyurular.Yazi); h.Buyuk("DALGA 3", 0.5f); Assert.AreEqual("SAĞINDA!  >>>", h.Duyurular.Yazi, "haber tehlikeyi silmez"); yield return Dayan(0.8f); Assert.AreEqual("DALGA 3", h.Duyurular.Yazi); yield return Dayan(1.1f); Assert.AreEqual("ipucu", h.Duyurular.Yazi);
+                h.Duyurular.Kal(DuyuruTur.Tehlike, "TUTUN", "Kaptan gemiyi yatırıyor"); Assert.AreEqual("TUTUN", h.Duyurular.Yazi); yield return Dayan(0.4f); Assert.AreEqual("ipucu", h.Duyurular.Yazi, "durum bitince alttaki geri gelir"); h.Duyurular.Temizle(); Assert.AreEqual("", h.Duyurular.Yazi); GameRoot.SpeedMul = 1f;
             }
             Assert.Greater(say, 2); YerlesimBitti();
         }
