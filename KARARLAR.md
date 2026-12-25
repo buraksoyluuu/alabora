@@ -198,3 +198,5 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - **Oyun içi yazılar tek yerden (`Duyuru`).** Üç tür: tehlike (şeritli kırmızı çelik), haber (ıslak çelik), ipucu (koyu cam). Kazanç satırı puanın yanında, nişanın sağ üstünde. Önemli olan yer alır, diğeri sırada bekler; hiçbir ekran boyunda iki yazı üst üste gelmez (`A_Duyuru`).
 - **Test sürümünde satış:** sürüm 0.x iken bütün ürünler "TEST: BEDAVA" görünür ve parasız verilir. 1.0'da kendiliğinden kapanır.
 - **Gizlilik sayfası** `site` dalında, GitHub Pages ile yayında.
+
+- **Takılan asker (0.9.5):** kenarın dışında bir yere takılan asker vurulamaz durumda kalabiliyordu; bölüm bitmezdi. Kenar dışında 4 sn, kesintisiz kaymada 15 sn sınır var; süre dolunca denize sayılır.

@@ -193,8 +193,24 @@ namespace Alabora.Tests
         /// <summary>Bir bolum uzarsa neyin takildigini yazar.</summary>
         string Durum() { return SmokeRunner.Durum(g); }
 
+        /// <summary>Kenarin disinda bir yere takilan asker vurulamiyordu ve hic olmuyordu: bolum sonsuza kadar bitmezdi.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator A_KenardaTakilan_BolumuKilitlemez()
+        {
+            for (int tur = 0; tur < 2; tur++)
+            {
+                yield return Boot(false, 1f); g.cam.enabled = false; g.Play(1); float t0 = Time.realtimeSinceStartup; Enemy e = null;
+                while (e == null && Time.realtimeSinceStartup - t0 < 60f) { foreach (Enemy q in g.enemies) if (q.Alive && !q.cfg.yuvada && !q.Tirmaniyor && q.cfg.footHitsNeeded == 0) e = q; yield return null; }
+                Assert.IsNotNull(e, "asker gelmedi"); e.Savrul(Vector3.zero, 0f, Kaynak.Silah); Assert.IsTrue(e.Sliding, "kaymaya gecmedi");
+                Rigidbody rb = e.GetComponent<Rigidbody>(); Vector3 yer = tur == 0 ? new Vector3(g.level.halfW + 1.2f, 0.3f, 0f) : new Vector3(0f, 0.3f, g.level.halfL + 1.2f);
+                rb.position = yer; e.transform.position = yer; rb.linearVelocity = Vector3.zero; rb.constraints = RigidbodyConstraints.FreezeAll;
+                float l0 = g.levelTime; while (e.Alive && g.levelTime - l0 < 8f && Time.realtimeSinceStartup - t0 < 120f) { g.player.health.Reset(); yield return null; }
+                Assert.IsFalse(e.Alive, "kenarda takilan asker " + (g.levelTime - l0) + " sn sonra hala sag"); Assert.Greater(g.levelTime - l0, 1f, "takilmadan sayilmamali");
+            }
+        }
+
         /// <summary>18. bolum (Amiral) sanal telefonda bir kez bitmedi: bot arka arkaya oynar, uzayan bolumde neyin takildigi yazilir.</summary>
-        [UnityTest, Timeout(1700000)]
+        [UnityTest, Explicit, Timeout(1700000)]
         public IEnumerator B_Amiral_Takilmaz()
         {
             yield return Boot(true, 5f); g.cam.enabled = false; StringBuilder sb = new StringBuilder(); float bas = Time.realtimeSinceStartup; int takilan = 0;

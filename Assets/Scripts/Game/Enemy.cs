@@ -27,7 +27,7 @@ namespace Alabora
         CapsuleCollider col;
         Vector3 lastPos;
         float strikeT, deathT;
-        float cooldown, windup, repath, knock, flatTime;
+        float cooldown, windup, repath, knock, flatTime, kaymaT, disT;   // kaymaT: kesintisiz kayma suresi, disT: kenarin disinda gecen sure
         int lastFootShot = -1, engel; bool kalkanKirik;
         float yavas, uyariEk, taktikT, sikisT, yerdeT, kacisT, faz; Vector3 taktikP; bool kaciyor;
         static PhysicsMaterial slick; int seriKalan; float seriT, lazerT; Transform lazer, lazerUc; Vector3 lazerYer; bool ofkeli, tutunuyor; float tutunT; public Kaynak kaynak;
@@ -135,6 +135,7 @@ namespace Alabora
         /// <summary>Agir mermi geriye iter; botu tutan yerinden oynamaz.</summary>
         public void It(Vector3 hiz) { if (Alive && !cfg.yuvada && st != St.Tirman) { IpKaldir(); Knock(0.45f, hiz); } }
         public void Sendelet(float k) { yavas = Mathf.Max(yavas, 0.35f * k); if (st == St.Windup && k > 1f) windup += 0.12f; }
+        public const float KaymaSiniri = 15f, DisSiniri = 4f;
         public bool Sliding { get { return st == St.Slide; } }
         public Vector3 Center { get { return transform.TransformPoint(new Vector3(0f, cfg.height * 0.55f, 0f)); } }
         public Vector3 Feet { get { return transform.TransformPoint(new Vector3(0f, cfg.height * 0.12f, 0f)); } }
@@ -227,6 +228,8 @@ namespace Alabora
             if (st == St.Slide)
             {
                 if (g.world.HeightAboveSea(transform.position + Vector3.up * 0.4f) < 0f || transform.position.y < -60f) { Die(true); return; }
+                // Guvence: kenarin disinda bir yere takilan ya da bitmeyen kaymada kalan asker vurulamaz; bolum kilitlenmesin diye denize sayilir
+                kaymaT += dt; if (kaymaT > KaymaSiniri) { Die(true); return; }
                 // Egim esigin altina inince NavMesh'e donmeyi dener
                 if (EnemyRules.KenariGecti(transform.position.x, transform.position.z, g.level.halfW, g.level.halfL))
                 {
@@ -234,6 +237,7 @@ namespace Alabora
                     Vector3 p0 = transform.position; bool yan = Mathf.Abs(p0.x) / g.level.halfW > Mathf.Abs(p0.z) / g.level.halfL;
                     Vector3 dis = yan ? new Vector3(Mathf.Sign(p0.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(p0.z));
                     if (Vector3.Dot(rb.linearVelocity, dis) < 2f) rb.AddForce(dis * 10f, ForceMode.Acceleration);
+                    disT += dt; if (disT > DisSiniri) Die(true);
                     return;
                 }
                 bool calm = knock <= 0f && !EnemyRules.ShouldSlide(cfg, footHits, angle + g.BuzEk + g.cfg.tilt.recoverHysteresis);
@@ -455,7 +459,7 @@ namespace Alabora
         void EnterSlide(Vector3 push)
         {
             warn.SetActive(false);
-            st = St.Slide; flatTime = 0f;
+            st = St.Slide; flatTime = kaymaT = disT = 0f;
             agent.enabled = false;
             rb.isKinematic = false;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
