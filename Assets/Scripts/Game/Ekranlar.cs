@@ -22,7 +22,7 @@ namespace Alabora
         Text CpKutu(Transform p, Vector2 capa, Vector2 yer) { Levha l = Levha.Koy("Cp", p, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.80f), 9f); UIKit.Place(l.rectTransform, capa, yer, new Vector2(126f, 42f)); UIKit.Ikon(l.transform, Ik.Para, Sol, new Vector2(10f, 0f), 22f, Pal.UiVurgu); Text t = Baslik(l.transform, "", 23, Sol, new Vector2(38f, 0f), new Vector2(82f, 28f), TextAnchor.MiddleLeft); cpYazi.Add(t); return t; }
         void CpYaz() { string s = KariyerKurali.Sayi(g.save.env.cp); for (int i = 0; i < cpYazi.Count; i++) cpYazi[i].text = s; }
 
-        public Vitrin VitrinMenu { get { return vitrinMenu; } } public Vitrin VitrinProfil { get { return vitrinPro; } }
+        public Vitrin VitrinMenu { get { return vitrinMenu; } } public Vitrin VitrinProfil { get { return vitrinPro; } } public Vitrin VitrinCep { get { return vitrinCep; } }
         Button soruKapatB; /// <summary>Vazgec: hicbir sey secilmemis gibi pencere kapanir.</summary>
         public void SoruKapat() { soruKok.SetActive(false); }
         void BuildOrtak()

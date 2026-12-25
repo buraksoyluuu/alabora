@@ -12,7 +12,7 @@ namespace Alabora
         const int Katman = 30;   // deniz ve gok kamerayi izler; vitrine girmesinler
         static void Katla(Transform t) { t.gameObject.layer = Katman; for (int i = 0; i < t.childCount; i++) Katla(t.GetChild(i)); }
         static readonly Vector3 Yer = new Vector3(0f, 900f, 0f); readonly GameRoot g; readonly Transform kok, doner; readonly Camera cam; readonly RenderTexture rt; public readonly RawImage resim;
-        SilahModel silah; OyuncuGovde asker; string anahtar = ""; float aci, sure; bool askerMi; float boy = 1f, elle; public int kadraj;   // 0 tam boy, 1 menude bel ustu, 2 cephanelikte goguste
+        Vector2Int olcu; SilahModel silah; OyuncuGovde asker; string anahtar = ""; float aci, sure; bool askerMi; float boy = 1f, elle; public int kadraj;   // 0 tam boy, 1 menude bel ustu, 2 cephanelikte goguste
 
         public static Vitrin Kur(GameRoot g, Transform ust, Vector2 capa, Vector2 yer, Vector2 boyut)
         {
@@ -21,8 +21,14 @@ namespace Alabora
         Vitrin(GameRoot root, Transform ust, Vector2 capa, Vector2 yer, Vector2 boyut)
         {
             g = root; kok = new GameObject("Vitrin").transform; kok.SetParent(g.transform, false); kok.position = Yer; doner = new GameObject("Doner").transform; doner.SetParent(kok, false);
-            rt = new RenderTexture(Mathf.RoundToInt(boyut.x * 2.4f), Mathf.RoundToInt(boyut.y * 2.4f), 24); GameObject c = new GameObject("VitrinKamera"); c.transform.SetParent(kok, false); cam = c.AddComponent<Camera>(); cam.enabled = false; cam.targetTexture = rt; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0f, 0f, 0f, 0f); cam.nearClipPlane = 0.05f; cam.farClipPlane = 12f; cam.cullingMask = 1 << Katman;
+            olcu = new Vector2Int(Mathf.RoundToInt(boyut.x * 2.4f), Mathf.RoundToInt(boyut.y * 2.4f)); rt = new RenderTexture(Mathf.RoundToInt(boyut.x * 2.4f), Mathf.RoundToInt(boyut.y * 2.4f), 24); GameObject c = new GameObject("VitrinKamera"); c.transform.SetParent(kok, false); cam = c.AddComponent<Camera>(); cam.enabled = false; cam.targetTexture = rt; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0f, 0f, 0f, 0f); cam.nearClipPlane = 0.05f; cam.farClipPlane = 12f; cam.cullingMask = 1 << Katman;
             RectTransform r = UIKit.Rect("VitrinResmi", ust); UIKit.Place(r, capa, yer, boyut); resim = r.gameObject.AddComponent<RawImage>(); resim.texture = rt; resim.raycastTarget = true; VitrinDokun d = r.gameObject.AddComponent<VitrinDokun>(); d.v = this; kok.gameObject.SetActive(false);
+        }
+        /// <summary>Olcum: cizim cercevenin sol ya da sag kenarina degiyor mu (degiyorsa silah dumduz kesik gorunur).</summary>
+        public int KenarDolu()
+        {
+            Vector2Int bo = olcu; RenderTexture eski = RenderTexture.active; RenderTexture.active = rt; Texture2D t = new Texture2D(bo.x, bo.y, TextureFormat.RGBA32, false); t.ReadPixels(new Rect(0f, 0f, bo.x, bo.y), 0, 0); t.Apply(); RenderTexture.active = eski; Color32[] p = t.GetPixels32(); int n = 0, w = bo.x;
+            for (int y = 0; y < bo.y; y++) for (int k = 0; k < 2; k++) { if (p[y * w + k].a > 40) n++; if (p[y * w + w - 1 - k].a > 40) n++; } Object.Destroy(t); return n;
         }
         /// <summary>Eldiven sekmesinde kamera ellere yaklasir.</summary>
         public bool elYakin; float yakin;

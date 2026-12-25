@@ -703,6 +703,23 @@ namespace Alabora.Tests
             yield return Bekle(() => { if (g.Cutscene) return true; g.player.health.Reset(); g.player.Place(g.level.heliPad + new Vector3(0f, 0.05f, -2f), 0f, g.level.halfW, g.level.halfL, true); return g.Cutscene; }, 30f); Assert.IsTrue(g.Cutscene); for (int i = 0; i < 9; i++) { yield return WaitReal(1.5f); if (g.Cutscene && g.flow.Current == ScreenId.Game) yield return Capture("amiral_5_kacis_" + i + ".png", pt, null); } yield return Bekle(() => g.flow.Current == ScreenId.Win, 40f); g.ui.KartlariBitir(); yield return Shot(ScreenId.Win, "_amiral"); Assert.IsTrue(g.save.env.giysi[24]); YerlesimBitti();
         }
         void Temizle_(Enemy kalsin) { for (int i = g.enemies.Count - 1; i >= 0; i--) if (i < g.enemies.Count && g.enemies[i] != kalsin && g.enemies[i].Alive) g.enemies[i].TakeHit(g.enemies[i].Center, Vector3.forward, 9999f, -1, 1f); }
+        /// <summary>Vitrindeki asker 360 derece donerken hicbir silah cerceve kenarinda kesilmez: ana ekran, profil, cephanelik.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator A_Vitrin_360_SilahKesilmez()
+        {
+            Vector2 pt = Sizes[0]; yield return Boot(false, 1f); g.save.unlocked = 13; Envanter e = g.save.env; for (int i = 0; i < e.silah.Length; i++) e.silah[i] = true; e.giysi[16] = true; e.Giy(16); StringBuilder sb = new StringBuilder(); int hata = 0;
+            for (int no = 0; no < Cephane.Silahlar.Length; no++)
+            {
+                if (Cephane.Silahlar[no].yuva != 2) continue; e.Kullan(no); foreach (EklentiTanim q in Cephane.Eklentiler) if (q.tur == EklentiTur.Namlu && Cephane.Uyar(no, EklentiTur.Namlu)) { e.eklenti[q.no] = true; if (e.Takili(no, q.tur) < 0) e.Tak(no, q.no); }
+                for (int ek = 0; ek < 3; ek++)
+                {
+                    if (g.flow.Current != ScreenId.MainMenu) g.ToMenu(); if (ek == 1) g.OpenProfil(); else if (ek == 2) { g.OpenCephanelik(); g.ui.SekmeAc(1); } else { g.OpenSettings(); g.Back(); } yield return null; yield return null; Vitrin v = ek == 0 ? g.ui.VitrinMenu : ek == 1 ? g.ui.VitrinProfil : g.ui.VitrinCep;
+                    for (int a = 0; a < 8; a++) { v.Cevir(90f); yield return null; yield return null; int k = v.KenarDolu(); if (k > 0) { hata++; sb.Append(new[] { "menu", "profil", "cep" }[ek]).Append(' ').Append(Cephane.Silahlar[no].ad).Append(" aci ").Append(a * 45).Append(" piksel ").Append(k).Append('\n'); } if (ek == 0 && (no == 2 || k > 0)) yield return Capture("vitrin_" + no + "_" + a * 45 + ".png", pt, null); }
+                }
+            }
+            File.WriteAllText(Path.Combine(OutDir, "vitrin.txt"), sb.ToString()); Debug.Log("VITRIN " + sb); Assert.AreEqual(0, hata, sb.ToString());
+        }
+
         /// <summary>Kariyer kosu ortasinda adadan KUZEY'e, sonra adaya gecer; can, mermi ve puan korunur, dusmanlar gelmeye devam eder.</summary>
         [UnityTest, Timeout(1200000)]
         public IEnumerator A_Kariyer_KuzeyeGecer()
