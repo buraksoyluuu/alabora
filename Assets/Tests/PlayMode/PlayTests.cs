@@ -254,6 +254,19 @@ namespace Alabora.Tests
         [UnityTest, Timeout(900000)] public IEnumerator En_GeriBildirim() { yield return EnDene(B_GeriBildirim_092()); }
         [UnityTest, Timeout(900000)] public IEnumerator En_Duyuru() { yield return EnDene(A_Duyuru()); }
 
+        // ---------- Magaza gorselleri: ayni sahneler 3 kat cozunurlukte, iki dilde ----------
+
+        int kat = 2;
+        static readonly string[] MagazaKareleri = { "oyun_b7_egim2.png", "duyuru_12_0_tehlike.png", "amiral_1.png", "cep_tam.png", "dron_b_termal.png", "ozel_batan_3_icinde.png", "heli_3_indi.png" };
+        IEnumerator MagazaCek(int dil)
+        {
+            System.Func<IEnumerator>[] t = { A_Goruntu_OyunAnlari, A_Duyuru, A_KuzeyHikaye, B_YeniEkranlar_AkisVeGoruntu, A_Kariyer_RekorKaybolmaz_KomutanDronKart, B_YeniOynanis_KancaBotBombaOmuzDron, B_OzelOyun_BatanFitilBorda, A_Goruntu_Helikopter };
+            foreach (System.Func<IEnumerator> f in t) { kat = 3; GameRoot.DilTest = dil; yield return f(); yield return TearDown(); }
+            kat = 2; foreach (string m in MagazaKareleri) Assert.IsTrue(File.Exists(Path.Combine(OutDir, "m3_" + (dil == 2 ? "en_" : "") + m)), m);
+        }
+        [UnityTest, Explicit, Timeout(3000000)] public IEnumerator M_Magaza_Tr() { yield return MagazaCek(1); }
+        [UnityTest, Explicit, Timeout(3000000)] public IEnumerator M_Magaza_En() { yield return MagazaCek(2); }
+
         // ---------- Egim ve kayma (gercek fizik) ----------
 
         IEnumerator FirstEnemy()
@@ -893,7 +906,8 @@ namespace Alabora.Tests
         IEnumerator Capture(string file, Vector2 pt, System.Action check)
         {
             while (g.Isiniyor) yield return null;
-            int w = (int)pt.x * 2, h = (int)pt.y * 2;
+            if (kat != 2 && System.Array.IndexOf(MagazaKareleri, file) < 0) yield break;
+            int w = (int)pt.x * kat, h = (int)pt.y * kat;
             RenderTexture rt = new RenderTexture(w, h, 24);
             Canvas cv = g.ui.canvas;
             g.cam.targetTexture = rt;
@@ -907,7 +921,7 @@ namespace Alabora.Tests
             Texture2D tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0f, 0f, w, h), 0, 0); tex.Apply();
             RenderTexture.active = old;
-            string path = Path.Combine(OutDir, (Dil.En ? "en_" : "") + file);
+            string path = Path.Combine(OutDir, (kat != 2 ? "m3_" : "") + (Dil.En ? "en_" : "") + file);
             File.WriteAllBytes(path, ImageConversion.EncodeToPNG(tex));
             Color32[] px = tex.GetPixels32();
             bool flat = true;
