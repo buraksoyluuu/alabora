@@ -262,7 +262,7 @@ namespace Alabora.Tests
         public void Kariyer_MekanDegisir_AkinlarAyniKalir()
         {
             for (int i = 0; i < 10; i++) Assert.AreEqual(1, KariyerKurali.Mekan(i)); for (int i = 10; i < 15; i++) Assert.AreEqual(2, KariyerKurali.Mekan(i)); Assert.AreEqual(1, KariyerKurali.Mekan(15)); Assert.AreEqual(2, KariyerKurali.Mekan(20)); Assert.IsFalse(KariyerKurali.Yagmur(20));
-            LevelCfg c = Cfg().sonsuz; WaveCfg[] w = c.waves; KariyerKurali.MekanKur(c, 10); Assert.AreEqual(2, c.mekan); Assert.Greater(c.zipkinHer, 2); KariyerKurali.MekanKur(c, 15); Assert.AreEqual(1, c.mekan); Assert.AreEqual(0, c.zipkinHer); Assert.AreEqual(1f, c.iadeK); Assert.AreSame(w, c.waves);
+            LevelCfg c = Cfg().sonsuz; WaveCfg[] w = c.waves; KariyerKurali.MekanKur(c, 10); Assert.AreEqual(2, c.mekan); Assert.Greater(c.zipkinHer, 2); KariyerKurali.MekanKur(c, 15); Assert.AreEqual(1, c.mekan); Assert.AreEqual(0, c.zipkinHer); Assert.AreEqual(1f, c.iadeK); Assert.IsTrue(w == c.waves);
         }
 
         [Test]
