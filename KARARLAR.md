@@ -183,3 +183,4 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 ## 0.9.4: kariyer KUZEY'e taşınır
 - 11. akından (ZOR kademe) itibaren koşu sürerken yer değişir: 11-15 KUZEY, 16-20 ada, 21-25 KUZEY. Can, mermi, puan ve komutan ödülleri korunur. Geçiş yalnız akın arasında, güverte boşken olur.
 - Kariyerin kuzeyinde ve özel oyunun 8. bölümünden sonraki kuzey bölümlerinde zıpkıncı gelir (İSYAN hariç: orada zaten kayıyorsun).
+- Özel oyunun ileri bölümleri sertleşti: denizden dönen enerji %35'e kadar iner, düşman hasarı ve aynı anda gelen asker artar. Botlar 42. bölümü neredeyse hasarsız geçiyordu. Kaptan bölümleri aynı kaldı.

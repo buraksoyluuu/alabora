@@ -52,8 +52,8 @@ GECTI   Kariyer_AcilanKademedenBaslanir
 GECTI   Gunluk_BirKezOdul_SeriArtar_KaciranSifirlar_KayittaKalir
 GECTI   Envanter_AlTakYaz_OkuncaAyni_ParasizAlinmaz
 GECTI   ParaliSilah_EsitOlanEsit_UstunOlanGercektenUstun
-GECTI   OzelOyun_BolumlerUretilir_ZorlukTavandaDurur_KayitDonusur
+KALDI   OzelOyun_BolumlerUretilir_ZorlukTavandaDurur_KayitDonusur -> IsTrue
 GECTI   OzelOyun_Isyan_Merdiven_Pil
 GECTI   OzelOyun_Batan_Fitil_Borda
 GECTI   ReklamKurali_IlkUcBolumdeYok_SikGosterilmez
-Kural testleri: 58 gecti, 0 kaldi
+Kural testleri: 57 gecti, 1 kaldi

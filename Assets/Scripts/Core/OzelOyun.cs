@@ -94,7 +94,7 @@ namespace Alabora
                 title = Ad[mod], width = 11f, length = 34f, seed = 7000 + mod * 577 + n * 31, mekan = yer, yagmur = yer == 0 || yer == 1 && (kural & Firtina) != 0, barrels = 2 + n % 4, shotgun = true,
                 hareket = Mathf.Lerp(0.7f, 1f, z), hedef = g.h, hedefSayi = g.s, hasarSinir = g.hasar, gece = gece || (kural & Gece) != 0, pusu = (kural & Pusu) != 0,
                 dalgaAralik = m == OzelMod.Isyan ? 0f : (kural & Firtina) != 0 ? 13f : n >= 4 && n % 3 == 0 ? 19f : 0f,
-                hava = yer == 2 ? 13 + n % 3 : ada ? 6 + n % 6 : n % 5, canK = Mathf.Lerp(0.95f, 1.5f, z), hasarK = Mathf.Lerp(0.85f, 2.0f, z) * (m == OzelMod.TekMermi ? 1.3f : m == OzelMod.Isyan ? 0.8f : 1f), kaptanK = Mathf.Lerp(0.55f, 1.8f, z), uyariK = Mathf.Lerp(1.05f, 0.68f, z), canliEk = Mathf.RoundToInt(6f * z), kancaHer = n < 6 ? 0 : z < 0.55f ? 4 : z < 0.85f ? 3 : 2, zipkinHer = yer == 2 && n >= 8 && m != OzelMod.Isyan ? (z < 0.6f ? 6 : 4) : 0
+                hava = yer == 2 ? 13 + n % 3 : ada ? 6 + n % 6 : n % 5, canK = Mathf.Lerp(0.95f, 1.5f, z), iadeK = Mathf.Lerp(1f, 0.35f, z), hasarK = Mathf.Lerp(0.85f, kaptan ? 2.0f : 2.8f, z) * (m == OzelMod.TekMermi ? 1.3f : m == OzelMod.Isyan ? 0.8f : 1f), kaptanK = Mathf.Lerp(0.55f, 1.8f, z), uyariK = Mathf.Lerp(1.05f, 0.68f, z), canliEk = Mathf.RoundToInt((kaptan ? 6f : 9f) * z), kancaHer = n < 6 ? 0 : z < 0.55f ? 4 : z < 0.85f ? 3 : 2, zipkinHer = yer == 2 && n >= 8 && m != OzelMod.Isyan ? (z < 0.6f ? 6 : 4) : 0
             };
             // Tek mermi: can carpani silahin tek atista oldurmesini bozmasin
             if (m == OzelMod.TekMermi) l.canK = 1f;
