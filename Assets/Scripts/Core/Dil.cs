@@ -15,7 +15,9 @@ namespace Alabora
         static readonly Dictionary<string, string> birebir = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly List<Kalip> kaliplar = new List<Kalip>();
         static readonly Dictionary<string, string> onbellek = new Dictionary<string, string>(StringComparer.Ordinal);
-        static readonly Regex ayrac = new Regex(@"(\n|\s{2,}(?:·\s+)?|, |: |\. )"), yer = new Regex(@"\\?\{(\d)\}"), sayi = new Regex(@"^[\d\s.,+\-%:/x°]*$"),
+        /// <summary>Bulunamayan metin once satirlara, sonra araliklara, en son cumlelere bolunur.</summary>
+        static readonly Regex[] ayrac = { new Regex(@"(\n)"), new Regex(@"(\s{2,}(?:·\s+)?)"), new Regex(@"(, |: |\. )") };
+        static readonly Regex yer = new Regex(@"\\?\{(\d)\}"), sayi = new Regex(@"^[\d\s.,+\-%:/x°]*$"),
             binlik = new Regex(@"(?<![\d.,])(\d{1,3})((?:\.\d{3})+)(?![\d.])"), ondalik = new Regex(@"(?<![\d.,])(\d+),(\d{1,2})(?![\d,])");
         /// <summary>Karsiligi bulunamayan metinler (testler okur).</summary>
         public static readonly HashSet<string> Eksik = new HashSet<string>();
@@ -80,7 +82,7 @@ namespace Alabora
                     if (k.harf <= 3) { bool say = true; for (int g = 0; g < 6; g++) { Group q = m.Groups["k" + g]; if (q.Success && !sayi.IsMatch(q.Value)) say = false; } if (!say) continue; }
                     return yer.Replace(k.hedef, y => { string v = m.Groups["k" + y.Groups[1].Value].Value; return HarfVar(v) ? Bul(v, derin + 1) : v; });
                 }
-            string[] p = ayrac.Split(s); if (p.Length > 1) { StringBuilder b = new StringBuilder(); for (int i = 0; i < p.Length; i++) b.Append(i % 2 == 1 || !HarfVar(p[i]) ? p[i] : Bul(p[i], derin + 1)); return b.ToString(); }
+            foreach (Regex ay in ayrac) { string[] p = ay.Split(s); if (p.Length < 2) continue; StringBuilder b = new StringBuilder(); for (int i = 0; i < p.Length; i++) b.Append(i % 2 == 1 || !HarfVar(p[i]) ? p[i] : Bul(p[i], derin + 1)); return b.ToString(); }
             int harf = 0; for (int i = 0; i < s.Length; i++) if (char.IsLetter(s[i])) harf++; if (harf > 2 && Eksik.Count < 500 && !s.StartsWith("ALABORA", StringComparison.Ordinal)) Eksik.Add(s);
             return s;
         }

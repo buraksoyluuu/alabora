@@ -64,7 +64,7 @@ namespace Alabora
         {
             Satir s = satir[0]; if (!(ad != "" && puan == 0 && s.t > 0f && s.yas < 0.05f && s.ad.text == "")) { Satir u = satir[1]; satir[1] = satir[0]; satir[0] = s = u; s.ad.text = ""; s.deger = puan; s.puan.text = puan > 0 ? "+" + puan : ""; }
             if (ad != "") s.ad.text = ad; s.t = 1.5f; s.yas = 0f; float pw = s.deger > 0 ? s.puan.preferredWidth + 8f : 0f, aw = s.ad.text != "" ? s.ad.preferredWidth + 4f : 0f; aw = Mathf.Min(aw, 150f);
-            s.l.rectTransform.sizeDelta = new Vector2(16f + pw + aw + 8f, 24f); s.puan.rectTransform.sizeDelta = new Vector2(pw, 22f); s.ad.rectTransform.sizeDelta = new Vector2(aw, 22f); s.ad.rectTransform.anchoredPosition = new Vector2(16f + pw, 0f); s.l.gameObject.SetActive(true); s.l.SetVerticesDirty();
+            s.l.rectTransform.sizeDelta = new Vector2(16f + pw + aw + 8f, 24f); s.puan.rectTransform.sizeDelta = new Vector2(Mathf.Max(0f, pw - 3f), 22f); s.ad.rectTransform.sizeDelta = new Vector2(aw, 22f); s.ad.rectTransform.anchoredPosition = new Vector2(16f + pw, 0f); s.l.gameObject.SetActive(true); s.l.SetVerticesDirty();
         }
 
         public void Tick(float udt)
@@ -81,7 +81,7 @@ namespace Alabora
             {
                 // Tehlike levhasi vurarak oturur ve atar; haber yukaridan iner; ipucu sessizdir
                 float g = Mathf.Clamp01(yas / 0.13f), k = t == DuyuruTur.Tehlike ? Mathf.Lerp(1.38f, 1f, g * g) + (g >= 1f ? 0.022f * Mathf.Sin(nabiz * 13f) : 0f) : 1f; kok.localScale = new Vector3(k, k, 1f);
-                float y = t == DuyuruTur.Tehlike ? 0f : Mathf.Lerp(26f, 0f, 1f - (1f - g) * (1f - g)); kok.anchoredPosition = new Vector2(0f, -39f + y); if (t == DuyuruTur.Tehlike) levha.Renk(Color.Lerp(Kirmizi, new Color(0.86f, 0.17f, 0.06f), 0.5f + 0.5f * Mathf.Sin(nabiz * 13f)));
+                float y = t != DuyuruTur.Haber ? 0f : Mathf.Lerp(26f, 0f, 1f - (1f - g) * (1f - g)); kok.anchoredPosition = new Vector2(0f, -39f + y); if (t == DuyuruTur.Tehlike) levha.Renk(Color.Lerp(Kirmizi, new Color(0.86f, 0.17f, 0.06f), 0.5f + 0.5f * Mathf.Sin(nabiz * 13f)));
             }
             for (int i = 0; i < satir.Length; i++)
             {
