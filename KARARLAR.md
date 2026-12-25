@@ -153,3 +153,8 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - BORDA: gemi yalnız alçak konteyner sırasının olduğu yerlere yanaşır, köprüsü ve yakıtı güverteden görünür. Yakıta isabet 2,5 kat; el bombası ve kırmızı varil de işler.
 - AKIN kartı kariyeri açar; ayrı ilerlemesi yoktur.
 - Kaptan palto, kasket ve kürk yaka giyer: uzaktan siluetinden tanınır. Askerlerin tonu ısıtıldı, oyuncunun soğuk tonundan ayrılır.
+
+## 0.9.2: KUZEY
+- Üçüncü mekân: kutup ışığı altında buz tutmuş buz kıran. Özel oyunda her altı bölümün ikisi burada geçer; hikâye bölümleri sonra gelir.
+- Buz kuralı: düşman 8° yerine 5,5°'de kayar; ayakta duran oyuncu 8°'den sonra kayar, çömelen tutunur. Eğmek daha güçlü ama bedeli var.
+- Buz parçaları denizle birlikte yatar ve yükselir. Yağmur yerine ağır savrulan kar.
