@@ -86,7 +86,7 @@ namespace Alabora
                     case "yildiz": eski = false; for (int k2 = 0; k2 < v.Length && k2 < d.yildiz.Length; k2++) d.yildiz[k2] = Mathf.Clamp(v[k2] - '0', 0, 3); break;
                     case "usta": d.usta = v == "1"; break;
                     case "yusta": for (int k4 = 0; k4 < v.Length && k4 < d.yildizUsta.Length; k4++) d.yildizUsta[k4] = Mathf.Clamp(v[k4] - '0', 0, 3); break;
-                    case "rekor": string[] rp = v.Split(','); for (int k5 = 0; k5 < rp.Length && k5 < d.rekor.Length; k5++) if (int.TryParse(rp[k5], NumberStyles.Integer, ci, out iv)) d.rekor[k5] = Mathf.Max(0, iv); break;
+                    case "rekor": string[] rp = v.Split(','); for (int k5 = 0; k5 < rp.Length && k5 < d.rekor.Length; k5++) if (int.TryParse(rp[k5], NumberStyles.Integer, ci, out iv)) d.rekor[k5] = Mathf.Max(0, iv); if (rp.Length == 13) { d.rekor[GameConfig.SonsuzNo] = d.rekor[12]; d.rekor[12] = 0; } break;   // 0.9.2 ve oncesi: kariyer rekoru 12. siradaydi
                     case "kariyer": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) { d.kariyer = Mathf.Max(0, iv); kar = true; } break;
                     case "akin": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.enIyiAkin = Mathf.Max(0, iv); break;
                     case "bas": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.basKademe = Mathf.Clamp(iv, 0, KariyerKurali.SonKademe); break;
@@ -104,6 +104,7 @@ namespace Alabora
             }
             if (!kar) d.kariyer = d.rekor[GameConfig.SonsuzNo];   // eski sonsuz rekoru rutbeye sayilir
             if (eski && d.unlocked == 6) d.unlocked = 7;   // ada gelmeden once son bolume ulasmis oyuncu adaya gecebilsin
+            if (d.unlocked == 12 && levelCount > 12 && (d.yildiz[11] > 0 || d.yildizUsta[11] > 0)) d.unlocked = 13;   // Kaptan'i yenmis oyuncu KUZEY'e gecebilsin
             d.unlocked = Mathf.Clamp(d.unlocked, 1, Mathf.Max(1, levelCount));
             if (!yeniKayit) d.Eskiden();
             d.sensitivity = Mathf.Clamp(d.sensitivity, 0.3f, 2f);
@@ -115,7 +116,7 @@ namespace Alabora
         void Eskiden()
         {
             int y = 0; for (int i = 0; i < yildiz.Length; i++) y += yildiz[i]; iler.sayac[(int)Sayac.Yildiz] = y; iler.sayac[(int)Sayac.Bolum] = Techizat.Biten(this); iler.sayac[(int)Sayac.Akin] = enIyiAkin;
-            if (Techizat.Biten(this) >= Techizat.Tablo.Length) iler.sayac[(int)Sayac.Kaptan] = 1; iler.sayac[(int)Sayac.KaptanSeviye] = Mathf.Max(0, (enIyiAkin - 1) / KariyerKurali.Boy);
+            if (yildiz.Length > 11 && yildiz[11] > 0) iler.sayac[(int)Sayac.Kaptan] = 1; iler.sayac[(int)Sayac.KaptanSeviye] = Mathf.Max(0, (enIyiAkin - 1) / KariyerKurali.Boy);
             env.cp += y * CpKurali.YeniYildiz; for (int l = 2; l <= Level.Hesap(kariyer); l++) env.cp += Level.Cp(l); Gorevler.GiysiKontrol(this);
         }
 

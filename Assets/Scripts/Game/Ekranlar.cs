@@ -165,7 +165,7 @@ namespace Alabora
         /// <summary>Silahta aciklama tek satir; giyimde askerin soluna, dar sutuna satir satir yazilir.</summary>
         void NotYeri(bool dar) { UIKit.Place(urunNot.rectTransform, C, dar ? new Vector2(-126f, 62f) : new Vector2(-46f, 88f), dar ? new Vector2(136f, 72f) : new Vector2(296f, 20f)); urunNot.alignment = dar ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft; }
         /// <summary>Basariyla acilan giysinin sarti; ilerleme varsa yazilir.</summary>
-        string Sart(GiysiTanim q) { return q.no == 10 ? "ALBAY OLUNCA AÇILIR" : q.no == 4 ? "SV. 3 KAPTANI YENİNCE" : "BAŞARIYLA AÇILIR"; }
+        string Sart(GiysiTanim q) { return q.no == 10 ? "ALBAY OLUNCA AÇILIR" : q.no == 4 ? "SV. 3 KAPTANI YENİNCE" : q.no == 23 ? "2.000 DENİZE DÖK" : q.no == 24 ? "AMİRAL'İ YENİNCE" : "BAŞARIYLA AÇILIR"; }
         string SetFiyat(int giysi) { Cephane.Urun u = Cephane.GiysiUrunu(giysi); string f = g.gelir.Fiyat(u); return f != "" ? f : ""; }
         void CepDoldur()
         {
@@ -302,7 +302,7 @@ namespace Alabora
             if (g.gelir.BildirimSor) { Soru("TELSİZİ AÇ?", "Yeni görev gelince ve Kaptan döndüğünde haber veririz. Günde en çok bir mesaj; istediğin an kapatırsın.", "TELSİZİ AÇ", "SESSİZ KAL", () => { g.gelir.BildirimAc(true); g.NextLevel(); }, () => { g.gelir.BildirimAc(false); g.NextLevel(); }); return; } g.NextLevel();
         }
         /// <summary>Kaptan bolumunden once istege bagli takviye.</summary>
-        void DevamBas() { if (g.SonBolum == g.cfg.levels.Length - 1 && g.TakviyeVar && !GameRoot.BotMode) { Soru("KAPTAN GÜVERTEDE", "Kısa bir reklam izlersen bu bölüme 1 el bombası ve 20 can fazlasıyla başlarsın.", "REKLAM İZLE", "BÖYLE GİR", () => g.Takviye(), g.PlayLatest); return; } g.PlayLatest(); }
+        void DevamBas() { if (g.cfg.levels[g.SonBolum].KaptanVar && g.TakviyeVar && !GameRoot.BotMode) { Soru(g.cfg.levels[g.SonBolum].amiral ? "AMİRAL GÜVERTEDE" : "KAPTAN GÜVERTEDE", "Kısa bir reklam izlersen bu bölüme 1 el bombası ve 20 can fazlasıyla başlarsın.", "REKLAM İZLE", "BÖYLE GİR", () => g.Takviye(), g.PlayLatest); return; } g.PlayLatest(); }
 
         // ---------- Rutbe karti: kunye, apolet, damga ----------
 

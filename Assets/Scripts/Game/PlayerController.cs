@@ -78,7 +78,7 @@ namespace Alabora
         public void Place(Vector3 pos, float startYaw, float levelHalfW, float levelHalfL, bool shotgun)
         {
             halfW = levelHalfW; halfL = levelHalfL; donanim = g.Donanimim(shotgun); Comelik = Havada = false; boy = 1f; Boyla();
-            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can + g.save.env.CanEk + 20f * g.ekBomba + (g.Sonsuz ? KariyerKurali.RutbeCan * g.save.Rutbe : 0f); kosuHasar = 1f; dengeSayisi = 0; if (g.Usta) kc.regenDelay = UstaKurali.CanGecikme; health = new HealthModel(kc);
+            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can + g.save.env.CanEk + 20f * g.ekBomba + (g.Sonsuz ? KariyerKurali.RutbeCan * g.save.Rutbe : 0f); kosuHasar = 1f; dengeSayisi = 0; if (g.Usta) kc.regenDelay = UstaKurali.CanGecikme; else if (donanim.termal) kc.regenDelay = Mathf.Max(1f, kc.regenDelay - 1.2f); health = new HealthModel(kc);
             zorSilah = -1; DurumKur(); hizK = g.save.env.HizK; bomba = BombaHak; bombaT = 0f; tepki.Reset(); omuzK = g.save.omuz && govde != null && !GameRoot.BotMode ? 1f : 0f; omuzYer = Vector3.zero;
             cc.enabled = false;
             transform.SetPositionAndRotation(pos, Quaternion.identity);
@@ -123,7 +123,7 @@ namespace Alabora
             if (inp.ConsumeJump() && yerde) { vy = pc.ziplama; Havada = true; g.audioHub.Play(Sfx.Step, 0.5f); }
             hizi = Vector3.MoveTowards(hizi, wish, pc.speed * dt / (wish.sqrMagnitude > hizi.sqrMagnitude ? 0.05f : 0.04f));   // kisa hizlanma: ani atlama yok
             toplamYol += hizi.magnitude * dt;
-            Vector3 delta = (hizi + (oz != null ? oz.Kayis : Vector3.zero) + g.BuzKayis + Vector3.up * vy) * dt;
+            Vector3 delta = (hizi + (oz != null ? oz.Kayis : Vector3.zero) + g.BuzKayis + g.zipkin.Cekis + Vector3.up * vy) * dt;
             Vector3 p = transform.position;
             float lx = halfW - pc.edgeMargin, lz = halfL - pc.edgeMargin;
             float tx = Mathf.Clamp(p.x + delta.x, -lx, lx), tz = Mathf.Clamp(p.z + delta.z, -lz, lz);

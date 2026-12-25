@@ -150,7 +150,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             o.ust = UIKit.Vur(UIKit.LabelAt(c.transform, "", 13, sol, new Vector2(x, boy.y * 0.31f), new Vector2(w, 15f), TextAnchor.MiddleLeft)); o.ust.color = Pal.UiVurgu;
             o.ad = UIKit.Vur(UIKit.LabelAt(c.transform, "", 21, sol, new Vector2(x, boy.y * 0.02f), new Vector2(w, 22f), TextAnchor.MiddleLeft)); o.acik = UIKit.LabelAt(c.transform, "", 12, sol, new Vector2(x, -boy.y * 0.30f), new Vector2(w, 15f), TextAnchor.MiddleLeft); o.acik.color = Pal.UiSoluk; return o;
         }
-        static string Foto_(Odul o) { return new[] { "odul_gelistirme", "odul_pompali", "odul_tabanca", "odul_hafif", "odul_yelek", "odul_mermi", "odul_tufek" }[(int)o]; }
+        static string Foto_(Odul o) { return new[] { "odul_gelistirme", "odul_pompali", "odul_tabanca", "odul_hafif", "odul_yelek", "odul_mermi", "odul_tufek", "odul_krampon", "odul_termal", "odul_kutup" }[(int)o]; }
         static string Resim_(Odul o) { return o == Odul.Pompali ? "resim_pompali" : o == Odul.Tabanca ? "resim_tabanca" : o == Odul.Hafif ? "resim_hafif" : o == Odul.KaptanTufegi ? "resim_tufek" : null; }
         static void Doldur(OdulKutu k, int bolum, string ust, string acik)
         {
@@ -229,7 +229,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
         {
             Transform p = Panel(ScreenId.Oyna, "Oyna", Gercek.Var ? 0.70f : 1f); Kahraman(p);
             Baslik(p, "OYNA", 36, TopLeft, new Vector2(82f, -15f), new Vector2(120f, 44f), TextAnchor.MiddleLeft); Geri(p, g.ToMenu);
-            devamBtn = UIKit.Btn(p, "DEVAM ET", Sol, new Vector2(26f, 54f), new Vector2(476f, 130f), Yukle(() => g.TakviyeVar && g.SonBolum == g.cfg.levels.Length - 1 ? -1 : g.SonBolum, DevamBas), 52); ((Levha)devamBtn.targetGraphic).isik = 1f;
+            devamBtn = UIKit.Btn(p, "DEVAM ET", Sol, new Vector2(26f, 54f), new Vector2(476f, 130f), Yukle(() => g.TakviyeVar && g.cfg.levels[g.SonBolum].KaptanVar ? -1 : g.SonBolum, DevamBas), 52); ((Levha)devamBtn.targetGraphic).isik = 1f;
             KartYazi(devamBtn, 26f, 190f, 62f, 8f); devamAlt = AltYazi(devamBtn.transform, "", 19, new Vector2(27f, 36f), new Vector2(268f, 24f)); devamOdul = AltYazi(devamBtn.transform, "", 17, new Vector2(27f, 13f), new Vector2(268f, 20f)); devamOdul.color = new Color(1f, 0.80f, 0.58f);
             devamFoto = Levha.Koy("Bolum", devamBtn.transform, LevhaTur.Foto, Pal.UiDim, 10f); devamFoto.karartma = 0.45f; UIKit.Place(devamFoto.rectTransform, new Vector2(1f, 0.5f), new Vector2(-16f, 0f), new Vector2(158f, 100f));
             kariyerBtn = UIKit.Btn(p, "KARİYER", Sol, new Vector2(26f, -95f), new Vector2(232f, 138f), Yukle(() => g.save.unlocked > 6 ? GameConfig.SonsuzNo : -1, g.SonsuzOyna), 36);
@@ -277,23 +277,35 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
         {
             Transform p = Panel(ScreenId.LevelSelect, "BolumSecimi", Gercek.Var ? 0.80f : 1f);
             Baslik(p, "BÖLÜM SEÇ", 36, TopLeft, new Vector2(82f, -15f), new Vector2(220f, 44f), TextAnchor.MiddleLeft); Geri(p, g.OpenOyna);
-            Baslik(p, "PLATFORM", 19, C, new Vector2(-240f, 98f), new Vector2(190f, 20f), TextAnchor.MiddleLeft).color = Pal.UiVurgu; Baslik(p, "ADA", 19, C, new Vector2(-240f, -29f), new Vector2(190f, 20f), TextAnchor.MiddleLeft).color = Pal.UiVurgu;
+            for (int i = 0; i < KisimAd.Length; i++)
+            {
+                int k = i; Button kb = UIKit.Btn(p, KisimAd[i], C, new Vector2(-262f, 86f - i * 88f), new Vector2(150f, 80f), Click(() => { kisim = k; KisimGoster(); }), 25); Levha kl = (Levha)kb.targetGraphic; kl.tur = LevhaTur.Foto; kl.kesik = 12f; kl.karartma = 0.42f; kl.Foto(new[] { "bolum_0", "bolum_6", "kuzey" }[i]);
+                Text kt = kb.GetComponentInChildren<Text>(); kt.alignment = TextAnchor.LowerLeft; kt.rectTransform.offsetMin = new Vector2(12f, 24f); kisimAlt[i] = AltYazi(kb.transform, "", 14, new Vector2(12f, 9f), new Vector2(126f, 16f)); kisimAlt[i].color = Pal.UiVurgu; kisimB[i] = kb;
+            }
             zorBtn = UIKit.Btn(p, "", C, new Vector2(0f, -164f), new Vector2(230f, 44f), Click(g.ZorlukDegis), 20);
             toplamYildiz = Baslik(p, "", 24, new Vector2(1f, 1f), new Vector2(-18f, -20f), new Vector2(130f, 30f), TextAnchor.MiddleRight); toplamYildiz.color = YildizDolu;
             int n = g.cfg.levels.Length;
             for (int i = 0; i < n; i++)
             {
                 int index = i;
-                int col = i % 6, row = i / 6;
-                Button b = UIKit.Btn(p, "", C, new Vector2((col - 2.5f) * 112f, 42f - row * 127f), new Vector2(106f, 90f), Yukle(() => index, () => g.Play(index)), 17);
+                int col = i % 3, row = i % 6 / 3;
+                Button b = UIKit.Btn(p, "", C, new Vector2(-92f + col * 170f, 64f - row * 130f), new Vector2(162f, 122f), Yukle(() => index, () => g.Play(index)), 22);
                 Levha l = (Levha)b.targetGraphic; l.tur = LevhaTur.Foto; l.kesik = 12f; l.karartma = 0.30f; l.color = Pal.UiDim; l.Foto("bolum_" + i);
-                Text ad = b.GetComponentInChildren<Text>(); ad.alignment = TextAnchor.LowerLeft; ad.rectTransform.offsetMin = new Vector2(10f, 7f); ad.rectTransform.offsetMax = new Vector2(-6f, -58f);
+                Text ad = b.GetComponentInChildren<Text>(); ad.alignment = TextAnchor.LowerLeft; ad.rectTransform.offsetMin = new Vector2(12f, 9f); ad.rectTransform.offsetMax = new Vector2(-6f, -84f);
                 Text no = UIKit.Vur(UIKit.LabelAt(b.transform, (i + 1).ToString(), 30, new Vector2(0f, 1f), new Vector2(10f, -5f), new Vector2(40f, 34f), TextAnchor.MiddleLeft)); no.color = Pal.UiYazi;
                 string rs = i < Techizat.Tablo.Length ? Resim_(Techizat.Tablo[i]) : null; if (rs != null && Gercek.Var) { Image ri = UIKit.Box("Odul", b.transform, Pal.UiVurgu); UIKit.Place(ri.rectTransform, new Vector2(1f, 0.5f), new Vector2(-12f, 2f), new Vector2(50f, 23f)); UIKit.Resim(ri, rs); ri.preserveAspect = true; }
-                Image[] ys = new Image[3]; for (int k = 0; k < 3; k++) ys[k] = YildizKoy(b.transform, new Vector2(3f + k * 15f, 32f), 13f); bolumYildiz.Add(ys); kilitler.Add(UIKit.Ikon(b.transform, Ik.Kilit, new Vector2(1f, 1f), new Vector2(-14f, -9f), 18f, Pal.UiSoluk));
+                Image[] ys = new Image[3]; for (int k = 0; k < 3; k++) ys[k] = YildizKoy(b.transform, new Vector2(5f + k * 19f, 40f), 17f); bolumYildiz.Add(ys); kilitler.Add(UIKit.Ikon(b.transform, Ik.Kilit, new Vector2(1f, 1f), new Vector2(-14f, -9f), 18f, Pal.UiSoluk));
                 levelButtons.Add(b);
                 levelLabels.Add(ad);
             }
+        }
+        static readonly string[] KisimAd = { "PLATFORM", "ADA", "KUZEY" }; int kisim; readonly Button[] kisimB = new Button[3]; readonly Text[] kisimAlt = new Text[3];
+        /// <summary>Bolum secimi: solda uc mekan, sagda o mekanin alti bolumu.</summary>
+        public void KisimSec(int k) { kisim = k; KisimGoster(); }
+        void KisimGoster()
+        {
+            for (int i = 0; i < levelButtons.Count; i++) levelButtons[i].gameObject.SetActive(i / 6 == kisim);
+            for (int i = 0; i < 3; i++) { bool ac = g.save.unlocked > i * 6; int y = 0; for (int j = 0; j < 6; j++) y += g.save.YildizAl(i * 6 + j); kisimAlt[i].text = ac ? y + "/18 YILDIZ" : i == 1 ? "6. BÖLÜMDEN SONRA" : "12. BÖLÜMDEN SONRA"; Levha l = (Levha)kisimB[i].targetGraphic; l.acik = ac; l.color = kisim == i ? Color.white : Pal.UiDim; l.Isik(kisim == i ? 1f : 0f); l.karartma = kisim == i ? 0.22f : 0.5f; l.SetVerticesDirty(); }
         }
         readonly List<Image> kilitler = new List<Image>();
 
@@ -394,7 +406,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             }
             if (id == ScreenId.LevelSelect) { zorBtn.GetComponentInChildren<Text>().text = g.save.usta ? "ZORLUK: USTA" : "ZORLUK: NORMAL"; zorBtn.targetGraphic.color = g.save.usta ? Pal.UiKan : Pal.UiDim; }
             if (id == ScreenId.Oyna) OynaDoldur(); else if (id == ScreenId.Ozel) OzelDoldur(); else if (id == ScreenId.Gorev) GorevDoldur(); else if (id == ScreenId.Cephanelik) CepDoldur(); else if (id == ScreenId.Profil) ProfilDoldur(); else if (id == ScreenId.Dugmeler) { duzen = g.save.dugmeler; secD = -1; DuzenCiz(); } else if (id == ScreenId.Win || id == ScreenId.Lose) SonucDoldur(id == ScreenId.Win);
-            if (id == ScreenId.LevelSelect) toplamYildiz.text = g.save.ToplamYildiz + " / " + g.cfg.levels.Length * 3;
+            if (id == ScreenId.LevelSelect) { toplamYildiz.text = g.save.ToplamYildiz + " / " + g.cfg.levels.Length * 3; kisim = g.SonBolum / 6; KisimGoster(); }
             else if (id == ScreenId.Settings) RefreshSettings();
             else if (id == ScreenId.Gelistir) GelistirDoldur();
             else if (id == ScreenId.Pause) bitirBtn.GetComponentInChildren<Text>().text = g.Sonsuz ? "BİTİR VE KAYDET" : "YENİDEN BAŞLA";
@@ -414,7 +426,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
                 for (int k = 0; k < 3; k++) winYildiz[k].color = k < g.sonYildiz ? (g.save.usta ? UstaRenk : YildizDolu) : YildizBos;
                 int tp = g.sonToplam; bool az = Yildiz.AzHasar(g.player.health.Toplam, tp), cok = Yildiz.CokDeniz(g.bolumDenize, tp);
                 string eksik = az && cok ? "Üç yıldız! Kusursuz" : (!cok ? "Yıldız için: düşmanların en az %40'ını denize dök" : "Yıldız için: en fazla " + Mathf.RoundToInt(Yildiz.HasarSiniri(tp)) + " hasar al");
-                winInfo.text = (last ? "Kaptan yenildi!   Sıradaki durak: ORMAN (çok yakında)" : (g.levelCfgHeli ? "Platformdan kurtuldun!   Sıradaki durak: ADA" : "Puan " + g.puan.Toplam + (g.rekorOldu ? "   YENİ REKOR!" : "   ·   rekor " + g.save.rekor[g.levelIndex]) + "   ·   " + Mathf.RoundToInt(g.levelTime) + " sn")) + "\n" + eksik;
+                winInfo.text = (last ? "Amiral yenildi. Kuzey temiz, filo dağıldı!" : g.levelIndex == 11 ? "Kaptan yenildi!   Sıradaki durak: KUZEY" : (g.levelCfgHeli ? "Platformdan kurtuldun!   Sıradaki durak: ADA" : "Puan " + g.puan.Toplam + (g.rekorOldu ? "   YENİ REKOR!" : "   ·   rekor " + g.save.rekor[g.levelIndex]) + "   ·   " + Mathf.RoundToInt(g.levelTime) + " sn")) + "\n" + eksik;
             }
             else if (id == ScreenId.Lose)
             {

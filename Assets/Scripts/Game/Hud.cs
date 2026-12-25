@@ -333,7 +333,7 @@ namespace Alabora
             string hy = g.director != null && g.level != null ? g.HedefYazi() : ""; if (enemyText.text != hy) enemyText.text = hy;
             string py = g.puan.Toplam.ToString() + (g.puan.Carpan > 1 ? "  x" + g.puan.Carpan : ""); if (puanText.text != py) puanText.text = py;
             if (puanT > 0f) { puanT -= udt; if (puanT <= 0f) puanArti.text = ""; }
-            bool bs = g.boss != null && g.boss.Alive; if (bossCubuk.gameObject.activeSelf != bs) bossCubuk.gameObject.SetActive(bs); if (bs) { string ba = g.Sonsuz ? "SV. " + KariyerKurali.BossSeviye(g.Akin) : "KAPTAN"; if (bossAd.text != ba) bossAd.text = ba; } if (bs) bossCubuk.Doluluk(g.boss.hp / g.boss.hpMax);
+            bool bs = g.boss != null && g.boss.Alive; if (bossCubuk.gameObject.activeSelf != bs) bossCubuk.gameObject.SetActive(bs); if (bs) { string ba = g.Sonsuz ? "SV. " + KariyerKurali.BossSeviye(g.Akin) : g.BossAd; if (bossAd.text != ba) bossAd.text = ba; } if (bs) bossCubuk.Doluluk(g.boss.hp / g.boss.hpMax);
             if (messageT > 0f) { messageT -= udt; if (messageT <= 0f) messageText.text = ""; }
 
             TouchInput ti = g.touch;

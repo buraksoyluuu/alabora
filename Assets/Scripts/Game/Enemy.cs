@@ -59,6 +59,25 @@ namespace Alabora
         }
         void TirmanDus() { HalatKaldir(); transform.position = tirIc + tirDis * 1.7f + Vector3.up * Mathf.Min(0f, transform.position.y); EnterSlide(Vector3.zero); rb.linearVelocity = tirDis * 3f + Vector3.up * 0.8f; }
 
+        // ---------- Zipkin ----------
+
+        bool zipkinci, zipAt; float zipT; public bool Zipkinci { get { return zipkinci; } } public bool Kayiyor { get { return st == St.Slide; } } public Vector3 Namlu { get { return rig.Muzzle(transform, cfg.height); } }
+        public void ZipkinVer(bool v) { zipkinci = v; zipAt = false; zipT = Random.Range(2.5f, 5f); rig.Zipkin(v && kind != EnemyKind.Kaptan); }
+        public float CanOrani { get { return Mathf.Clamp01(hp / Mathf.Max(1f, hpMax)); } }
+        /// <summary>Uzakta gorus varsa once zipkini dener. true: bu kare baska saldiri yapma.</summary>
+        bool ZipkinDene(PlayerController p, float d)
+        {
+            if (!zipkinci || zipT > 0f || g.zipkin.Takili || d < 4.5f || d > 19f || !HasLos(p)) return false;
+            zipAt = true; st = St.Windup; windup = ZipkinKurali.Uyari * Mathf.Max(0.8f, g.UyariK); uyariEk = 0.4f; taktikT = 0f; if (agent.isOnNavMesh) agent.isStopped = true; warn.SetActive(true); if (Gercek.Var) warn.transform.localScale = Vector3.one * (1.15f * Mathf.Clamp(d / 8f, 0.3f, 1f)); g.audioHub.Play(Sfx.Warn, 0.9f); g.audioHub.PlayUzak(Sfx.Kurma, d); return true;
+        }
+        void ZipkinAt(PlayerController p, float d)
+        {
+            zipAt = false; zipT = ZipkinKurali.Bekleme * (kind == EnemyKind.Kaptan ? 1.3f : 1f); cooldown = 1.6f; strikeT = g.cfg.feel.strikeSeconds; g.audioHub.PlayUzak(Sfx.Bombaatar, d); Vector3 m = Namlu;
+            Vector3 yanY = Vector3.Cross(Vector3.up, (p.transform.position - transform.position).normalized); bool kacti = Mathf.Abs(Vector3.Dot(p.Hizi, yanY)) > g.cfg.player.speed * 0.72f || p.Havada;
+            if (kacti || !HasLos(p) || g.zipkin.Takili) { g.fx.DusmanAtisi(m, p.EyePos + yanY * 0.9f - Vector3.up * 0.4f); g.audioHub.Play(Sfx.Vizilti, 0.5f); g.ui.hud.Buyuk("ZIPKIN ISKALADI", 0.7f, true); return; }
+            g.fx.DusmanAtisi(m, p.AimPoint); p.Damage(6f * g.HasarK, transform.position); g.zipkin.Tak(this);
+        }
+
         // ---------- Kanca ----------
 
         bool kancali; float asiliT, sesT, yanT, yanSes; Transform ip; BoxCollider ipKutu; Vector3 ipUc;
@@ -83,7 +102,7 @@ namespace Alabora
         }
         static Mesh orgu;
         /// <summary>Uc kollu burma halat: 1 m boy (z), 2,6 cm cap.</summary>
-        static Mesh OrguHalat()
+        public static Mesh OrguHalat()
         {
             if (orgu != null) return orgu; const int N = 90, K = 5; System.Collections.Generic.List<Vector3> v = new System.Collections.Generic.List<Vector3>(), n = new System.Collections.Generic.List<Vector3>(); System.Collections.Generic.List<int> t = new System.Collections.Generic.List<int>();
             for (int s = 0; s < 3; s++) for (int i = 0; i <= N; i++)
@@ -181,7 +200,7 @@ namespace Alabora
             col.enabled = true;
             rig.Reset(Random.Range(0f, 6.28f));
             warn.SetActive(false);
-            rig.BotDurum(1, 1); KancaVer(g.Ozel ? OzelKurali.Kancali(kind, g.level.cfg.kancaHer, g.askerSira++) : EnemyRules.Kancali(kind, g.ZorNo, g.Kademe, g.Usta, g.askerSira++)); rig.ShieldBroken(false); engel = 0; kalkanKirik = false;
+            rig.BotDurum(1, 1); KancaVer(g.Ozel ? OzelKurali.Kancali(kind, g.level.cfg.kancaHer, g.askerSira++) : EnemyRules.Kancali(kind, g.ZorNo, g.Kademe, g.Usta, g.askerSira++)); ZipkinVer(ZipkinKurali.Zipkinci(kind, g.level.cfg.zipkinHer, kind == EnemyKind.Asker ? g.zipkinSira++ : 0) || kind == EnemyKind.Kaptan && g.Amiral); if (zipkinci) KancaVer(false); if (kind == EnemyKind.Kaptan) rig.Amiral(g.Amiral); rig.ShieldBroken(false); engel = 0; kalkanKirik = false;
             gameObject.SetActive(true);
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.None;
@@ -200,7 +219,7 @@ namespace Alabora
             if (!Alive) return;
             PlayerController p = g.player;
             if (knock > 0f) knock -= dt; if (isaretT > 0f) isaretT -= dt / Mathf.Max(0.05f, Time.timeScale) * GameRoot.SpeedMul;
-            cooldown -= dt; if (YanTick(dt)) return;
+            cooldown -= dt; if (zipT > 0f) zipT -= dt; if (YanTick(dt)) return;
             float angle = g.world.tilt.Angle;
             if (st == St.Tirman) { TirmanTick(angle, dt); return; }
             bool slide = knock > 0f || EnemyRules.ShouldSlide(cfg, footHits, angle + g.BuzEk);
@@ -278,6 +297,9 @@ namespace Alabora
                         hedef += Vector3.Cross(Vector3.up, to / d) * (Mathf.Sin(faz * 2.6f) * 3.2f * hrk * Mathf.Clamp01((d - 3f) / 5f)) - to * 0.45f;
                     agent.SetDestination(yer ? taktikP : hedef); repath = !yer && kind == EnemyKind.Kosucu && hrk > 0f ? 0.15f : 0.25f;
                 }
+                if (g.zipkin.Atan == this) { if (agent.isOnNavMesh) agent.isStopped = true; if (d > 0.05f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to), Mathf.Clamp01(10f * dt)); cooldown = Mathf.Max(cooldown, 0.8f); return; }   // halati iki eliyle tutar
+                else if (agent.isOnNavMesh && agent.isStopped) agent.isStopped = false;
+                if (ZipkinDene(p, d)) return;
                 if (d <= menzil && cooldown <= 0f && (!cfg.ranged || HasLos(p)))
                 {
                     // Her saldiridan once isik ve ses uyarisi
@@ -294,6 +316,7 @@ namespace Alabora
                 if (windup <= 0f)
                 {
                     warn.SetActive(false);
+                    if (zipAt) { ZipkinAt(p, d); st = St.Walk; if (agent.isOnNavMesh) agent.isStopped = false; return; }
                     Ates(p, d);
                     cooldown = cfg.attackCooldown * (ofkeli ? 0.65f : 1f) * (g.KomutaVar(this) ? 0.72f : 1f);
                     st = St.Walk;
@@ -572,17 +595,17 @@ namespace Alabora
                 {
                     // Kaptan yari candan once birakmaz: sendeler ve agir hasar alir, ayagini yeniden basar
                     footHits = 0; rig.BotDurum(1, 1); damage += 90f; yavas = 1.2f; cooldown = Mathf.Max(cooldown, 1f); if (st == St.Windup) { st = St.Walk; warn.SetActive(false); if (agent.isOnNavMesh) agent.isStopped = false; }
-                    g.ui.hud.Buyuk("KAPTAN SENDELEDİ", 1.2f); g.audioHub.Play(Sfx.Block, 0.9f);
+                    g.ui.hud.Buyuk(g.BossAd + " SENDELEDİ", 1.2f); g.audioHub.Play(Sfx.Block, 0.9f);
                 }
                 if (footHits == cfg.footHitsNeeded) for (int b = 0; b < 2; b++) g.fx.Parca(transform.TransformPoint(new Vector3(b == 0 ? -0.16f : 0.16f, 0.15f, 0f)), new Vector3(Random.Range(-2f, 2f), 3.2f, Random.Range(-2f, 2f)), 0.17f);
             }
             if (st != St.Slide && EnemyRules.IsHeadHit(cfg, point.y - transform.position.y)) { SonKafa = true; damage *= kind == EnemyKind.Kaptan ? Mathf.Min(1.5f, kafa) : kafa; }
             if (Asili && hp > damage) { hp -= damage; IpKopar(true); return HitKind.Hit; }
             rig.Flinch(transform.InverseTransformDirection(dir), damage * 0.04f);
-            yavas = 0.35f;
+            yavas = 0.35f; g.zipkin.Vuruldu(this);
             if (st == St.Windup && uyariEk > 0f) { windup += 0.1f; uyariEk -= 0.1f; }   // ates altinda nisani bozulur
             hp -= damage;
-            if (kind == EnemyKind.Kaptan && !ofkeli && hp > 0f && hp < hpMax * 0.5f) { ofkeli = true; cooldown = 0f; g.ui.hud.Buyuk("KAPTAN ÖFKELENDİ", 1.6f); g.Destek(); g.audioHub.Play(Sfx.Thunder, 0.5f); }
+            if (kind == EnemyKind.Kaptan && !ofkeli && hp > 0f && hp < hpMax * 0.5f) { ofkeli = true; cooldown = 0f; g.ui.hud.Buyuk(g.BossAd + " ÖFKELENDİ", 1.6f); g.Destek(); g.audioHub.Play(Sfx.Thunder, 0.5f); }
             if (hp <= 0f) { Die(false); return HitKind.Kill; }
             return HitKind.Hit;
         }
@@ -594,7 +617,7 @@ namespace Alabora
             if (!Alive) return;
             // Guvertede vurulan dusman yigilir; denize dusen hemen kaybolur
             bool corpse = !fell && transform.position.y > -0.4f && Vector3.Dot(transform.up, Vector3.up) > 0.8f;
-            Alive = false; st = corpse ? St.Dying : St.Dead; deathT = 0f;
+            g.zipkin.Dustu(this, fell); Alive = false; st = corpse ? St.Dying : St.Dead; deathT = 0f;
             col.enabled = false; Lazer(false, 0f); HalatKaldir(); IpKaldir();
             warn.SetActive(false);
             if (agent.enabled) agent.enabled = false;

@@ -373,6 +373,29 @@ namespace Alabora
         public void Tick(float dt) { if (kalan > 0f) { kalan -= dt; if (kalan <= 0f) { kalan = 0f; bekle = sarj; } } else if (bekle > 0f) bekle -= dt; }
     }
 
+    /// <summary>Zipkin: cekme hizi, sure ve kopma kurali.</summary>
+    public static class ZipkinKurali
+    {
+        public const float Sure = 4.5f, Yakin = 2.4f, Uyari = 1.15f, Bekleme = 9f, SavurSure = 0.55f; public const int AmiralDayanim = 4;
+        public static bool Zipkinci(EnemyKind k, int her, int sira) { return her > 0 && k == EnemyKind.Asker && sira % her == her - 1; }
+        /// <summary>Oyuncu yuruyerek karsi koyabilsin: cekis her zaman kosudan yavastir; atan kayiyorsa hizlanir.</summary>
+        public static float Hiz(float uzak, bool comelik, bool kayiyor) { return (kayiyor ? 3.4f : 2.4f) * (comelik ? 0.45f : 1f) * Mathf.Clamp01(uzak / 3f); }
+    }
+
+    /// <summary>Amiral gemiyi buz kutlesine vurur: once siren, sonra gemi bir yana yatar. Can azaldikca siklasir.</summary>
+    public class BuzVurusu
+    {
+        public const float Uyari = 2f, Yatis = 2.4f, Aci = 15f; float bekle = 7f, t = -1f; int yon = 1; public int Sayi { get; private set; }
+        public bool Uyariyor { get { return t >= 0f && t < Uyari; } } public bool Yatiyor { get { return t >= Uyari; } } public int Yon { get { return yon; } }
+        public float Tick(float dt, float can, out bool uyari, out bool vurdu)
+        {
+            uyari = vurdu = false;
+            if (t < 0f) { bekle -= dt; if (bekle > 0f) return 0f; t = 0f; yon = -yon; Sayi++; uyari = true; return 0f; }
+            float once = t; t += dt; if (once < Uyari && t >= Uyari) vurdu = true; if (t < Uyari) return 0f;
+            float u = (t - Uyari) / Yatis; if (u >= 1f) { t = -1f; bekle = Mathf.Lerp(8f, 15f, Mathf.Clamp01(can)); return 0f; } return yon * Aci * Mathf.Sin(Mathf.Sqrt(u) * Mathf.PI);
+        }
+    }
+
     /// <summary>Kupesteden tirmanma: kanca atilir, tirmanir, iceri atlar. u: 0..1</summary>
     public static class Tirmanis
     {

@@ -66,7 +66,7 @@ float4 Cik(float3 c, float a) { return CikIsi(c, a, 0); }
 
 float3 Sisle(float3 c, float d)
 {
-    float k = pow(saturate((d - 5.0) / 170.0), 0.8) * _AlGok.w;
+    float k = saturate(pow(saturate((d - 5.0) / 170.0), 0.8) * _AlGok.w);
     return lerp(c, _AlSis.rgb + _AlSis.a, k);
 }
 

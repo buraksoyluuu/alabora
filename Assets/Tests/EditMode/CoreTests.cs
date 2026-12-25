@@ -222,7 +222,7 @@ namespace Alabora.Tests
         public void Bolumler_DusmanSayilari()
         {
             GameConfig c = Cfg();
-            Assert.AreEqual(12, c.levels.Length);
+            Assert.AreEqual(18, c.levels.Length);
             // kosucu, kalkanli, miknatisli, asker
             int[][] want = { new[] { 3, 0, 0, 9 }, new[] { 9, 0, 0, 9 }, new[] { 6, 5, 0, 7 }, new[] { 12, 5, 0, 7 }, new[] { 4, 2, 2, 7 }, new[] { 9, 4, 3, 6 } };
             for (int i = 0; i < 6; i++)
@@ -251,15 +251,30 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void Kuzey_BolumlerGecerli_EskiKayitTasinir()
+        {
+            GameConfig c = Cfg(); for (int i = 12; i < 18; i++) { LevelCfg l = c.levels[i]; Assert.AreEqual(2, l.mekan); foreach (WaveCfg w in l.waves) Assert.IsTrue(w.nisanci <= 2, "iki kule var"); } Assert.IsTrue(c.levels[17].amiral && c.levels[17].KaptanVar); Assert.IsFalse(c.levels[16].KaptanVar); Assert.IsTrue(c.levels.Length < GameConfig.SonsuzNo);
+            SaveData s = SaveData.Parse("v=1;unlocked=12;yildiz=333333333331;rekor=5,0,0,0,0,0,0,0,0,0,0,7,15300;kariyer=15300", 18); Assert.AreEqual(13, s.unlocked, "Kaptan'i yenen KUZEY'e gecer"); Assert.AreEqual(15300, s.rekor[GameConfig.SonsuzNo], "kariyer rekoru kaybolmaz"); Assert.AreEqual(0, s.rekor[12]); Assert.AreEqual(7, s.rekor[11]);
+            SaveData y = SaveData.Parse(s.Serialize(), 18); Assert.AreEqual(15300, y.rekor[GameConfig.SonsuzNo]); Assert.AreEqual(12, SaveData.Parse("v=1;unlocked=12;yildiz=333333333330", 18).unlocked, "Kaptan yenilmeden acilmaz");
+        }
+
+        [Test]
+        public void Zipkin_VeBuzVurusu_Kurallari()
+        {
+            float kosu = Cfg().player.speed; Assert.Less(ZipkinKurali.Hiz(10f, false, false), kosu, "yuruyen kurtulabilir"); Assert.Less(ZipkinKurali.Hiz(10f, true, false), ZipkinKurali.Hiz(10f, false, false)); int n = 0; for (int i = 0; i < 9; i++) if (ZipkinKurali.Zipkinci(EnemyKind.Asker, 3, i)) n++; Assert.AreEqual(3, n); Assert.IsFalse(ZipkinKurali.Zipkinci(EnemyKind.Kosucu, 3, 2)); Assert.IsFalse(ZipkinKurali.Zipkinci(EnemyKind.Asker, 0, 2));
+            BuzVurusu b = new BuzVurusu(); float ilk = -1f, uy = -1f, enCok = 0f, t = 0f; for (int i = 0; i < 1200; i++) { bool u, v; t += 0.02f; float a = b.Tick(0.02f, 1f, out u, out v); if (u && uy < 0f) uy = t; if (v && ilk < 0f) ilk = t; if (b.Sayi == 1) enCok = Mathf.Max(enCok, Mathf.Abs(a)); } Assert.AreEqual(BuzVurusu.Uyari, ilk - uy, 0.1f, "sirenden sonra kacacak sure"); Assert.AreEqual(BuzVurusu.Aci, enCok, 0.3f);
+        }
+
+        [Test]
         public void Techizat_SozVerir_KalicidirVeSinirlidir()
         {
-            Assert.AreEqual(12, Techizat.Tablo.Length); MemoryStore st = new MemoryStore(); SaveData s = SaveData.Load(st, 12);
+            Assert.AreEqual(18, Techizat.Tablo.Length); MemoryStore st = new MemoryStore(); SaveData s = SaveData.Load(st, 18);
             Assert.AreEqual(2, Techizat.Siradaki(0)); Assert.AreEqual(0, Techizat.Bekleyen(s)); Donanim d = Donanim.Hesapla(0, s.guc, true); Assert.AreEqual(1, d.Adet); Assert.AreEqual(2, d.Sonraki(2));
-            for (int i = 0; i < 12; i++) { s.CompleteLevel(i, 12); s.YildizVer(i, 1); }
-            Assert.AreEqual(12, Techizat.Biten(s)); Assert.AreEqual(-1, Techizat.Siradaki(12)); int hak = Techizat.Bekleyen(s); Assert.AreEqual(6, hak);
+            for (int i = 0; i < 18; i++) { s.CompleteLevel(i, 18); s.YildizVer(i, 1); }
+            Assert.AreEqual(18, Techizat.Biten(s)); Assert.AreEqual(-1, Techizat.Siradaki(18)); int hak = Techizat.Bekleyen(s); Assert.AreEqual(9, hak); Gorevler.GiysiKontrol(s); Assert.IsTrue(s.env.giysi[24], "Amiral kaplamasi");
             for (int i = 0; i < hak; i++) { Guc[] k = Techizat.Kartlar(s); Assert.IsTrue(k[0] != k[1] && k[1] != k[2] && k[0] != k[2]); Assert.IsTrue(Techizat.Sec(s, k[i % 3])); }
-            Assert.IsFalse(Techizat.Sec(s, Guc.Denge), "hak bitti"); s.Store(st); SaveData r = SaveData.Load(st, 12); int t = 0; foreach (int x in r.guc) t += x; Assert.AreEqual(6, t); Assert.AreEqual(0, Techizat.Bekleyen(r));
-            d = Donanim.Hesapla(12, r.guc, true); Assert.AreEqual(4, d.Adet); Assert.IsTrue(d.delici && d.can >= 25f); int c = 2; for (int i = 0; i < 4; i++) c = d.Sonraki(c); Assert.AreEqual(2, c, "dort basista basa doner");
+            Assert.IsFalse(Techizat.Sec(s, Guc.Denge), "hak bitti"); s.Store(st); SaveData r = SaveData.Load(st, 18); int t = 0; foreach (int x in r.guc) t += x; Assert.AreEqual(9, t); Assert.AreEqual(0, Techizat.Bekleyen(r));
+            d = Donanim.Hesapla(12, r.guc, true); Assert.IsFalse(d.krampon || d.termal); Assert.IsTrue(Donanim.Hesapla(18, r.guc, true).krampon && Donanim.Hesapla(18, r.guc, true).termal); Assert.AreEqual(4, d.Adet); Assert.IsTrue(d.delici && d.can >= 25f); int c = 2; for (int i = 0; i < 4; i++) c = d.Sonraki(c); Assert.AreEqual(2, c, "dort basista basa doner");
             Assert.AreEqual(27f, d.Silah(Cfg().weapons[2], 2).damage, 1e-3f); Assert.AreEqual(20f, Cfg().weapons[2].damage, 1e-3f, "asil sayi bozulmaz");
         }
 

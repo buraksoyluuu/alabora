@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum Odul { Gelistirme, Pompali, Tabanca, Hafif, Yelek, DeliciMermi, KaptanTufegi }
+    public enum Odul { Gelistirme, Pompali, Tabanca, Hafif, Yelek, DeliciMermi, KaptanTufegi, Krampon, TermalYelek, KutupKaplama }
     public enum Guc { Denge, Sarjor, Zirh, Barut, Eldiven, Akinti, Dron }
 
     /// <summary>
@@ -15,7 +15,8 @@ namespace Alabora
         public static readonly Odul[] Tablo =
         {
             Odul.Gelistirme, Odul.Gelistirme, Odul.Pompali, Odul.Gelistirme, Odul.Tabanca, Odul.Hafif,
-            Odul.Gelistirme, Odul.Yelek, Odul.DeliciMermi, Odul.Gelistirme, Odul.KaptanTufegi, Odul.Gelistirme
+            Odul.Gelistirme, Odul.Yelek, Odul.DeliciMermi, Odul.Gelistirme, Odul.KaptanTufegi, Odul.Gelistirme,
+            Odul.Gelistirme, Odul.Krampon, Odul.Gelistirme, Odul.TermalYelek, Odul.Gelistirme, Odul.KutupKaplama
         };
         public const int GucSayisi = 7, EnCok = 2;
 
@@ -29,6 +30,9 @@ namespace Alabora
                 case Odul.Yelek: return "ÇELİK YELEK";
                 case Odul.DeliciMermi: return "DELİCİ MERMİ";
                 case Odul.KaptanTufegi: return "SEÇKİN TÜFEK";
+                case Odul.Krampon: return "KRAMPON";
+                case Odul.TermalYelek: return "TERMAL YELEK";
+                case Odul.KutupKaplama: return "KUTUP KAPLAMASI";
                 default: return "GELİŞTİRME";
             }
         }
@@ -43,6 +47,9 @@ namespace Alabora
                 case Odul.Yelek: return "+25 can";
                 case Odul.DeliciMermi: return "Kalkan 5 isabette kırılır";
                 case Odul.KaptanTufegi: return "Tüfek hasarı 20 yerine 27";
+                case Odul.Krampon: return "Buzda ayakta da kaymazsın";
+                case Odul.TermalYelek: return "+20 can, canın erken dolar";
+                case Odul.KutupKaplama: return "Silahına Amiral'in beyazı";
                 default: return "Üç karttan birini seç";
             }
         }
@@ -77,16 +84,16 @@ namespace Alabora
     {
         public readonly bool[] silah = new bool[4];   // 0 tabanca, 1 pompali, 2 tufek, 3 hafif makineli
         public float can, egimSure, sarjor = 1f, dolum = 1f, patlamaAlan, patlamaHasar = 1f, enerjiIade, tufekHasar, dron;
-        public bool delici;
+        public bool delici, krampon, termal;
 
         public static Donanim Hesapla(int biten, int[] guc, bool anaTufek)
         {
             Donanim d = new Donanim(); d.silah[anaTufek ? 2 : 0] = true;
             d.silah[1] = Techizat.Var(Odul.Pompali, biten); if (anaTufek) { d.silah[0] = Techizat.Var(Odul.Tabanca, biten); d.silah[3] = Techizat.Var(Odul.Hafif, biten); }
-            d.can = (Techizat.Var(Odul.Yelek, biten) ? 25f : 0f) + 20f * guc[(int)Guc.Zirh];
+            d.can = (Techizat.Var(Odul.Yelek, biten) ? 25f : 0f) + (Techizat.Var(Odul.TermalYelek, biten) ? 20f : 0f) + 20f * guc[(int)Guc.Zirh];
             d.egimSure = guc[(int)Guc.Denge]; d.sarjor = 1f + 0.3f * guc[(int)Guc.Sarjor]; d.dolum = Mathf.Pow(0.75f, guc[(int)Guc.Eldiven]);
             d.patlamaAlan = guc[(int)Guc.Barut]; d.patlamaHasar = 1f + 0.3f * guc[(int)Guc.Barut]; d.enerjiIade = 0.25f * guc[(int)Guc.Akinti]; d.dron = guc[(int)Guc.Dron];
-            d.delici = Techizat.Var(Odul.DeliciMermi, biten); d.tufekHasar = Techizat.Var(Odul.KaptanTufegi, biten) ? 7f : 0f; return d;
+            d.krampon = Techizat.Var(Odul.Krampon, biten); d.termal = Techizat.Var(Odul.TermalYelek, biten); d.delici = Techizat.Var(Odul.DeliciMermi, biten); d.tufekHasar = Techizat.Var(Odul.KaptanTufegi, biten) ? 7f : 0f; return d;
         }
 
         /// <summary>Botlar icin: hak edilen kartlari sirayla secilmis sayar.</summary>

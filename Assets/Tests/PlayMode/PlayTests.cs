@@ -306,7 +306,7 @@ namespace Alabora.Tests
         {
             Vector2 pt = Sizes[0]; yield return Boot(false, 1f); g.save.unlocked = 7; ScriptedInput inp = new ScriptedInput(); g.input = inp;
             g.SonsuzOyna(); yield return null; Assert.IsTrue(g.Sonsuz); g.puan.Toplam = 12500; g.PauseGame(); yield return null;
-            SaveData k = SaveData.Load(store, 12); Assert.AreEqual(12500, k.rekor[GameConfig.SonsuzNo], "duraklatinca kaydedilir"); Assert.AreEqual(12500, k.kariyer);
+            SaveData k = SaveData.Load(store, 18); Assert.AreEqual(12500, k.rekor[GameConfig.SonsuzNo], "duraklatinca kaydedilir"); Assert.AreEqual(12500, k.kariyer);
             yield return Shot(ScreenId.Pause, "_kariyer"); g.Resume(); g.puan.Toplam = 14000; g.PauseGame(); g.ToMenu(); yield return null;
             k = SaveData.Load(store, 12); Assert.AreEqual(14000, k.rekor[GameConfig.SonsuzNo], "ana menu rekoru silmez"); Assert.AreEqual(14000, k.kariyer, "ayni puan iki kez sayilmaz"); Assert.AreEqual(1, k.Rutbe);
             g.OpenOyna(); yield return Shot(ScreenId.Oyna, "_kariyer"); g.SonsuzOyna(); yield return null;
@@ -661,6 +661,29 @@ namespace Alabora.Tests
             g.player.Place(new Vector3(-1f, 0.05f, 1f), 0f, g.level.halfW, g.level.halfL, true); inp.crouch = true; yield return Dayan(0.6f); x0 = g.player.transform.position.x; inp.tilt = true; yield return Bekle(() => g.world.tilt.Angle > 14f, 4f); yield return Dayan(0.8f); Assert.AreEqual(x0, g.player.transform.position.x, 0.08f, "comelen kaymaz"); inp.tilt = false; inp.crouch = false; g.PauseGame(); g.OzeleDon(); yield return Shot(ScreenId.Ozel, "_kuzey");
             g.OzelOyna((int)OzelMod.Karartma, 6); if (g.flow.Current != ScreenId.Game) { g.save.ozel[3] = 9; g.OzelOyna((int)OzelMod.Karartma, 6); } yield return Dayan(1.5f); yield return Capture("kuzey_karartma.png", pt, null);
         }
+/// <summary>0.9.3 KUZEY hikayesi: bolum secimi, zipkin, tipi, Amiral, final; bolum fotograflari.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator A_KuzeyHikaye()
+        {
+            Vector2 pt = Sizes[0]; yield return Boot(false, 1f); g.save.unlocked = 18; for (int i = 0; i < 17; i++) g.save.YildizVer(i, 1 + i % 3); ScriptedInput inp = new ScriptedInput(); g.input = inp; g.OpenOyna(); yield return Shot(ScreenId.Oyna, "_kuzey"); g.OpenLevelSelect(); yield return null; for (int k = 2; k >= 0; k--) { g.ui.KisimSec(k); yield return null; yield return Shot(ScreenId.LevelSelect, "_" + k); }
+            for (int b = 12; b < 18; b++)
+            {
+                g.ToMenu(); g.Play(b); yield return null; yield return null; Assert.AreEqual(b, g.levelIndex); Assert.IsTrue(g.Buzda); yield return Bekle(() => g.enemies.Count >= 3 && Yakin() < 14f, 40f); if (EnYakin() != null) Face(EnYakin()); yield return null;
+                yield return Capture("kz_" + (b + 1) + "_hud.png", pt, () => CheckLayout(ScreenId.Game)); g.ui.hud.gameObject.SetActive(false); g.player.Goster(false); yield return null; yield return Capture("kz_" + (b + 1) + "_foto.png", pt, null); g.ui.hud.gameObject.SetActive(true); g.player.Goster(true);
+            }
+
+            // Zipkin: takilir, ceker, vurunca kopar; atan denize duserse oyuncuyu savurur
+            g.ToMenu(); g.Play(13); yield return null; yield return Bekle(() => ZipkinciBul() != null, 60f); Enemy z = ZipkinciBul(); Assert.IsNotNull(z); g.player.Place(new Vector3(0f, 0.05f, 0f), 0f, g.level.halfW, g.level.halfL, true); yield return Bekle(() => { if (!z.Alive) z = ZipkinciBul() ?? z; Nisanla(z); return (z.Center - g.player.EyePos).magnitude < 13f; }, 30f); yield return Capture("zip_1_asker.png", pt, null);
+            if (!g.zipkin.Takili) g.zipkin.Tak(z); z = g.zipkin.Atan; float d0 = (z.transform.position - g.player.transform.position).magnitude; yield return Dayan(0.8f); Nisanla(z); yield return null; yield return Capture("zip_2_cekiyor.png", pt, null); float d1 = (z.transform.position - g.player.transform.position).magnitude; Assert.Less(d1, d0 - 0.5f, "cekmeli"); if (g.zipkin.Takili) { z.TakeHit(z.Center, Vector3.forward, 1f, 999001, 1f); Assert.IsFalse(g.zipkin.Takili, "vurunca kopar"); }
+            if (z.Alive) { float x0 = g.player.transform.position.z; Vector3 p0 = g.player.transform.position; g.zipkin.Tak(z); z.Bogul(); yield return Dayan(0.6f); Assert.Greater((g.player.transform.position - p0).magnitude, 0.6f, "dusen atan savurur"); }
+
+            // Amiral
+            g.ToMenu(); g.Play(17); yield return null; g.player.health.Reset(); yield return Bekle(() => { g.player.health.Reset(); Temizle(); return g.boss != null; }, 90f); Enemy am = g.boss; Assert.IsNotNull(am); Assert.AreEqual("AMİRAL", g.BossAd); yield return Bekle(() => { g.player.health.Reset(); return (am.Center - g.player.EyePos).magnitude < 11f; }, 30f); Nisanla(am); yield return null; yield return Capture("amiral_1.png", pt, () => CheckLayout(ScreenId.Game));
+            yield return Bekle(() => { g.player.health.Reset(); return g.BuzVurus.Uyariyor; }, 30f); yield return Dayan(0.4f); Nisanla(am); yield return null; yield return Capture("amiral_2_siren.png", pt, null); yield return Bekle(() => { g.player.health.Reset(); return g.BuzVurus.Yatiyor && g.world.tilt.Angle > 11f; }, 8f); Assert.Greater(g.world.tilt.Angle, 9f, "gemi yatmali"); Nisanla(am); yield return null; yield return Capture("amiral_3_vurus.png", pt, null);
+            yield return Bekle(() => { g.player.health.Reset(); if (am.Alive) am.TakeHit(am.Center, Vector3.forward, 400f, Random.Range(1, 999999), 1f); Temizle(); return g.Escaping; }, 60f); Assert.IsTrue(g.Escaping, "helikopter gelir"); yield return Dayan(4f); yield return Capture("amiral_4_heli.png", pt, null);
+            yield return Bekle(() => { g.player.health.Reset(); g.player.Place(g.level.heliPad + new Vector3(0f, 0.05f, -2f), 0f, g.level.halfW, g.level.halfL, true); return g.Cutscene; }, 30f); Assert.IsTrue(g.Cutscene); for (int i = 0; i < 4; i++) { yield return WaitReal(2.2f); if (g.Cutscene && g.flow.Current == ScreenId.Game) yield return Capture("amiral_5_kacis_" + i + ".png", pt, null); } yield return Bekle(() => g.flow.Current == ScreenId.Win, 40f); g.ui.KartlariBitir(); yield return Shot(ScreenId.Win, "_amiral"); Assert.IsTrue(g.save.env.giysi[24]); YerlesimBitti();
+        }
+        Enemy ZipkinciBul() { foreach (Enemy e in g.enemies) if (e.Alive && e.Zipkinci && e.kind == EnemyKind.Asker && !e.Kayiyor && !e.Tirmaniyor) return e; return null; }
         void Nisanla(Enemy e) { Vector3 d = e.Center - g.player.EyePos; g.player.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; g.player.pitch = -Mathf.Asin(d.normalized.y) * Mathf.Rad2Deg; }
         Enemy EnYakin() { Enemy r = null; float d = 1e9f; foreach (Enemy e in g.enemies) { if (!e.Alive || e.cfg.yuvada) continue; float u = (e.transform.position - g.player.transform.position).sqrMagnitude; if (u < d) { d = u; r = e; } } return r; }
         float Yakin() { Enemy e = EnYakin(); return e == null ? 999f : (e.transform.position - g.player.transform.position).magnitude; }

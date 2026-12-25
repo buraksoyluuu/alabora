@@ -46,7 +46,7 @@ namespace Alabora
         };
 
         /// <summary>Kaptan 3. seviye odulu ve rutbe odulu gibi giyimleri hak edince verir.</summary>
-        public static void GiysiKontrol(SaveData s) { if (s.Rutbe >= 10) s.env.giysi[10] = true; }
+        public static void GiysiKontrol(SaveData s) { if (s.Rutbe >= 10) s.env.giysi[10] = true; if (Techizat.Var(Odul.KutupKaplama, Techizat.Biten(s))) s.env.giysi[24] = true; }
 
         public static int[] GunSec(int gun) { int n = Gunluk.Length, a = ((gun * 3) % n + n) % n; return new[] { a, (a + 1 + gun % 2) % n, (a + 4) % n }; }
         public static int[] HaftaSec(int hafta) { int n = Haftalik.Length, a = ((hafta * 5) % n + n) % n; return new[] { a, (a + 1) % n, (a + 3) % n }; }

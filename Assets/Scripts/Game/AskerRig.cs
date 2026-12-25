@@ -10,7 +10,7 @@ namespace Alabora
         public abstract void Tick(PoseState st, float t, float speed, float maxSpeed, Vector2 slide, float dt);
         /// <summary>Manyetik botlarin isigi: kalan / toplam. 0 kalinca bot tamamen soner.</summary>
         public virtual void BotDurum(int kalan, int toplam) { }
-        public virtual void Kanca(bool v) { }
+        public virtual void Kanca(bool v) { } public virtual void Zipkin(bool v) { } public virtual void Amiral(bool v) { }
         public virtual void ShieldBroken(bool v) { }
         public virtual Vector3 Muzzle(Transform t, float h) { return t.TransformPoint(new Vector3(0f, h * 0.55f, 0.6f)); }
     }
@@ -43,7 +43,7 @@ namespace Alabora
             }
             if (kind == EnemyKind.Kaptan)   // palto, sapka, kurk yaka: uzaktan bile siluetinden taninir
             {
-                Material m = Gercek.Malzeme("kaptan", "Canli", "_Renk", "kaptan_renk", "_Normal", "duz_normal", "_Puruz", "kaptan_puruz"); m.SetVector("_Ayar", new Vector4(1f, 0.05f, 1f, 1f)); m.SetColor("_Boya", new Color(1.7f, 1.7f, 1.75f)); m.SetFloat("_Isi", 0.55f);
+                Material m = Gercek.Malzeme("kaptan", "Canli", "_Renk", "kaptan_renk", "_Normal", "duz_normal", "_Puruz", "kaptan_puruz"); m.SetVector("_Ayar", new Vector4(1f, 0.05f, 1f, 1f)); m.SetColor("_Boya", new Color(1.7f, 1.7f, 1.75f)); m.SetFloat("_Isi", 0.55f); kapM = m;
                 Giydir("kap_bas", 5, m); Giydir("kap_ust", 3, m); Giydir("kap_etek", 0, m);
                 GameObject y = Gercek.Dortgen("KaptanIsigi", o.kemik[3], "isilti", true, new Color(1f, 0.16f, 0.05f, 1f)); y.transform.localPosition = o.set.bind[3].MultiplyPoint3x4(new Vector3(0.215f, 1.60f, -0.03f)); y.transform.localScale = Vector3.one * 0.55f; y.AddComponent<Parilti>();
             }
@@ -67,7 +67,22 @@ namespace Alabora
             BotDurum(1, 1); Kanca(false);
         }
 
-        void Giydir(string ad, int b, Material m) { Transform t = Gercek.Koy(ad, o.kemik[b], m).transform; Matrix4x4 k = o.set.bind[b]; t.localPosition = k.GetColumn(3); t.localRotation = k.rotation; }
+        void Giydir(string ad, int b, Material m) { GameObject q = Gercek.Koy(ad, o.kemik[b], m); palto.Add(q.GetComponentInChildren<Renderer>()); Transform t = q.transform; Matrix4x4 k = o.set.bind[b]; t.localPosition = k.GetColumn(3); t.localRotation = k.rotation; }
+        readonly System.Collections.Generic.List<Renderer> palto = new System.Collections.Generic.List<Renderer>(); Material kapM, govdeM; SkinnedMeshRenderer govde; GameObject zipkinBel;
+        /// <summary>Amiral: kirli beyaz palto; Kaptan'dan ilk bakista ayrilir.</summary>
+        public override void Amiral(bool v)
+        {
+            if (kapM == null) return; Material m = kapM; if (v) { m = Gercek.Malzeme("amiral", "Canli", "_Renk", "kaptan_renk", "_Normal", "duz_normal", "_Puruz", "kaptan_puruz"); m.SetVector("_Ayar", new Vector4(1f, 0.05f, 1f, 1f)); m.SetColor("_Boya", new Color(7.2f, 7.4f, 7.8f)); m.SetFloat("_Isi", 0.4f); }
+            foreach (Renderer r in palto) if (r != null) r.sharedMaterial = m;
+        }
+        /// <summary>Zipkinci: is guvenligi turuncusu parka ve belinde iri halat kangali.</summary>
+        public override void Zipkin(bool v)
+        {
+            if (govde == null) { govde = model.GetComponentInChildren<SkinnedMeshRenderer>(); govdeM = govde.sharedMaterial; }
+            Material m = govdeM; if (v) { m = Gercek.Malzeme("zipkinci", "Canli", "_Renk", "asker_renk", "_Normal", "asker_normal"); m.SetFloat("_Isi", 1f); m.SetTexture("_Puruz", Texture2D.whiteTexture); m.SetVector("_Ayar", new Vector4(0.68f, 0.03f, 0.8f, 1f)); m.SetColor("_Boya", new Color(7.5f, 2.3f, 0.7f)); } govde.sharedMaterial = m;
+            if (zipkinBel == null) { if (!v) return; zipkinBel = Gercek.Koy("kancabel", o.kemik[0], SilahModel.Kapla("dusman_parca", "parca", 2.2f, Cephane.Ilk(GiysiTur.Kaplama))); Matrix4x4 b = o.set.bind[0]; zipkinBel.transform.localPosition = b.MultiplyPoint3x4(new Vector3(-0.235f, 0.96f, 0.05f)); zipkinBel.transform.localRotation = b.rotation * Quaternion.Euler(0f, 180f, 6f); zipkinBel.transform.localScale = Vector3.one * 2.6f; }
+            zipkinBel.SetActive(v);
+        }
         readonly Vector3 olcek; GameObject kancaBel;
         /// <summary>Kemerdeki halat kangali ve kanca: bu asker tutunabilir.</summary>
         public override void Kanca(bool v)

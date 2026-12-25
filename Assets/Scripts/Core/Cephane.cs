@@ -111,6 +111,7 @@ namespace Alabora
             new GiysiTanim { no = 21, tur = GiysiTur.Kaplama, ad = "DENİZ KAPLANI", not = "Lacivert çizgiler", kod = "kap_kaplan", yol = Edinme.Cp, fiyat = 1100, renk = new Color(0.8f, 1.5f, 2.3f), desen = 0 },
             new GiysiTanim { no = 22, tur = GiysiTur.Kaplama, ad = "ÇÖL TOZU", not = "Mat kum boya", kod = "kap_col", yol = Edinme.Cp, fiyat = 900, renk = new Color(3.4f, 2.6f, 1.5f), desen = 1 },
             new GiysiTanim { no = 23, tur = GiysiTur.Kaplama, ad = "KAN GÖLÜ", not = "2.000 düşmanı denize dökene", kod = "kap_kan", yol = Edinme.Basari, renk = new Color(3.2f, 0.45f, 0.35f), desen = 2 },
+            new GiysiTanim { no = 24, tur = GiysiTur.Kaplama, ad = "KUTUP BEYAZI", not = "18. bölümde Amiral'i yenene", kod = "kap_kutup", yol = Edinme.Basari, renk = new Color(4.6f, 4.9f, 5.3f), desen = 1 },
         };
         public static readonly string[] GiysiAd = { "KAMUFLAJ", "KASK", "YELEK", "ELDİVEN", "SİLAH KAPLAMASI" };
         public static int Ilk(GiysiTur t) { for (int i = 0; i < Giysiler.Length; i++) if (Giysiler[i].tur == t) return i; return 0; }
