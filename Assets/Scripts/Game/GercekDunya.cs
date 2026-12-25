@@ -50,14 +50,49 @@ namespace Alabora
             GameObject dz = new GameObject("Deniz"); dz.transform.SetParent(gokDeniz, false); dz.transform.localPosition = new Vector3(0f, GameRoot.I.cfg.feel.seaLevel, 0f);
             dz.AddComponent<MeshFilter>().sharedMesh = DenizAgi(); denizR = Gercek.Ciz(dz, Gercek.Malzeme("deniz", "Deniz", "_Gok", "gok", "_Kopuk", "kopuk", "_Dalga", "dalga"));
             deniz = dz.transform;
-            YagmurKur(w.pivot); Mekan(0);
+            YagmurKur(w.pivot); KarKur(w.pivot); Mekan(0);
         }
 
-        // ---------- Mekanlar: 0 firtinali platform, 1 ormanli koyda karaya oturmus gemi ----------
+        // ---------- Mekanlar: 0 firtinali platform, 1 ormanli koyda karaya oturmus gemi, 2 kutup isigi altinda buz kiran ----------
 
         readonly List<GameObject> lambaI = new List<GameObject>();
         Transform platform, ada, adaKiyi; MeshRenderer gokR, denizR; int mekan = -1; bool yagar = true; Color sisRenk = SisRengi;
         readonly Vector4[] lambaP = new Vector4[4], lambaY = new Vector4[4], lambaR = new Vector4[4];
+        Transform buz, buzKiyi, kar; float karKay; readonly Vector4[] buzP = new Vector4[4], buzY = new Vector4[4], buzR = new Vector4[4];
+        public static bool BuzVar { get { return Resources.Load<TextAsset>("Gercek/buz_sabit") != null; } }
+        /// <summary>KUZEY: buz tutmus guverte kaygandir.</summary>
+        public bool Buzda { get { return mekan == 2; } }
+        void BuzKur()
+        {
+            buz = new GameObject("Kuzey").transform; buz.SetParent(transform, false);
+            Gercek.Koy("buz_sabit", buz, Gercek.Malzeme("buz_sabit", "Sabit", "_Renk", "buz_sabit_renk", "_Puruz", "buz_sabit_puruz", "_Isik", "buz_sabit_isik"));
+            Gercek.Koy("buz_guverte", buz, Gercek.Malzeme("buz_guverte", "Guverte", "_Renk", "buz_guverte_renk", "_Puruz", "buz_guverte_puruz", "_Isik", "buz_guverte_isik", "_Desen", "desen", "_Dalga", "dalga"));
+            LambaKur(Gercek.Satirlar("lamba", "buz_sahne"), buz, buzP, buzY, buzR, 2);
+            // Buz kutleleri denizle birlikte yatar ve yukselir
+            buzKiyi = new GameObject("Buzlar").transform; buzKiyi.SetParent(gokDeniz, false); Gercek.Koy("buz_kiyi", buzKiyi, Gercek.Malzeme("buz_kiyi", "Kiyi", "_Renk", "buz_kiyi_renk"));
+        }
+        void LambaKur(List<float[]> l, Transform kok, Vector4[] p, Vector4[] y, Vector4[] r, int buyuk)
+        {
+            for (int i = 0; i < 4 && i < l.Count; i++)
+            {
+                float[] f = l[i]; p[i] = new Vector4(f[0], f[1], f[2], 1f); y[i] = new Vector4(f[3], f[4], f[5], f[6]); r[i] = new Vector4(f[7], f[8], f[9], 0f); float m = Mathf.Max(f[7], Mathf.Max(f[8], f[9]));
+                GameObject g = Gercek.Dortgen("Lamba", kok, "isilti", true, new Color(f[7] / m, Mathf.Sqrt(f[8] / m), Mathf.Sqrt(f[9] / m), 0.85f)); g.transform.localPosition = p[i]; g.transform.localScale = Vector3.one * (i < buyuk ? 5f : 3f); g.AddComponent<Parilti>(); lambaI.Add(g);
+            }
+        }
+        /// <summary>Agir agir savrulan kar.</summary>
+        void KarKur(Transform pivot)
+        {
+            int n = 620; System.Random r = new System.Random(11); Vector3[] v = new Vector3[n * 4]; Vector2[] u = new Vector2[n * 4]; Color[] c = new Color[n * 4]; int[] t = new int[n * 6];
+            for (int i = 0; i < n; i++)
+            {
+                float a = (float)r.NextDouble() * 6.283f, d = 1.4f + 10f * Mathf.Sqrt((float)r.NextDouble()), w = 0.010f + d * 0.0022f; Vector3 p = new Vector3(Mathf.Sin(a) * d, (float)r.NextDouble() * Kutu, Mathf.Cos(a) * d), s = new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a)) * w, e = Vector3.up * w;
+                Color k = new Color(0.75f, 0.85f, 1f, 0.22f + 0.30f * (float)r.NextDouble()); int o = i * 4, z = i * 6; v[o] = p - s - e; v[o + 1] = p + s - e; v[o + 2] = p + s + e; v[o + 3] = p - s + e; u[o] = Vector2.zero; u[o + 1] = new Vector2(1f, 0f); u[o + 2] = Vector2.one; u[o + 3] = new Vector2(0f, 1f); c[o] = c[o + 1] = c[o + 2] = c[o + 3] = k;
+                t[z] = o; t[z + 1] = o + 2; t[z + 2] = o + 1; t[z + 3] = o; t[z + 4] = o + 3; t[z + 5] = o + 2;
+            }
+            Mesh m = new Mesh(); m.name = "Kar"; m.vertices = v; m.uv = u; m.colors = c; m.triangles = t; m.bounds = new Bounds(Vector3.zero, Vector3.one * 80f); kar = new GameObject("Kar").transform; kar.SetParent(pivot, false);
+            for (int i = 0; i < 2; i++) { GameObject go = new GameObject("Katman"); go.transform.SetParent(kar, false); go.transform.localPosition = new Vector3(0f, i * Kutu, 0f); go.AddComponent<MeshFilter>().sharedMesh = m; Gercek.Ciz(go, Gercek.Isilti("isilti", true)); }
+            kar.gameObject.SetActive(false);
+        }
         public static bool AdaVar { get { return Resources.Load<TextAsset>("Gercek/ada_sabit") != null; } }
         /// <summary>Gunesin geldigi yon (Unity): oyuncunun arka solundan, 44 derece yukaridan.</summary>
         static readonly Vector3 Gunes = new Vector3(-0.52f, 0.69f, -0.50f);
@@ -74,20 +109,20 @@ namespace Alabora
 
         public void Mekan(int m)
         {
-            if (m == 1 && !AdaVar) m = 0;
-            if (m == mekan) return; mekan = m; bool a = m == 1; if (a && ada == null) AdaKur();
-            platform.gameObject.SetActive(!a); if (ada != null) { ada.gameObject.SetActive(a); adaKiyi.gameObject.SetActive(a); }
-            Shader.SetGlobalTexture("_AlOrtam", Gercek.Doku(a ? "ada_ortam" : "ortam"));
-            gokR.sharedMaterial = a ? Gercek.Malzeme("gok_ada", "Gok", "_Gok", "ada_gok") : Gercek.Malzeme("gok", "Gok", "_Gok", "gok");
-            denizR.sharedMaterial = a ? Gercek.Malzeme("deniz_ada", "Deniz", "_Gok", "ada_gok", "_Kopuk", "kopuk", "_Dalga", "dalga") : Gercek.Malzeme("deniz", "Deniz", "_Gok", "gok", "_Kopuk", "kopuk", "_Dalga", "dalga");
-            sisRenk = a ? new Color(0.42f, 0.56f, 0.68f) : SisRengi;
-            IsikKur(a);
+            if (m == 1 && !AdaVar || m == 2 && !BuzVar) m = 0;
+            if (m == mekan) return; mekan = m; bool a = m == 1; bool b = m == 2; if (a && ada == null) AdaKur(); if (b && buz == null) BuzKur();
+            platform.gameObject.SetActive(m == 0); if (buz != null) { buz.gameObject.SetActive(b); buzKiyi.gameObject.SetActive(b); } kar.gameObject.SetActive(b && gameObject.activeSelf); if (ada != null) { ada.gameObject.SetActive(a); adaKiyi.gameObject.SetActive(a); }
+            Shader.SetGlobalTexture("_AlOrtam", Gercek.Doku(b ? "buz_ortam" : a ? "ada_ortam" : "ortam"));
+            gokR.sharedMaterial = b ? Gercek.Malzeme("gok_buz", "Gok", "_Gok", "buz_gok") : a ? Gercek.Malzeme("gok_ada", "Gok", "_Gok", "ada_gok") : Gercek.Malzeme("gok", "Gok", "_Gok", "gok");
+            denizR.sharedMaterial = b ? Gercek.Malzeme("deniz_buz", "Deniz", "_Gok", "buz_gok", "_Kopuk", "kopuk", "_Dalga", "dalga") : a ? Gercek.Malzeme("deniz_ada", "Deniz", "_Gok", "ada_gok", "_Kopuk", "kopuk", "_Dalga", "dalga") : Gercek.Malzeme("deniz", "Deniz", "_Gok", "gok", "_Kopuk", "kopuk", "_Dalga", "dalga");
+            sisRenk = b ? new Color(0.055f, 0.075f, 0.105f) : a ? new Color(0.42f, 0.56f, 0.68f) : SisRengi;
+            IsikKur(m);
         }
         /// <summary>Vitrin cizimi genel isiklari degistirir; bu, sahneninkileri geri koyar.</summary>
-        public void IsikYenile() { IsikKur(mekan == 1); Shader.SetGlobalVector(Ton, hava * Mathf.Lerp(1f, 0.30f, karartN)); LateUpdate(); }
-        void IsikKur(bool a)
+        public void IsikYenile() { IsikKur(mekan); Shader.SetGlobalVector(Ton, hava * Mathf.Lerp(1f, 0.30f, karartN)); LateUpdate(); }
+        void IsikKur(int mk)
         {
-            Vector4[] p = lambaP, y = lambaY, r = lambaR;
+            bool a = mk == 1, b = mk == 2; Vector4[] p = b ? buzP : lambaP, y = b ? buzY : lambaY, r = b ? buzR : lambaR;
             if (a)
             {
                 p = new Vector4[4]; y = new Vector4[4]; r = new Vector4[4]; Vector3 g = Gunes.normalized;
@@ -95,10 +130,10 @@ namespace Alabora
                 p[0] = new Vector4(g.x * 1000f, g.y * 1000f, g.z * 1000f, 1f); y[0] = new Vector4(-g.x, -g.y, -g.z, 0.5f); r[0] = new Vector4(1.65e6f, 1.48e6f, 1.22e6f, 0f);
             }
             Shader.SetGlobalVectorArray("_AlLamba", p); Shader.SetGlobalVectorArray("_AlLambaYon", y); Shader.SetGlobalVectorArray("_AlLambaRenk", r);
-            Shader.SetGlobalVector("_AlGok", a ? new Vector4(1.5f, 1.75f, 2.0f, 0.24f) : new Vector4(1f, 1f, 1f, 0.66f)); Shader.SetGlobalVector("_AlYer", a ? new Vector4(3.4f, 3.0f, 2.8f, 0f) : Vector4.one);
-            Shader.SetGlobalVector("_AlDeniz", a ? new Vector4(0.012f, 0.115f, 0.125f, 0.42f) : new Vector4(0.008f, 0.026f, 0.032f, 1f));
-            Shader.SetGlobalVector("_AlDenizTepe", a ? new Vector4(0.02f, 0.16f, 0.14f, 0.45f) : new Vector4(0.01f, 0.05f, 0.05f, 1f));
-            Shader.SetGlobalVector("_AlKopukRenk", a ? new Vector4(0.72f, 0.78f, 0.78f, 0.10f) : new Vector4(0.34f, 0.39f, 0.42f, 0.55f));
+            Shader.SetGlobalVector("_AlGok", a ? new Vector4(1.5f, 1.75f, 2.0f, 0.24f) : b ? new Vector4(0.9f, 1.05f, 1.15f, 0.30f) : new Vector4(1f, 1f, 1f, 0.66f)); Shader.SetGlobalVector("_AlYer", a ? new Vector4(3.4f, 3.0f, 2.8f, 0f) : b ? new Vector4(1.1f, 1.15f, 1.25f, 0f) : Vector4.one);
+            Shader.SetGlobalVector("_AlDeniz", a ? new Vector4(0.012f, 0.115f, 0.125f, 0.42f) : b ? new Vector4(0.004f, 0.016f, 0.024f, 0.55f) : new Vector4(0.008f, 0.026f, 0.032f, 1f));
+            Shader.SetGlobalVector("_AlDenizTepe", a ? new Vector4(0.02f, 0.16f, 0.14f, 0.45f) : b ? new Vector4(0.008f, 0.036f, 0.046f, 0.6f) : new Vector4(0.01f, 0.05f, 0.05f, 1f));
+            Shader.SetGlobalVector("_AlKopukRenk", a ? new Vector4(0.72f, 0.78f, 0.78f, 0.10f) : b ? new Vector4(0.22f, 0.27f, 0.32f, 0.12f) : new Vector4(0.34f, 0.39f, 0.42f, 0.55f));
         }
         Transform deniz;
 
@@ -159,7 +194,9 @@ namespace Alabora
         // Her bolumun havasi ayri: sabah grisi, kizil safak, gece, yesil firtina, zifiri, gun batimi
         static readonly Color[] Hava_ = { new Color(1f, 1f, 1f), new Color(1.16f, 1.0f, 0.86f), new Color(0.60f, 0.70f, 0.92f), new Color(0.84f, 1.0f, 0.90f), new Color(0.46f, 0.55f, 0.80f), new Color(1.30f, 0.90f, 0.70f),
             // Ada: sabah, ogle, ikindi, muson, aksamustu, gun batimi
-            new Color(1f, 0.98f, 0.94f), new Color(1.06f, 1.02f, 0.96f), new Color(1.12f, 0.95f, 0.76f), new Color(0.44f, 0.54f, 0.60f), new Color(0.36f, 0.43f, 0.66f), new Color(1.22f, 0.76f, 0.48f), new Color(1.10f, 0.86f, 0.62f) };
+            new Color(1f, 0.98f, 0.94f), new Color(1.06f, 1.02f, 0.96f), new Color(1.12f, 0.95f, 0.76f), new Color(0.44f, 0.54f, 0.60f), new Color(0.36f, 0.43f, 0.66f), new Color(1.22f, 0.76f, 0.48f), new Color(1.10f, 0.86f, 0.62f),
+            // Kuzey: berrak gece, yesil isik, safak
+            new Color(1.12f, 1.12f, 1.12f), new Color(0.88f, 1.12f, 1.02f), new Color(1.22f, 1.02f, 0.94f) };
         /// <summary>Isiklar kesilince 1'e gider: sahne kararir, el feneri guclenir.</summary>
         public float karart; float karartN; public float Karanlik { get { return karartN; } } Color hava = Color.white, havaHedef = Color.white;
         /// <summary>Kariyer kademesi: hava yavasca degisir.</summary>
@@ -176,7 +213,7 @@ namespace Alabora
 
         public void Goster(bool v)
         {
-            gameObject.SetActive(v); gokDeniz.gameObject.SetActive(v); yagmur.gameObject.SetActive(v && yagar);
+            gameObject.SetActive(v); gokDeniz.gameObject.SetActive(v); kar.gameObject.SetActive(v && mekan == 2); yagmur.gameObject.SetActive(v && yagar);
             if (v) { alev = 0f; LateUpdate(); }
         }
 
@@ -194,8 +231,8 @@ namespace Alabora
             Shader.SetGlobalVector(Alev, new Vector4(alevYer.x, alevYer.y, alevYer.z, alev));
             Shader.SetGlobalVector(Sis, new Vector4(sisRenk.r, sisRenk.g, sisRenk.b, yagar ? simsek * 0.35f : 0f));
             deniz.localPosition = new Vector3(0f, g.cfg.feel.seaLevel + g.world.SeaRise, 0f);
-            kay = Mathf.Repeat(kay + 15f * dt, Kutu);
-            Vector3 l = g.world.pivot.InverseTransformPoint(c.position); yagmur.localPosition = new Vector3(l.x, l.y - 5f - kay, l.z);
+            if (buzKiyi != null) buzKiyi.localPosition = new Vector3(0f, g.world.SeaRise, 0f); kay = Mathf.Repeat(kay + 15f * dt, Kutu); karKay = Mathf.Repeat(karKay + 1.5f * dt, Kutu);
+            Vector3 l = g.world.pivot.InverseTransformPoint(c.position); yagmur.localPosition = new Vector3(l.x, l.y - 5f - kay, l.z); if (mekan == 2) kar.localPosition = new Vector3(l.x + 0.5f * Mathf.Sin(zaman * 0.7f), l.y - 5f - karKay, l.z + 0.4f * Mathf.Cos(zaman * 0.5f));
         }
 
         void OnDestroy() { if (I == this) I = null; }

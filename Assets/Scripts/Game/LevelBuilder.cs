@@ -128,7 +128,7 @@ namespace Alabora
         {
             sources.Add(BoxSource(Collide(root, "Guverte", new Vector3(0f, -0.5f, 0f), new Vector3(rt.halfW * 2f, 1f, rt.halfL * 2f)), Vector3.one, 0));
             List<Vector3> placed = new List<Vector3>();
-            bool ada = rt.cfg.mekan == 1 && GercekDunya.AdaVar; string dosya = ada ? "ada_sahne" : "sahne";
+            bool ada = rt.cfg.mekan == 1 && GercekDunya.AdaVar; string dosya = rt.cfg.mekan == 2 && GercekDunya.BuzVar ? "buz_sahne" : ada ? "ada_sahne" : "sahne";
             foreach (float[] k in Gercek.Satirlar("yuva", dosya)) rt.nests.Add(new Vector3(k[0], k[1], k[2]));
             foreach (float[] k in Gercek.Satirlar("kutu", dosya))
             {

@@ -203,7 +203,7 @@ namespace Alabora
             cooldown -= dt; if (YanTick(dt)) return;
             float angle = g.world.tilt.Angle;
             if (st == St.Tirman) { TirmanTick(angle, dt); return; }
-            bool slide = knock > 0f || EnemyRules.ShouldSlide(cfg, footHits, angle);
+            bool slide = knock > 0f || EnemyRules.ShouldSlide(cfg, footHits, angle + g.BuzEk);
 
             if (st == St.Slide)
             {
@@ -217,7 +217,7 @@ namespace Alabora
                     if (Vector3.Dot(rb.linearVelocity, dis) < 2f) rb.AddForce(dis * 10f, ForceMode.Acceleration);
                     return;
                 }
-                bool calm = knock <= 0f && !EnemyRules.ShouldSlide(cfg, footHits, angle + g.cfg.tilt.recoverHysteresis);
+                bool calm = knock <= 0f && !EnemyRules.ShouldSlide(cfg, footHits, angle + g.BuzEk + g.cfg.tilt.recoverHysteresis);
                 if (!calm) { flatTime = 0f; return; }
                 flatTime += dt;
                 // Hizla kenara giden dusman egim bitince birden durmaz: momentumla devam eder
@@ -238,7 +238,7 @@ namespace Alabora
             if (Asili)
             {
                 if (knock > 0f) { IpKaldir(); EnterSlide(Vector3.zero); return; }
-                if (!EnemyRules.ShouldSlide(cfg, footHits, angle + 2f)) { IpKaldir(); if (agent.isOnNavMesh) agent.isStopped = false; } else { asiliT += dt; if (asiliT < EnemyRules.KancaSure) return; IpKopar(false); g.ui.hud.Buyuk("ELİ KAYDI!", 0.8f, true); return; }
+                if (!EnemyRules.ShouldSlide(cfg, footHits, angle + g.BuzEk + 2f)) { IpKaldir(); if (agent.isOnNavMesh) agent.isStopped = false; } else { asiliT += dt; if (asiliT < EnemyRules.KancaSure) return; IpKopar(false); g.ui.hud.Buyuk("ELİ KAYDI!", 0.8f, true); return; }
             }
             else if (slide && knock <= 0f && kancali) { IpAt(); return; }
             if (slide) { EnterSlide(Vector3.zero); return; }

@@ -123,7 +123,7 @@ namespace Alabora
             if (inp.ConsumeJump() && yerde) { vy = pc.ziplama; Havada = true; g.audioHub.Play(Sfx.Step, 0.5f); }
             hizi = Vector3.MoveTowards(hizi, wish, pc.speed * dt / (wish.sqrMagnitude > hizi.sqrMagnitude ? 0.05f : 0.04f));   // kisa hizlanma: ani atlama yok
             toplamYol += hizi.magnitude * dt;
-            Vector3 delta = (hizi + (oz != null ? oz.Kayis : Vector3.zero) + Vector3.up * vy) * dt;
+            Vector3 delta = (hizi + (oz != null ? oz.Kayis : Vector3.zero) + g.BuzKayis + Vector3.up * vy) * dt;
             Vector3 p = transform.position;
             float lx = halfW - pc.edgeMargin, lz = halfL - pc.edgeMargin;
             float tx = Mathf.Clamp(p.x + delta.x, -lx, lx), tz = Mathf.Clamp(p.z + delta.z, -lz, lz);

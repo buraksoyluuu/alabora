@@ -650,6 +650,17 @@ namespace Alabora.Tests
         }
         Barrel FitilVar() { foreach (Barrel b in g.level.barrels) if (b.gorev && b.gameObject.activeSelf) return b; return null; }
         void BotaBak(OzelMotor o) { Vector3 d = Quaternion.Inverse(g.world.Rotation) * (o.BotYakit - g.player.EyePos); g.player.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; g.player.pitch = -Mathf.Asin(d.normalized.y) * Mathf.Rad2Deg; }
+        /// <summary>KUZEY: buz tutmus guverte. Dusman erken kayar; egen oyuncu da kayar, comelince tutunur.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator A_Kuzey_BuzdaKayma()
+        {
+            Vector2 pt = Sizes[0]; yield return Boot(false, 1f); g.save.unlocked = 12; g.save.ozel[1] = 20; ScriptedInput inp = new ScriptedInput(); g.input = inp; g.OpenOyna(); g.OpenOzel(); g.OzelOyna(1, 6); yield return null; yield return null; Assert.IsTrue(g.Buzda); Assert.IsTrue(GercekDunya.I.Buzda); Assert.Greater(g.level.nests.Count, 1);
+            yield return Dayan(1.2f); g.ui.hud.gameObject.SetActive(false); foreach (float[] k in new[] { new[] { 0f, 2f }, new[] { 70f, 3f }, new[] { 180f, -4f }, new[] { -75f, 3f }, new[] { 0f, -28f } }) { g.player.yaw = k[0]; g.player.pitch = k[1]; yield return null; yield return Capture("kuzey_" + (int)Mathf.Abs(k[0]) + (k[1] < -9f ? "_gok" : "") + ".png", pt, null); }
+            yield return Bekle(() => g.enemies.Count >= 3 && Yakin() < 13f, 30f); Face(EnYakin()); yield return null; yield return Capture("kuzey_dusman.png", pt, null); g.ui.hud.gameObject.SetActive(true);
+            g.player.Place(new Vector3(-1f, 0.05f, 1f), 0f, g.level.halfW, g.level.halfL, true); g.player.pitch = 0f; yield return Dayan(0.2f); float x0 = g.player.transform.position.x; inp.tilt = true; inp.drag = new Vector2(18f, 0f); yield return Bekle(() => g.world.tilt.Angle > 14f, 4f); yield return Dayan(1.2f); Assert.Greater(Mathf.Abs(g.player.transform.position.x - x0), 0.5f, "buzda ayakta duran kayar"); yield return Capture("kuzey_egim.png", pt, null); inp.tilt = false; yield return Bekle(() => g.world.energy.Value > 0.9f && !g.world.tilt.Active, 14f);
+            g.player.Place(new Vector3(-1f, 0.05f, 1f), 0f, g.level.halfW, g.level.halfL, true); inp.crouch = true; yield return Dayan(0.6f); x0 = g.player.transform.position.x; inp.tilt = true; yield return Bekle(() => g.world.tilt.Angle > 14f, 4f); yield return Dayan(0.8f); Assert.AreEqual(x0, g.player.transform.position.x, 0.08f, "comelen kaymaz"); inp.tilt = false; inp.crouch = false; g.PauseGame(); g.OzeleDon(); yield return Shot(ScreenId.Ozel, "_kuzey");
+            g.OzelOyna((int)OzelMod.Karartma, 6); if (g.flow.Current != ScreenId.Game) { g.save.ozel[3] = 9; g.OzelOyna((int)OzelMod.Karartma, 6); } yield return Dayan(1.5f); yield return Capture("kuzey_karartma.png", pt, null);
+        }
         void Nisanla(Enemy e) { Vector3 d = e.Center - g.player.EyePos; g.player.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; g.player.pitch = -Mathf.Asin(d.normalized.y) * Mathf.Rad2Deg; }
         Enemy EnYakin() { Enemy r = null; float d = 1e9f; foreach (Enemy e in g.enemies) { if (!e.Alive || e.cfg.yuvada) continue; float u = (e.transform.position - g.player.transform.position).sqrMagnitude; if (u < d) { d = u; r = e; } } return r; }
         float Yakin() { Enemy e = EnYakin(); return e == null ? 999f : (e.transform.position - g.player.transform.position).magnitude; }

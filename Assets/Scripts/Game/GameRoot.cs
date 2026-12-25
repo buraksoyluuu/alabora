@@ -60,6 +60,9 @@ namespace Alabora
         /// <summary>Sonuc ve duraklat ekranindan mod listesine.</summary>
         public void OzeleDon() { if (!flow.CanGo(ScreenId.Ozel)) return; UnloadLevel(); acilisBolum = -1; flow.Go(ScreenId.Ozel); }
 
+        /// <summary>KUZEY'de guverte buz tutmus: dusman 5,5 derecede kayar; ayakta duran oyuncu da kayar, comelen tutunur.</summary>
+        public float BuzEk { get { return Buzda ? 2.5f : 0f; } } public bool Buzda { get { return level != null && level.cfg.mekan == 2; } } bool buzDendi;
+        public Vector3 BuzKayis { get { if (!Buzda || player.Comelik || world.tilt.Angle < 8f || ozel != null && ozel.isyan != null) return Vector3.zero; Vector3 v = world.SlideVector(); if (v.sqrMagnitude < 1e-5f) return Vector3.zero; if (!buzDendi) { buzDendi = true; ui.hud.Message("Buz üstündesin: ÇÖMEL, yoksa sen de kayarsın", 3.5f); } return v.normalized * Mathf.Lerp(0.8f, 3.4f, Mathf.InverseLerp(8f, 18f, world.tilt.Angle)); } }
         public bool Sonsuz { get { return levelIndex == GameConfig.SonsuzNo; } }
         public readonly Puan puan = new Puan(); public int EgimNo, avlanan, sonToplam; public bool rekorOldu; bool kancaDendi; int sonDalga;
         public void KancaSoyle() { if (kancaDendi) return; kancaDendi = true; ui.hud.Message("Kancalı asker! İpi vur ya da EĞ'i 2 saniye bırakma", 4f); }
@@ -333,7 +336,7 @@ namespace Alabora
             player.gameObject.SetActive(true); if (index != cfg.levels.Length - 1) ekBomba = 0;
             kartGecildi = false; karartildi = false; karartT = 0f; Isit();
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
-            if (OzelKurali.Mu(index)) { ozel = new OzelMotor(this, index); ozel.SilahKur(); } kaptanGitti = false;
+            if (OzelKurali.Mu(index)) { ozel = new OzelMotor(this, index); ozel.SilahKur(); } kaptanGitti = buzDendi = false;
             world.EgimSuresi(player.donanim.egimSure); world.ResetState();
             bool egmedi = yardim.Seri > 0 && egmeSayisi == 0; levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0 && !egmedi || ozel != null;   // hic egmeden kaybedene ders yeniden verilir
             miknatisDendi = false; miknatisT = 0f;
@@ -568,7 +571,7 @@ namespace Alabora
             ApplyTime();
             bool inGame = flow.Current == ScreenId.Game;
             bool yag = !GercekDunya.Acik || GercekDunya.I.Yagiyor, adada = GercekDunya.Acik && GercekDunya.I.AdaDa;
-            audioHub.Loop(Sfx.Rain, !yag ? 0f : (inGame ? 0.24f : 0.12f)); audioHub.Loop(Sfx.Sea, (inGame ? 0.5f : 0.35f) * (adada ? 0.6f : 1f)); audioHub.Loop(Sfx.Orman, adada ? (yag ? 0.15f : 0.42f) : 0f);
+            audioHub.Loop(Sfx.Rain, Buzda ? 0.05f : !yag ? 0f : (inGame ? 0.24f : 0.12f)); audioHub.Loop(Sfx.Sea, (inGame ? 0.5f : 0.35f) * (adada ? 0.6f : 1f)); audioHub.Loop(Sfx.Orman, adada ? (yag ? 0.15f : 0.42f) : 0f);
             if (!inGame && level == null && Gercek.Var) MenuManzara(udt);
             if (!inGame || level == null) return;
 
