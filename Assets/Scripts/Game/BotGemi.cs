@@ -12,7 +12,9 @@ namespace Alabora
     /// <summary>BORDA: denizde yanasan devriye botu. Denizle birlikte yatar; damindaki yakit varilleri zayif yeridir.</summary>
     public class BotGemi
     {
-        const float Olcek = 1.4f; GameRoot g; OzelMotor o; GameObject go; Transform yakit, duman; float t, dumanT;
+        const float Olcek = 2f; GameRoot g; OzelMotor o; GameObject go; Transform yakit, duman; float t, dumanT;
+        /// <summary>Yanastigi yer: o yandaki alcak konteyner sirasinin arkasi; kopru ve yakit ustunden gorunur.</summary>
+        public static float YanZ(float yan) { return yan > 0f ? 8f : -4f; }
         public Vector3 Yakit { get { return yakit.position; } }
 
         public static BotGemi Kur(GameRoot g, OzelMotor o)
@@ -28,7 +30,7 @@ namespace Alabora
 
         void Yerles(float yakin, float bat)
         {
-            BordaModel b = o.borda; float e = yakin * yakin * (3f - 2f * yakin); bool git = b.hal == BordaModel.Hal.Ayriliyor; float z = git ? Mathf.Lerp(52f, 0.5f, e) : Mathf.Lerp(-52f, 0.5f, 1f - (1f - yakin) * (1f - yakin)), x = b.Yan * (g.level.halfW + Mathf.Lerp(11f, 4.3f, e)); float y = g.cfg.feel.seaLevel + 0.12f * Mathf.Sin(t * 1.3f) - 8.5f * bat * bat;
+            BordaModel b = o.borda; float e = yakin * yakin * (3f - 2f * yakin); bool git = b.hal == BordaModel.Hal.Ayriliyor; float z = git ? Mathf.Lerp(75f, YanZ(b.Yan), e) : Mathf.Lerp(-75f, YanZ(b.Yan), 1f - (1f - yakin) * (1f - yakin)), x = b.Yan * (g.level.halfW + Mathf.Lerp(15f, 7.4f, e)); float y = g.cfg.feel.seaLevel + 0.12f * Mathf.Sin(t * 1.3f) - 11f * bat * bat;
             go.transform.localPosition = new Vector3(x, y, z); go.transform.localRotation = Quaternion.Euler(1.6f * Mathf.Sin(t * 1.1f) - 24f * bat, git || yakin < 1f ? b.Yan * -6f * Mathf.Sin(yakin * Mathf.PI) : 0f, 2.2f * Mathf.Sin(t * 0.9f) - b.Yan * 30f * bat);
         }
 

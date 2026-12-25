@@ -139,7 +139,7 @@ namespace Alabora
                 Barrel b = null; float en = 1e9f; foreach (Barrel q in g.level.barrels) { if (!q.gorev || !q.gameObject.activeSelf) continue; float u = q.sayac; if (u < en && (q.transform.position - pos).magnitude < u * 3.2f) { en = u; b = q; } }
                 if (b != null && (yk > 4f || en < 8f)) { Vector3 v = b.transform.position - pos; v.y = 0f; wish = v.magnitude > 1.5f ? v.normalized : Vector3.zero; dur = false; }
             }
-            if (o.borda != null && o.borda.Vurulur && Kisi.ates && yk > 7f && o.borda.Yakin > 0.6f) { look = Vector2.zero; AimAt(p, o.BotYakit, dt); fark = 0f; Vector3 v = new Vector3(o.borda.Yan * 3.2f, 0f, 0f) - pos; v.y = 0f; wish = v.magnitude > 2f ? v.normalized : Vector3.zero; }
+            if (o.borda != null && o.borda.Vurulur && Kisi.ates && yk > 7f && o.borda.Yakin > 0.6f) { look = Vector2.zero; AimAt(p, o.BotYakit, dt); fark = 0f; Vector3 v = new Vector3(-o.borda.Yan * 1.5f, 0f, Mathf.Clamp(BotGemi.YanZ(o.borda.Yan), -9f, 5f)) - pos; v.y = 0f; wish = v.magnitude > 2f ? v.normalized : Vector3.zero; }
         }
 
         void AimAt(PlayerController p, Vector3 point, float dt)

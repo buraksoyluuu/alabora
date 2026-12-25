@@ -80,7 +80,7 @@ namespace Alabora
             Barrel b = Create(kok, yer); b.patlar = true; b.gorev = true; b.sayac = sure; b.rb.linearVelocity = hiz;
             if (Gercek.Var)
             {
-                Material m = Gercek.Malzeme("varil_fitil", "Canli", "_Renk", "varil_renk", "_Normal", "duz_normal", "_Puruz", "varil_puruz"); m.SetColor("_Boya", new Color(11f, 3.4f, 0.3f)); b.GetComponentInChildren<MeshRenderer>().sharedMaterial = m;
+                Material m = Gercek.Malzeme("varil_fitil", "Canli", "_Renk", "varil_renk", "_Normal", "duz_normal", "_Puruz", "varil_puruz"); m.SetColor("_Boya", new Color(19f, 3.5f, 0.2f)); b.GetComponentInChildren<MeshRenderer>().sharedMaterial = m;
                 b.gorevKor = Gercek.Dortgen("Fitil", b.transform, "isilti", true, new Color(1f, 0.62f, 0.22f, 1f)).transform; b.gorevKor.localPosition = Vector3.up * 0.78f; b.gorevKor.localScale = Vector3.one * 0.9f; b.gorevKor.gameObject.AddComponent<Parilti>();
             }
             return b;

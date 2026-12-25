@@ -219,7 +219,7 @@ namespace Alabora
     public class BordaModel
     {
         public enum Hal { Yok, Yanasiyor, Bordada, Ayriliyor, Batiyor } public const float Yanas = 5f, Ayril = 4f, Bat = 5f; public readonly float canMax, kal, ara, adamAra; public Hal hal; public float t, Can, Yan = 1f; public int Batan, Sayi, Adam; public readonly int adam; readonly System.Random r; float adamT;
-        public BordaModel(int n, int tohum) { float z = OzelKurali.Zor(n); canMax = Mathf.Lerp(900f, 2600f, z); kal = Mathf.Lerp(26f, 22f, z); ara = Mathf.Lerp(7f, 3.5f, z); adamAra = Mathf.Lerp(4.2f, 2.0f, z); adam = 4 + Mathf.RoundToInt(4f * z); r = new System.Random(tohum); t = 3.5f; }
+        public BordaModel(int n, int tohum) { float z = OzelKurali.Zor(n); canMax = Mathf.Lerp(1300f, 3600f, z); kal = Mathf.Lerp(26f, 22f, z); ara = Mathf.Lerp(7f, 3.5f, z); adamAra = Mathf.Lerp(4.2f, 2.0f, z); adam = 4 + Mathf.RoundToInt(4f * z); r = new System.Random(tohum); t = 3.5f; }
         /// <summary>0: uzakta, 1: kupestenin dibinde.</summary>
         public float Yakin { get { return hal == Hal.Yanasiyor ? 1f - t / Yanas : hal == Hal.Bordada || hal == Hal.Batiyor ? 1f : hal == Hal.Ayriliyor ? t / Ayril : 0f; } }
         /// <summary>true: bottan bir asker tirmanmaya baslar.</summary>

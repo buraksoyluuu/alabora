@@ -41,6 +41,12 @@ namespace Alabora
                 kalkan.transform.localPosition = new Vector3(0.03f, 1.0f, 0.66f); kalkan.transform.localRotation = Quaternion.Euler(-4f, 6f, 0f);
                 o.kemik[o.set.kemik - 1].localScale = Vector3.zero;   // kalkanlida tufek yok
             }
+            if (kind == EnemyKind.Kaptan)   // palto, sapka, kurk yaka: uzaktan bile siluetinden taninir
+            {
+                Material m = Gercek.Malzeme("kaptan", "Canli", "_Renk", "kaptan_renk", "_Normal", "duz_normal", "_Puruz", "kaptan_puruz"); m.SetVector("_Ayar", new Vector4(1f, 0.05f, 1f, 1f)); m.SetColor("_Boya", new Color(1.7f, 1.7f, 1.75f)); m.SetFloat("_Isi", 0.55f);
+                Giydir("kap_bas", 5, m); Giydir("kap_ust", 3, m); Giydir("kap_etek", 0, m);
+                GameObject y = Gercek.Dortgen("KaptanIsigi", o.kemik[3], "isilti", true, new Color(1f, 0.16f, 0.05f, 1f)); y.transform.localPosition = o.set.bind[3].MultiplyPoint3x4(new Vector3(0.215f, 1.60f, -0.03f)); y.transform.localScale = Vector3.one * 0.55f; y.AddComponent<Parilti>();
+            }
             if (kind == EnemyKind.Komutan)   // altin isaret: kalabalikta once onu bul
             {
                 GameObject y = Gercek.Dortgen("KomutanIsareti", root, "isilti", true, new Color(1f, 0.74f, 0.15f, 1f)); y.transform.localPosition = new Vector3(0f, c.height + 0.32f, 0f); y.transform.localScale = Vector3.one * 0.9f; y.AddComponent<Parilti>();
@@ -61,6 +67,7 @@ namespace Alabora
             BotDurum(1, 1); Kanca(false);
         }
 
+        void Giydir(string ad, int b, Material m) { Transform t = Gercek.Koy(ad, o.kemik[b], m).transform; Matrix4x4 k = o.set.bind[b]; t.localPosition = k.GetColumn(3); t.localRotation = k.rotation; }
         readonly Vector3 olcek; GameObject kancaBel;
         /// <summary>Kemerdeki halat kangali ve kanca: bu asker tutunabilir.</summary>
         public override void Kanca(bool v)

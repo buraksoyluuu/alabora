@@ -142,7 +142,7 @@ namespace Alabora
             if (borda == null) return false; g.ui.hud.HedefCan(Mathf.Clamp01((borda.Can - v) / borda.canMax)); if (!borda.Hasar(v)) return false;
             g.fx.Patla(bot.Yakit); g.audioHub.Play(Sfx.Patlama, 1f); g.player.Sars(1.6f); g.Haptic(2); g.ui.hud.Buyuk("BOT BATIYOR!", 1.8f); g.puan.Toplam += 1500; g.ui.hud.PuanGoster(1500, 1); return true;
         }
-        public void PatlamaOldu(Vector3 p, float R, float hasar) { if (borda != null && borda.Vurulur && (bot.Yakit - p).magnitude < R + 4.5f) BotHasar(borda.canMax * 0.34f); }
+        public void PatlamaOldu(Vector3 p, float R, float hasar) { if (borda != null && borda.Vurulur && (bot.Yakit - p).magnitude < R + 7f) BotHasar(borda.canMax * 0.34f); }
         public Vector3 BotYakit { get { return bot.Yakit; } }
 
         // ---------- Dunyadaki isaretler ----------
@@ -202,7 +202,7 @@ namespace Alabora
                 case OzelMod.Merdiven: dolu = merdiven.Adam / (float)OzelKurali.BasamakAdam; return merdiven.Basamak >= merdiven.silah.Length - 1 ? "SON BASAMAK  " + merdiven.Adam + "/" + OzelKurali.BasamakAdam : "SIRADA " + Cephane.Silahlar[merdiven.silah[merdiven.Basamak + 1]].ad;
                 case OzelMod.Batan:
                     int pk = PompaUzak[0] <= DumenMenzil ? 0 : PompaUzak[1] <= DumenMenzil ? 1 : -1; if (pk >= 0 && batan.PompaAcik(pk)) { dolu = batan.tutus[pk] / BatanModel.PompaSure; return "VANAYI ÇEVİR"; }
-                    float m = Mathf.Max(0f, g.player.transform.position.z - batan.Su); dolu = 1f - Mathf.Clamp01((batan.Su - batan.bas) / (batan.son - batan.bas)); sicak = m < 4f; return hs != "" ? hs : "SU " + Mathf.RoundToInt(m) + " M GERİDE";
+                    float m = Mathf.Max(0f, g.player.transform.position.z - batan.Su); dolu = 1f - Mathf.Clamp01((batan.Su - batan.bas) / (batan.son - batan.bas)); sicak = m < 4f; if (g.world.HeightAboveSea(g.player.transform.position) < -0.15f) return "SUDASIN"; return hs != "" ? hs : "SU " + Mathf.RoundToInt(m) + " M GERİDE";
                 case OzelMod.Fitil: if (yakinVaril != null && yakinVaril.gorev && yakinVaril.tutus > 0f) { dolu = yakinVaril.tutus / FitilModel.Sondur; return "SÖNDÜRÜYORSUN"; } dolu = fitil.Govde / 3f; sicak = fitil.Govde == 1; return hs != "" ? hs : "GEMİ " + fitil.Govde + "/3";
                 case OzelMod.Borda: if (hs != "" && !borda.Vurulur) return hs; if (borda.Vurulur) { dolu = borda.Can / borda.canMax; sicak = true; return borda.hal == BordaModel.Hal.Yanasiyor ? "BOT YANAŞIYOR" : borda.hal == BordaModel.Hal.Ayriliyor ? "BOT KAÇIYOR" : "BOT BORDADA"; } return "UFKU KOLLA";
                 case OzelMod.Karartma: dolu = pil.Deger; sicak = pil.Bos; return hs != "" ? hs : pil.Bos ? "PİL DOLUYOR" : "DÜRBÜN PİLİ";

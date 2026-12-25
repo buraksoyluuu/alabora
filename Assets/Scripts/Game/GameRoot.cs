@@ -103,7 +103,7 @@ namespace Alabora
                 case Hedef.Indir: return director.Killed >= c.hedefSayi;
                 case Hedef.KaptanAvi: return kaptanGitti;
                 case Hedef.Fitil: return ozel != null && ozel.sonen >= c.hedefSayi;
-                case Hedef.Borda: return ozel != null && ozel.borda != null && ozel.borda.Batan >= c.hedefSayi;
+                case Hedef.Borda: return ozel != null && ozel.borda != null && ozel.borda.Batan >= c.hedefSayi && (ozel.borda.hal != BordaModel.Hal.Batiyor || ozel.borda.t < 1.6f);
                 case Hedef.Merdiven: return ozel != null && ozel.merdiven != null && ozel.merdiven.Bitti;
                 default: return false;
             }
@@ -424,7 +424,7 @@ namespace Alabora
         public bool BotAskeri(float yan, bool kosucu)
         {
             if (enemies.Count >= Mathf.Min(14, cfg.feel.maxAliveEnemies + 2 + level.cfg.canliEk)) return false; EnemyKind k = kosucu ? EnemyKind.Kosucu : EnemyKind.Asker; Vector3 en = Vector3.zero; int n = 0;
-            for (int i = 0; i < level.kenarlar.Count; i++) { Vector3 s = level.kenarlar[i]; if (Mathf.Sign(s.x) != yan || Mathf.Abs(s.z - 1f) > 9f || (s - player.transform.position).sqrMagnitude < 9f) continue; n++; if (Random.Range(0, n) == 0) en = s; } if (n == 0) return false;
+            for (int i = 0; i < level.kenarlar.Count; i++) { Vector3 s = level.kenarlar[i]; if (Mathf.Sign(s.x) != yan || Mathf.Abs(s.z - BotGemi.YanZ(yan)) > 8f || (s - player.transform.position).sqrMagnitude < 9f) continue; n++; if (Random.Range(0, n) == 0) en = s; } if (n == 0) return false;
             Enemy e = pool[k].Count > 0 ? pool[k].Pop() : Enemy.Create(this, k, enemyRoot); e.Spawn(en, player.transform.position); enemies.Add(e); director.Ekle(); Tirmandir(e, en); return true;
         }
 
