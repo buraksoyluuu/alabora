@@ -33,10 +33,12 @@ namespace Alabora
 
         public readonly SilahDurum[] durumlar = new SilahDurum[4]; public SilahDurum Durum { get { return durumlar[current]; } } readonly Tepki tepki = new Tepki();
         /// <summary>Sahne disi: reklamla denenen silah (-1 yok). Yalniz siradaki bolumde gecerlidir.</summary>
-        public int denemeSilah = -1; public int SilahNo { get { return durumlar[current] != null ? durumlar[current].tanim.no : 2; } } public int bomba; float hizK = 1f, bombaT;
+        public int denemeSilah = -1; public int SilahNo { get { return durumlar[current] != null ? durumlar[current].tanim.no : 2; } } public int bomba; float hizK = 1f, bombaT; int zorSilah = -1; public bool NisanAcik { get { return nisanli; } }
+        /// <summary>Ozel oyun: yalniz bu silah kullanilir (-1: takili ana silah).</summary>
+        public void TekSilahAl(int no) { zorSilah = no; DurumKur(); hasShotgun = false; current = no >= 0 ? Cephane.Silahlar[no].yuva : Main; gun.Reset(current); Gorunum(); }
         public void DurumKur()
         {
-            for (int i = 0; i < 4; i++) { int z = GameRoot.BotSilah >= 0 && Cephane.Silahlar[GameRoot.BotSilah].yuva == i ? GameRoot.BotSilah : denemeSilah >= 0 && Cephane.Silahlar[denemeSilah].yuva == i ? denemeSilah : -1; durumlar[i] = g.save.env.Kur(g.cfg, i, donanim, z); weapons[i] = new WeaponModel(durumlar[i].cfg); if (durumlar[i].tanim.no > 3) donanim.silah[i] = true; }
+            for (int i = 0; i < 4; i++) { int z = GameRoot.BotSilah >= 0 && Cephane.Silahlar[GameRoot.BotSilah].yuva == i ? GameRoot.BotSilah : denemeSilah >= 0 && Cephane.Silahlar[denemeSilah].yuva == i ? denemeSilah : -1; if (zorSilah >= 0 && Cephane.Silahlar[zorSilah].yuva == i) z = zorSilah; durumlar[i] = g.save.env.Kur(g.cfg, i, donanim, z); weapons[i] = new WeaponModel(durumlar[i].cfg); if (durumlar[i].tanim.no > 3) donanim.silah[i] = true; }
             hasShotgun = donanim.Adet > 1; gun.Kur(durumlar, g.save.env); if (govde != null) govde.Giydir(g.save.env);
         }
 
@@ -77,7 +79,7 @@ namespace Alabora
         {
             halfW = levelHalfW; halfL = levelHalfL; donanim = g.Donanimim(shotgun); Comelik = Havada = false; boy = 1f; Boyla();
             PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can + g.save.env.CanEk + 20f * g.ekBomba + (g.Sonsuz ? KariyerKurali.RutbeCan * g.save.Rutbe : 0f); kosuHasar = 1f; dengeSayisi = 0; if (g.Usta) kc.regenDelay = UstaKurali.CanGecikme; health = new HealthModel(kc);
-            DurumKur(); hizK = g.save.env.HizK; bomba = BombaHak; bombaT = 0f; tepki.Reset(); omuzK = g.save.omuz && govde != null && !GameRoot.BotMode ? 1f : 0f; omuzYer = Vector3.zero;
+            zorSilah = -1; DurumKur(); hizK = g.save.env.HizK; bomba = BombaHak; bombaT = 0f; tepki.Reset(); omuzK = g.save.omuz && govde != null && !GameRoot.BotMode ? 1f : 0f; omuzYer = Vector3.zero;
             cc.enabled = false;
             transform.SetPositionAndRotation(pos, Quaternion.identity);
             cc.enabled = true;
@@ -112,7 +114,7 @@ namespace Alabora
             if (dt > 1e-5f) gun.Bak(look / dt, dt);
 
             // Hareket: kenardan dusmez (KARARLAR.md), egimde kaymaz
-            Vector2 m = Vector2.ClampMagnitude(inp.Move, 1f);
+            OzelMotor oz = g.ozel; Vector2 m = oz != null && oz.Tutunuyor ? Vector2.zero : Vector2.ClampMagnitude(inp.Move, 1f);
             bool istek = inp.Crouch; if (Comelik && !istek && Physics.Raycast(transform.position + Vector3.up * 0.9f, Vector3.up, 0.95f, Layers.LevelMask)) istek = true;
             Comelik = istek; float b0 = boy; boy = Mathf.MoveTowards(boy, Comelik ? 0f : 1f, dt * 6.5f); if (b0 != boy) Boyla();
             Vector3 wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y) * (pc.speed * hizK * Weapon.cfg.kosu * (Comelik ? pc.comelikHiz : 1f));
@@ -121,7 +123,7 @@ namespace Alabora
             if (inp.ConsumeJump() && yerde) { vy = pc.ziplama; Havada = true; g.audioHub.Play(Sfx.Step, 0.5f); }
             hizi = Vector3.MoveTowards(hizi, wish, pc.speed * dt / (wish.sqrMagnitude > hizi.sqrMagnitude ? 0.05f : 0.04f));   // kisa hizlanma: ani atlama yok
             toplamYol += hizi.magnitude * dt;
-            Vector3 delta = (hizi + Vector3.up * vy) * dt;
+            Vector3 delta = (hizi + (oz != null ? oz.Kayis : Vector3.zero) + Vector3.up * vy) * dt;
             Vector3 p = transform.position;
             float lx = halfW - pc.edgeMargin, lz = halfL - pc.edgeMargin;
             float tx = Mathf.Clamp(p.x + delta.x, -lx, lx), tz = Mathf.Clamp(p.z + delta.z, -lz, lz);
@@ -256,7 +258,7 @@ namespace Alabora
 
         void Shoot(WeaponModel w, Vector3 o, Vector3 dir)
         {
-            if (!w.Fire()) return; SilahDurum sd = Durum; g.OlayAtis();
+            if (!w.Fire()) return; SilahDurum sd = Durum; g.OlayAtis(); if (g.ozel != null) g.ozel.Atti();
             shotId++;
             Barrel vurulan = null;
             bool any = false, blocked = false, oldu = false, kafa = false;
@@ -339,7 +341,7 @@ namespace Alabora
         public void Damage(float amount)
         {
             if (health.Dead) return;
-            health.Damage(amount);
+            health.Damage(amount); if (g.ozel != null) g.ozel.Hasar(amount);
             shake = 1f;
             g.audioHub.Play(Sfx.Hurt, 0.9f);
             g.Haptic(1);

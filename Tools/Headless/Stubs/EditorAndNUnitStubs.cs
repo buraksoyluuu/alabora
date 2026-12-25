@@ -133,6 +133,9 @@ namespace NUnit.Framework
         public static void AreEqual(int e, int a, string msg = null) { if (e != a) F("beklenen " + e + ", gelen " + a, msg); }
         public static void AreEqual(float e, float a, float delta, string msg = null) { if (Math.Abs(e - a) > delta || float.IsNaN(a)) F("beklenen " + e + " ±" + delta + ", gelen " + a, msg); }
         public static void AreEqual(object e, object a, string msg = null) { if (!Equals(e, a)) F("beklenen " + e + ", gelen " + a, msg); }
+        public static void IsNull(object o, string msg = null) { if (o != null) F("null degil", msg); }
+        public static void IsNotNull(object o, string msg = null) { if (o == null) F("null", msg); }
+        public static void AreNotEqual(object e, object a, string msg = null) { if (Equals(e, a)) F("ayni " + a, msg); }
         public static void Greater(float a, float b, string msg = null) { if (!(a > b)) F(a + " > " + b + " degil", msg); }
         public static void Greater(int a, int b, string msg = null) { if (!(a > b)) F(a + " > " + b + " degil", msg); }
         public static void Less(float a, float b, string msg = null) { if (!(a < b)) F(a + " < " + b + " degil", msg); }

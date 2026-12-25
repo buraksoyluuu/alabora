@@ -35,6 +35,12 @@ namespace Alabora
         public int kariyer, enIyiAkin;   // kariyerde biriken puan (rutbe) ve ulasilan en ileri akin
         public int basKademe;   // kariyerin baslangic kademesi
         public int Rutbe { get { return KariyerKurali.Rutbe(kariyer); } }
+        /// <summary>Ozel oyun: modda gecilen en ileri bolum; son bakilan mod.</summary>
+        public int[] ozel = new int[OzelKurali.Ad.Length]; public int ozelMod;
+        /// <summary>Siradaki acik bolum (1 tabanli).</summary>
+        public int OzelSira(int mod) { return Mathf.Min(OzelKurali.EnCok, ozel[mod] + 1); }
+        /// <summary>true: bu bolum ilk kez gecildi.</summary>
+        public bool OzelGec(int mod, int n) { if (n <= ozel[mod]) return false; ozel[mod] = n; return true; }
         public int[] guc = new int[Techizat.GucSayisi];   // secilen gelistirmeler
         public bool autoFire = false;    // hedefe gelince silah kendi ateslesin mi
         public Envanter env = new Envanter(); public Ilerleme iler = new Ilerleme(); public string isim = "ASKER"; public int dogum; public bool omuz, bildirim, bildirimSoruldu, denendi; public string dugmeler = "";
@@ -54,7 +60,7 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";isim=" + Ad(isim) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + ";dug=" + dugmeler;
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";ozel=" + string.Join(",", ozel) + ";ozelm=" + ozelMod.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";isim=" + Ad(isim) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + ";dug=" + dugmeler;
         }
 
         public static SaveData Parse(string s, int levelCount)
@@ -84,6 +90,8 @@ namespace Alabora
                     case "kariyer": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) { d.kariyer = Mathf.Max(0, iv); kar = true; } break;
                     case "akin": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.enIyiAkin = Mathf.Max(0, iv); break;
                     case "bas": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.basKademe = Mathf.Clamp(iv, 0, KariyerKurali.SonKademe); break;
+                    case "ozel": string[] op = v.Split(','); for (int k6 = 0; k6 < op.Length && k6 < d.ozel.Length; k6++) if (int.TryParse(op[k6], NumberStyles.Integer, ci, out iv)) d.ozel[k6] = Mathf.Clamp(iv, 0, OzelKurali.EnCok); break;
+                    case "ozelm": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.ozelMod = Mathf.Clamp(iv, 0, OzelKurali.Adet - 1); break;
                     case "guc": for (int k3 = 0; k3 < v.Length && k3 < d.guc.Length; k3++) d.guc[k3] = Mathf.Clamp(v[k3] - '0', 0, Techizat.EnCok); break;
                     case "env": d.env = Envanter.Oku(v); yeniKayit = true; break;
                     case "iler": d.iler = Ilerleme.Oku(v); break;
@@ -133,7 +141,7 @@ namespace Alabora
         public bool IsUnlocked(int levelIndex) { return levelIndex < unlocked; }
     }
 
-    public enum ScreenId { MainMenu, LevelSelect, Settings, Game, Pause, Win, Lose, Gelistir, Oyna, Gorev, Cephanelik, Profil, Yas, Dugmeler }
+    public enum ScreenId { MainMenu, LevelSelect, Settings, Game, Pause, Win, Lose, Gelistir, Oyna, Gorev, Cephanelik, Profil, Yas, Dugmeler, Ozel }
 
     /// <summary>Ekran gecisleri. Izin verilmeyen gecis reddedilir.</summary>
     public class ScreenFlow
@@ -141,7 +149,8 @@ namespace Alabora
         static readonly Dictionary<ScreenId, ScreenId[]> allowed = new Dictionary<ScreenId, ScreenId[]>
         {
             { ScreenId.MainMenu, new[] { ScreenId.Oyna, ScreenId.LevelSelect, ScreenId.Settings, ScreenId.Game, ScreenId.Gelistir, ScreenId.Gorev, ScreenId.Cephanelik, ScreenId.Profil, ScreenId.Yas } },
-            { ScreenId.Oyna, new[] { ScreenId.MainMenu, ScreenId.LevelSelect, ScreenId.Game } },
+            { ScreenId.Oyna, new[] { ScreenId.MainMenu, ScreenId.LevelSelect, ScreenId.Game, ScreenId.Ozel } },
+            { ScreenId.Ozel, new[] { ScreenId.Oyna, ScreenId.MainMenu, ScreenId.Game } },
             { ScreenId.LevelSelect, new[] { ScreenId.Oyna, ScreenId.MainMenu, ScreenId.Game } },
             { ScreenId.Settings, new[] { ScreenId.Dugmeler } },
             { ScreenId.Dugmeler, new[] { ScreenId.Settings } },
@@ -151,9 +160,9 @@ namespace Alabora
             { ScreenId.Profil, new[] { ScreenId.MainMenu, ScreenId.Gorev, ScreenId.Cephanelik } },
             { ScreenId.Gelistir, new ScreenId[0] },
             { ScreenId.Game, new[] { ScreenId.Pause, ScreenId.Win, ScreenId.Lose } },
-            { ScreenId.Pause, new[] { ScreenId.Game, ScreenId.Settings, ScreenId.MainMenu, ScreenId.Lose } },
-            { ScreenId.Win, new[] { ScreenId.Game, ScreenId.MainMenu, ScreenId.LevelSelect, ScreenId.Gelistir, ScreenId.Cephanelik } },
-            { ScreenId.Lose, new[] { ScreenId.Game, ScreenId.MainMenu, ScreenId.Cephanelik } },
+            { ScreenId.Pause, new[] { ScreenId.Game, ScreenId.Settings, ScreenId.MainMenu, ScreenId.Lose, ScreenId.Ozel } },
+            { ScreenId.Win, new[] { ScreenId.Ozel, ScreenId.Game, ScreenId.MainMenu, ScreenId.LevelSelect, ScreenId.Gelistir, ScreenId.Cephanelik } },
+            { ScreenId.Lose, new[] { ScreenId.Ozel, ScreenId.Game, ScreenId.MainMenu, ScreenId.Cephanelik } },
         };
 
         public ScreenId Current = ScreenId.MainMenu;

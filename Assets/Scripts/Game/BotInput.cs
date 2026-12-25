@@ -10,7 +10,7 @@ namespace Alabora
         bool tiltHeld;
         float strafeSign = 1f, strafeTimer, wobble, fark, egKarar;
         Enemy son; float yon = 1f; bool dur;
-        float gorT, takT, dolan, dolanYon = 1f; Vector3 takP;
+        int isSayi; bool isTut; float isGec; float gorT, takT, dolan, dolanYon = 1f; Vector3 takP;
         public static BotKisi Kisi = BotKisi.Olagan;
 
         public BotInput(GameRoot root) { g = root; }
@@ -100,6 +100,13 @@ namespace Alabora
             {
                 float bd = (target.transform.position - pos).magnitude; int yak = 0; for (int i = 0; i < g.enemies.Count; i++) if (g.enemies[i].Alive && (g.enemies[i].transform.position - target.transform.position).sqrMagnitude < 9f) yak++;
                 if (bd > 7f && bd < 11.5f && yak >= 2 && p.OnTarget) { bombaT = 0.35f; bombaBek = 11f; }
+            }
+
+            // Isyan: siren calinca tutunur; yakinda dusman yokken dumene kosar
+            if (g.ozel != null && g.ozel.EgKapali)
+            {
+                IsyanModel im = g.ozel.isyan; if (im.Sayi != isSayi) { isSayi = im.Sayi; isTut = Random.value > Kisi.yanlis * 0.6f + 0.1f; isGec = Kisi.tepki * 1.5f; } if (im.Uyariyor || im.Yatiyor) isGec -= dt;
+                tiltHeld = (im.Uyariyor || im.Yatiyor) && isTut && isGec <= 0f; Vector3 dv = g.ozel.dumenYer - pos; dv.y = 0f; float yk2 = target != null ? (target.transform.position - pos).magnitude : 99f; if (im.DumenAcik && yk2 > 5f) { wish = dv.magnitude > 1.7f ? dv.normalized : Vector3.zero; dur = false; }
             }
 
             // Kenarlardan uzak dur

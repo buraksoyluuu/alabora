@@ -79,7 +79,7 @@ namespace Alabora
             canCubuk = Levha.Koy("Can", p, LevhaTur.Cubuk, CanYesil, 6f); UIKit.Place(canCubuk.rectTransform, new Vector2(0f, 1f), new Vector2(16f, -14f), new Vector2(172f, 24f)); canKutu = canCubuk.rectTransform;
             healthText = Sert(UIKit.LabelAt(p, "100", 24, new Vector2(0f, 1f), new Vector2(195f, -12f), new Vector2(46f, 28f), TextAnchor.MiddleLeft));
 
-            enemyText = Sert(UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(168f, 26f)));
+            enemyText = Sert(UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(196f, 26f)));
             puanText = Sert(UIKit.LabelAt(p, "", 25, new Vector2(1f, 1f), new Vector2(-126f, -13f), new Vector2(120f, 28f), TextAnchor.MiddleRight)); puanText.color = Pal.UiVurgu;
             puanArti = Sert(UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(92f, 6f), new Vector2(110f, 28f), TextAnchor.MiddleLeft)); puanArti.color = Pal.UiVurgu;
             messageText = UIKit.LabelAt(p, "", 20, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(410f, 36f)); UIKit.Iz(messageText);
@@ -140,9 +140,9 @@ namespace Alabora
             // Tam ekran durbun: Mizrak ve 4x nisangah
             durbunSol = UIKit.Box("DurbunSol", tr, Color.black); durbunSag = UIKit.Box("DurbunSag", tr, Color.black); RectTransform a = durbunSol.rectTransform, b = durbunSag.rectTransform; a.anchorMin = Vector2.zero; a.anchorMax = new Vector2(0.5f, 1f); a.offsetMin = Vector2.zero; a.offsetMax = new Vector2(-194f, 0f); b.anchorMin = new Vector2(0.5f, 0f); b.anchorMax = Vector2.one; b.offsetMin = new Vector2(194f, 0f); b.offsetMax = Vector2.zero;
             durbunHalka = UIKit.Resim2(tr, "durbun_halka", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(390f, 390f)); durbunHalka.transform.SetAsFirstSibling(); durbunSol.transform.SetAsFirstSibling(); durbunSag.transform.SetAsFirstSibling(); DurbunGoster(0f);
-            dronEkran = new DronEkrani(g, tr, transform); DuzenUygula();
+            ozel = new OzelHud(g, p, canvasRoot as RectTransform); dronEkran = new DronEkrani(g, tr, transform); DuzenUygula();
         }
-        void DurbunGoster(float k) { bool v = k > 0.01f; if (durbunHalka.gameObject.activeSelf != v) { durbunHalka.gameObject.SetActive(v); durbunSol.gameObject.SetActive(v); durbunSag.gameObject.SetActive(v); } if (!v) return; Color c = new Color(1f, 1f, 1f, k); durbunHalka.color = c; durbunSol.color = durbunSag.color = new Color(0f, 0f, 0f, k); }
+        OzelHud ozel; void DurbunGoster(float k) { bool v = k > 0.01f; if (durbunHalka.gameObject.activeSelf != v) { durbunHalka.gameObject.SetActive(v); durbunSol.gameObject.SetActive(v); durbunSag.gameObject.SetActive(v); } if (!v) return; Color c = new Color(1f, 1f, 1f, k); durbunHalka.color = c; durbunSol.color = durbunSag.color = new Color(0f, 0f, 0f, k); }
         /// <summary>Dugmeleri oyuncunun kaydettigi yere koyar.</summary>
         public void DuzenUygula()
         {
@@ -205,6 +205,12 @@ namespace Alabora
             bool ik = s == ""; if (dronIkon.enabled != ik) dronIkon.enabled = ik; dronImg.Duzey(d.Doluluk); dronImg.Renk(d.Acik ? new Color(0.90f, 0.42f, 0.10f) : (d.Hazir ? new Color(0.36f, 0.50f, 0.30f) : new Color(0.28f, 0.33f, 0.36f)));
             bool nis = !d.Acik; if (cross.enabled != nis) cross.enabled = nis; bool gr = !g.dronGorus.Acik; if (grup.gameObject.activeSelf != gr) grup.gameObject.SetActive(gr); if (!gr) { joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false); bakHalka.gameObject.SetActive(false); } dronEkran.Tick(Time.unscaledDeltaTime);
         }
+        /// <summary>Isyanda dumen Kaptan'dayken EG dugmesi TUTUN olur ve siren calinca yanar.</summary>
+        void TutunCiz()
+        {
+            bool t = g.ozel != null && g.ozel.EgKapali; string s = t ? "TUTUN" : "EĞ"; if (tiltLabel.text != s) { tiltLabel.text = s; tiltLabel.resizeTextForBestFit = true; if (!t) tiltImg.rectTransform.localScale = Vector3.one; }
+            if (!t) return; bool uy = g.ozel.isyan.Uyariyor || g.ozel.isyan.Yatiyor, tut = g.ozel.Tutunuyor; tiltImg.Duzey(tut ? 1f : uy ? 0.75f : 0.25f); tiltImg.Basili(tut); tiltImg.Renk(tut ? new Color(0.42f, 0.56f, 0.24f) : uy ? new Color(0.80f, 0.24f, 0.09f) : new Color(0.28f, 0.33f, 0.36f)); float k = uy && !tut ? 1f + 0.10f * Mathf.Sin(Time.unscaledTime * 16f) : 1f; tiltImg.rectTransform.localScale = new Vector3(k, k, 1f);
+        }
         public void DamageFlash() { flash = 1f; }
         public void Isabet(bool kill) { isabetT = kill ? 0.32f : 0.14f; if (isabet != null) isabet.color = kill ? new Color(1f, 0.2f, 0.12f) : Color.white; }
         /// <summary>Vurulan dusmanin kalan cani, nisanin hemen altinda kisa sure gorunur.</summary>
@@ -214,7 +220,7 @@ namespace Alabora
         public void OnShown(bool visible)
         {
             if (!visible && buyuk != null) { odulT = 0f; odulKart.gameObject.SetActive(false); dalgaYazi.text = ""; canKutu.localScale = Vector3.one; buyukT = 0f; buyuk.text = ders.text = dersAlt.text = ""; karart.color = new Color(0f, 0f, 0f, 0f); flash = 0f; }
-            if (!visible && bakHalka != null) bakHalka.gameObject.SetActive(false);
+            if (!visible && ozel != null) ozel.Kapat(); if (!visible && bakHalka != null) bakHalka.gameObject.SetActive(false);
             if (!visible && joyBase != null) { joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false); }
             if (!visible) { Shader.SetGlobalVector("_AlTermal", Vector4.zero); if (dronEkran != null) { dronEkran.Kapat(); DurbunGoster(0f); grup.gameObject.SetActive(true); } }
             lastAmmo = lastWeapon = lastRemain = lastHp = lastAngle = -1;
@@ -276,7 +282,7 @@ namespace Alabora
             }
             kucukAra -= udt; hedefT -= udt; bool hc = hedefT > 0f; if (hedefZemin.gameObject.activeSelf != hc) hedefZemin.gameObject.SetActive(hc);
             if (hc) hedefDolgu.rectTransform.anchorMax = new Vector2(hedefOran, 1f);
-            Ogret(udt); Oklar(pl); ElOgret(pl, udt); DalgaTick(pl, udt); OdulTick(udt); DronGoster();
+            Ogret(udt); Oklar(pl); ElOgret(pl, udt); DalgaTick(pl, udt); ozel.Tick(pl, udt, canvas.scaleFactor); OdulTick(udt); DronGoster();
             if (buyukT > 0f)
             {
                 buyukT -= udt; if (buyukT <= 0f) buyuk.text = "";
@@ -298,7 +304,7 @@ namespace Alabora
             int hp = Mathf.CeilToInt(pl.health.Hp);
             if (hp != lastHp) { lastHp = hp; healthText.text = hp.ToString(); }
 
-            tiltImg.Duzey(g.world.energy.Value); tiltImg.Basili(g.world.tilt.Active); tiltImg.Renk(g.world.energy.Value < 0.2f && !g.world.tilt.Active ? new Color(0.45f, 0.16f, 0.10f) : new Color(0.17f, 0.47f, 0.52f));
+            tiltImg.Duzey(g.world.energy.Value); tiltImg.Basili(g.world.tilt.Active); tiltImg.Renk(g.world.energy.Value < 0.2f && !g.world.tilt.Active ? new Color(0.45f, 0.16f, 0.10f) : new Color(0.17f, 0.47f, 0.52f)); TutunCiz();
             bool ates = g.touch.Fire && !GameRoot.BotMode, nis = g.touch.Aim; WeaponModel wm = pl.Weapon;
             atesImg.Basili(ates); atesImg.Duzey(wm.Reloading ? 0.02f : (float)wm.Ammo / Mathf.Max(1, wm.cfg.magazine)); atesImg.Renk(wm.Ammo * 4 <= wm.cfg.magazine ? new Color(0.62f, 0.12f, 0.06f) : new Color(0.80f, 0.36f, 0.09f));
             durbunImg.Duzey(nis ? 1f : 0f); comelImg.Duzey(pl.Comelik ? 1f : 0f); ziplaImg.Duzey(pl.Havada ? 1f : 0f);

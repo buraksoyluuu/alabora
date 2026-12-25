@@ -163,6 +163,7 @@ namespace UnityEngine
         public static void IgnoreLayerCollision(int a, int b, bool ignore) { }
         public static void IgnoreCollision(Collider a, Collider b) { } public static int RaycastNonAlloc(Vector3 o, Vector3 d, RaycastHit[] h, float m, int k) { return 0; } public static bool SphereCast(Vector3 o, float r, Vector3 d, out RaycastHit h, float m, int k) { h = default(RaycastHit); return false; }
         public static bool Raycast(Vector3 o, Vector3 d, float m, int mask) { return false; }
+        public static bool CheckBox(Vector3 c, Vector3 half, Quaternion q, int mask) { return false; }
         public static bool Linecast(Vector3 a, Vector3 b, int mask) { return false; }
         public static bool Linecast(Vector3 a, Vector3 b, out RaycastHit h, int mask) { h = new RaycastHit(); return false; }
     }
@@ -190,7 +191,7 @@ namespace UnityEngine
         public void RecalculateBounds() { }
     }
 
-    public class Shader : Object { public static Shader Find(string name) { return null; } public static int PropertyToID(string n) { return 0; } public static void SetGlobalTexture(string n, Texture t) { } public static void SetGlobalVector(int n, Vector4 v) { } public static void SetGlobalVector(string n, Vector4 v) { } public static void SetGlobalVectorArray(string n, Vector4[] v) { } }
+    public class Shader : Object { public static Shader Find(string name) { return null; } public static int PropertyToID(string n) { return 0; } public static void SetGlobalTexture(string n, Texture t) { } public static void SetGlobalVector(int n, Vector4 v) { } public static void SetGlobalVector(string n, Vector4 v) { } public static Vector4 GetGlobalVector(string n) { return Vector4.zero; } public static void SetGlobalVectorArray(string n, Vector4[] v) { } }
 
     public class Material : Object
     {
@@ -238,7 +239,7 @@ namespace UnityEngine
     public class Texture2D : Texture { public int width { get { return 0; } } public int height { get { return 0; } } public static Texture2D whiteTexture { get { return null; } } public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public void Apply(bool a, bool b) { } public void SetPixels32(Color32[] c) { } public Color32[] GetPixels32() { return null; } }
     public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D t) { return null; } }
     public class Camera : Behaviour
-    { public Vector3 WorldToViewportPoint(Vector3 p) { return p; }
+    { public Vector3 WorldToViewportPoint(Vector3 p) { return p; } public Vector3 WorldToScreenPoint(Vector3 p) { return p; }
         public int cullingMask { get; set; } public bool allowMSAA { get; set; } public RenderTexture targetTexture { get; set; } public void Render() { }
         public CameraClearFlags clearFlags { get; set; } public Color backgroundColor { get; set; }
         public float fieldOfView { get; set; } public float nearClipPlane { get; set; } public float farClipPlane { get; set; }
@@ -259,7 +260,7 @@ namespace UnityEngine
 
     public static class Time
     {
-        public static float deltaTime { get; } public static float unscaledDeltaTime { get; }
+        public static float deltaTime { get; } public static float unscaledTime { get { return 0f; } } public static float unscaledDeltaTime { get; }
         public static float timeScale { get; set; } public static float fixedDeltaTime { get; set; }
         public static float time { get; } public static float realtimeSinceStartup { get; }
     }
@@ -303,7 +304,7 @@ namespace UnityEngine
         public static bool runInBackground;
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceived; public static bool isMobilePlatform { get; } public static void Quit(int code) { }
-        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.8.0"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
+        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.9.0"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
     }
     public enum AnisotropicFiltering { Disable, Enable, ForceEnable }
     public static class QualitySettings
@@ -378,6 +379,8 @@ namespace UnityEngine.AI
     {
         public static NavMeshData BuildNavMeshData(NavMeshBuildSettings s, List<NavMeshBuildSource> sources, Bounds localBounds, Vector3 position, Quaternion rotation) { return null; }
     }
+    public enum NavMeshObstacleShape { Capsule, Box }
+    public sealed class NavMeshObstacle : Behaviour { public NavMeshObstacleShape shape { get; set; } public Vector3 center { get; set; } public Vector3 size { get; set; } public bool carving { get; set; } }
     public sealed class NavMeshAgent : Behaviour
     {
         public float speed { get; set; } public float acceleration { get; set; } public float angularSpeed { get; set; }

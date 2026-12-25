@@ -181,7 +181,7 @@ namespace Alabora
             col.enabled = true;
             rig.Reset(Random.Range(0f, 6.28f));
             warn.SetActive(false);
-            rig.BotDurum(1, 1); KancaVer(EnemyRules.Kancali(kind, g.levelIndex, g.Kademe, g.Usta, g.askerSira++)); rig.ShieldBroken(false); engel = 0; kalkanKirik = false;
+            rig.BotDurum(1, 1); KancaVer(EnemyRules.Kancali(kind, g.ZorNo, g.Kademe, g.Usta, g.askerSira++)); rig.ShieldBroken(false); engel = 0; kalkanKirik = false;
             gameObject.SetActive(true);
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.None;
@@ -322,7 +322,7 @@ namespace Alabora
         }
 
         /// <summary>Dalgalar ilerledikce asker ve Kaptan daha uzaktan ates eder.</summary>
-        float Menzil { get { return kind == EnemyKind.Asker || kind == EnemyKind.Kaptan || kind == EnemyKind.Komutan ? cfg.attackRange + AtisKurali.EkMenzil(g.director.Killed, g.levelIndex) : cfg.attackRange; } }
+        float Menzil { get { return kind == EnemyKind.Asker || kind == EnemyKind.Kaptan || kind == EnemyKind.Komutan ? cfg.attackRange + AtisKurali.EkMenzil(g.director.Killed, g.ZorNo) : cfg.attackRange; } }
 
         // ---------- Nisanci ----------
 

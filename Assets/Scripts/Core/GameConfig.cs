@@ -109,7 +109,7 @@ namespace Alabora
     }
 
     /// <summary>Bolumun gorevi. Hicbiri tek basina cikmaz sokak degildir: butun dusman bitince de kazanilir.</summary>
-    public enum Hedef { Temizle, HayattaKal, DenizeDok, NisanciAvi }
+    public enum Hedef { Temizle, HayattaKal, DenizeDok, NisanciAvi, Indir, KaptanAvi, Merdiven }
 
     [Serializable]
     public class LevelCfg
@@ -130,6 +130,11 @@ namespace Alabora
         public bool yagmur = true;
         public bool pusu = false;      // dusman iki uctan gelir
         public bool karartma = false;  // ikinci dalgada isiklar kesilir
+        // Ozel oyun
+        public int hasarSinir = 0;      // >0: bu kadar hasar alinca bolum kaybedilir
+        public bool gece = false;       // bastan sona karanlik
+        public int hava = -1;           // gokyuzu tonu (-1: bolumun kendi tonu)
+        public float canK = 1f, hasarK = 1f, kaptanK = 1f;   // dusman cani, dusman hasari, Kaptan cani
         public bool iskele = false;    // bitince on parcaya iskele iner, oyuncu ormana gecer
         public int Total { get { int t = 0; for (int i = 0; i < waves.Length; i++) t += waves[i].Total; return t; } }
     }
@@ -230,7 +235,7 @@ namespace Alabora
         public const int SonsuzNo = 12;
         /// <summary>Kariyer: akinlar kolaydan ustaya kademe kademe zorlasir; olene ya da birakana kadar surer.</summary>
         public LevelCfg sonsuz = new LevelCfg { title = "Kariyer", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 5, shotgun = true, hareket = 1f, dalgaAralik = 16f, seed = 500, waves = KariyerKurali.Akinlar(120) };
-        public LevelCfg Bolum(int i) { return i == SonsuzNo ? sonsuz : levels[Mathf.Clamp(i, 0, levels.Length - 1)]; }
+        public LevelCfg Bolum(int i) { return OzelKurali.Mu(i) ? OzelKurali.Bolum(i) : i == SonsuzNo ? sonsuz : levels[Mathf.Clamp(i, 0, levels.Length - 1)]; }
 
         public EnemyCfg Enemy(EnemyKind k) { return enemies[(int)k]; }
     }

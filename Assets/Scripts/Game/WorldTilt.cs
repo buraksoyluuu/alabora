@@ -131,7 +131,7 @@ namespace Alabora
 
         public void ResetState()
         {
-            SeaRise = 0f;
+            SeaRise = 0f; zorla = 0f;
             tilt.Reset();
             energy.Reset();
             Apply(Vector3.right, Vector3.forward);
@@ -140,7 +140,7 @@ namespace Alabora
         /// <summary>dt gercek zamandir: enerji ve egim yavas cekimden etkilenmez.</summary>
         public void Tick(IGameInput input, float yaw, Vector3 focus, float unscaledDt)
         {
-            bool want = input != null && input.TiltHeld;
+            bool want = input != null && input.TiltHeld && !(GameRoot.I.ozel != null && GameRoot.I.ozel.EgKapali);
             bool was = tilt.Active;
             // Kisa dokunus da tam bir egim yapar; art arda basista platform salincak gibi gidip gelmez
             basT += unscaledDt; if (was && !want && basT < 0.9f && !GameRoot.BotMode && input != null) want = true;
@@ -163,7 +163,7 @@ namespace Alabora
             // Buyuk dalga: gemi kendiliginden yatar; oyun durunca o da durur
             bool uyari; float da = input != null && dalga != null ? dalga.Tick(Time.deltaTime, out uyari) : DalgaYok(out uyari);
             if (uyari) { GameRoot.I.audioHub.Play(Sfx.Dalga, 1f); }
-            Vector3 dl = Quaternion.Euler(0f, -yaw, 0f) * new Vector3(da, 0f, 0f);
+            Vector3 dl = Quaternion.Euler(0f, -yaw, 0f) * new Vector3(da + zorla, 0f, 0f);
             tilt.Update(raw, unscaledDt, new Vector2(dl.x, dl.z));
 
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);
@@ -183,6 +183,8 @@ namespace Alabora
         public void EgimSuresi(float ek) { TiltCfg t = cfg.tilt.Kopya(); t.useSeconds += ek; energy = new EnergyModel(t); }
         /// <summary>Bolumun deniz dalgasi (yoksa null).</summary>
         public DalgaModel dalga;
+        /// <summary>Isyan: Kaptan'in gemiyi yatirisi, saga (+x) derece.</summary>
+        public float zorla;
         static float DalgaYok(out bool uyari) { uyari = false; return 0f; }
 
         static Vector3 KenarYonu(Vector3 oyuncu)

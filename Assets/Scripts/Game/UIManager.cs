@@ -60,7 +60,7 @@ namespace Alabora
             hud.Build(g, canvas, cgo.transform);
             panels[ScreenId.Game] = hudRt.gameObject;
 
-            BuildMenu(); BuildOyna(); BuildLevelSelect(); BuildSettings(); BuildPause(); BuildWin(); BuildLose(); BuildGelistir(); BuildGorev(); BuildCephanelik(); BuildProfil(); BuildYas(); BuildDugmeler(); SonucEkle(); BuildOrtak();
+            BuildMenu(); BuildOyna(); BuildLevelSelect(); BuildSettings(); BuildPause(); BuildWin(); BuildLose(); BuildGelistir(); BuildGorev(); BuildCephanelik(); BuildProfil(); BuildYas(); BuildDugmeler(); BuildOzel(); SonucEkle(); BuildOrtak();
             ortu = UIKit.Box("Ortu", canvas.transform, Color.black, true); UIKit.Stretch(ortu.rectTransform); ortu.gameObject.SetActive(false);
             UIKit.Vur(UIKit.LabelAt(ortu.transform, "YÜKLENİYOR", 26, C, Vector2.zero, new Vector2(300f, 40f))).color = Pal.UiVurgu;
             ApplySafeArea();
@@ -239,10 +239,11 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             kademeBtn = Simgeli(UIKit.Btn(p, "", Sol, new Vector2(26f, -142f), new Vector2(232f, 44f), Click(g.KademeSec), 19), Ik.Degis);
             Button gb = UIKit.Btn(p, "", TopLeft, new Vector2(214f, -14f), new Vector2(288f, 46f), Click(() => { g.ToMenu(); g.OpenGorev(); })); Levha gz = (Levha)gb.targetGraphic; gz.tur = LevhaTur.Cam; gz.kesik = 9f; gz.color = new Color(1f, 1f, 1f, 0.74f);
             gunUst = Baslik(gz.transform, "", 14, Sol, new Vector2(13f, 11f), new Vector2(264f, 16f), TextAnchor.MiddleLeft); gunUst.color = Pal.UiVurgu; gunAd = Baslik(gz.transform, "", 20, Sol, new Vector2(13f, -10f), new Vector2(208f, 22f), TextAnchor.MiddleLeft); gunSay = Baslik(gz.transform, "", 22, new Vector2(1f, 0.5f), new Vector2(-12f, -10f), new Vector2(50f, 22f), TextAnchor.MiddleRight);
-            bolumBtn = UIKit.Btn(p, "BÖLÜMLER", Sol, new Vector2(270f, -95f), new Vector2(232f, 138f), Click(g.OpenLevelSelect), 36); UIKit.Ikon(bolumBtn.transform, Ik.Harita, new Vector2(1f, 1f), new Vector2(-16f, -14f), 30f, Pal.UiVurgu);
-            KartYazi(bolumBtn, 18f, 50f, 92f, 6f); bolumAlt = AltYazi(bolumBtn.transform, "", 17, new Vector2(19f, 12f), new Vector2(200f, 76f)); bolumBtn.targetGraphic.color = Pal.UiDim;
+            ozelBtn = UIKit.Btn(p, "ÖZEL OYUN", Sol, new Vector2(270f, -70f), new Vector2(232f, 88f), Click(g.OpenOzel), 36); UIKit.Ikon(ozelBtn.transform, Ik.Nisan, new Vector2(1f, 1f), new Vector2(-16f, -14f), 30f, Pal.UiVurgu);
+            KartYazi(ozelBtn, 18f, 50f, 40f, 6f); ozelAlt = AltYazi(ozelBtn.transform, "", 17, new Vector2(19f, 12f), new Vector2(204f, 24f));
+            bolumBtn = Simgeli(UIKit.Btn(p, "BÖLÜMLER", Sol, new Vector2(270f, -142f), new Vector2(232f, 44f), Click(g.OpenLevelSelect), 22), Ik.Harita); bolumAlt = Baslik(bolumBtn.transform, "", 17, new Vector2(1f, 0.5f), new Vector2(-14f, 0f), new Vector2(74f, 24f), TextAnchor.MiddleRight); bolumAlt.color = Pal.UiVurgu;
         }
-        Button kademeBtn; Text gunAd, gunSay, gunUst;
+        Button ozelBtn; Text ozelAlt; Button kademeBtn; Text gunAd, gunSay, gunUst;
         /// <summary>Kademe acildiysa kariyer karti kisalir, altina baslangic secimi gelir.</summary>
         void KademeDoldur(bool ac)
         {
@@ -265,7 +266,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             bool ac = g.save.unlocked > 6; int k = g.save.kariyer, ru = g.save.Rutbe; kariyerBtn.interactable = ac; kariyerBtn.targetGraphic.color = ac ? Pal.UiKan : Pal.UiDim;
             kariyerAlt.text = ac ? "RÜTBE: " + KariyerKurali.Rutbeler[ru] : "6. BÖLÜMÜ BİTİRİNCE AÇILIR"; kariyerDolgu.Doluluk(ac ? KariyerKurali.Yol(k) : 0f);
             int rk = g.save.rekor[GameConfig.SonsuzNo]; kariyerRekor.text = !ac ? "KOLAYDAN USTAYA\nBİTMEYEN AKINLAR" : (rk > 0 ? "REKOR " + KariyerKurali.Sayi(rk) + (g.save.enIyiAkin > 0 ? "\nEN İYİ AKIN " + g.save.enIyiAkin : "") : "KOLAYDAN USTAYA\nDAYANABİLDİĞİN KADAR");
-            KademeDoldur(ac); GunDoldur(); bolumAlt.text = "PLATFORM VE ADA\nYILDIZ " + g.save.ToplamYildiz + " / " + g.cfg.levels.Length * 3 + "\nZORLUK: " + (g.save.usta ? "USTA" : "NORMAL");
+            KademeDoldur(ac); GunDoldur(); bolumAlt.text = g.save.ToplamYildiz + "/" + g.cfg.levels.Length * 3 + (g.save.usta ? " USTA" : ""); bool oa = OzelKurali.Acik(g.save, 0); ozelBtn.targetGraphic.color = oa ? Pal.UiButton : Pal.UiDim; int ot = 0; foreach (int q in g.save.ozel) ot += q; ozelAlt.text = !oa ? "3. BÖLÜMDEN SONRA AÇILIR" : ot > 0 ? ot + " BÖLÜM GEÇTİN" : "4 MOD, BİTMEYEN BÖLÜMLER";
         }
         static string Gorev(LevelCfg l)
         {
@@ -325,13 +326,13 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
         void BuildWin()
         {
             Transform p = Panel(ScreenId.Win, "Kazandin", Gercek.Var ? 0.66f : 0.9f);
-            Baslik(p, "KAZANDIN", 54, C, new Vector2(0f, 154f), new Vector2(360f, 58f));
+            winBaslik = Baslik(p, "KAZANDIN", 54, C, new Vector2(0f, 154f), new Vector2(360f, 58f));
             for (int i = 0; i < 3; i++) winYildiz[i] = YildizKoy(p, new Vector2((i - 1) * 46f, 106f), 36f);
             winInfo = UIKit.Iz(UIKit.LabelAt(p, "", 17, C, new Vector2(0f, 60f), new Vector2(600f, 40f)));
             winKart = new Kart(this, p, 242f, -78f); winKart.rt.sizeDelta = new Vector2(180f, 206f); winOdul = Odul_(winKart, 180f); winSiradaki = Serit(p, C, new Vector2(-237f, -14f), new Vector2(204f, 74f));
             nextBtn = Simgeli(UIKit.Btn(p, "SONRAKİ BÖLÜM", C, new Vector2(0f, 2f), new Vector2(250f, 58f), Click(SonrakiBas), 27), Ik.Oyna, true);
             Simgeli(UIKit.Btn(p, "TEKRAR OYNA", C, new Vector2(0f, -60f), new Vector2(250f, 50f), Click(g.Restart), 23), Ik.Tekrar);
-            Simgeli(UIKit.Btn(p, "ANA MENÜ", C, new Vector2(0f, -118f), new Vector2(250f, 50f), Click(g.ToMenu), 23), Ik.Ev);
+            winEv = Simgeli(UIKit.Btn(p, "ANA MENÜ", C, new Vector2(0f, -118f), new Vector2(250f, 50f), Click(EveDon), 23), Ik.Ev);
         }
 
         Text loseBaslik, rutbeYazi; Kart rutbeKart;
@@ -341,13 +342,13 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             loseBaslik = Baslik(p, "KAYBETTİN", 54, C, new Vector2(0f, 122f), new Vector2(460f, 60f)); rutbeYazi = UIKit.Vur(UIKit.LabelAt(p, "", 18, C, new Vector2(0f, 48f), new Vector2(520f, 20f))); rutbeYazi.color = Pal.UiVurgu; rutbeKart = RutbeKartKur(p);
             loseInfo = UIKit.Iz(UIKit.LabelAt(p, "Bölüm baştan başlar", 17, C, new Vector2(0f, 74f), new Vector2(520f, 26f)));
             Simgeli(UIKit.Btn(p, "TEKRAR DENE", C, new Vector2(0f, 0f), new Vector2(270f, 60f), Click(g.Restart), 30), Ik.Tekrar, true);
-            Simgeli(UIKit.Btn(p, "ANA MENÜ", C, new Vector2(0f, -64f), new Vector2(270f, 52f), Click(g.ToMenu), 24), Ik.Ev);
+            loseEv = Simgeli(UIKit.Btn(p, "ANA MENÜ", C, new Vector2(0f, -64f), new Vector2(270f, 52f), Click(EveDon), 24), Ik.Ev);
         }
 
         /// <summary>Kaybedene o anki eksigine gore tek satir yol gosterir.</summary>
         string Ipucu()
         {
-            if (g.egmeSayisi == 0) return "İpucu: EĞ'ye basılı tut, gemi yatsın; düşman denize kayar. Telefonu yatırman gerekmez";
+            if (g.ozel != null) return OzelIpucu(); if (g.egmeSayisi == 0) return "İpucu: EĞ'ye basılı tut, gemi yatsın; düşman denize kayar. Telefonu yatırman gerekmez";
             if (g.level != null && g.levelIndex >= 2 && g.yardim.Seri % 2 == 1) return "İpucu: kalkan önden mermi geçirmez, EĞ ile devir";
             if (g.levelIndex == 11) return "İpucu: Kaptan'ın ayaklarına ateş et; dalgayla aynı anda EĞ";
             if (g.level != null && g.level.nests.Count > 0 && g.yardim.Seri % 2 == 0) return "İpucu: lazer üzerine gelince yana koş; kırmızı varilleri kalabalığa patlat";
@@ -392,7 +393,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
                 }
             }
             if (id == ScreenId.LevelSelect) { zorBtn.GetComponentInChildren<Text>().text = g.save.usta ? "ZORLUK: USTA" : "ZORLUK: NORMAL"; zorBtn.targetGraphic.color = g.save.usta ? Pal.UiKan : Pal.UiDim; }
-            if (id == ScreenId.Oyna) OynaDoldur(); else if (id == ScreenId.Gorev) GorevDoldur(); else if (id == ScreenId.Cephanelik) CepDoldur(); else if (id == ScreenId.Profil) ProfilDoldur(); else if (id == ScreenId.Dugmeler) { duzen = g.save.dugmeler; secD = -1; DuzenCiz(); } else if (id == ScreenId.Win || id == ScreenId.Lose) SonucDoldur(id == ScreenId.Win);
+            if (id == ScreenId.Oyna) OynaDoldur(); else if (id == ScreenId.Ozel) OzelDoldur(); else if (id == ScreenId.Gorev) GorevDoldur(); else if (id == ScreenId.Cephanelik) CepDoldur(); else if (id == ScreenId.Profil) ProfilDoldur(); else if (id == ScreenId.Dugmeler) { duzen = g.save.dugmeler; secD = -1; DuzenCiz(); } else if (id == ScreenId.Win || id == ScreenId.Lose) SonucDoldur(id == ScreenId.Win);
             if (id == ScreenId.LevelSelect) toplamYildiz.text = g.save.ToplamYildiz + " / " + g.cfg.levels.Length * 3;
             else if (id == ScreenId.Settings) RefreshSettings();
             else if (id == ScreenId.Gelistir) GelistirDoldur();
@@ -405,6 +406,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             }
             else if (id == ScreenId.Win)
             {
+                winBaslik.text = "KAZANDIN"; winEv.GetComponentInChildren<Text>().text = g.Ozel ? "ÖZEL OYUN" : "ANA MENÜ"; if (g.Ozel) { OzelSonuc(); return; }
                 bool last = g.levelIndex >= g.cfg.levels.Length - 1;
                 nextBtn.gameObject.SetActive(!last || (!GameRoot.BotMode && Techizat.Bekleyen(g.save) > 0)); nextBtn.GetComponentInChildren<Text>().text = !GameRoot.BotMode && Techizat.Bekleyen(g.save) > 0 ? "ÖDÜLÜNÜ SEÇ" : "SONRAKİ BÖLÜM";
                 Doldur(winOdul, g.kazanilan, "KAZANDIN", g.kazanilan < 0 ? "" : Techizat.Aciklama(Techizat.Tablo[g.kazanilan])); int sr = Techizat.Siradaki(Techizat.Biten(g.save)); Doldur(winSiradaki, sr, "SIRADAKİ BÜYÜK ÖDÜL", sr < 0 ? "" : (sr + 1) + ". bölümün sonunda");
@@ -416,7 +418,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             }
             else if (id == ScreenId.Lose)
             {
-                bool k = g.Sonsuz; loseBaslik.text = k ? "AKIN " + (g.Akin + 1) + "  " + KariyerKurali.KademeAd[g.Kademe] : "KAYBETTİN"; loseBaslik.color = k ? Pal.UiYazi : new Color(0.80f, 0.20f, 0.14f); int ru = g.save.Rutbe; bool terfi = k && ru > g.rutbeOnce;
+                loseEv.GetComponentInChildren<Text>().text = g.Ozel ? "ÖZEL OYUN" : "ANA MENÜ"; bool k = g.Sonsuz; loseBaslik.text = k ? "AKIN " + (g.Akin + 1) + "  " + KariyerKurali.KademeAd[g.Kademe] : g.HasarAsti ? "SINIRI AŞTIN" : "KAYBETTİN"; loseBaslik.color = k ? Pal.UiYazi : new Color(0.80f, 0.20f, 0.14f); int ru = g.save.Rutbe; bool terfi = k && ru > g.rutbeOnce;
                 loseInfo.text = k ? "Puan " + KariyerKurali.Sayi(g.puan.Toplam) + (g.rekorOldu ? "   YENİ REKOR!" : "   ·   rekor " + KariyerKurali.Sayi(g.save.rekor[GameConfig.SonsuzNo])) : Ipucu();
                 rutbeYazi.text = !k ? "" : "RÜTBE: " + KariyerKurali.Rutbeler[ru] + (ru < KariyerKurali.Esik.Length - 1 ? "     " + KariyerKurali.Rutbeler[ru + 1] + " İÇİN " + KariyerKurali.Sayi(KariyerKurali.Esik[ru + 1] - g.save.kariyer) + " PUAN" : "");
                 rutbeKart.Goster(terfi); if (terfi) { RutbeKartDoldur(ru); rutbeKart.Cevir(0.5f, 3); }

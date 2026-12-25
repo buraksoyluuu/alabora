@@ -693,6 +693,29 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void OzelOyun_BolumlerUretilir_ZorlukTavandaDurur_KayitDonusur()
+        {
+            for (int m = 0; m < OzelKurali.Adet; m++) for (int n = 1; n <= 300; n++)
+                {
+                    int no = OzelKurali.No(m, n); Assert.IsTrue(OzelKurali.Mu(no)); Assert.AreEqual(m, OzelKurali.ModNo(no)); Assert.AreEqual(n, OzelKurali.BolumNo(no)); LevelCfg c = OzelKurali.Bolum(no); string ad = OzelKurali.Ad[m] + " " + n;
+                    if (c.hedef == Hedef.Indir) Assert.IsTrue(c.Total >= c.hedefSayi, ad + ": yeterli dusman"); if (c.hedef == Hedef.DenizeDok) Assert.IsTrue(c.Total >= c.hedefSayi * 2, ad); if (c.hedef == Hedef.Merdiven) Assert.IsTrue(c.Total >= c.hedefSayi * OzelKurali.BasamakAdam * 2, ad); int kap = 0; foreach (WaveCfg w in c.waves) { kap += w.kaptan; Assert.Greater(w.Total, 0, ad); Assert.IsTrue(w.interval >= 1.2f, ad); }
+                    Assert.AreEqual(n % 5 == 0 ? 1 : 0, kap, ad + ": her 5. bolumde Kaptan"); Assert.IsTrue(c.hedefSayi <= 120, ad); Assert.IsTrue(c.canK <= 1.51f); Assert.IsTrue(c.hasarK <= 1.9f); if (c.hasarSinir > 0) Assert.IsTrue(c.hasarSinir >= 34, ad); Assert.IsTrue(c.hava >= 0 && c.hava <= 11); if (OzelKurali.YeniKural(n)) Assert.IsTrue(OzelKurali.KuralAd(n) != "", ad);
+                }
+            int a = OzelKurali.No(1, 37); LevelCfg x = OzelKurali.Bolum(a); OzelKurali.Bolum(a + 1); LevelCfg y = OzelKurali.Bolum(a); Assert.IsTrue(x != y); Assert.AreEqual(x.Total, y.Total); Assert.AreEqual(x.seed, y.seed); Assert.AreEqual(x.hedefSayi, y.hedefSayi);
+            SaveData s = new SaveData(); Assert.IsTrue(s.OzelGec(1, 1)); Assert.IsFalse(s.OzelGec(1, 1)); s.ozelMod = 2; SaveData k = SaveData.Parse(s.Serialize(), 12); Assert.AreEqual(1, k.ozel[1]); Assert.AreEqual(2, k.OzelSira(1)); Assert.AreEqual(2, k.ozelMod); Assert.AreEqual(1, k.unlocked, "hikaye ilerlemesi degismez"); Assert.IsFalse(OzelKurali.Acik(k, 0)); k.unlocked = 4; Assert.IsTrue(OzelKurali.Acik(k, 0)); Assert.AreEqual(10, OzelKurali.Cp(5, false, true)); Assert.AreEqual(70, OzelKurali.Cp(400, true, false));
+        }
+
+        [Test]
+        public void OzelOyun_Isyan_Merdiven_Pil()
+        {
+            IsyanModel m = new IsyanModel(1, 3); bool yeni, aldi, bitti; float en = 0f; int siren = 0, al = 0, bit = 0; for (float t = 0f; t < 60f; t += 0.02f) { float a = m.Tick(0.02f, false, out yeni, out aldi, out bitti); en = Mathf.Max(en, Mathf.Abs(a)); if (yeni) siren++; if (m.Uyariyor) Assert.AreEqual(0f, a, "siren calarken yatmaz"); } Assert.Greater(en, 12f); Assert.IsTrue(siren >= 4 && siren <= 9, "siren " + siren);
+            for (float t = 0f; t < 20f; t += 0.02f) { float a = m.Tick(0.02f, true, out yeni, out aldi, out bitti); if (aldi) al++; if (bitti) bit++; if (m.Sende > 0f) Assert.AreEqual(0f, a, "dumen oyuncudayken Kaptan yatirmaz"); } Assert.AreEqual(1, al); Assert.AreEqual(1, bit); Assert.IsFalse(m.DumenAcik);
+            int[] s = OzelKurali.Merdiven(4, 5); Assert.AreEqual(5, s.Length); Assert.AreEqual(0, s[4]); MerdivenModel d = new MerdivenModel(s); Assert.IsFalse(d.Hasar(50f), "ilk basamaktan dusulmez"); for (int i = 0; i < 2; i++) Assert.IsFalse(d.Indirdi()); Assert.IsTrue(d.Indirdi()); Assert.AreEqual(1, d.Basamak); Assert.IsFalse(d.Hasar(30f)); Assert.IsTrue(d.Hasar(20f)); Assert.AreEqual(0, d.Basamak); for (int i = 0; i < 15; i++) d.Indirdi(); Assert.IsTrue(d.Bitti);
+            for (int n = 1; n < 40; n++) { System.Collections.Generic.HashSet<int> h = new System.Collections.Generic.HashSet<int>(OzelKurali.Merdiven(n, 10)); Assert.AreEqual(10, h.Count, "ayni silah iki kez gelmez"); }
+            PilModel p = new PilModel(); float ac = 0f; while (p.Tick(0.05f, true)) ac += 0.05f; Assert.AreEqual(PilModel.Omur, ac, 0.3f); Assert.IsTrue(p.Bos); Assert.IsFalse(p.Tick(0.05f, true)); for (int i = 0; i < 90; i++) p.Tick(0.05f, false); Assert.IsTrue(p.Tick(0.05f, true));
+        }
+
+        [Test]
         public void ReklamKurali_IlkUcBolumdeYok_SikGosterilmez()
         {
 ReklamKurali r = new ReklamKurali(); r.Kazandi(); r.Kazandi(); Assert.IsFalse(r.Goster(3, false, 999f)); Assert.IsFalse(r.Goster(5, true, 999f), "reklamsiz alan gormez"); Assert.IsTrue(r.Goster(5, false, 999f)); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 9999f), "tek kazanma yetmez"); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 1100f), "3 dakika dolmadi"); Assert.IsTrue(r.Goster(5, false, 1180f));

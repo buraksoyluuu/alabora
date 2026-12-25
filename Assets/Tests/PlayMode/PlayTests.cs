@@ -590,6 +590,49 @@ namespace Alabora.Tests
             Gelir.SurumZorla = "0.7.0"; g.gelir.UzakGeldi(new Dictionary<string, string> { { "min_supported_version", "0.8.0" } }); yield return Capture("guncelleme.png", pt, null); Assert.IsTrue(g.gelir.GuncellemeSart); Gelir.SurumZorla = "0.8.0"; g.ui.Guncelle(); Assert.IsFalse(g.gelir.GuncellemeSart); YerlesimBitti();
         }
 
+        /// <summary>Ozel oyun: her moddan alti bolum, uc tur. Hicbiri takilmaz; kazanma orani yazilir.</summary>
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator Bot_OzelOyun_HicbirBolumTakilmaz()
+        {
+            yield return Boot(true, 4f); g.cam.enabled = false; StringBuilder sb = new StringBuilder("mod;bolum;gorev;tur;sonuc;sure;indirilen;denize;hasar\n");
+            for (int m = 0; m < OzelKurali.Adet; m++) foreach (int n in new[] { 1, 2, 3, 5, 7, 14, 25, 42 }) for (int r = 0; r < 2; r++)
+                    {
+                        g.Play(OzelKurali.No(m, n)); Assert.AreEqual(ScreenId.Game, g.flow.Current); float t0 = Time.realtimeSinceStartup; int f0 = g.fellCount;
+                        while (g.flow.Current == ScreenId.Game) { if (g.levelTime > 600f || Time.realtimeSinceStartup - t0 > 300f) Assert.Fail("Takildi: " + OzelKurali.Ad[m] + " " + n + " " + g.HedefYazi()); yield return null; }
+                        sb.Append(OzelKurali.Ad[m] + ";" + n + ";" + OzelKurali.HedefAd(g.level.cfg) + ";" + (r + 1) + ";" + g.flow.Current + ";" + Mathf.RoundToInt(g.levelTime) + ";" + g.director.Killed + ";" + (g.fellCount - f0) + ";" + Mathf.RoundToInt(g.player.health.Toplam) + "\n"); g.ToMenu(); yield return null;
+                    }
+            File.WriteAllText(Path.Combine(OutDir, "ozel_oyun_bot.csv"), sb.ToString()); Assert.AreEqual(1, g.save.unlocked, "ozel oyun hikayeyi ilerletmez");
+        }
+
+        /// <summary>Ozel oyun ekrani, dort modun kurali ve goruntusu, sonuc ekrani, kayit.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator B_OzelOyun_ModlarVeEkran()
+        {
+            Vector2 pt = Sizes[0]; yield return Boot(false, 1f); ScriptedInput inp = new ScriptedInput(); g.input = inp; g.OpenOyna(); yield return Shot(ScreenId.Oyna, "_kapali"); g.OpenOzel(); yield return Shot(ScreenId.Ozel, "_kilitli"); g.OzelOyna(0, 1); Assert.AreEqual(ScreenId.Ozel, g.flow.Current, "kilitli mod acilmaz"); g.OpenOyna();
+            g.save.unlocked = 8; g.ui.Yenile(); yield return Shot(ScreenId.Oyna, "_ozel"); Bul("ÖZEL OYUN").onClick.Invoke(); yield return null; Assert.AreEqual(ScreenId.Ozel, g.flow.Current); yield return Shot(ScreenId.Ozel); g.OzelOyna(0, 2); Assert.AreEqual(ScreenId.Ozel, g.flow.Current, "sirasi gelmeyen bolum acilmaz");
+
+            // Isyan: Kaptan yatirir, tutunmayan kayar, tutunan kaymaz, dumen alinir
+            g.OzelOyna(0, 1); yield return null; Assert.IsNotNull(g.ozel); OzelMotor o = g.ozel; g.player.Place(new Vector3(0f, 0.05f, -9f), 0f, g.level.halfW, g.level.halfL, true); yield return Dayan(1.2f); yield return Capture("ozel_isyan_1.png", pt, null);
+            yield return Bekle(() => o.isyan.Uyariyor, 20f); yield return Dayan(0.5f); yield return Capture("ozel_isyan_2_siren.png", pt, null); inp.tilt = true; float x0 = g.player.transform.position.x; yield return Bekle(() => o.isyan.Yatiyor, 4f); yield return Dayan(0.9f); Assert.IsTrue(o.Tutunuyor); Assert.AreEqual(x0, g.player.transform.position.x, 0.05f, "tutunan kaymaz"); Assert.IsFalse(g.world.tilt.Active, "EG gemiyi yatirmaz"); yield return Capture("ozel_isyan_3_tutun.png", pt, null);
+            inp.tilt = false; yield return Bekle(() => !o.isyan.Yatiyor, 6f); x0 = g.player.transform.position.x; yield return Bekle(() => o.isyan.Yatiyor, 20f); yield return Dayan(1.2f); Assert.Greater(Mathf.Abs(g.player.transform.position.x - x0), 0.8f, "tutunmayan kayar"); yield return Capture("ozel_isyan_4_kay.png", pt, null);
+            yield return Bekle(() => !o.isyan.Yatiyor, 6f); Vector3 dy = o.dumenYer; g.player.Place(dy + new Vector3(0f, 0.05f, -1.6f), 0f, g.level.halfW, g.level.halfL, true); g.player.pitch = 20f; yield return Dayan(0.8f); yield return Capture("ozel_isyan_5_dumen.png", pt, null); for (int i = 0; i < 12 && o.isyan.Sende <= 0f; i++) { g.player.transform.position = dy + new Vector3(0f, 0.05f, -1.6f); yield return Dayan(0.5f); } Assert.Greater(o.isyan.Sende, 0f, "dumen alinir"); g.player.pitch = 0f; inp.tilt = true; inp.drag = new Vector2(16f, 0f); yield return Dayan(0.8f); Assert.IsTrue(g.world.tilt.Active, "dumen sendeyken EG calisir"); yield return Capture("ozel_isyan_6_sende.png", pt, null); inp.tilt = false; inp.drag = Vector2.zero;
+            g.ForceWin(); yield return null; g.ui.KartlariBitir(); yield return Capture("ozel_kazan.png", pt, () => CheckLayout(ScreenId.Win)); Assert.AreEqual(1, g.save.ozel[0]); Assert.AreEqual(8, g.save.unlocked); int cp = g.save.env.cp; Bul("BÖLÜM 2").onClick.Invoke(); yield return null; if (g.ui.SoruAcik) { g.ui.SoruCevap(false); yield return null; } Assert.AreEqual(2, g.OzelNo); g.ForceLose(); yield return null; yield return Capture("ozel_kaybet.png", pt, () => CheckLayout(ScreenId.Lose)); Bul("ÖZEL OYUN").onClick.Invoke(); yield return null; Assert.AreEqual(ScreenId.Ozel, g.flow.Current); yield return Shot(ScreenId.Ozel, "_ilerledi"); Assert.IsNull(g.ozel);
+
+            // Tek mermi: vuran mermisini geri alir, iskalayan doldurur
+            g.OzelOyna(1, 1); yield return null; yield return Bekle(() => g.enemies.Count >= 2 && Yakin() < 15f, 30f); Assert.AreEqual(1, g.player.Weapon.cfg.magazine); Assert.IsFalse(g.player.hasShotgun); Enemy h = EnYakin(); Face(h); yield return null; yield return Capture("ozel_tek_1.png", pt, null); int k0 = g.director.Killed; for (int i = 0; i < 40 && g.director.Killed == k0; i++) { Enemy z = EnYakin(); if (z != null) Nisanla(z); inp.fire = true; yield return null; yield return null; } inp.fire = false; Assert.Greater(g.director.Killed, k0, "tek mermi oldurur"); Assert.AreEqual(1, g.player.Weapon.Ammo, "mermi geri gelir"); yield return Capture("ozel_tek_2.png", pt, null);
+            g.player.pitch = -60f; yield return null; inp.fire = true; yield return null; yield return null; inp.fire = false; yield return null; Assert.AreEqual(0, g.player.Weapon.Ammo); Assert.IsTrue(g.player.Weapon.Reloading, "iskalayan doldurur"); g.PauseGame(); g.OzeleDon();
+
+            // Merdiven: uc dusmanda silah degisir, agir hasarda duser
+            g.OzelOyna(2, 1); yield return null; int s0 = g.player.SilahNo; yield return Bekle(() => g.enemies.Count >= 2, 30f); yield return Capture("ozel_merdiven_1.png", pt, null); for (int i = 0; i < 3; i++) { yield return Bekle(() => g.enemies.Count >= 1, 20f); Enemy z = EnYakin(); z.TakeHit(z.Center, Vector3.forward, 999f, 90000 + i, 1f); yield return null; } Assert.AreEqual(1, g.ozel.merdiven.Basamak); Assert.AreNotEqual(s0, g.player.SilahNo); yield return Dayan(0.6f); yield return Capture("ozel_merdiven_2.png", pt, null); g.player.Damage(46f); Assert.AreEqual(0, g.ozel.merdiven.Basamak); Assert.AreEqual(s0, g.player.SilahNo); g.PauseGame(); g.OzeleDon();
+
+            // Karartma: durbun isi gosterir, pili biter
+            g.OzelOyna(3, 1); yield return null; yield return Bekle(() => g.enemies.Count >= 3 && Yakin() < 17f, 30f); Face(EnYakin()); yield return Dayan(0.2f); yield return Capture("ozel_karartma_1.png", pt, null); Assert.Greater(GercekDunya.I.Karanlik, 0.8f); inp.aim = true; yield return Dayan(0.6f); if (EnYakin() != null) Face(EnYakin()); yield return null; yield return Capture("ozel_karartma_2_isi.png", pt, null); Assert.Greater(Shader.GetGlobalVector("_AlTermal").x, 0.9f); Assert.Less(g.ozel.pil.Deger, 0.97f); yield return Bekle(() => g.ozel.pil.Bos, 20f); yield return Dayan(0.4f); Assert.Less(Shader.GetGlobalVector("_AlTermal").x, 0.1f); yield return Capture("ozel_karartma_3_pil.png", pt, null); g.PauseGame(); g.OzeleDon(); Assert.AreEqual(0f, Shader.GetGlobalVector("_AlTermal").x);
+            YerlesimBitti();
+        }
+        void Nisanla(Enemy e) { Vector3 d = e.Center - g.player.EyePos; g.player.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; g.player.pitch = -Mathf.Asin(d.normalized.y) * Mathf.Rad2Deg; }
+        Enemy EnYakin() { Enemy r = null; float d = 1e9f; foreach (Enemy e in g.enemies) { if (!e.Alive || e.cfg.yuvada) continue; float u = (e.transform.position - g.player.transform.position).sqrMagnitude; if (u < d) { d = u; r = e; } } return r; }
+        float Yakin() { Enemy e = EnYakin(); return e == null ? 999f : (e.transform.position - g.player.transform.position).magnitude; }
+
         /// <summary>Kanca, botlar, bomba, omuz kamerasi, dron: davranis ve goruntu.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator B_YeniOynanis_KancaBotBombaOmuzDron()
