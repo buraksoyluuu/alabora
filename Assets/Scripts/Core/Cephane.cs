@@ -49,7 +49,7 @@ namespace Alabora
             new SilahTanim { no = Lodos, yuva = 1, ad = "LODOS", not = "Geniş saçma: kalabalığı küpeşteye iter", kod = "lodos", yol = Edinme.Para, savur = 4.3f,
                 ayar = new WeaponCfg { name = "Lodos", damage = 11f, pellets = 11, shotsPerSecond = 1.15f, magazine = 5, reloadSeconds = 2f, spread = 4.2f, range = 27f, fullDamageRange = 12f, tepki = 0f } },
             new SilahTanim { no = Firtina, yuva = 2, ad = "FIRTINA", not = "75 mermi, hiç susmaz; taşıması ağır", kod = "firtina", yol = Edinme.Para, ustun = true,
-                ayar = new WeaponCfg { name = "Fırtına", damage = 24f, shotsPerSecond = 9f, magazine = 75, reloadSeconds = 3.6f, range = 36f, hipSpread = 1.5f, kosu = 0.86f, gorus = 28f, tepki = 1.5f } },
+                ayar = new WeaponCfg { name = "Fırtına", damage = 30f, shotsPerSecond = 9f, magazine = 75, reloadSeconds = 3.2f, range = 38f, hipSpread = 1.3f, kosu = 0.9f, gorus = 28f, tepki = 1.5f } },
             new SilahTanim { no = Kraken, yuva = 1, ad = "KRAKEN", not = "Bombaatar: patlar, çevresindekileri uçurur", kod = "kraken", yol = Edinme.Para, ustun = true, patlar = true, savur = 9f,
                 ayar = new WeaponCfg { name = "Kraken", damage = 140f, shotsPerSecond = 1f, magazine = 5, reloadSeconds = 2.5f, range = 40f, kosu = 0.92f, tepki = 0f, kafa = 1f } },
             new SilahTanim { no = Akrep, yuva = 0, ad = "AKREP", not = "Ağır toplu tabanca: vurduğunu tutuşturur", kod = "akrep", yol = Edinme.Para, ustun = true, yakar = true,

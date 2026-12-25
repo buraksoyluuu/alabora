@@ -424,7 +424,7 @@ namespace Alabora.Tests
                 if (Mathf.Abs(d) > 0.3f) { if (d * d0 < 0f) ters++; d0 = d; }
             }
             Assert.IsTrue(ters <= 1, "ekran " + ters + " kez yon degistirdi"); Assert.Greater(g.world.tilt.Angle, 9f);
-            Assert.Greater(g.cam.fieldOfView, 40f, "yatarken durbun iner");
+            Assert.Less(g.cam.fieldOfView, 40f, "yatarken durbun acik kalir, yalniz nisan salinir");
         }
 
         /// <summary>Sandiga dayanan dusman takilip kalmaz; kenardan sarkan geri cekilmez.</summary>
