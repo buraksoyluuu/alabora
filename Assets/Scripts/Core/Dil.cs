@@ -19,6 +19,8 @@ namespace Alabora
             binlik = new Regex(@"(?<![\d.,])(\d{1,3})((?:\.\d{3})+)(?![\d.])"), ondalik = new Regex(@"(?<![\d.,])(\d+),(\d{1,2})(?![\d,])");
         /// <summary>Karsiligi bulunamayan metinler (testler okur).</summary>
         public static readonly HashSet<string> Eksik = new HashSet<string>();
+        /// <summary>Magazanin verdigi fiyat yazilari: rakam ayraclari oldugu gibi kalir.</summary>
+        public static readonly HashSet<string> Aynen = new HashSet<string>();
         public static bool En { get; private set; }
         public static bool Yuklu { get { return birebir.Count > 0; } }
 
@@ -63,6 +65,7 @@ namespace Alabora
         static string Sayilar(string s)
         {
             if (s.IndexOf('.') < 0 && s.IndexOf(',') < 0) return s;
+            foreach (string f in Aynen) if (s.IndexOf(f, StringComparison.Ordinal) >= 0) return s;
             const string im = "\u0001"; s = binlik.Replace(s, m => m.Groups[1].Value + m.Groups[2].Value.Replace(".", im)); s = ondalik.Replace(s, "$1.$2"); return s.Replace(im, ",");
         }
 
@@ -70,6 +73,7 @@ namespace Alabora
         {
             string r; if (birebir.TryGetValue(s, out r)) return r;
             string t = s.Trim(); if (t.Length != s.Length && t.Length > 0) { int b = s.IndexOf(t, StringComparison.Ordinal); return s.Substring(0, b) + Bul(t, derin) + s.Substring(b + t.Length); }
+            if (s.Length > 2 && s[1] == ' ' && (s[0] == '+' || s[0] == '-')) return s.Substring(0, 2) + Bul(s.Substring(2), derin);
             if (derin < 5) for (int i = 0; i < kaliplar.Count; i++)
                 {
                     Kalip k = kaliplar[i]; if (s.IndexOf(k.capa, StringComparison.Ordinal) < 0) continue; Match m = k.r.Match(s); if (!m.Success) continue;

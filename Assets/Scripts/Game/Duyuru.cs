@@ -48,13 +48,13 @@ namespace Alabora
         /// <summary>Durum surdukce her karede cagrilir (gemi yatiyor, tutundun). Digerleri altinda bekler.</summary>
         public void Kal(DuyuruTur tur, string a, string b) { if (kalT <= 0f || a != kalAna || b != kalAlt || tur != kalTur) { if (kalT <= 0f || tur != kalTur) kalYas = 0f; kalAna = a; kalAlt = b; kalTur = tur; Ciz(tur, a, b); } kalT = 0.12f; }
         public bool Bos { get { return simdi == null && kalT <= 0f; } }
-        public string Yazi { get { return levha.gameObject.activeSelf ? ana.text : ""; } }
+        public string Yazi { get { return levha.gameObject.activeSelf ? DilMetin.HamMetin(ana) : ""; } }
 
         void Ciz(DuyuruTur t, string a, string b)
         {
             bool te = t == DuyuruTur.Tehlike, ip = t == DuyuruTur.Ipucu, iki = !string.IsNullOrEmpty(b); levha.gameObject.SetActive(true); levha.tur = ip ? LevhaTur.Cam : LevhaTur.Plaka; levha.color = ip ? new Color(1f, 1f, 1f, 0.86f) : te ? Kirmizi : Celik; levha.asinma = te ? 0.62f : 0.5f; levha.isik = te ? 0f : 1f;
             ana.fontSize = ana.resizeTextMaxSize = ip ? 19 : 30; ana.text = a; alt.text = iki ? b : ""; ana.color = ip ? Pal.UiYazi : te ? new Color(1f, 0.93f, 0.84f) : Pal.UiYazi; alt.color = te ? new Color(1f, 0.80f, 0.58f) : Pal.UiVurgu;
-            float pay = te ? 88f : ip ? 34f : 48f, w = Mathf.Max(ana.preferredWidth, iki ? alt.preferredWidth : 0f), en = Mathf.Clamp(w + pay, 150f, 410f); bool sar = ip && w + pay > 480f; float boy = iki ? 60f : ip ? (sar ? 50f : 34f) : 42f;
+            float pay = te ? 88f : ip ? 34f : 48f, w = Mathf.Max(ana.preferredWidth, iki ? alt.preferredWidth : 0f), en = Mathf.Clamp(w + pay, 150f, 410f); bool sar = ip && w + pay > 450f; float boy = iki ? 60f : ip ? (sar ? 50f : 34f) : 42f;
             kok.sizeDelta = new Vector2(en, boy); UIKit.Place(ana.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(ip ? 6f : 0f, iki ? 11f : 0f), new Vector2(en - pay + (ip ? 2f : 16f), sar ? 46f : ip ? 26f : iki ? 32f : 34f)); UIKit.Place(alt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -16f), new Vector2(en - pay + 16f, 20f));
             sol.gameObject.SetActive(te); sag.gameObject.SetActive(te); sol.sizeDelta = sag.sizeDelta = new Vector2(26f, boy - 12f); levha.SetVerticesDirty();
         }

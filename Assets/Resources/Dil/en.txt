@@ -224,7 +224,7 @@ KARARTMA ~ BLACKOUT
 BATAN GEMİ ~ SINKING SHIP
 FİTİL ~ FUSE
 BORDA ~ BOARDING
-Dümen Kaptan'da, gemiyi o yatırıyor. Siren çalınca TUTUN. Dümene ulaş, gemiyi geri al. ~ The Captain has the helm and tilts the ship. HOLD ON when the siren sounds. Reach the helm and take her back.
+Dümen Kaptan'da, gemiyi o yatırıyor. Siren çalınca TUTUN. Dümene ulaş, gemiyi geri al. ~ The Captain has the helm and tilts the ship. BRACE when the siren sounds. Reach the helm and take her back.
 Şarjörde tek mermi var. Vurduğun ölür ve mermin geri gelir. Iskalarsan doldurursun. ~ One bullet in the mag. A hit kills and gives it back. Miss and you reload.
 Her üç düşmanda silahın değişir. Çok hasar alırsan bir basamak düşersin. ~ Your weapon changes every three kills. Take too much damage and you drop a step.
 Işık yok. Dürbünün ısıyı görür ama pili çabuk biter. ~ No light. Your scope sees heat, but its battery drains fast.
@@ -462,7 +462,7 @@ KOMUTAN GELDİ ~ COMMANDER ON DECK
 Altın ışıklı komutanı indir: ödül onda ~ Take down the commander with the gold light: he has the reward
 NİŞANCI KULEDE ~ SNIPER IN THE TOWER
 Mıknatıslı eğimde kaymaz! Önce ayağındaki mavi ışığı vur ~ Magnet troops don't slide! Shoot the blue light on their boots first
-Halatla tırmanıyorlar! Güverteye çıkmadan vur, denize düşsün ~ They're climbing ropes! Shoot them off before they reach the deck
+Halatla tırmanıyorlar! Güverteye çıkmadan vur, denize düşsün ~ Climbers on the ropes! Shoot them off before they board
 SAĞINDA! ~ ON YOUR RIGHT!
 SOLUNDA! ~ ON YOUR LEFT!
 ARKANDA! ~ BEHIND YOU!
@@ -533,14 +533,14 @@ EĞ'ye basılı tut: gemi yatar, düşman denize kayar ~ Hold TILT: the ship lea
 ALAN BOŞ ~ NOBODY IN RANGE
 3. ŞAHIS ~ 3RD PERSON
 1. ŞAHIS ~ 1ST PERSON
-TUTUN ~ HOLD ON
+TUTUN ~ BRACE
 KİLİT {0} ~ LOCK {0}
 EĞ'E BASILI TUT ~ HOLD TILT
 Platform yatar, düşman denize kayar ~ The deck leans, enemies slide into the sea
 EĞİM {0}° ~ TILT {0}°
 SV. {0} ~ LV. {0}
 ÖZEL OYUN ~ CUSTOM GAME
-AKIN ~ WAVE
+AKIN ~ WAVES
 OYNA ~ PLAY
 EN İYİ AKIN {0} ~ BEST WAVE {0}
 6. BÖLÜMÜ BİTİR ~ FINISH CHAPTER 6
@@ -560,7 +560,7 @@ GEÇİLDİ ~ CLEARED
 Puan {0}   ·   {1} sn\nSıradaki: {2} ~ Score {0}   ·   {1} s\nNext: {2}
 Puan {0}   ·   {1} sn{2}\nSıradaki: {3} ~ Score {0}   ·   {1} s{2}\nNext: {3}
 İpucu: bu bölümde hasar sınırı var, siperden siperi geç ~ Tip: this chapter caps your damage, move from cover to cover
-İpucu: siren çalınca TUTUN'a bas, küpeşteye çarpma ~ Tip: press HOLD ON at the siren, don't hit the rail
+İpucu: siren çalınca TUTUN'a bas, küpeşteye çarpma ~ Tip: press BRACE at the siren, don't hit the rail
 İpucu: dümeni 2,5 saniye tut, gemi senin olsun ~ Tip: hold the helm for 2.5 seconds and the ship is yours
 İpucu: acele etme, ıskalayınca 1,5 saniye savunmasız kalırsın ~ Tip: don't rush, a miss leaves you open for 1.5 seconds
 İpucu: vananın yanında 2 saniye dur, su 8 metre çekilir ~ Tip: stand by the valve for 2 seconds and the water drops 8 meters
@@ -569,13 +569,13 @@ Puan {0}   ·   {1} sn{2}\nSıradaki: {3} ~ Score {0}   ·   {1} s{2}\nNext: {3}
 İpucu: kırmızı yakıt varilleri botu 2,5 kat hızlı batırır ~ Tip: red fuel barrels sink the boat 2.5x faster
 İpucu: 45 hasar alınca basamak düşer, siperden çık ve geri gir ~ Tip: 45 damage drops you a step, peek out and get back in cover
 İpucu: dürbünü kısa kısa aç, her düşman pili biraz doldurur ~ Tip: use the scope in bursts, each kill recharges it a little
-TUTUNDUN ~ HOLDING ON
+TUTUNDUN ~ BRACED
 Ateş edebilirsin, yürüyemezsin ~ You can shoot, but not move
-{0}  TUTUN  {1} ~ {0}  HOLD ON  {1}
-TUTUN  {0} ~ HOLD ON  {0}
-{0}  TUTUN ~ {0}  HOLD ON
+{0}  TUTUN  {1} ~ {0}  BRACE  {1}
+TUTUN  {0} ~ BRACE  {0}
+{0}  TUTUN ~ {0}  BRACE
 Kaptan gemiyi yatırıyor ~ The Captain is tilting the ship
-Kaptan gemiyi yatırıyor! TUTUN'a basılı tut ~ The Captain is tilting the ship! Hold HOLD ON
+Kaptan gemiyi yatırıyor! TUTUN'a basılı tut ~ The Captain is tilting the ship! Hold BRACE
 DÜMEN SENDE! ~ YOU HAVE THE HELM!
 Şimdi sen yatır: EĞ'e basılı tut ~ Your turn to tilt: hold TILT
 KAPTAN DÜMENİ ALDI ~ THE CAPTAIN TOOK THE HELM
@@ -715,7 +715,7 @@ Halat vurunca kopar, ÇÖMELİNCE yavaş çeker ~ Shoot to cut the rope, CROUCH 
 HALAT KOPTU ~ ROPE CUT
 SENİ DE ÇEKTİ! ~ HE DRAGGED YOU IN!
 DİPÇİKLE VURDU ~ HIT YOU WITH THE STOCK
-AL {0} CP ~ CLAIM {0} CP
+AL {0} CP ~ GET {0} CP
 Hassasiyet ~ Sensitivity
 Lodos ~ Lodos
 Kraken ~ Kraken
@@ -733,3 +733,7 @@ DİL: İNGİLİZCE ~ LANGUAGE: ENGLISH
 Puan {0}   ·   {1} sn{2} ~ Score {0}   ·   {1} s{2}
 {0} sn ~ {0} s
 Tipi ~ Blizzard
+HASAR/SN {0} ~ DMG/S {0}
+MENZİL {0} m ~ RANGE {0} m
+ŞARJÖR {0} ~ MAG {0}
+KOŞU %{0} ~ SPEED {0}%
