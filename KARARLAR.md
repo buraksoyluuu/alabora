@@ -158,3 +158,14 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Üçüncü mekân: kutup ışığı altında buz tutmuş buz kıran. Özel oyunda her altı bölümün ikisi burada geçer; hikâye bölümleri sonra gelir.
 - Buz kuralı: düşman 8° yerine 5,5°'de kayar; ayakta duran oyuncu 8°'den sonra kayar, çömelen tutunur. Eğmek daha güçlü ama bedeli var.
 - Buz parçaları denizle birlikte yatar ve yükselir. Yağmur yerine ağır savrulan kar.
+
+## 0.9.2: geri bildirim (0.8.0 sürümünden 12 madde)
+- Kamera düğmesi göz / asker simgesi ve "1. ŞAHIS / 3. ŞAHIS" yazısı taşır; fotoğraf makinesi kalktı.
+- Vitrindeki asker nişan pozunda değil, silahı göğsünde çapraz taşır (iki kol iki kemikli IK ile). 360° düzgün görünür.
+- Eldiven artık askerin eline de boyanır; sekmesinde kamera ellere yaklaşır.
+- Kilit üç durumdur: paralı (fiyat, doğrudan satın alma), başarı (kilit ve şart), mağazada yok (YAKINDA). Giyim ekranından bakılan set bölüm şartı olmadan alınır.
+- Ad penceresi: harf anında görünür, yalnız KAYDET değiştirir, boş ad kaydedilmez.
+- El bombası hedefe atılır: bakılan yere (en çok 22 m) düşer, yol kapalıysa aşırtılır, düşünce sekmez, 0,7 sn sonra patlar. Çizilen yay ile atılan bomba aynı değerdir.
+- Mıknatıslı bot yalnız ayak bölgesinden söner (boyun %24-27'si; önceden %42-50).
+- Denize dökme zincirinde enerji iadesi 6.'dan sonra yarıya, 11.'den sonra beşte bire iner: EĞ tek başına yetmesin.
+- Soru pencerelerinde X vardır, boşluğa dokunmak da kapatır; hiçbir seçenek uygulanmaz.

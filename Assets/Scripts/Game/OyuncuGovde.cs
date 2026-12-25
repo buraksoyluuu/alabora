@@ -33,7 +33,7 @@ namespace Alabora
         Material Eldiven(int no)
         {
             GiysiTanim g = Cephane.Giysiler[no]; Material m = Gercek.Malzeme(onek + "el" + no, "Canli", "_Renk", "asker_renk", "_Normal", "asker_normal"); m.SetTexture("_Puruz", Texture2D.whiteTexture); m.SetVector("_Ayar", new Vector4(0.62f, 0.04f, 0.9f, 1f)); m.SetFloat("_Isi", 1f);
-            m.SetColor("_Boya", g.desen < 0 ? new Color(0.8f, 0.8f, 0.8f) : new Color(3f, 3f, 3f)); SilahModel.Desen(m, g, 7f, 0.05f, 0.95f); if (g.desen >= 0) m.SetColor("_DesenRenk", g.renk * (g.no == 16 ? 5f : 1.5f)); return m;
+            m.SetColor("_Boya", g.desen < 0 ? new Color(0.8f, 0.8f, 0.8f) : new Color(3f, 3f, 3f)); SilahModel.Desen(m, g, 7f, 0.05f, 0.95f); if (g.desen >= 0) m.SetColor("_DesenRenk", g.renk * (g.no == 16 ? 3.2f : 1.5f)); return m;
         }
         /// <summary>Menude: silah gogsun onunde capraz, iki dirsek kirik. Her yandan duzgun gorunur.</summary>
         public bool rahat;
