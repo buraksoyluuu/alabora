@@ -40,7 +40,8 @@ namespace Alabora.Sdk
             MobileAds.SetRequestConfiguration(new RequestConfiguration { TagForChildDirectedTreatment = kid ? TagForChildDirectedTreatment.True : TagForChildDirectedTreatment.False, TagForUnderAgeOfConsent = minor ? TagForUnderAgeOfConsent.True : TagForUnderAgeOfConsent.False, MaxAdContentRating = kid ? MaxAdContentRating.G : minor ? MaxAdContentRating.PG : MaxAdContentRating.T });
             MobileAds.Initialize(_ => { _inited = true; LoadInter(); LoadReward(); });
         }
-        private AdRequest Request() { var r = new AdRequest(); if (_band != YasGrubu.Yetiskin) r.Extras.Add("npa", "1"); return r; }
+        /// <summary>iPhone'da takip izni istenmez, App Store gizlilik formunda "takip yok" denir: herkese kisisellestirilmemis reklam. Android'de yetiskin izin verdiyse kisisellestirilir.</summary>
+        private AdRequest Request() { var r = new AdRequest(); if (_band != YasGrubu.Yetiskin || Application.platform == RuntimePlatform.IPhonePlayer) r.Extras.Add("npa", "1"); return r; }
         private static void Later(int n, Action a) { if (GameRoot.I != null) GameRoot.I.StartCoroutine(Wait(Mathf.Min(120f, 5f * (1 << Mathf.Min(n, 5))), a)); }
         private static IEnumerator Wait(float s, Action a) { yield return new WaitForSecondsRealtime(s); a(); }
 
