@@ -146,3 +146,10 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Silah merdiveni satılan silahları da ücretsiz denetir. Deneme bölümle sınırlıdır, envantere geçmez.
 - Hasar sınırlı bölümde sınır aşılınca reklamla kalkma sunulmaz: kalkınca bölüm yine kaybedilirdi.
 - Firebase ayarı depoya konmaz (depo herkese açık); `FIREBASE_ANDROID` ve `FIREBASE_IOS` gizli değişkenlerinden derlemede bağlanır.
+
+## 0.9.1: kalan modlar ve Kaptan
+- BATAN GEMİ: gemi kıça sürekli 4,5-6,5° yatar, su güvertede ilerler; pruvada hep 7 m kuru yer kalır. Pompa suyu 8 m çeker. Yatma, düşmanın kayma eşiğinin (8°) altındadır: tek başına kimseyi dökmez.
+- FİTİL: süre bitince gemi hasar alır, üçüncüde bölüm kaybedilir. Söndürmek ya da EĞ ile denize yuvarlamak sayılır; vurup patlatmak sayılmaz ama tehlikeyi kaldırır.
+- BORDA: gemi yalnız alçak konteyner sırasının olduğu yerlere yanaşır, köprüsü ve yakıtı güverteden görünür. Yakıta isabet 2,5 kat; el bombası ve kırmızı varil de işler.
+- AKIN kartı kariyeri açar; ayrı ilerlemesi yoktur.
+- Kaptan palto, kasket ve kürk yaka giyer: uzaktan siluetinden tanınır. Askerlerin tonu ısıtıldı, oyuncunun soğuk tonundan ayrılır.
