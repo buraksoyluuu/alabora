@@ -188,13 +188,15 @@ namespace Alabora
             buyuk.resizeTextMaxSize = kucuk ? 28 : 46; buyuk.text = s; buyukT = sure + BuyukSure;
         }
         /// <summary>Buyuk dalga: geminin yatacagi yon, dalga gecene kadar oyuncunun bakisina gore yazar. Donunce ok da doner.</summary>
+        /// <summary>Ilk bolum yalniz yuru, eg, ates: bomba ve comelme 2., dron 3. bolumde acilir.</summary>
+        static void Ac(Levha l, bool v) { if (l.gameObject.activeSelf != v) l.gameObject.SetActive(v); }
         void DalgaTick(PlayerController pl, float udt)
         {
             DalgaModel d = g.world.dalga; bool v = d != null && (d.Uyariyor || d.Vuruyor);
             if (!v) { if (dalgaYazi.text != "") dalgaYazi.text = ""; dalgaNabiz = 0f; return; }
             dalgaNabiz += udt; float a = Mathf.DeltaAngle(pl.yaw, d.Yon > 0f ? 90f : -90f), m = Mathf.Abs(a);
             string s = m < 40f ? "DALGA  ^^^" : (m > 140f ? "DALGA  vvv" : (a > 0f ? "DALGA  >>>" : "<<<  DALGA")); if (dalgaYazi.text != s) dalgaYazi.text = s;
-            dalgaYazi.rectTransform.anchoredPosition = new Vector2(a > 0f && m >= 40f && m <= 140f ? 226f : -185f, 32f);
+            dalgaYazi.rectTransform.anchoredPosition = new Vector2(a > 0f && m >= 40f && m <= 140f ? 170f : -170f, 62f);
             Color c = dalgaYazi.color; c.a = 0.75f + 0.25f * Mathf.Sin(dalgaNabiz * 9f); dalgaYazi.color = c; float k = 1f + 0.07f * Mathf.Sin(dalgaNabiz * 9f); dalgaYazi.rectTransform.localScale = new Vector3(k, k, 1f);
         }
         void DronGoster()
@@ -232,7 +234,7 @@ namespace Alabora
             if (bas) { goster = true; messageT = Mathf.Max(messageT, 0.31f); if (messageText.text != "") messageText.text = ""; }
             nabiz = goster ? nabiz + udt : 0f;
             float k = goster ? 1f + (bas ? 0.2f : 0.09f) * Mathf.Sin(nabiz * 7f) : 1f; tiltImg.rectTransform.localScale = new Vector3(k, k, 1f);
-            if (goster && messageT < 0.3f) Message("EĞ'ye basılı tut, telefonu yatır: düşmanı denize dök", 1f);
+            if (goster && messageT < 0.3f) Message("EĞ'ye basılı tut: gemi yatar, düşman denize kayar", 1f);
         }
 
         /// <summary>Gorus disindaki en yakin uc dusmanin yonu, nisanin cevresinde turuncu yay.</summary>
@@ -301,7 +303,7 @@ namespace Alabora
             atesImg.Basili(ates); atesImg.Duzey(wm.Reloading ? 0.02f : (float)wm.Ammo / Mathf.Max(1, wm.cfg.magazine)); atesImg.Renk(wm.Ammo * 4 <= wm.cfg.magazine ? new Color(0.62f, 0.12f, 0.06f) : new Color(0.80f, 0.36f, 0.09f));
             durbunImg.Duzey(nis ? 1f : 0f); comelImg.Duzey(pl.Comelik ? 1f : 0f); ziplaImg.Duzey(pl.Havada ? 1f : 0f);
             if (durbunImg.gameObject.activeSelf != pl.DurbunVar) durbunImg.gameObject.SetActive(pl.DurbunVar);
-            DurbunGoster(pl.TamDurbun); bool bv = pl.bomba > 0; bombaImg.Duzey(pl.BombaNisan ? 1f : (bv ? 0.45f : 0f)); bombaImg.Basili(pl.BombaNisan); string bs_ = pl.bomba.ToString(); if (bombaYazi.text != bs_) bombaYazi.text = bs_; bombaIkon.color = bv ? Pal.UiYazi : new Color(0.5f, 0.52f, 0.54f, 0.7f);
+            DurbunGoster(pl.TamDurbun); int acik = Mathf.Max(g.levelIndex + 1, g.save.unlocked); Ac(bombaImg, acik > 1); Ac(comelImg, acik > 1); Ac(dronImg, acik > 2); bool bv = pl.bomba > 0; bombaImg.Duzey(pl.BombaNisan ? 1f : (bv ? 0.45f : 0f)); bombaImg.Basili(pl.BombaNisan); string bs_ = pl.bomba.ToString(); if (bombaYazi.text != bs_) bombaYazi.text = bs_; bombaIkon.color = bv ? Pal.UiYazi : new Color(0.5f, 0.52f, 0.54f, 0.7f);
             int ang = Mathf.RoundToInt(g.world.tilt.Angle);
             if (ang != lastAngle) { lastAngle = ang; tiltText.text = ang > 0 ? "EĞİM " + ang + "°" : ""; }
 

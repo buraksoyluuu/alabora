@@ -161,7 +161,7 @@ namespace Alabora
             Transform g = o.kemik[nSilah], c = o.kemik[nSarjor], sj = silahlar[silah] != null ? silahlar[silah].sarjor : null;
             if (sj != null) { Quaternion q = c.localRotation * sarjorBagQ; Vector3 fark = c.localPosition - (g.localPosition + g.localRotation * sarjorBag); sj.localRotation = dolum ? q : g.localRotation; sj.localPosition = g.localPosition + (dolum ? fark : Vector3.zero); }
             if (alevT > 0f) { alevT -= Time.unscaledDeltaTime; if (alevT <= 0f) for (int i = 0; i < 4; i++) alev[i].SetActive(false); }
-            float ol = Olcek(); for (int i = 0; i < mats.Count; i++) mats[i].SetVector("_Ayar", new Vector4(i < 2 ? 0.9f : 1f, i < 2 ? 0.04f : 0.09f, 1f, ol));
+            float ol = Olcek(); for (int i = 0; i < mats.Count; i++) mats[i].SetVector("_Ayar", new Vector4(i < 2 ? 1.45f : 1f, i < 2 ? 0.025f : 0.09f, 1f, ol));
             bool gz2 = TamDurbun < 0.5f; if (kok.gameObject.activeSelf && kok.localScale.x > 0.5f != gz2) kok.localScale = gz2 ? Vector3.one : Vector3.one * 0.0001f;
         }
     }

@@ -62,7 +62,7 @@ namespace Alabora
         /// <summary>Yeni gun ya da haftada listeyi yeniler. Saat geri alinirsa degismez.</summary>
         public void Hazirla(int bugun)
         {
-            if (bugun > gun) { bool hepsi = gunAl[0] && gunAl[1] && gunAl[2]; if (gun >= 0 && (bugun != gun + 1 || !hepsi)) seri = 0; gun = bugun; int[] n = Gorevler.GunSec(bugun); for (int i = 0; i < 3; i++) { gunNo[i] = n[i]; gunSay[i] = 0; gunAl[i] = false; } degisti = false; }
+            if (bugun > gun) { bool gun0 = gun < 0;   /* ilk gun: denize dok, indir, bolum bitir */ bool hepsi = gunAl[0] && gunAl[1] && gunAl[2]; if (gun >= 0 && (bugun != gun + 1 || !hepsi)) seri = 0; gun = bugun; int[] n = gun0 ? new[] { 1, 0, 5 } : Gorevler.GunSec(bugun); for (int i = 0; i < 3; i++) { gunNo[i] = n[i]; gunSay[i] = 0; gunAl[i] = false; } degisti = false; }
             int h = (int)Mathf.Floor((bugun + 3) / 7f); if (h > hafta) { hafta = h; int[] n = Gorevler.HaftaSec(h); for (int i = 0; i < 3; i++) { haftaNo[i] = n[i]; haftaSay[i] = 0; haftaAl[i] = false; } sandik = false; }
         }
         /// <summary>Sayaci artirir; bu adimda biten gorevin adini doner (yoksa null).</summary>

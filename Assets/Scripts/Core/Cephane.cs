@@ -53,7 +53,7 @@ namespace Alabora
             new SilahTanim { no = Kraken, yuva = 1, ad = "KRAKEN", not = "Bombaatar: patlar, çevresindekileri uçurur", kod = "kraken", yol = Edinme.Para, ustun = true, patlar = true, savur = 9f,
                 ayar = new WeaponCfg { name = "Kraken", damage = 140f, shotsPerSecond = 1f, magazine = 5, reloadSeconds = 2.5f, range = 40f, kosu = 0.92f, tepki = 0f, kafa = 1f } },
             new SilahTanim { no = Akrep, yuva = 0, ad = "AKREP", not = "Ağır toplu tabanca: vurduğunu tutuşturur", kod = "akrep", yol = Edinme.Para, ustun = true, yakar = true,
-                ayar = new WeaponCfg { name = "Akrep", damage = 68f, shotsPerSecond = 2.4f, magazine = 6, reloadSeconds = 1.7f, range = 30f, kafa = 3f, gorus = 32f, hipSpread = 0.5f, tepki = 0.8f } },
+                ayar = new WeaponCfg { name = "Akrep", damage = 86f, shotsPerSecond = 2.5f, magazine = 6, reloadSeconds = 1.5f, range = 30f, kafa = 3f, gorus = 32f, hipSpread = 0.5f, tepki = 0.8f } },
         };
 
         public static readonly EklentiTanim[] Eklentiler =

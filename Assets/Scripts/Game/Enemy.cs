@@ -257,6 +257,7 @@ namespace Alabora
                 float hrk = g.level.cfg.hareket; kacisT -= dt; faz += dt;
                 agent.speed = (yavas > 0f ? cfg.speed * 0.4f : cfg.speed * (kaciyor ? 1.45f : 1f + 0.1f * hrk)) * (ofkeli ? 1.35f : 1f) * (g.KomutaVar(this) ? 1.12f : 1f);   // isabet alan sendeler
                 if (hrk > 0f && kacisT <= 0f && d > 4f && !cfg.frontShield && cfg.footHitsNeeded == 0 && NisanUstunde(p)) YanaKac(hrk);
+                if (cfg.ranged && cfg.footHitsNeeded == 0 && d < 4.8f && taktikT <= 0f && agent.isOnNavMesh) { YerDegistir(p); repath = 0f; }   // tufekli asker burnuna girmez, mesafe acar
                 if (taktikT > 0f)
                 {
                     taktikT -= dt; Vector3 k = taktikP - transform.position; k.y = 0f;

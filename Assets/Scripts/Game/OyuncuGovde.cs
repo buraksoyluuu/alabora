@@ -37,10 +37,10 @@ namespace Alabora
         public void Giydir(Envanter e, int dene = -1)
         {
             int[] g = { e.giyili[0], e.giyili[1], e.giyili[2] }; if (dene >= 0 && (int)Cephane.Giysiler[dene].tur < 3) g[(int)Cephane.Giysiler[dene].tur] = dene; mal = Malzeme(g[0]); deri.sharedMaterial = mal;
-            foreach (GameObject o in giysi) if (o != null) Object.Destroy(o); giysi.Clear(); parca = SilahModel.Kapla(onek + "giysi_parca", "parca", 0.5f, Cephane.Ilk(GiysiTur.Kaplama)); GiysiTanim km = Cephane.Giysiler[g[0]]; if (km.desen >= 0) SilahModel.Desen(parca, km, 4f, 0.03f, 0.75f); else { parca.SetColor("_Boya", new Color(0.40f, 0.43f, 0.36f)); SilahModel.Desen(parca, km, 4f, 0.03f, 0f); }
+            foreach (GameObject o in giysi) if (o != null) Object.Destroy(o); giysi.Clear(); parca = SilahModel.Kapla(onek + "giysi_parca", "parca", 0.5f, Cephane.Ilk(GiysiTur.Kaplama)); Material sac = SilahModel.Kapla(onek + "giysi_sac", "parca", 0.42f, Cephane.Ilk(GiysiTur.Kaplama)); GiysiTanim km = Cephane.Giysiler[g[0]]; if (km.desen >= 0) SilahModel.Desen(parca, km, 4f, 0.03f, 0.75f); else { parca.SetColor("_Boya", new Color(0.40f, 0.43f, 0.36f)); SilahModel.Desen(parca, km, 4f, 0.03f, 0f); }
             for (int i = 1; i < 3; i++)
             {
-                string kod = Cephane.Giysiler[g[i]].kod; if (kod.EndsWith("_standart")) continue; int b = i == 1 ? 5 : 3; Matrix4x4 m = set.bind[b]; Transform t = Gercek.Koy(kod, kemik[b], parca).transform; t.localPosition = m.GetColumn(3); t.localRotation = m.rotation; giysi.Add(t.gameObject);
+                string kod = Cephane.Giysiler[g[i]].kod; if (kod.EndsWith("_standart")) continue; int b = i == 1 ? 5 : 3; Matrix4x4 m = set.bind[b]; Transform t = Gercek.Koy(kod, kemik[b], i == 1 ? sac : parca).transform; t.localPosition = m.GetColumn(3); t.localRotation = m.rotation; giysi.Add(t.gameObject);
             }
         }
         public void SilahTak(int no, int[] eklenti, int kaplama)

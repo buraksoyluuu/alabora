@@ -60,7 +60,7 @@ namespace Alabora
                 Kutu q = Al(k++); if (!q.rt.gameObject.activeSelf) q.rt.gameObject.SetActive(true); float w = tam.rect.width, h = tam.rect.height, by = Mathf.Max(v ? 26f : 16f, Mathf.Abs(u.y - a.y) * h * 1.12f); q.rt.anchoredPosition = new Vector2((a.x + u.x) * 0.5f * w, (a.y + u.y) * 0.5f * h); q.rt.sizeDelta = new Vector2(Mathf.Max(by * 0.55f, v ? 24f : 12f), by);
                 bool gizli = !v && Physics.Linecast(g.cam.transform.position, e.Center, Layers.LevelMask); if (!v && !gizli) { q.rt.gameObject.SetActive(false); k--; continue; }
                 Color c = e.kind == EnemyKind.Kaptan || e.kind == EnemyKind.Nisanci ? Tehlike : e.kind == EnemyKind.Komutan ? Altin : e.Kancali ? new Color(1f, 0.62f, 0.25f) : Acik; c.a = v ? 0.9f : Mathf.Clamp01(e.isaretT * 0.6f) * 0.85f; for (int j = 0; j < 8; j++) q.c[j].color = c;
-                q.ad.color = c; Yaz(q.ad, v ? (e.Tirmaniyor ? "TIRMANIYOR" : e.Kancali ? "KANCALI" : TurAd[(int)e.kind]) : Mathf.RoundToInt((e.transform.position - g.player.transform.position).magnitude) + " m");
+                q.ad.color = c; Yaz(q.ad, v && ((a.y + u.y) * 0.5f * h > h - 78f || (a.y + u.y) * 0.5f * h < 60f) ? "" : v ? (e.Tirmaniyor ? "TIRMANIYOR" : e.Kancali ? "KANCALI" : TurAd[(int)e.kind]) : Mathf.RoundToInt((e.transform.position - g.player.transform.position).magnitude) + " m");
             }
             for (int i = k; i < kutular.Count; i++) if (kutular[i].rt.gameObject.activeSelf) kutular[i].rt.gameObject.SetActive(false);
         }

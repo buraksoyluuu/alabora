@@ -38,7 +38,7 @@ namespace Alabora.Tests
     }
     class SahteMagaza : Magaza.ISaglayici
     {
-        public string Fiyat(string kod) { return "₺149,99"; } public void Al(string kod, System.Action<AlimSonuc> b) { GameRoot.I.gelir.Alindi(kod, "test-" + kod); b(AlimSonuc.Tamam); } public void GeriYukle(System.Action<bool> b) { b(true); }
+        public string Fiyat(string kod) { Cephane.Urun u = Cephane.UrunBul(kod); return "₺" + Mathf.RoundToInt(u.dolar * 45f - 0.01f) + ",99"; } public void Al(string kod, System.Action<AlimSonuc> b) { GameRoot.I.gelir.Alindi(kod, "test-" + kod); b(AlimSonuc.Tamam); } public void GeriYukle(System.Action<bool> b) { b(true); }
     }
     class SahteBildirim : Bildirim.ISaglayici { public int mesaj; public void Kur(BildirimPlani.Mesaj[] m) { mesaj = m.Length; } public void Izin(System.Action<bool> b) { b(true); } public string Acan { get { return null; } } }
 

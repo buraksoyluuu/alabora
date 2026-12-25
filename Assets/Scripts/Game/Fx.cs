@@ -207,9 +207,13 @@ namespace Alabora
         {
             if (!real) { Burst(p, Pal.Warn, 14, 7f); return; }
             Item f = Quad(p + Vector3.up * 0.4f, AtesTopu, "isilti", true, 6.5f, 6.5f, 0.22f); f.buyume = 14f; f = Quad(p + Vector3.up * 0.5f, Kivilcim, "isilti", true, 3.6f, 3.6f, 0.5f); f.buyume = 4f;
+            // Ates topu: icte beyaz, disa turuncu, yukari kabaran alev kumeleri; yerde sok halkasi, savrulan sac parcalari
+            f = Quad(p + Vector3.up * 0.7f, new Color(1f, 0.93f, 0.78f, 1f), "isilti", true, 4.4f, 4.4f, 0.12f); f.buyume = 20f; AddRing(p + Vector3.up * 0.1f, Vector3.up, 3.2f, 0.45f, false);
+            for (int i = 0; i < 11; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) * 1.2f + 0.1f; float b = Random.Range(1.3f, 2.3f); Item q = Quad(p + d * 0.9f, i % 3 == 0 ? new Color(1f, 0.78f, 0.40f, 1f) : AtesTopu, "isilti", true, b, b, Random.Range(0.28f, 0.62f)); q.vel = d * 3.4f + Vector3.up * 2.2f; q.buyume = 2.6f; }
+            for (int i = 0; i < 9; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) + 0.4f; Parca(p + Vector3.up * 0.3f, d * Random.Range(5f, 10f), Random.Range(0.05f, 0.12f)); }
             for (int i = 0; i < 18; i++) { Item q = Quad(p, Kivilcim, "isilti", true, 0.12f, 0.12f, Random.Range(0.35f, 0.8f)); Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) + 0.25f; q.vel = d * Random.Range(5f, 12f); q.gravity = true; }
-            for (int i = 0; i < 13; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y); Item q = Quad(p + d * 1.1f, i < 5 ? AtesDuman : KaraDuman, "leke", false, 1.9f, 1.9f, Random.Range(0.5f, 1.2f)); q.vel = d * 1.8f + Vector3.up * 1.6f; q.buyume = 2.2f; }
-            if (GercekDunya.Acik) { GercekDunya.I.alev = 26f; GercekDunya.I.alevYer = p + Vector3.up * 0.8f; }
+            for (int i = 0; i < 13; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y); Item q = Quad(p + d * 1.1f, i < 5 ? AtesDuman : KaraDuman, "leke", false, 1.7f, 1.7f, Random.Range(0.9f, 2.0f)); q.vel = d * 1.8f + Vector3.up * 1.6f; q.buyume = 2.2f; }
+            if (GercekDunya.Acik) { GercekDunya.I.alev = 46f; GercekDunya.I.alevYer = p + Vector3.up * 0.8f; }
         }
         static readonly Color AtesTopu = new Color(1f, 0.62f, 0.25f, 1f), AtesDuman = new Color(0.55f, 0.20f, 0.06f, 0.55f), KaraDuman = new Color(0.05f, 0.045f, 0.04f, 0.6f);
 

@@ -329,8 +329,8 @@ namespace Alabora
         {
             switch (i)
             {
-                case 1: return "Görev: 8 düşmanı DENİZE DÖK. Dalga gelince aynı yöne EĞ";
-                case 2: return "Kalkan önden mermi geçirmez: EĞ ile devir. ÇÖMEL ve siper al";
+                case 1: return "Yeni: EL BOMBASI, basılı tut ve bırak. Görev: 8 düşmanı DENİZE DÖK";
+                case 2: return "Yeni: DRON, düşmanı yukarıdan gör. Kalkan mermi geçirmez, EĞ ile devir";
                 case 3: return "Pompalı sende! Görev: karanlıkta 45 saniye HAYATTA KAL";
                 case 5: return "Keskin tabanca sende: kafadan tek kurşun";
                 case 6: return "Hafif makineli sende! Kırmızı varile ateş et, patlasın";
