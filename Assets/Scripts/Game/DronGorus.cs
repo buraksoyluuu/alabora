@@ -17,7 +17,7 @@ namespace Alabora
         public void Ac(GameRoot g, bool bomba)
         {
             Acik = true; t = 0f; yaw = Mathf.Round(g.player.yaw / 90f) * 90f; Yakin = 1f; BombaVar = bomba; Termal = GercekDunya.Acik && GercekDunya.I.karart > 0.5f; bakis.Clear();
-            hedef = g.player.transform.position + Quaternion.Euler(0f, g.player.yaw, 0f) * Vector3.forward * 7f; Sinirla(g); Merkez = hedef;
+            hedef = g.player.transform.position + Quaternion.Euler(0f, g.player.yaw, 0f) * Vector3.forward * 7f; Enemy yk = null; float en = 900f; for (int i = 0; i < g.enemies.Count; i++) { Enemy e = g.enemies[i]; if (!e.Alive) continue; float d = (e.transform.position - g.player.transform.position).sqrMagnitude; if (d < en) { en = d; yk = e; } } if (yk != null) hedef = Vector3.Lerp(g.player.transform.position, yk.transform.position, 0.8f); Sinirla(g);   // kamera en yakin askerin ustunde acilir Merkez = hedef;
         }
         public void Kapat(GameRoot g) { Acik = false; Pay = 0f; Shader.SetGlobalVector("_AlTermal", Vector4.zero); }
         void Sinirla(GameRoot g) { float w = g.level != null ? g.level.halfW : 5f, l = g.level != null ? g.level.halfL : 16f; hedef = new Vector3(Mathf.Clamp(hedef.x, -w, w), 0f, Mathf.Clamp(hedef.z, -l, l)); }
