@@ -169,3 +169,19 @@ Yalniz egen          4/4  49s d64% 4/4  64s d58% 3/4  63s d72% 3/4  75s d63% 3/4
 - El bombası: çizilen daire ile patlama yeri arası 4,0 m'de 0,20 m; 7,5 m'de 0,39 m; 10,1 m'de 0,42 m; 21,8 m'de 0,35 m.
 - `A_Kuzey_BuzdaKayma`, `Bot_OzelOyun_HicbirBolumTakilmaz`, `Bot_HerBolumuOynar_Takilmaz`: geçti.
 - Ölçülmedi: gerçek telefonda kare hızı, eğme ve titreşim hissi, ses, gerçek satın alma, Android klavyesi.
+
+## 0.9.3 (25 Aralık)
+- 0.9.2 mağazaya çıkmadı: emülatör denemesi KUZEY'in ilk doku yüklemesini takılma saydı (yanlış alarm). İçeriği 0.9.3'te.
+- `A_KuzeyHikaye`, `B_GeriBildirim_092` ve altı eski ekran/oynanış testi geçti. `Bot_HerBolumuOynar`: 18 bölüm, 3 tur, takılma yok.
+- Oyuncu tipi botlar, KUZEY (kazanma, ortalama alınan hasar, denize dökülen payı):
+```
+13 yas acemi           2/2 h84 d67%| 2/2 h79 d71%| 1/2 h82 d85%| 1/2 h92 d78%| 2/2 h89 d82%| 1/2 h200 d76%|
+13 yas heyecanli       2/2 h5 d87%| 2/2 h0 d96%| 2/2 h12 d86%| 2/2 h0 d90%| 2/2 h147 d83%| 2/2 h152 d84%|
+16 yas hizli           2/2 h11 d71%| 2/2 h18 d74%| 2/2 h55 d82%| 2/2 h12 d76%| 2/2 h27 d78%| 2/2 h90 d61%|
+Usta                   2/2 h0 d60%| 2/2 h0 d62%| 2/2 h12 d72%| 2/2 h0 d76%| 2/2 h6 d65%| 2/2 h10 d56%|
+Yetiskin ara sira      2/2 h45 d60%| 2/2 h36 d81%| 1/2 h137 d81%| 2/2 h33 d83%| 1/2 h187 d76%| 2/2 h185 d65%|
+Egmeyi kesfetmeyen     1/2 h143 d30%| 0/2 h209 d30%| 0/2 h223 d15%| 2/2 h75 d26%| 0/2 h185 d38%| 0/2 h252 d11%|
+Kotu nisanci, cok egen 2/2 h0 d98%| 2/2 h0 d99%| 2/2 h18 d97%| 2/2 h54 d99%| 1/2 h146 d91%| 0/2 h219 d98%|
+Hic ates etmeyen       2/2 h5 d99%| 2/2 h0 d99%| 2/2 h18 d99%| 0/2 h186 d99%| 0/2 h693 d99%| 0/2 h260 d99%|
+```
+Botlar oynayış biçimini taklit eder; beğeniyi ölçmez.
