@@ -714,7 +714,7 @@ namespace Alabora.Tests
                 for (int ek = 0; ek < 3; ek++)
                 {
                     if (g.flow.Current != ScreenId.MainMenu) g.ToMenu(); if (ek == 1) g.OpenProfil(); else if (ek == 2) { g.OpenCephanelik(); g.ui.SekmeAc(1); } else { g.OpenSettings(); g.Back(); } yield return null; yield return null; Vitrin v = ek == 0 ? g.ui.VitrinMenu : ek == 1 ? g.ui.VitrinProfil : g.ui.VitrinCep;
-                    for (int a = 0; a < 8; a++) { v.Cevir(90f); yield return null; yield return null; int k = v.KenarDolu(); if (k > 0) { hata++; sb.Append(new[] { "menu", "profil", "cep" }[ek]).Append(' ').Append(Cephane.Silahlar[no].ad).Append(" aci ").Append(a * 45).Append(" piksel ").Append(k).Append('\n'); } if (ek == 0 && (no == 2 || k > 0)) yield return Capture("vitrin_" + no + "_" + a * 45 + ".png", pt, null); }
+                    for (int a = 0; a < 8; a++) { v.Cevir(90f); yield return null; yield return null; int k = v.KenarDolu(); if (k > 0) { hata++; sb.Append(new[] { "menu", "profil", "cep" }[ek]).Append(' ').Append(Cephane.Silahlar[no].ad).Append(" aci ").Append(a * 45).Append(" piksel ").Append(k).Append('\n'); } if (no == 7 && a % 2 == 0 || k > 0) yield return Capture("vitrin_" + ek + "_" + no + "_" + a * 45 + ".png", pt, null); }
                 }
             }
             File.WriteAllText(Path.Combine(OutDir, "vitrin.txt"), sb.ToString()); Debug.Log("VITRIN " + sb); Assert.AreEqual(0, hata, sb.ToString());

@@ -14,15 +14,16 @@ namespace Alabora
         static readonly Vector3 Yer = new Vector3(0f, 900f, 0f); readonly GameRoot g; readonly Transform kok, doner; readonly Camera cam; readonly RenderTexture rt; public readonly RawImage resim;
         Vector2Int olcu; SilahModel silah; OyuncuGovde asker; string anahtar = ""; float aci, sure; bool askerMi; float boy = 1f, elle; public int kadraj;   // 0 tam boy, 1 menude bel ustu, 2 cephanelikte goguste
 
-        public static Vitrin Kur(GameRoot g, Transform ust, Vector2 capa, Vector2 yer, Vector2 boyut)
+        public static Vitrin Kur(GameRoot g, Transform ust, Vector2 capa, Vector2 yer, Vector2 boyut, float pay = 0f)
         {
-            if (!Gercek.Var) return null; return new Vitrin(g, ust, capa, yer, boyut);
+            if (!Gercek.Var) return null; return new Vitrin(g, ust, capa, yer, boyut, pay);
         }
-        Vitrin(GameRoot root, Transform ust, Vector2 capa, Vector2 yer, Vector2 boyut)
+        Vitrin(GameRoot root, Transform ust, Vector2 capa, Vector2 yer, Vector2 dokun, float pay)
         {
+            Vector2 boyut = dokun + new Vector2(pay * 2f, 0f);   // pay: uzun namlu cerceve kenarinda dumduz kesilmesin diye iki yana cizim payi; dokunma alani buyumez
             g = root; kok = new GameObject("Vitrin").transform; kok.SetParent(g.transform, false); kok.position = Yer; doner = new GameObject("Doner").transform; doner.SetParent(kok, false);
             olcu = new Vector2Int(Mathf.RoundToInt(boyut.x * 2.4f), Mathf.RoundToInt(boyut.y * 2.4f)); rt = new RenderTexture(Mathf.RoundToInt(boyut.x * 2.4f), Mathf.RoundToInt(boyut.y * 2.4f), 24); GameObject c = new GameObject("VitrinKamera"); c.transform.SetParent(kok, false); cam = c.AddComponent<Camera>(); cam.enabled = false; cam.targetTexture = rt; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0f, 0f, 0f, 0f); cam.nearClipPlane = 0.05f; cam.farClipPlane = 12f; cam.cullingMask = 1 << Katman;
-            RectTransform r = UIKit.Rect("VitrinResmi", ust); UIKit.Place(r, capa, yer, boyut); resim = r.gameObject.AddComponent<RawImage>(); resim.texture = rt; resim.raycastTarget = true; VitrinDokun d = r.gameObject.AddComponent<VitrinDokun>(); d.v = this; kok.gameObject.SetActive(false);
+            RectTransform r = UIKit.Rect("VitrinResmi", ust); UIKit.Place(r, capa, yer + new Vector2(pay * (capa.x * 2f - 1f), 0f), boyut); resim = r.gameObject.AddComponent<RawImage>(); resim.texture = rt; resim.raycastTarget = false; Image dk = UIKit.Box("Dokun", r, new Color(0f, 0f, 0f, 0f), true); UIKit.Place(dk.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, dokun); VitrinDokun d = dk.gameObject.AddComponent<VitrinDokun>(); d.v = this; kok.gameObject.SetActive(false);
         }
         /// <summary>Olcum: cizim cercevenin sol ya da sag kenarina degiyor mu (degiyorsa silah dumduz kesik gorunur).</summary>
         public int KenarDolu()
@@ -51,7 +52,7 @@ namespace Alabora
         {
             if (!kok.gameObject.activeSelf || !resim.gameObject.activeInHierarchy) return; sure += udt; elle -= udt; if (elle <= 0f && !askerMi) aci = Mathf.Lerp(aci, -28f + Mathf.Sin(sure * 0.55f) * 46f, udt * 2f); else if (elle <= 0f) aci = Mathf.Lerp(aci, 158f + Mathf.Sin(sure * 0.5f) * 14f, udt * 1.5f);
             Transform c = cam.transform; Vector3 b;
-            if (askerMi) { doner.localRotation = Quaternion.Euler(0f, aci, 0f); asker.Tick(Vector2.zero, 0f, 0f, false, false, udt); yakin = Mathf.MoveTowards(yakin, elYakin ? 1f : 0f, udt * 3f); float yv = yakin * yakin * (3f - 2f * yakin), yk = kadraj == 1 ? 1.36f : kadraj == 2 ? Mathf.Lerp(1.30f, 1.10f, yv) : 0.98f, uz = kadraj == 1 ? 1.62f : kadraj == 2 ? Mathf.Lerp(1.75f, 1.15f, yv) : 2.75f, x = kadraj == 2 ? Mathf.Lerp(-0.30f, -0.27f, yv) : 0f; c.localPosition = new Vector3(x, yk + 0.10f, -uz); b = new Vector3(x, yk, 0f); cam.fieldOfView = 40f; }
+            if (askerMi) { doner.localRotation = Quaternion.Euler(0f, aci, 0f); asker.Tick(Vector2.zero, 0f, 0f, false, false, udt); yakin = Mathf.MoveTowards(yakin, elYakin ? 1f : 0f, udt * 3f); float yv = yakin * yakin * (3f - 2f * yakin), yk = kadraj == 1 ? 1.36f : kadraj == 2 ? Mathf.Lerp(1.30f, 1.10f, yv) : 0.98f, uz = kadraj == 1 ? 1.62f : kadraj == 2 ? Mathf.Lerp(1.92f, 1.15f, yv) : 2.75f, x = kadraj == 2 ? Mathf.Lerp(-0.30f, -0.27f, yv) : 0f; c.localPosition = new Vector3(x, yk + 0.10f, -uz); b = new Vector3(x, yk, 0f); cam.fieldOfView = 40f; }
             else { doner.localRotation = Quaternion.Euler(8f, 90f + aci, 0f); c.localPosition = new Vector3(0f, boy * 0.10f, -boy * 1.42f); b = Vector3.zero; cam.fieldOfView = 34f; }
             c.localRotation = Quaternion.LookRotation(b - c.localPosition);
             // Sicak yan isik, soguk karsi isik, ustten dolgu: menudeki kahraman resmiyle ayni duzen
