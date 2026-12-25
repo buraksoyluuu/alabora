@@ -64,7 +64,7 @@ namespace Alabora
         public void OzeleDon() { if (!flow.CanGo(ScreenId.Ozel)) return; UnloadLevel(); acilisBolum = -1; flow.Go(ScreenId.Ozel); }
 
         /// <summary>KUZEY'de guverte buz tutmus: dusman 5,5 derecede kayar; ayakta duran oyuncu da kayar, comelen tutunur.</summary>
-        public float BuzEk { get { return Buzda ? 2.5f : 0f; } } public bool Buzda { get { return level != null && level.cfg.mekan == 2; } } bool buzDendi;
+        public float BuzEk { get { return Buzda ? level.cfg.buzEk : 0f; } } public bool Buzda { get { return level != null && level.cfg.mekan == 2; } } bool buzDendi;
         public Vector3 BuzKayis { get { if (!Buzda || player.Comelik || world.tilt.Angle < (player.donanim.krampon ? 16f : 8f) || ozel != null && ozel.isyan != null) return Vector3.zero; Vector3 v = world.SlideVector(); if (v.sqrMagnitude < 1e-5f) return Vector3.zero; if (!buzDendi) { buzDendi = true; ui.hud.Message("Buz üstündesin: ÇÖMEL, yoksa sen de kayarsın", 3.5f); } return v.normalized * Mathf.Lerp(0.8f, 3.4f, Mathf.InverseLerp(8f, 18f, world.tilt.Angle)); } }
         public bool Sonsuz { get { return levelIndex == GameConfig.SonsuzNo; } }
         public readonly Puan puan = new Puan(); public int EgimNo, avlanan, sonToplam; public bool rekorOldu; bool kancaDendi; int sonDalga;
@@ -373,7 +373,7 @@ namespace Alabora
                 case 9: return "Görev: 14 düşmanı DENİZE DÖK. Dalgayla aynı yöne EĞ";
                 case 10: return "Gece baskını: iki uçtan geliyorlar";
                 case 12: return "Güverte buz: düşman daha erken kayar. Gemi yatınca sen de kayarsın, ÇÖMEL"; case 13: return "Yeni: turuncu ZIPKINCI. Görev: 15 düşmanı DENİZE DÖK"; case 14: return "Kar fırtınası! 70 saniye HAYATTA KAL. DRON'un termali tipiyi deler";
-                case 15: return "Görev: 5 NİŞANCI, zifiri karanlıkta. Lazerleri seni ele verir, seninki onları"; case 16: return "Son savunma hattı: iki uçtan geliyorlar"; case 17: return "AMİRAL burada. Siren çalınca ÇÖMEL: gemiyi buza vuracak";
+                case 15: return "Görev: 5 NİŞANCI, zifiri karanlıkta. Lazerleri seni ele verir, seninki onları"; case 16: return "Son hat: iki uçtan geliyorlar ve kramponlular, daha zor kayarlar"; case 17: return "AMİRAL burada. Siren çalınca ÇÖMEL: gemiyi buza vuracak";
                 case GameConfig.SonsuzNo: return "KARİYER: " + KariyerKurali.KademeNot[0];
                 case 11: return "Kaptan burada. Ayaklarını vur, sonra denize dök";
                 default: return null;

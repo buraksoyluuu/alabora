@@ -200,7 +200,7 @@ namespace Alabora
             col.enabled = true;
             rig.Reset(Random.Range(0f, 6.28f));
             warn.SetActive(false);
-            rig.BotDurum(1, 1); KancaVer(g.Ozel ? OzelKurali.Kancali(kind, g.level.cfg.kancaHer, g.askerSira++) : EnemyRules.Kancali(kind, g.ZorNo, g.Kademe, g.Usta, g.askerSira++)); ZipkinVer(ZipkinKurali.Zipkinci(kind, g.level.cfg.zipkinHer, kind == EnemyKind.Asker ? g.zipkinSira++ : 0) || kind == EnemyKind.Kaptan && g.Amiral); if (zipkinci) KancaVer(false); if (kind == EnemyKind.Kaptan) rig.Amiral(g.Amiral); rig.ShieldBroken(false); engel = 0; kalkanKirik = false;
+            rig.BotDurum(1, 1); KancaVer(g.Ozel || g.level.cfg.kancaHer > 0 ? OzelKurali.Kancali(kind, g.level.cfg.kancaHer, g.askerSira++) : EnemyRules.Kancali(kind, g.ZorNo, g.Kademe, g.Usta, g.askerSira++)); ZipkinVer(ZipkinKurali.Zipkinci(kind, g.level.cfg.zipkinHer, kind == EnemyKind.Asker ? g.zipkinSira++ : 0) || kind == EnemyKind.Kaptan && g.Amiral); if (zipkinci) KancaVer(false); if (kind == EnemyKind.Kaptan) rig.Amiral(g.Amiral); rig.ShieldBroken(false); engel = 0; kalkanKirik = false;
             gameObject.SetActive(true);
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.None;
