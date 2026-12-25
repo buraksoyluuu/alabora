@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ALABORA App Store sayfası: metinler, ekran görüntüleri, yaş anketi. İncelemeye GÖNDERMEZ.
-Kullanım (CI): python asc_sayfa.py durum | metin | gorsel | yas"""
+Kullanım (CI): python asc_sayfa.py durum | metin | gorsel | yas | genel"""
 import glob, hashlib, json, os, sys
 import requests
 from asc_urun import call, app_id
@@ -97,5 +97,57 @@ def gorsel():
             print("yüklendi", x["attributes"]["locale"], os.path.basename(f))
 
 
+
+def genel():
+    """Telif, içerik hakkı, ücretsiz fiyat, ülkeler (Çin ana kara hariç), inceleme notu. İletişim bilgisi hesaptaki başka bir uygulamadan alınır, günlüğe yazılmaz."""
+    aid = app_id(); vid = surum(aid)
+    call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": {"copyright": "2026 Burak Soylu", "releaseType": "MANUAL"}}})
+    call("PATCH", f"/v1/apps/{aid}", {"data": {"type": "apps", "id": aid, "attributes": {"contentRightsDeclaration": "USES_THIRD_PARTY_CONTENT"}}})
+    print("metin: telif, içerik hakkı, elle yayın tamam")
+    try:
+        var = bool(call("GET", f"/v1/apps/{aid}/appPriceSchedule").get("data"))
+    except requests.HTTPError:
+        var = False
+    if not var:
+        pp = call("GET", f"/v1/apps/{aid}/appPricePoints", params={"filter[territory]": "USA", "limit": 50})["data"]
+        sifir = [p["id"] for p in pp if float(p["attributes"]["customerPrice"]) == 0][0]
+        call("POST", "/v1/appPriceSchedules", {"data": {"type": "appPriceSchedules", "relationships": {"app": {"data": {"type": "apps", "id": aid}}, "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+            "manualPrices": {"data": [{"type": "appPrices", "id": "${p0}"}]}}}, "included": [{"type": "appPrices", "id": "${p0}", "attributes": {"startDate": None}, "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": sifir}}}}]})
+    print("metin: ücretsiz")
+    try:
+        var = bool(call("GET", f"/v1/apps/{aid}/appAvailabilityV2").get("data"))
+    except requests.HTTPError:
+        var = False
+    if not var:
+        terr = [t["id"] for t in call("GET", "/v1/territories", params={"limit": 200})["data"]]
+        call("POST", "/v2/appAvailabilities", {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {"app": {"data": {"type": "apps", "id": aid}},
+            "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": "${%s}" % t} for t in terr]}}},
+            "included": [{"type": "territoryAvailabilities", "id": "${%s}" % t, "attributes": {"available": t != "CHN"}, "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in terr]})
+        print("metin: ülke", len(terr) - 1)
+    kisi = None
+    for x in call("GET", "/v1/apps", params={"limit": 50})["data"]:
+        if x["id"] == aid or kisi:
+            continue
+        for v in call("GET", f"/v1/apps/{x['id']}/appStoreVersions", params={"limit": 3})["data"]:
+            d = (call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail").get("data") or {}).get("attributes") or {}
+            if d.get("contactPhone") and d.get("contactEmail"):
+                kisi = {k: d[k] for k in ("contactFirstName", "contactLastName", "contactPhone", "contactEmail")}; break
+    print("metin: iletişim bilgisi", "bulundu" if kisi else "YOK")
+    if kisi:
+        a = {**kisi, "demoAccountRequired": False, "notes": NOT}
+        d = call("GET", f"/v1/appStoreVersions/{vid}/appStoreReviewDetail").get("data")
+        if d:
+            call("PATCH", f"/v1/appStoreReviewDetails/{d['id']}", {"data": {"type": "appStoreReviewDetails", "id": d["id"], "attributes": a}})
+        else:
+            call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": a, "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
+        print("metin: inceleme bilgisi yazıldı")
+
+
+NOT = """No account or login. The game runs fully offline and is landscape only.
+How to play: left thumb moves, right thumb looks, FIRE shoots. Hold TILT (left side) to lean the ship so enemies slide into the sea; no need to tilt the phone.
+In-app purchases: main menu > ARMORY > SHOP. Some items unlock after chapter 3 or chapter 12. No loot boxes. RESTORE is on the same screen.
+Ads (Google AdMob) are non-personalized on iOS, we do not use the IDFA and do not track, so there is no App Tracking Transparency prompt. Reward ads are optional.
+On first launch the game asks for a birth year only to choose ad settings; the year stays on the device."""
+
 if __name__ == "__main__":
-    {"durum": durum, "metin": metin, "gorsel": gorsel, "yas": yas}[sys.argv[1]]()
+    {"durum": durum, "metin": metin, "gorsel": gorsel, "yas": yas, "genel": genel}[sys.argv[1]]()
