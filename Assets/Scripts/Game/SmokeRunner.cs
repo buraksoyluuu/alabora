@@ -54,7 +54,7 @@ namespace Alabora
                     if (++kare <= 12) t0 = Time.realtimeSinceStartup;   // yazilimla cizen emulator dokulari dakikalarca acar: sure ilk cizimlerden sonra baslar
                     if (kare == 12) g.cam.enabled = false;   // ilk kareler cizilir, kalani hizli gecer
                     if (firstError != null) { Finish("hata"); yield break; }
-                    if (Time.realtimeSinceStartup - t0 > 240f) { Finish("bolum " + (lv + 1) + " takildi"); yield break; }
+                    if (Time.realtimeSinceStartup - t0 > 240f) { Finish("bolum " + (lv + 1) + " takildi " + Durum(g)); yield break; }
                     yield return null;
                 }
                 Debug.Log("[SMOKE] bolum " + (lv + 1) + " -> " + g.flow.Current + " sure " + g.levelTime.ToString("0") + " denize " + g.fellCount);
@@ -65,7 +65,7 @@ namespace Alabora
             for (int m = 0; m < OzelKurali.Adet; m++) for (int k = 0; k < 2; k++)
                 {
                     g.Play(OzelKurali.No(m, k == 0 ? 1 : 12)); yield return null; if (g.flow.Current != ScreenId.Game) { Finish("ozel " + m + " acilmadi"); yield break; }
-                    float t0 = Time.realtimeSinceStartup; int kare = 0; while (g.flow.Current == ScreenId.Game) { if (++kare <= 12) t0 = Time.realtimeSinceStartup; if (firstError != null) { Finish("hata"); yield break; } if (Time.realtimeSinceStartup - t0 > 240f) { Finish("ozel " + m + " takildi"); yield break; } yield return null; }
+                    float t0 = Time.realtimeSinceStartup; int kare = 0; while (g.flow.Current == ScreenId.Game) { if (++kare <= 12) t0 = Time.realtimeSinceStartup; if (firstError != null) { Finish("hata"); yield break; } if (Time.realtimeSinceStartup - t0 > 240f) { Finish("ozel " + m + " takildi " + Durum(g)); yield break; } yield return null; }
                     Debug.Log("[SMOKE] ozel " + (m + 1) + " -> " + g.flow.Current + " sure " + g.levelTime.ToString("0")); g.ToMenu(); yield return null;
                 }
             Finish(null);
@@ -103,6 +103,13 @@ namespace Alabora
             g.PauseGame(); g.ToMenu(); yield return null;
         }
 
+        /// <summary>Bir bolum uzarsa neyin takildigini yazar.</summary>
+        public static string Durum(GameRoot g)
+        {
+            System.Text.StringBuilder b = new System.Text.StringBuilder(); Vector3 p = g.player.transform.position; b.Append("sn ").Append(Mathf.RoundToInt(g.levelTime)).Append(" oyuncu ").Append(p.ToString("0.0")).Append(" can ").Append(Mathf.RoundToInt(g.player.health.Hp)).Append(" av ").Append(g.avlanan).Append(" kacis ").Append(g.Escaping).Append(" pist ").Append(g.level.heliPad.ToString("0.0")).Append(" hiz ").Append(Time.timeScale.ToString("0.0")).Append(" akin ").Append(g.director.WaveIndex + 1).Append(" canli ").Append(g.director.Alive).Append(" liste ").Append(g.enemies.Count);
+            foreach (Enemy e in g.enemies) b.Append(" | ").Append(e.kind).Append(' ').Append(e.transform.position.ToString("0.0")).Append(" can ").Append(Mathf.RoundToInt(e.hp)).Append(" kayar ").Append(e.Sliding).Append(" tirman ").Append(e.Tirmaniyor).Append(" asili ").Append(e.Asili).Append(" sag ").Append(e.Alive).Append(" gorur ").Append(!Physics.Linecast(g.player.EyePos, e.Center, Layers.LevelMask));
+            return b.ToString();
+        }
         void Finish(string problem)
         {
             bool ok = problem == null && firstError == null;

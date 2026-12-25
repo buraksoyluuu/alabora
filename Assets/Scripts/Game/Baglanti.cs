@@ -67,10 +67,12 @@ namespace Alabora
 
         // ---------- Magaza ----------
 
+        /// <summary>Magaza ekrani testleri gercek fiyati ister.</summary>
+        public static bool GercekSatis;
         public const string TestBedava = "TEST: BEDAVA";
-        /// <summary>0.x test surumlerinde, urun magazada henuz acik degilse testci ve inceleyen bedava dener. 1.0'da kendiliginden kapanir.</summary>
+        /// <summary>0.x test surumlerinde, testci ve magaza inceleyicisi her urunu bedava dener. 1.0'da kendiliginden kapanir.</summary>
         public static bool TestSurumu(string surum) { return surum != null && surum.StartsWith("0."); }
-        public string Fiyat(Cephane.Urun u) { if (Magaza.P == null) return ""; string s = Magaza.P.Fiyat(u.kod); return !string.IsNullOrEmpty(s) ? s : TestSurumu(Application.version) ? TestBedava : ""; }
+        public string Fiyat(Cephane.Urun u) { if (Magaza.P == null) return ""; if (!GercekSatis && TestSurumu(Application.version)) return TestBedava; string s = Magaza.P.Fiyat(u.kod); return string.IsNullOrEmpty(s) ? "" : s; }
         /// <summary>Urun bu oyuncuya gosterilsin mi: bolum kosulu ve tek seferlik urunler.</summary>
         public bool Goster(Cephane.Urun u) { SaveData s = g.save; if (!uzak.teklif && u.kod == "baslangic") return false; if (!u.tukenir && s.env.Var(u.kod)) return false; return Techizat.Biten(s) >= u.acilanBolum; }
         public void SatinAl(string kod, Action<AlimSonuc> bitti)

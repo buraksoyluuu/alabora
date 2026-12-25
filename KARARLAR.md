@@ -196,5 +196,5 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 
 ## 0.9.5: duyurular ve mağaza hazırlığı
 - **Oyun içi yazılar tek yerden (`Duyuru`).** Üç tür: tehlike (şeritli kırmızı çelik), haber (ıslak çelik), ipucu (koyu cam). Kazanç satırı puanın yanında, nişanın sağ üstünde. Önemli olan yer alır, diğeri sırada bekler; hiçbir ekran boyunda iki yazı üst üste gelmez (`A_Duyuru`).
-- **Test sürümünde satış:** sürüm 0.x iken mağazada henüz açılmamış ürün "TEST: BEDAVA" görünür ve parasız verilir. 1.0'da kendiliğinden kapanır.
+- **Test sürümünde satış:** sürüm 0.x iken bütün ürünler "TEST: BEDAVA" görünür ve parasız verilir. 1.0'da kendiliğinden kapanır.
 - **Gizlilik sayfası** `site` dalında, GitHub Pages ile yayında.

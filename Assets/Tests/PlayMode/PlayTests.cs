@@ -54,7 +54,7 @@ namespace Alabora.Tests
             if (GameRoot.I != null) Object.Destroy(GameRoot.I.gameObject);
             yield return null;
             GameRoot.BotMode = bot;
-            GameRoot.SpeedMul = speed; GameRoot.AcilisKapali = true;
+            GameRoot.SpeedMul = speed; GameRoot.AcilisKapali = true; Gelir.GercekSatis = true;
             store = new MemoryStore();
             GameRoot.StoreOverride = store;
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;   // yazilimla cizen sunucuda cok yavas
@@ -68,7 +68,7 @@ namespace Alabora.Tests
         public IEnumerator TearDown()
         {
             if (g != null) Object.Destroy(g.gameObject);
-            GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null; GameRoot.BotSilah = -1; Reklam.P = null; Magaza.P = null; Bildirim.P = null; Gelir.SurumZorla = null;
+            Gelir.GercekSatis = false; GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null; GameRoot.BotSilah = -1; Reklam.P = null; Magaza.P = null; Bildirim.P = null; Gelir.SurumZorla = null;
             yield return null;
         }
 
@@ -191,11 +191,21 @@ namespace Alabora.Tests
         }
 
         /// <summary>Bir bolum uzarsa neyin takildigini yazar.</summary>
-        string Durum()
+        string Durum() { return SmokeRunner.Durum(g); }
+
+        /// <summary>18. bolum (Amiral) sanal telefonda bir kez bitmedi: bot arka arkaya oynar, uzayan bolumde neyin takildigi yazilir.</summary>
+        [UnityTest, Timeout(1700000)]
+        public IEnumerator B_Amiral_Takilmaz()
         {
-            StringBuilder b = new StringBuilder(); Vector3 p = g.player.transform.position; b.Append("oyuncu ").Append(p.ToString("0.0")).Append(" can ").Append(Mathf.RoundToInt(g.player.health.Hp)).Append(" av ").Append(g.avlanan).Append(" akin ").Append(g.director.WaveIndex + 1).Append(" canli ").Append(g.director.Alive).Append(" liste ").Append(g.enemies.Count);
-            foreach (Enemy e in g.enemies) b.Append(" | ").Append(e.kind).Append(' ').Append(e.transform.position.ToString("0.0")).Append(" can ").Append(Mathf.RoundToInt(e.hp)).Append(" kayar ").Append(e.Sliding).Append(" tirman ").Append(e.Tirmaniyor).Append(" etkin ").Append(e.gameObject.activeSelf).Append(" gorur ").Append(!Physics.Linecast(g.player.EyePos, e.Center, Layers.LevelMask));
-            return b.ToString();
+            yield return Boot(true, 5f); g.cam.enabled = false; StringBuilder sb = new StringBuilder(); float bas = Time.realtimeSinceStartup; int takilan = 0;
+            for (int i = 0; i < 40 && Time.realtimeSinceStartup - bas < 900f; i++)
+            {
+                g.Play(17); float son = 200f;
+                while (g.flow.Current == ScreenId.Game && g.levelTime < 420f) { if (g.levelTime > son) { son += 20f; sb.Append(i).Append(" sn ").Append(Mathf.RoundToInt(g.levelTime)).Append(' ').Append(Durum()).Append('\n'); } yield return null; }
+                if (g.flow.Current == ScreenId.Game) { takilan++; g.cam.enabled = true; yield return null; yield return Capture("amiral_takildi_" + i + ".png", Sizes[0], null); g.cam.enabled = false; g.PauseGame(); }
+                sb.Append(i).Append(' ').Append(g.flow.Current).Append(' ').Append(Mathf.RoundToInt(g.levelTime)).Append('\n'); g.ToMenu(); yield return null; File.WriteAllText(Path.Combine(OutDir, "amiral.txt"), sb.ToString());
+            }
+            Assert.AreEqual(0, takilan, sb.ToString());
         }
 
         [UnityTest, Explicit, Timeout(1200000)]
