@@ -614,6 +614,7 @@ namespace Alabora.Tests
         [UnityTest, Timeout(3600000)]
         public IEnumerator Olcum_Silahlar()
         {
+            bool istendi = false; foreach (string ar in System.Environment.GetCommandLineArgs()) if (ar.Contains("Olcum_Silahlar")) istendi = true; if (!istendi) yield break;   // 25 dk surer: yalniz adiyla cagrilinca
             // Bolum suresi dalga araligina bagli oldugundan silahi ayirt etmez: kariyerde 10. akindan, hic egmeden, yalniz bu silahla dayanilan yer olculur
             StringBuilder sb = new StringBuilder("silah;tur;oldurulen;hasar;saniye\n"); BotKisi kisi = new BotKisi("Silah olcumu", 0.3f, 170f, 1.1f, 0f, 0f, 0.7f);
             for (int no = 0; no < Cephane.Silahlar.Length; no++)
