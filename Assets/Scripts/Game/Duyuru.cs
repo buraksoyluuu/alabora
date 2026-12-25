@@ -54,8 +54,8 @@ namespace Alabora
         {
             bool te = t == DuyuruTur.Tehlike, ip = t == DuyuruTur.Ipucu, iki = !string.IsNullOrEmpty(b); levha.gameObject.SetActive(true); levha.tur = ip ? LevhaTur.Cam : LevhaTur.Plaka; levha.color = ip ? new Color(1f, 1f, 1f, 0.86f) : te ? Kirmizi : Celik; levha.asinma = te ? 0.62f : 0.5f; levha.isik = te ? 0f : 1f;
             ana.fontSize = ana.resizeTextMaxSize = ip ? 19 : 30; ana.text = a; alt.text = iki ? b : ""; ana.color = ip ? Pal.UiYazi : te ? new Color(1f, 0.93f, 0.84f) : Pal.UiYazi; alt.color = te ? new Color(1f, 0.80f, 0.58f) : Pal.UiVurgu;
-            float pay = te ? 88f : 48f, w = Mathf.Max(ana.preferredWidth, iki ? alt.preferredWidth : 0f), en = Mathf.Clamp(w + pay, 150f, 410f); bool sar = ip && w + pay > 410f; float boy = iki ? 55f : ip ? (sar ? 50f : 34f) : 42f;
-            kok.sizeDelta = new Vector2(en, boy); UIKit.Place(ana.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(ip ? 3f : 0f, iki ? 8f : 0f), new Vector2(en - pay + 16f, sar ? 46f : ip ? 26f : 34f)); UIKit.Place(alt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -15f), new Vector2(en - pay + 16f, 20f));
+            float pay = te ? 88f : ip ? 34f : 48f, w = Mathf.Max(ana.preferredWidth, iki ? alt.preferredWidth : 0f), en = Mathf.Clamp(w + pay, 150f, 410f); bool sar = ip && w + pay > 480f; float boy = iki ? 60f : ip ? (sar ? 50f : 34f) : 42f;
+            kok.sizeDelta = new Vector2(en, boy); UIKit.Place(ana.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(ip ? 3f : 0f, iki ? 11f : 0f), new Vector2(en - pay + 16f, sar ? 46f : ip ? 26f : iki ? 32f : 34f)); UIKit.Place(alt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -16f), new Vector2(en - pay + 16f, 20f));
             sol.gameObject.SetActive(te); sag.gameObject.SetActive(te); sol.sizeDelta = sag.sizeDelta = new Vector2(26f, boy - 12f); levha.SetVerticesDirty();
         }
 
@@ -86,7 +86,8 @@ namespace Alabora
             for (int i = 0; i < satir.Length; i++)
             {
                 Satir s = satir[i]; if (s.t <= 0f) continue; s.t -= udt; s.yas += udt; if (s.t <= 0f) { s.l.gameObject.SetActive(false); s.ad.text = s.puan.text = ""; continue; }
-                float g = Mathf.Clamp01(s.yas / 0.12f), c = Mathf.Clamp01(s.t / 0.25f); s.l.rectTransform.anchoredPosition = new Vector2(56f + 22f * (1f - g), 33f + 27f * i); float k = i == 0 ? Mathf.Lerp(1.25f, 1f, g) : 1f; s.l.rectTransform.localScale = new Vector3(k, k * c, 1f);
+                float g = Mathf.Clamp01(s.yas / 0.12f), c = Mathf.Clamp01(s.t / 0.25f); float yari = ((RectTransform)s.l.transform.parent).rect.width * 0.5f, x = Mathf.Min(56f, yari - 184f - s.l.rectTransform.sizeDelta.x); s.l.rectTransform.anchoredPosition = new Vector2(x + 22f * (1f - g), 33f + 27f * i);   // dar ekranda bomba dugmesine binmez
+                float k = i == 0 ? Mathf.Lerp(1.25f, 1f, g) : 1f; s.l.rectTransform.localScale = new Vector3(k, k * c, 1f);
             }
         }
         public void Temizle() { simdi = null; sira.Clear(); kalT = 0f; levha.gameObject.SetActive(false); foreach (Satir s in satir) { s.t = 0f; s.ad.text = s.puan.text = ""; s.l.gameObject.SetActive(false); } }

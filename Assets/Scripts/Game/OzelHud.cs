@@ -12,8 +12,9 @@ namespace Alabora
         {
             g = root; tuval = kokTuval; RectTransform k = UIKit.Rect("OzelOyun", p); UIKit.Stretch(k); kok = k.gameObject; Vector2 orta = new Vector2(0.5f, 0.5f), ust = new Vector2(0f, 1f);
             cubuk = Levha.Koy("Durum", k, LevhaTur.Cubuk, Dolu, 5f); UIKit.Place(cubuk.rectTransform, ust, new Vector2(16f, -66f), new Vector2(172f, 14f));
+            Levha dz = Levha.Koy("DurumZemin", k, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.72f), 6f); UIKit.Place(dz.rectTransform, ust, new Vector2(12f, -41f), new Vector2(180f, 24f));
             durum = UIKit.Vur(UIKit.LabelAt(k, "", 19, ust, new Vector2(17f, -42f), new Vector2(190f, 22f), TextAnchor.MiddleLeft)); durum.color = Pal.UiYazi;
-            for (int i = 0; i < isaretler.Length; i++) { RectTransform ik = UIKit.Rect("YerIsareti", kokTuval); ik.anchorMin = ik.anchorMax = Vector2.zero; ik.pivot = orta; ik.sizeDelta = new Vector2(96f, 44f); oklar[i] = UIKit.Ikon(ik, Ik.Nisan, orta, new Vector2(0f, 10f), 20f, Pal.UiVurgu); isaretler[i] = UIKit.Vur(UIKit.LabelAt(ik, "", 15, orta, new Vector2(0f, -10f), new Vector2(96f, 18f))); isaretler[i].color = Pal.UiYazi; ik.transform.SetAsFirstSibling(); }
+            for (int i = 0; i < isaretler.Length; i++) { RectTransform ik = UIKit.Rect("YerIsareti", kokTuval); ik.anchorMin = ik.anchorMax = Vector2.zero; ik.pivot = orta; ik.sizeDelta = new Vector2(96f, 44f); Levha iz = Levha.Koy("Zemin", ik, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.72f), 5f); UIKit.Place(iz.rectTransform, orta, new Vector2(0f, -10f), new Vector2(92f, 19f)); oklar[i] = UIKit.Ikon(ik, Ik.Nisan, orta, new Vector2(0f, 10f), 20f, Pal.UiVurgu); isaretler[i] = UIKit.Vur(UIKit.LabelAt(ik, "", 15, orta, new Vector2(0f, -10f), new Vector2(96f, 18f))); isaretler[i].color = Pal.UiYazi; ik.transform.SetAsFirstSibling(); }
             Goster(false);
         }
         void Goster(bool v) { Ac(kok, v); if (!v) { foreach (Text t in isaretler) Ac(t.transform.parent.gameObject, false); } }
