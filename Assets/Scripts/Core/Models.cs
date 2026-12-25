@@ -142,6 +142,19 @@ namespace Alabora
         public void Ekle(float pay) { if (pay > 0f) { Value = Mathf.Min(1f, Value + pay); locked = false; } }
     }
 
+    /// <summary>EG ile silahin dengesi: EG kendi basina agir dolar, silah ve bomba ile indirilen dusman onu doldurur.</summary>
+    public static class EgKurali
+    {
+        /// <summary>Bos gosterge kac saniyede kendiliginden dolar. Ilk uc bolum ogretir, sonra agirlasir.</summary>
+        public static float Dolum(int bolum) { return bolum <= 2 ? 6f : bolum <= 5 ? 9f : 13f; }
+        /// <summary>Denize dokunce donen pay: ilk uc bolumde tam, sonra yari.</summary>
+        public static float DenizK(int bolum) { return bolum <= 2 ? 1f : 0.5f; }
+        public static float Silah(EnemyKind k, bool kafa, bool patlama) { return (k == EnemyKind.Kaptan || k == EnemyKind.Komutan ? 0.5f : 0.20f) + (kafa ? 0.12f : 0f) + (patlama ? 0.05f : 0f); }
+        public const float KilitSn = 15f;
+        /// <summary>Dumen kilidi: akin basinda EG kisa sure calismaz, silahla dayanilir.</summary>
+        public static bool Kilit(int her, int akin) { return her > 0 && akin > 0 && akin % her == her - 1; }
+    }
+
     public class WeaponModel
     {
         public readonly WeaponCfg cfg;
@@ -414,12 +427,15 @@ namespace Alabora
     /// <summary>Bolum sonu yildizi: bitirmek, az hasar almak, dusmani denize dokmek.</summary>
     public static class Yildiz
     {
-        public const float DenizPayi = 0.4f;
+        /// <summary>Ucuncu yildiz DENGE: hem denize dokmek hem silahla indirmek gerekir.</summary>
+        public const float DengePayi = 0.25f;
         /// <summary>Kalabalik bolumde sinir da genisler.</summary>
         public static float HasarSiniri(int toplam) { return 40f + 3f * toplam; }
         public static bool AzHasar(float hasar, int toplam) { return hasar <= HasarSiniri(toplam); }
-        public static bool CokDeniz(int denize, int toplam) { return toplam > 0 && denize >= Mathf.CeilToInt(toplam * DenizPayi); }
-        public static int Hesap(float hasar, int denize, int toplam) { return 1 + (AzHasar(hasar, toplam) ? 1 : 0) + (CokDeniz(denize, toplam) ? 1 : 0); }
+        public static bool Denge(int denize, int toplam) { return DenizYeter(denize, toplam) && SilahYeter(denize, toplam); }
+        public static bool DenizYeter(int denize, int toplam) { return toplam > 0 && denize >= Mathf.CeilToInt(toplam * DengePayi); }
+        public static bool SilahYeter(int denize, int toplam) { return toplam > 0 && toplam - denize >= Mathf.CeilToInt(toplam * DengePayi); }
+        public static int Hesap(float hasar, int denize, int toplam) { return 1 + (AzHasar(hasar, toplam) ? 1 : 0) + (Denge(denize, toplam) ? 1 : 0); }
     }
 
     /// <summary>Dalga ve dogma sirasi. Ayni anda en fazla maxAlive dusman.</summary>

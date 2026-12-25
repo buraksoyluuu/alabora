@@ -55,6 +55,14 @@ namespace Alabora
         public OzelMotor ozel; public bool Ozel { get { return OzelKurali.Mu(levelIndex); } } public int OzelNo { get { return OzelKurali.BolumNo(levelIndex); } } public int OzelModNo { get { return OzelKurali.ModNo(levelIndex); } } public bool ozelIlk;
         /// <summary>Dusman kurallarinin baktigi bolum: ozel bolumler 3. bolum zorlugundan baslar.</summary>
         public int ZorNo { get { return Ozel ? Mathf.Min(11, 2 + OzelNo / 2) : Sonsuz ? 12 : levelIndex; } }
+        /// <summary>EG kurallari icin bolum sirasi: ozel oyunun ilk uc bolumu ogretir.</summary>
+        public int EgNo { get { return Ozel ? (OzelNo <= 3 ? 0 : 6) : Sonsuz ? 5 : levelIndex; } }
+        float egKilitT; int egAkin; bool silahDendi; public bool EgKilitli { get { return egKilitT > 0f; } } public int EgKilitSn { get { return Mathf.CeilToInt(egKilitT); } }
+        void EgKilitTick(float dt)
+        {
+            if (director == null) return; if (director.WaveIndex != egAkin) { egAkin = director.WaveIndex; if (EgKurali.Kilit(level.cfg.egKilit, egAkin)) { egKilitT = EgKurali.KilitSn; ui.hud.Message("Dümen kilitlendi! 15 saniye silahla ve bombayla dayan", 4f); audioHub.Play(Sfx.Block, 0.9f); audioHub.Play(Sfx.Creak, 0.6f); } }
+            if (egKilitT > 0f) { egKilitT -= dt; if (egKilitT <= 0f) { ui.hud.Buyuk("DÜMEN AÇILDI", 1.2f); audioHub.Play(Sfx.Kart, 0.8f); world.energy.Ekle(0.5f); } }
+        }
         /// <summary>18. bolum: Kaptan'in yerinde Amiral var.</summary>
         public bool Amiral { get { return level != null && level.cfg.amiral; } } public string BossAd { get { return Amiral ? "AMİRAL" : "KAPTAN"; } }
         public Zipkin zipkin; public int zipkinSira; BuzVurusu buzVurusu; public BuzVurusu BuzVurus { get { return buzVurusu; } }
@@ -348,7 +356,7 @@ namespace Alabora
             kartGecildi = false; karartildi = false; karartT = 0f; Isit();
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
             if (OzelKurali.Mu(index)) { ozel = new OzelMotor(this, index); ozel.SilahKur(); } kaptanGitti = buzDendi = false;
-            world.EgimSuresi(player.donanim.egimSure); world.ResetState();
+            egKilitT = 0f; egAkin = director.WaveIndex; world.EgimSuresi(player.donanim.egimSure); world.ResetState();
             bool egmedi = yardim.Seri > 0 && egmeSayisi == 0; levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0 && !egmedi || ozel != null;   // hic egmeden kaybedene ders yeniden verilir
             miknatisDendi = false; miknatisT = 0f;
             string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
@@ -532,11 +540,15 @@ namespace Alabora
             {
                 fellCount++; bolumDenize++; OnSplash(pos);
                 // Denize dokmek odullu: EG enerjisi ve az can gelir (sarjor dolmaz); zincir kisa agir cekim yapar
-                int z = zincir.Dustu(); player.health.Heal(3f); world.energy.Ekle((0.08f + player.donanim.enerjiIade + (z > 1 ? 0.15f : 0f)) * Zincir.IadeK(z) * level.cfg.iadeK);
+                int z = zincir.Dustu(); player.health.Heal(3f); world.energy.Ekle((0.08f + player.donanim.enerjiIade + (z > 1 ? 0.15f : 0f)) * EgKurali.DenizK(EgNo) * Zincir.IadeK(z) * level.cfg.iadeK);
                 if (e.kind != EnemyKind.Kaptan) ui.hud.Buyuk(z > 1 ? "DENİZE x" + z : "DENİZE!", 1.2f);
                 if (z > 1 && SpeedMul <= 1.01f) agirT = 0.4f;
             }
-            else fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f);
+            else
+            {
+                fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f); float eg = EgKurali.Silah(e.kind, e.SonKafa, e.kaynak != Kaynak.Silah); if (world.energy.Value < 0.99f && !(ozel != null && ozel.EgKapali)) ui.hud.EgDoldu(); world.energy.Ekle(eg);
+                if (!silahDendi && !Ozel && levelIndex >= 3 && !BotMode && world.energy.Value < 0.9f) { silahDendi = true; ui.hud.Message("Silahla ve bombayla indirdikçe EĞ dolar", 4f); }
+            }
         }
 
         /// <summary>Yere yigilan dusmanin animasyonu bitti: havuza doner.</summary>
@@ -602,7 +614,7 @@ namespace Alabora
             player.Tick(input, dt); DronTick(udt); if (ozel != null) ozel.Durbun(udt);
             // Guvence: sayac listeyle uyusmazsa yeni akin gelmez; uc saniye suren fark duzeltilir
             sayacT = director.Alive > enemies.Count ? sayacT + dt : 0f; if (sayacT > 3f) { sayacT = 0f; director.Alive = enemies.Count; Debug.LogWarning("[Alabora] Dusman sayaci duzeltildi"); }
-            zipkin.Tick(dt); AmiralTick(dt); director.Tick(dt, TrySpawn);
+            zipkin.Tick(dt); AmiralTick(dt); EgKilitTick(dt); director.Tick(dt, TrySpawn);
             levelTime += dt;
             for (int i = enemies.Count - 1; i >= 0; i--)
                 if (i < enemies.Count) enemies[i].Tick(dt);

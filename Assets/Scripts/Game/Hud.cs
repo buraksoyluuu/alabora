@@ -210,10 +210,12 @@ namespace Alabora
             bool ik = s == ""; if (dronIkon.enabled != ik) dronIkon.enabled = ik; dronImg.Duzey(d.Doluluk); dronImg.Renk(d.Acik ? new Color(0.90f, 0.42f, 0.10f) : (d.Hazir ? new Color(0.36f, 0.50f, 0.30f) : new Color(0.28f, 0.33f, 0.36f)));
             bool nis = !d.Acik; if (cross.enabled != nis) cross.enabled = nis; bool gr = !g.dronGorus.Acik; if (grup.gameObject.activeSelf != gr) grup.gameObject.SetActive(gr); if (!gr) { joyBase.gameObject.SetActive(false); joyKnob.gameObject.SetActive(false); bakHalka.gameObject.SetActive(false); } dronEkran.Tick(Time.unscaledDeltaTime);
         }
+        float egT; /// <summary>Silahla indirince EG gostergesi turuncu yanar: neyin doldurdugu gorunsun.</summary>
+        public void EgDoldu() { egT = 0.35f; }
         /// <summary>Isyanda dumen Kaptan'dayken EG dugmesi TUTUN olur ve siren calinca yanar.</summary>
         void TutunCiz()
         {
-            bool t = g.ozel != null && g.ozel.EgKapali; string s = t ? "TUTUN" : "EĞ"; if (tiltLabel.text != s) { tiltLabel.text = s; tiltLabel.resizeTextForBestFit = true; if (!t) tiltImg.rectTransform.localScale = Vector3.one; }
+            bool t = g.ozel != null && g.ozel.EgKapali; bool kl = !t && g.EgKilitli; string s = t ? "TUTUN" : kl ? "KİLİT " + g.EgKilitSn : "EĞ"; if (egT > 0f) { egT -= Time.unscaledDeltaTime; if (!t) { float ek = 1f + 0.12f * Mathf.Sin(Mathf.Clamp01(egT / 0.35f) * Mathf.PI); tiltImg.rectTransform.localScale = new Vector3(ek, ek, 1f); if (!kl) tiltImg.Renk(new Color(0.85f, 0.45f, 0.12f)); } } if (kl) { tiltImg.Duzey(0f); tiltImg.Renk(new Color(0.28f, 0.33f, 0.36f)); } if (tiltLabel.text != s) { tiltLabel.text = s; tiltLabel.resizeTextForBestFit = true; if (!t) tiltImg.rectTransform.localScale = Vector3.one; }
             if (!t) return; bool uy = g.ozel.isyan.Uyariyor || g.ozel.isyan.Yatiyor, tut = g.ozel.Tutunuyor; tiltImg.Duzey(tut ? 1f : uy ? 0.75f : 0.25f); tiltImg.Basili(tut); tiltImg.Renk(tut ? new Color(0.42f, 0.56f, 0.24f) : uy ? new Color(0.80f, 0.24f, 0.09f) : new Color(0.28f, 0.33f, 0.36f)); float k = uy && !tut ? 1f + 0.10f * Mathf.Sin(Time.unscaledTime * 16f) : 1f; tiltImg.rectTransform.localScale = new Vector3(k, k, 1f);
         }
         public void DamageFlash() { flash = 1f; }

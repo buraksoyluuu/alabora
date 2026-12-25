@@ -184,3 +184,7 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - 11. akından (ZOR kademe) itibaren koşu sürerken yer değişir: 11-15 KUZEY, 16-20 ada, 21-25 KUZEY. Can, mermi, puan ve komutan ödülleri korunur. Geçiş yalnız akın arasında, güverte boşken olur.
 - Kariyerin kuzeyinde ve özel oyunun 8. bölümünden sonraki kuzey bölümlerinde zıpkıncı gelir (İSYAN hariç: orada zaten kayıyorsun).
 - Özel oyunun ileri bölümleri sertleşti: denizden dönen enerji %35'e kadar iner, düşman hasarı ve aynı anda gelen asker artar. Botlar 42. bölümü neredeyse hasarsız geçiyordu. Kaptan bölümleri aynı kaldı.
+- EĞ ile silahın dengesi (test ekibinden: "eğerek neredeyse silahsız oynanıyor"): EĞ 4. bölümden sonra kendiliğinden 9, 7. bölümden sonra 13 saniyede dolar (önceden 6). Silahla indirmek %20, kafadan %32, bombayla %25 doldurur. Denizden dönen pay yarıya iner. İlk üç bölüm aynıdır.
+- DÜMEN KİLİDİ: Mıknatıs, Gözcü, Kuşatma, Buz Kıran, Kutup Gecesi, Son Hat ve kariyerde bazı akınlar EĞ 15 saniye kilitli başlar.
+- Üçüncü yıldız DENGE: düşmanların en az dörtte biri denize, en az dörtte biri silah ya da bombayla. Kazanılmış yıldızlar silinmez.
+- Vitrinlerde iki yana çizim payı vardır: en uzun susturuculu silah bile 360° dönerken kesilmez.

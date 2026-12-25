@@ -86,7 +86,7 @@ namespace Alabora
                     egKarar = 1.5f; tiltHeld = Random.value < Kisi.egme; yon = Random.value < Kisi.yanlis ? -1f : 1f;
                 }
                 else if (tiltHeld && !g.world.energy.Active && g.world.energy.Value < 0.9f) tiltHeld = false;
-                if (tiltHeld)
+                if (g.EgKilitli) tiltHeld = false; if (tiltHeld)
                 {
                     float sx = target.transform.position.x >= 0f ? 1f : -1f;
                     Vector3 dir = new Vector3(sx * yon, 0f, 0f);

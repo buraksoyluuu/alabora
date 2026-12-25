@@ -120,7 +120,7 @@ namespace Alabora
         public void Reset() { Toplam = 0; Carpan = 1; kalan = 0f; }
         public int Ekle(int taban) { Carpan = kalan > 0f ? Math.Min(5, Carpan + 1) : 1; kalan = Sure; int p = taban * Carpan; Toplam += p; return p; }
         public void Tick(float dt) { if (kalan > 0f) { kalan -= dt; if (kalan <= 0f) Carpan = 1; } }
-        public static int Taban(EnemyKind k, bool deniz, bool kafa, bool varil) { return (k == EnemyKind.Kaptan ? 1000 : k == EnemyKind.Komutan ? 1500 : (k == EnemyKind.Nisanci ? 200 : 100)) + (varil ? 100 : 0) + (deniz ? 50 : 0) + (kafa ? 100 : 0); }
+        public static int Taban(EnemyKind k, bool deniz, bool kafa, bool varil) { return (k == EnemyKind.Kaptan ? 1000 : k == EnemyKind.Komutan ? 1500 : (k == EnemyKind.Nisanci ? 200 : 100)) + (varil ? 100 : 0) + (deniz ? 50 : 30) + (kafa ? 100 : 0); }
     }
 
     /// <summary>Uzaktan atesin isabet sansi: yana kosan, comelen, ziplayan oyuncu daha zor vurulur.</summary>

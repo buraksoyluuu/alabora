@@ -259,6 +259,14 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void EgVeSilah_Dengesi()
+        {
+            Assert.AreEqual(6f, EgKurali.Dolum(0)); Assert.Greater(EgKurali.Dolum(6), 10f); Assert.Greater(EgKurali.Silah(EnemyKind.Asker, true, false), EgKurali.Silah(EnemyKind.Asker, false, false)); Assert.Greater(EgKurali.Silah(EnemyKind.Asker, false, false), 0.23f * EgKurali.DenizK(6), "silah EG'i denizden cok doldurur");
+            Assert.IsFalse(EgKurali.Kilit(0, 3)); Assert.IsFalse(EgKurali.Kilit(2, 0)); Assert.IsTrue(EgKurali.Kilit(2, 1)); Assert.IsFalse(EgKurali.Kilit(2, 2)); Assert.IsTrue(EgKurali.Kilit(4, 7));
+            Assert.IsTrue(Yildiz.Denge(10, 20)); Assert.IsFalse(Yildiz.Denge(20, 20), "yalniz EG yildiz getirmez"); Assert.IsFalse(Yildiz.Denge(0, 20)); GameConfig c = Cfg(); for (int i = 0; i < 3; i++) Assert.AreEqual(0, c.levels[i].egKilit);
+        }
+
+        [Test]
         public void Kariyer_MekanDegisir_AkinlarAyniKalir()
         {
             for (int i = 0; i < 10; i++) Assert.AreEqual(1, KariyerKurali.Mekan(i)); for (int i = 10; i < 15; i++) Assert.AreEqual(2, KariyerKurali.Mekan(i)); Assert.AreEqual(1, KariyerKurali.Mekan(15)); Assert.AreEqual(2, KariyerKurali.Mekan(20)); Assert.IsFalse(KariyerKurali.Yagmur(20));

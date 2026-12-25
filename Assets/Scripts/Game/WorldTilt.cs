@@ -140,7 +140,7 @@ namespace Alabora
         /// <summary>dt gercek zamandir: enerji ve egim yavas cekimden etkilenmez.</summary>
         public void Tick(IGameInput input, float yaw, Vector3 focus, float unscaledDt)
         {
-            bool want = input != null && input.TiltHeld && !(GameRoot.I.ozel != null && GameRoot.I.ozel.EgKapali);
+            bool want = input != null && input.TiltHeld && !GameRoot.I.EgKilitli && !(GameRoot.I.ozel != null && GameRoot.I.ozel.EgKapali);
             bool was = tilt.Active;
             // Kisa dokunus da tam bir egim yapar; art arda basista platform salincak gibi gidip gelmez
             basT += unscaledDt; if (was && !want && basT < 0.9f && !GameRoot.BotMode && input != null) want = true;
@@ -180,7 +180,7 @@ namespace Alabora
         }
 
         /// <summary>Gelistirme: EG suresi uzar.</summary>
-        public void EgimSuresi(float ek) { TiltCfg t = cfg.tilt.Kopya(); t.useSeconds += ek; energy = new EnergyModel(t); }
+        public void EgimSuresi(float ek) { TiltCfg t = cfg.tilt.Kopya(); t.useSeconds += ek; t.refillSeconds = EgKurali.Dolum(GameRoot.I.EgNo); energy = new EnergyModel(t); }
         /// <summary>Bolumun deniz dalgasi (yoksa null).</summary>
         public DalgaModel dalga;
         /// <summary>Isyan: Kaptan'in gemiyi yatirisi, saga (+x) derece.</summary>

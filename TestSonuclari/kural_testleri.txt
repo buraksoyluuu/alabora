@@ -16,6 +16,7 @@ GECTI   Dusman_SayilarTasarimaUyar
 GECTI   Bolumler_DusmanSayilari
 GECTI   Ada_HerBolumGecerli_GiderekKalabalik
 GECTI   Kuzey_BolumlerGecerli_EskiKayitTasinir
+GECTI   EgVeSilah_Dengesi
 GECTI   Kariyer_MekanDegisir_AkinlarAyniKalir
 GECTI   Zipkin_VeBuzVurusu_Kurallari
 GECTI   Techizat_SozVerir_KalicidirVeSinirlidir
@@ -56,4 +57,4 @@ GECTI   OzelOyun_BolumlerUretilir_ZorlukTavandaDurur_KayitDonusur
 GECTI   OzelOyun_Isyan_Merdiven_Pil
 GECTI   OzelOyun_Batan_Fitil_Borda
 GECTI   ReklamKurali_IlkUcBolumdeYok_SikGosterilmez
-Kural testleri: 58 gecti, 0 kaldi
+Kural testleri: 59 gecti, 0 kaldi
