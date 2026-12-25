@@ -190,7 +190,7 @@ namespace Alabora
         {
             if (dron != null) dron.Kapat(); dronGorus.Kapat(this); touch.DronModu = false; yay.Kapat(); zipkin.Bitir();
             for (int i = dying.Count - 1; i >= 0; i--) { dying[i].Despawn(); pool[dying[i].kind].Push(dying[i]); } dying.Clear(); fx.Clear();
-            KariyerKurali.MekanKur(cfg.sonsuz, sonDalga); level.Dispose(); if (GercekDunya.Acik) GercekDunya.I.Hava(levelIndex); level = LevelBuilder.Build(cfg, cfg.sonsuz); player.Tasi(level.playerStart); buzDendi = false; Isit();
+            KariyerKurali.MekanKur(cfg.sonsuz, sonDalga); level.Dispose(); MenuMekan(cfg.sonsuz.mekan); if (GercekDunya.Acik) GercekDunya.I.Hava(levelIndex); level = LevelBuilder.Build(cfg, cfg.sonsuz); player.Tasi(level.playerStart); buzDendi = false; Isit();
         }
 
         /// <summary>Kariyerde her akinda kayit ve kademe; iki akinda bir yeni patlayan variller.</summary>
@@ -292,7 +292,7 @@ namespace Alabora
         public int SonBolum { get { return Mathf.Clamp(save.unlocked, 1, cfg.levels.Length) - 1; } }
         public void PlayLatest() { Play(SonBolum); }
         /// <summary>Bu bolumun bolgesi (platform, ada) ilk kez mi acilacak.</summary>
-        public bool IlkAcilis(int index) { return index >= 0 && Gercek.Var && !BotMode && isitAda != cfg.Bolum(index).mekan; }
+        public bool IlkAcilis(int index) { return index >= 0 && Gercek.Var && !BotMode && (isitAda != cfg.Bolum(index).mekan || GercekDunya.Acik && !GercekDunya.I.Hazir(isitAda)); }
 
         public void Play(int index)
         {
@@ -347,7 +347,7 @@ namespace Alabora
         {
             dronGorus.Kapat(this); touch.DronModu = false; yay.Kapat(); UnloadLevel(); yazilan = komutanSayisi = 0; KariyerBitti = false; rutbeOnce = save.Rutbe; askerSira = 0; bolumCp = bolumXp = atis = bombaAtis = dronAcis = 0; canlandi = cpKatlandi = false; kancaDendi = false;
             levelIndex = index; yardim.Basla(index); if (Sonsuz) KariyerKurali.MekanKur(cfg.sonsuz, Mathf.Min(save.basKademe, KariyerKurali.AcikKademe(save.enIyiAkin)) * KariyerKurali.Boy);
-            world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
+            MenuMekan(cfg.Bolum(index).mekan); world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
             world.dalga = new DalgaModel(cfg.Bolum(index).dalgaAralik, cfg.Bolum(index).seed + yardim.Seri); introT = 0f;
             level = LevelBuilder.Build(cfg, cfg.Bolum(index));
             int ilkKademe = Sonsuz ? Mathf.Min(save.basKademe, KariyerKurali.AcikKademe(save.enIyiAkin)) : 0, ilkAkin = ilkKademe * KariyerKurali.Boy;
@@ -687,12 +687,15 @@ namespace Alabora
             }
         }
 
-        float menuT;
+        float menuT; int menuBolum = -1;
+        /// <summary>Menunun arkasindaki mekan: acilista en ileri gidilen, sonra son oynanan (donuste yeniden yukleme olmaz).</summary>
+        public int MenuBolum { get { if (menuBolum < 0) menuBolum = save.unlocked > 12 ? 12 : save.unlocked > 6 ? 6 : 0; return menuBolum; } }
+        void MenuMekan(int m) { menuBolum = m == 2 ? 12 : m == 1 ? 6 : 0; }
         /// <summary>Menulerin arkasinda canli sahne: yavasca salinan kamera, hafifce yatan ufuk.</summary>
         void MenuManzara(float udt)
         {
             if (!GercekDunya.Acik) world.Gercekci(true);
-            GercekDunya.I.Hava(save.unlocked > 12 ? 12 : save.unlocked > 6 ? 6 : 0);
+            GercekDunya.I.Hava(MenuBolum);
             menuT += udt;
             world.pivot.rotation = Quaternion.Euler(Mathf.Sin(menuT * 0.31f) * 2f, 0f, Mathf.Sin(menuT * 0.23f) * 6f);
             cam.fieldOfView = 44f;
@@ -717,7 +720,7 @@ namespace Alabora
                 int n = 0; foreach (WaveCfg w in level.cfg.waves) n += k.Key == EnemyKind.Komutan ? w.komutan : k.Key == EnemyKind.Kosucu ? w.runners : k.Key == EnemyKind.Kalkanli ? w.shields : k.Key == EnemyKind.Miknatisli ? w.magnets : k.Key == EnemyKind.Asker ? w.soldiers : k.Key == EnemyKind.Nisanci ? w.nisanci : w.kaptan;
                 for (n = Mathf.Min(n, k.Key == EnemyKind.Kosucu || k.Key == EnemyKind.Asker ? 5 : 3); k.Value.Count < n;) k.Value.Push(Enemy.Create(this, k.Key, enemyRoot));
             }
-            if (!Gercek.Var || BotMode || isitAda == level.cfg.mekan) return;
+            bool yeni = GercekDunya.Acik && GercekDunya.I.YeniYuklendi; if (GercekDunya.Acik) GercekDunya.I.YeniYuklendi = false; if (!Gercek.Var || BotMode || isitAda == level.cfg.mekan && !yeni) return;
             isitAda = level.cfg.mekan; isitKare = 4; isit = new GameObject("Isitma"); isit.transform.SetParent(cam.transform, false); isit.transform.localPosition = new Vector3(0f, -1f, 9f);
             foreach (EnemyKind k in System.Enum.GetValues(typeof(EnemyKind))) { GameObject g = new GameObject("Dusman"); g.transform.SetParent(isit.transform, false); new AskerRig(k, cfg.Enemy(k), g.transform); }
             Gercek.Koy("varil", isit.transform, Gercek.Malzeme("varil", "Canli", "_Renk", "varil_renk", "_Normal", "duz_normal", "_Puruz", "varil_puruz"));

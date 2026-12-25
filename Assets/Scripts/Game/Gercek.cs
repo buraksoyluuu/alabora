@@ -127,7 +127,7 @@ namespace Alabora
         {
             Mesh m;
             if (ag.TryGetValue(ad, out m) && m != null) return m;
-            byte[] b = Resources.Load<TextAsset>(Kok + ad).bytes;
+            TextAsset ta = Resources.Load<TextAsset>(Kok + ad); byte[] b = ta.bytes; Resources.UnloadAsset(ta);   // ham veri bellekte kalmasin
             int nv = BitConverter.ToInt32(b, 4), ni = BitConverter.ToInt32(b, 8), deri = BitConverter.ToInt32(b, 12), o = 16;
             float[] f = new float[nv * 8]; Buffer.BlockCopy(b, o, f, 0, nv * 32); o += nv * 32;
             Vector3[] v = new Vector3[nv], n = new Vector3[nv]; Vector2[] u = new Vector2[nv];
@@ -155,10 +155,18 @@ namespace Alabora
             ag[ad] = m; return m;
         }
 
+        /// <summary>Artik cizilmeyen mekanin malzeme, ag ve dokularini bellekten atar.</summary>
+        public static void Birak(string[] malzemeler, string[] aglar, string[] dokular)
+        {
+            foreach (string s in malzemeler) { Material m; if (malzeme.TryGetValue(s, out m)) { malzeme.Remove(s); if (m != null) UnityEngine.Object.Destroy(m); } }
+            foreach (string s in aglar) { Mesh m; if (ag.TryGetValue(s, out m)) { ag.Remove(s); if (m != null) UnityEngine.Object.Destroy(m); } }
+            foreach (string s in dokular) { Texture2D t = Doku(s); if (t != null) Resources.UnloadAsset(t); }
+        }
+
         public static HareketSeti Hareket(string ad)
         {
             HareketSeti h;
-            if (!hareket.TryGetValue(ad, out h)) { h = HareketSeti.Oku(Resources.Load<TextAsset>(Kok + ad).bytes); hareket[ad] = h; }
+            if (!hareket.TryGetValue(ad, out h)) { TextAsset ta = Resources.Load<TextAsset>(Kok + ad); h = HareketSeti.Oku(ta.bytes); Resources.UnloadAsset(ta); hareket[ad] = h; }
             return h;
         }
 

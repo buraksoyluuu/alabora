@@ -68,7 +68,7 @@ namespace UnityEngine
     public class MonoBehaviour : Behaviour { public object StartCoroutine(System.Collections.IEnumerator r) { return null; } }
 
     public class Transform : Component
-    { public Transform Find(string n) { return null; } public void SetAsLastSibling() { } public void SetSiblingIndex(int i) { }
+    { public bool IsChildOf(Transform t) { return false; } public Transform Find(string n) { return null; } public void SetAsLastSibling() { } public void SetSiblingIndex(int i) { }
         public Vector3 position { get; set; }
         public Quaternion rotation { get; set; }
         public Vector3 localPosition { get; set; }
@@ -211,6 +211,8 @@ namespace UnityEngine
     public static class Resources
     {
         public static T Load<T>(string path) where T : Object { return null; }
+        public static void UnloadAsset(Object o) { }
+        public static T[] FindObjectsOfTypeAll<T>() where T : Object { return new T[0]; }
         public static T GetBuiltinResource<T>(string path) where T : Object { return null; }
     }
 
@@ -304,7 +306,7 @@ namespace UnityEngine
         public static bool runInBackground;
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceived; public static bool isMobilePlatform { get; } public static void Quit(int code) { }
-        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.9.4"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
+        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.9.5"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
     }
     public enum AnisotropicFiltering { Disable, Enable, ForceEnable }
     public static class QualitySettings
@@ -460,3 +462,4 @@ namespace UnityEngine.TestTools
     [AttributeUsage(AttributeTargets.Method)] public class UnityTearDownAttribute : Attribute { }
     [AttributeUsage(AttributeTargets.Method)] public class UnitySetUpAttribute : Attribute { }
 }
+namespace UnityEngine.Profiling { public static class Profiler { public static long GetRuntimeMemorySizeLong(UnityEngine.Object o) { return 0; } } }

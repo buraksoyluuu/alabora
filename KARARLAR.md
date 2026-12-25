@@ -188,3 +188,8 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - DÜMEN KİLİDİ: Mıknatıs, Gözcü, Kuşatma, Buz Kıran, Kutup Gecesi, Son Hat ve kariyerde bazı akınlar EĞ 15 saniye kilitli başlar.
 - Üçüncü yıldız DENGE: düşmanların en az dörtte biri denize, en az dörtte biri silah ya da bombayla. Kazanılmış yıldızlar silinmez.
 - Vitrinlerde iki yana çizim payı vardır: en uzun susturuculu silah bile 360° dönerken kesilmez.
+
+## 0.9.5: bellek
+- Yalnız içinde bulunulan mekân bellekte durur (dokular: platform 28, ada 46, KUZEY 43, ortak 44 MB; üçü birden 160 MB idi, artık en çok 90 MB). Mekân değişince eskisinin dokusu, ağı ve malzemesi atılır.
+- Menünün arkasında açılışta en ileri gidilen, sonra son oynanan mekân görünür: bölümden çıkınca yeniden yükleme olmaz.
+- KUZEY'in gökyüzü ve güverte dokularına öteki mekânlarla aynı sarma ve keskinlik ayarı verildi (unutulmuştu).

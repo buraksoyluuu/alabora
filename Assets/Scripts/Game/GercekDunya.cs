@@ -26,6 +26,18 @@ namespace Alabora
 
         void Olustur(WorldTilt w)
         {
+            // Gok ve deniz egimle birlikte yatar
+            gokDeniz = new GameObject("GokDeniz").transform; gokDeniz.SetParent(w.pivot, false);
+            GameObject gok = new GameObject("Gok"); gok.transform.SetParent(gokDeniz, false); gok.transform.localScale = Vector3.one * 900f;
+            gok.AddComponent<MeshFilter>().sharedMesh = Kubbe(); gokR = Gercek.Ciz(gok, null);
+            GameObject dz = new GameObject("Deniz"); dz.transform.SetParent(gokDeniz, false); dz.transform.localPosition = new Vector3(0f, GameRoot.I.cfg.feel.seaLevel, 0f);
+            dz.AddComponent<MeshFilter>().sharedMesh = DenizAgi(); denizR = Gercek.Ciz(dz, null);
+            deniz = dz.transform;
+            YagmurKur(w.pivot); KarKur(w.pivot); Mekan(GameRoot.I.cfg.Bolum(GameRoot.I.MenuBolum).mekan);
+        }
+
+        void PlatformKur()
+        {
             platform = new GameObject("Platform").transform; platform.SetParent(transform, false);
             Gercek.Koy("sabit", platform, Gercek.Malzeme("sabit", "Sabit", "_Renk", "sabit_renk", "_Puruz", "sabit_puruz", "_Isik", "sabit_isik"));
             Gercek.Koy("guverte", platform, Gercek.Malzeme("guverte", "Guverte", "_Renk", "guverte_renk", "_Puruz", "guverte_puruz", "_Isik", "guverte_isik", "_Desen", "desen", "_Dalga", "dalga"));
@@ -42,15 +54,6 @@ namespace Alabora
             }
             GameObject k = Gercek.Dortgen("Ikaz", platform, "isilti", true, new Color(1f, 0.12f, 0.06f, 1f));
             k.transform.localPosition = new Vector3(0.9f, 25.4f, 30f); k.transform.localScale = Vector3.one * 5f; k.AddComponent<Parilti>().yanip = 2.2f;
-
-            // Gok ve deniz egimle birlikte yatar
-            gokDeniz = new GameObject("GokDeniz").transform; gokDeniz.SetParent(w.pivot, false);
-            GameObject gok = new GameObject("Gok"); gok.transform.SetParent(gokDeniz, false); gok.transform.localScale = Vector3.one * 900f;
-            gok.AddComponent<MeshFilter>().sharedMesh = Kubbe(); gokR = Gercek.Ciz(gok, Gercek.Malzeme("gok", "Gok", "_Gok", "gok"));
-            GameObject dz = new GameObject("Deniz"); dz.transform.SetParent(gokDeniz, false); dz.transform.localPosition = new Vector3(0f, GameRoot.I.cfg.feel.seaLevel, 0f);
-            dz.AddComponent<MeshFilter>().sharedMesh = DenizAgi(); denizR = Gercek.Ciz(dz, Gercek.Malzeme("deniz", "Deniz", "_Gok", "gok", "_Kopuk", "kopuk", "_Dalga", "dalga"));
-            deniz = dz.transform;
-            YagmurKur(w.pivot); KarKur(w.pivot); Mekan(0);
         }
 
         // ---------- Mekanlar: 0 firtinali platform, 1 ormanli koyda karaya oturmus gemi, 2 kutup isigi altinda buz kiran ----------
@@ -59,7 +62,8 @@ namespace Alabora
         Transform platform, ada, adaKiyi; MeshRenderer gokR, denizR; int mekan = -1; bool yagar = true; Color sisRenk = SisRengi;
         readonly Vector4[] lambaP = new Vector4[4], lambaY = new Vector4[4], lambaR = new Vector4[4];
         Transform buz, buzKiyi, kar; GameObject tipiKat; float karKay, tipiKay; readonly Vector4[] buzP = new Vector4[4], buzY = new Vector4[4], buzR = new Vector4[4];
-        public static bool BuzVar { get { return Resources.Load<TextAsset>("Gercek/buz_sabit") != null; } }
+        static int adaVar = -1, buzVar = -1; static int VarMi(string ad) { TextAsset t = Resources.Load<TextAsset>("Gercek/" + ad); if (t == null) return 0; Resources.UnloadAsset(t); return 1; }
+        public static bool BuzVar { get { if (buzVar < 0) buzVar = VarMi("buz_sabit"); return buzVar == 1; } }
         /// <summary>KUZEY: buz tutmus guverte kaygandir.</summary>
         public bool Buzda { get { return mekan == 2; } }
         void BuzKur()
@@ -98,7 +102,7 @@ namespace Alabora
             tipiKat = new GameObject("Tipi"); tipiKat.transform.SetParent(kar, false); for (int i = 0; i < 6; i++) { GameObject go = new GameObject("Katman"); go.transform.SetParent(tipiKat.transform, false); go.transform.localPosition = new Vector3(0f, i % 2 * Kutu, 0f); go.transform.localRotation = Quaternion.Euler(0f, 47f + i / 2 * 61f, 0f); go.transform.localScale = new Vector3(0.8f - i / 2 * 0.18f, 1f, 0.8f - i / 2 * 0.18f); go.AddComponent<MeshFilter>().sharedMesh = y; Gercek.Ciz(go, Gercek.Isilti("isilti", false)); } tipiKat.SetActive(false);
             kar.gameObject.SetActive(false);
         }
-        public static bool AdaVar { get { return Resources.Load<TextAsset>("Gercek/ada_sabit") != null; } }
+        public static bool AdaVar { get { if (adaVar < 0) adaVar = VarMi("ada_sabit"); return adaVar == 1; } }
         /// <summary>Gunesin geldigi yon (Unity): oyuncunun arka solundan, 44 derece yukaridan.</summary>
         static readonly Vector3 Gunes = new Vector3(-0.52f, 0.69f, -0.50f);
 
@@ -112,11 +116,30 @@ namespace Alabora
             Gercek.Koy("ada_kiyi", adaKiyi, Gercek.Malzeme("ada_kiyi", "Kiyi", "_Renk", "ada_kiyi_renk")); Gercek.Koy("ada_kartlar", adaKiyi, Gercek.Malzeme("ada_kart", "Kart", "_Renk", "ada_kart"));
         }
 
+        /// <summary>true: gezilen mekanlar bellekte kalir (yalniz emulator denemesi; orada doku acmak dakikalar surer).</summary>
+        public static bool Tut;
+        /// <summary>Mekan yeni kuruldu: ilk cizim ortu altinda yapilmali.</summary>
+        public bool YeniYuklendi; public int MekanNo { get { return mekan; } }
+        public bool Hazir(int m) { return m == 0 ? platform != null : m == 1 ? ada != null : buz != null; }
+        /// <summary>Uc mekan birden 115 MB doku tutar: yalniz icinde olunan kalir.</summary>
+        void Bosalt(int m)
+        {
+            if (!Hazir(m)) return; Transform k = m == 0 ? platform : m == 1 ? ada : buz, y = m == 1 ? adaKiyi : m == 2 ? buzKiyi : null; string e = m == 0 ? "" : m == 1 ? "ada_" : "buz_", s = m == 0 ? "" : m == 1 ? "_ada" : "_buz";
+            for (int i = lambaI.Count - 1; i >= 0; i--) if (lambaI[i].transform.IsChildOf(k)) lambaI.RemoveAt(i);
+            k.gameObject.SetActive(false); Destroy(k.gameObject); if (y != null) { y.gameObject.SetActive(false); Destroy(y.gameObject); }
+            if (m == 0) platform = null; else if (m == 1) ada = adaKiyi = null; else buz = buzKiyi = null;
+            List<string> ml = new List<string> { e + "sabit", e + "guverte", "gok" + s, "deniz" + s }, al = new List<string> { e + "sabit", e + "guverte" }, dl = new List<string> { e + "sabit_renk", e + "sabit_puruz", e + "sabit_isik", e + "guverte_renk", e + "guverte_puruz", e + "guverte_isik", e + "gok" };
+            if (m == 1) { ml.Add("ada_kiyi"); ml.Add("ada_kart"); al.Add("ada_kiyi"); al.Add("ada_kartlar"); dl.Add("ada_kiyi_renk"); dl.Add("ada_kart"); } if (m == 2) { ml.Add("buz_kiyi"); al.Add("buz_kiyi"); dl.Add("buz_kiyi_renk"); }
+            Gercek.Birak(ml.ToArray(), al.ToArray(), dl.ToArray());
+        }
+
         public void Mekan(int m)
         {
             if (m == 1 && !AdaVar || m == 2 && !BuzVar) m = 0;
-            if (m == mekan) return; mekan = m; bool a = m == 1; bool b = m == 2; if (a && ada == null) AdaKur(); if (b && buz == null) BuzKur();
-            platform.gameObject.SetActive(m == 0); if (buz != null) { buz.gameObject.SetActive(b); buzKiyi.gameObject.SetActive(b); } kar.gameObject.SetActive(b && gameObject.activeSelf); if (ada != null) { ada.gameObject.SetActive(a); adaKiyi.gameObject.SetActive(a); }
+            if (m == mekan) return; mekan = m; bool a = m == 1; bool b = m == 2;
+            if (!Tut) for (int i = 0; i < 3; i++) if (i != m) Bosalt(i);
+            if (m == 0 && platform == null) { PlatformKur(); YeniYuklendi = true; } if (a && ada == null) { AdaKur(); YeniYuklendi = true; } if (b && buz == null) { BuzKur(); YeniYuklendi = true; }
+            if (platform != null) platform.gameObject.SetActive(m == 0); if (buz != null) { buz.gameObject.SetActive(b); buzKiyi.gameObject.SetActive(b); } kar.gameObject.SetActive(b && gameObject.activeSelf); if (ada != null) { ada.gameObject.SetActive(a); adaKiyi.gameObject.SetActive(a); }
             Shader.SetGlobalTexture("_AlOrtam", Gercek.Doku(b ? "buz_ortam" : a ? "ada_ortam" : "ortam"));
             gokR.sharedMaterial = b ? Gercek.Malzeme("gok_buz", "Gok", "_Gok", "buz_gok") : a ? Gercek.Malzeme("gok_ada", "Gok", "_Gok", "ada_gok") : Gercek.Malzeme("gok", "Gok", "_Gok", "gok");
             denizR.sharedMaterial = b ? Gercek.Malzeme("deniz_buz", "Deniz", "_Gok", "buz_gok", "_Kopuk", "kopuk", "_Dalga", "dalga") : a ? Gercek.Malzeme("deniz_ada", "Deniz", "_Gok", "ada_gok", "_Kopuk", "kopuk", "_Dalga", "dalga") : Gercek.Malzeme("deniz", "Deniz", "_Gok", "gok", "_Kopuk", "kopuk", "_Dalga", "dalga");

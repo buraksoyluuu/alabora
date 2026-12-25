@@ -27,12 +27,12 @@ namespace Alabora.EditorTools
             if (!assetPath.Contains("Resources/Gercek/")) return;
             TextureImporter t = (TextureImporter)assetImporter;
             string ad = System.IO.Path.GetFileNameWithoutExtension(assetPath);
-            bool tekrar = ad.StartsWith("desen") || ad == "dalga" || ad == "kopuk", isik = ad.EndsWith("_isik"), pano = ad == "ortam" || ad == "gok" || ad == "ada_ortam" || ad == "ada_gok";
+            bool tekrar = ad.StartsWith("desen") || ad == "dalga" || ad == "kopuk", isik = ad.EndsWith("_isik"), pano = ad == "ortam" || ad == "gok" || ad == "ada_ortam" || ad == "ada_gok" || ad == "buz_ortam" || ad == "buz_gok";
             t.textureType = TextureImporterType.Default; t.sRGBTexture = false; t.alphaIsTransparency = false;
             t.mipmapEnabled = true; t.maxTextureSize = 4096; t.npotScale = TextureImporterNPOTScale.None;
             t.wrapMode = tekrar ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             if (pano) { t.wrapModeU = TextureWrapMode.Repeat; t.wrapModeV = TextureWrapMode.Clamp; }
-            t.filterMode = FilterMode.Trilinear; t.anisoLevel = ad.StartsWith("guverte") || ad.StartsWith("ada_guverte") || ad == "ada_kiyi_renk" || ad == "desen" ? 8 : (ad.StartsWith("sabit") || ad.StartsWith("ada_sabit") ? 4 : 1);
+            t.filterMode = FilterMode.Trilinear; t.anisoLevel = ad.StartsWith("guverte") || ad.StartsWith("ada_guverte") || ad.StartsWith("buz_guverte") || ad == "buz_kiyi_renk" || ad == "ada_kiyi_renk" || ad == "desen" ? 8 : (ad.StartsWith("sabit") || ad.StartsWith("ada_sabit") || ad.StartsWith("buz_sabit") ? 4 : 1);
             t.textureCompression = TextureImporterCompression.CompressedHQ;
             TextureImporterFormat f = isik || pano || ad == "desen" || ad == "dalga" ? TextureImporterFormat.ASTC_4x4 : (ad == "sabit_renk" || ad == "ada_sabit_renk" || ad == "buz_sabit_renk" ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.ASTC_5x5);
             // Masaustu yalniz test icindir: yazilimla cizen sunucuda sikistirilmis doku cok yavas

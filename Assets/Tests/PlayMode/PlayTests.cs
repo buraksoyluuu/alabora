@@ -703,6 +703,21 @@ namespace Alabora.Tests
             yield return Bekle(() => { if (g.Cutscene) return true; g.player.health.Reset(); g.player.Place(g.level.heliPad + new Vector3(0f, 0.05f, -2f), 0f, g.level.halfW, g.level.halfL, true); return g.Cutscene; }, 30f); Assert.IsTrue(g.Cutscene); for (int i = 0; i < 9; i++) { yield return WaitReal(1.5f); if (g.Cutscene && g.flow.Current == ScreenId.Game) yield return Capture("amiral_5_kacis_" + i + ".png", pt, null); } yield return Bekle(() => g.flow.Current == ScreenId.Win, 40f); g.ui.KartlariBitir(); yield return Shot(ScreenId.Win, "_amiral"); Assert.IsTrue(g.save.env.giysi[24]); YerlesimBitti();
         }
         void Temizle_(Enemy kalsin) { for (int i = g.enemies.Count - 1; i >= 0; i--) if (i < g.enemies.Count && g.enemies[i] != kalsin && g.enemies[i].Alive) g.enemies[i].TakeHit(g.enemies[i].Center, Vector3.forward, 9999f, -1, 1f); }
+        /// <summary>Mekan degisince eskisi bellekten atilir; geri donunce ayni goruntuyle yeniden kurulur. Uc turda bellek buyumez.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator A_Mekan_BellektenAtilir()
+        {
+            Vector2 pt = Sizes[0]; GercekDunya.Tut = false; yield return Boot(false, 1f); g.save.unlocked = 18; ScriptedInput inp = new ScriptedInput(); g.input = inp; yield return null; Assert.IsTrue(GercekDunya.I.Hazir(2) || GercekDunya.I.Hazir(0)); long ilk = 0, son = 0; StringBuilder sb = new StringBuilder();
+            for (int tur = 0; tur < 3; tur++) foreach (int b in new[] { 0, 6, 12 })
+            {
+                if (g.flow.Current == ScreenId.Game) { g.PauseGame(); g.ToMenu(); yield return null; } int oncekiM = GercekDunya.I.MekanNo; g.Play(b); yield return Bekle(() => !g.Isiniyor, 60f); g.world.dalga = null; yield return Dayan(0.5f); int m = b / 6; Assert.AreEqual(m, GercekDunya.I.MekanNo);
+                for (int i = 0; i < 3; i++) Assert.AreEqual(i == m, GercekDunya.I.Hazir(i), "mekan " + i + " (icinde: " + m + ")"); int n = 0; foreach (Texture2D t in Resources.FindObjectsOfTypeAll<Texture2D>()) if (t.name.EndsWith("sabit_renk") && !t.name.StartsWith("silah")) n++; Assert.AreEqual(1, n, "yalniz bir mekanin dokusu");
+                long bel = 0; foreach (Texture t in Resources.FindObjectsOfTypeAll<Texture>()) bel += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); foreach (Mesh t in Resources.FindObjectsOfTypeAll<Mesh>()) bel += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); sb.Append("tur ").Append(tur).Append(" mekan ").Append(m).Append(" doku+ag MB ").Append(bel / 1048576).Append('\n'); if (m == 2) { if (tur == 0) ilk = bel; son = bel; }
+                yield return Capture("bellek_" + tur + "_" + m + ".png", pt, null); g.PauseGame(); g.ToMenu(); yield return null; yield return null; Assert.AreEqual(m, GercekDunya.I.MekanNo, "menu son mekani gosterir, yeniden yuklemez"); if (tur == 0) yield return Capture("bellek_menu_" + m + ".png", pt, null);
+            }
+            File.WriteAllText(Path.Combine(OutDir, "bellek.txt"), sb.ToString()); Assert.IsTrue(son < ilk * 1.08f, "bellek buyuyor:\n" + sb);
+        }
+
         /// <summary>Vitrindeki asker 360 derece donerken hicbir silah cerceve kenarinda kesilmez: ana ekran, profil, cephanelik.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator A_Vitrin_360_SilahKesilmez()

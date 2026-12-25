@@ -42,6 +42,7 @@ namespace Alabora
             if (Application.isMobilePlatform) yield return Olc(g, 0);   // masaustu sunucusunda ekran karti yok: orada yalniz kurallar denenir
             for (int lv = 0; lv < g.cfg.levels.Length; lv++)
             {
+                if (lv == 6 && Application.isMobilePlatform) GercekDunya.Tut = true;
                 if ((lv == 6 || lv == 12) && Application.isMobilePlatform) yield return Olc(g, lv);   // adanin parcalari da tek tek olculur
                 if (lv == 0) g.PlayLatest(); else g.Play(lv);
                 yield return null;
