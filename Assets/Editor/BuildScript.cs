@@ -19,7 +19,7 @@ namespace Alabora.EditorTools
     {
         public const string ProductName = "ALABORA";
         public const string Company = "Burak Soylu";
-        public const string Version = "0.9.6";
+        public const string Version = "1.0";
 
         public static string BundleId { get { return Env("AL_BUNDLE_ID", "app.alabora.game"); } }
         public static string AndroidPackage { get { return Env("AL_ANDROID_PACKAGE", "com.kilimgames.alabora"); } }
