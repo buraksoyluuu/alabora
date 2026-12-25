@@ -750,7 +750,7 @@ namespace Alabora.Tests
             {
                 Rect a = LocalRect(touch[i]);
                 Yer(a.width >= 43.5f && a.height >= 43.5f, "44 pt'den kucuk: " + id + "/" + touch[i].name);
-                all.Add(a); names.Add(touch[i].name);
+                Text yz = touch[i].GetComponentInChildren<Text>(); all.Add(a); names.Add(touch[i].name + (yz != null ? "'" + yz.text + "'" : ""));
             }
             foreach (Text t in panel.GetComponentsInChildren<Text>(false))
             {
