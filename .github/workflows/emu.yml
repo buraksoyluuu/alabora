@@ -32,6 +32,9 @@ jobs:
           adb install -r -g "$APK" > out/kurulum.txt 2>&1
           adb shell settings put global hide_error_dialogs 1; adb shell settings put secure immersive_mode_confirmations confirmed; adb shell wm size 540x1170; adb shell wm density 240; adb logcat -c
           adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; cek() { adb exec-out screencap -p > out/$1.png; }
+          # Yeni acilan emulatorde sistem ilk sureci kapatabiliyor: on planda degilse sebebi yaz, bir kez daha ac. Iki kez kapanirsa oyun hatasidir.
+          onde() { adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | grep -q $PKG; }
+          sleep 25; if ! onde; then adb logcat -d | grep -E "ActivityManager|ActivityTaskManager|lowmemorykiller|FATAL|DEBUG  " | grep -iE "alabora|kill|FATAL" | tail -20 | tee out/ilk_kapanis.txt; adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 25; onde || { echo "::error::oyun iki kez kapandi"; exit 1; }; fi
           for k in $(seq 100); do sleep 8; cek 1_menu; [ $(stat -c %s out/1_menu.png) -gt 60000 ] && break; done; sleep 6; cek 0_yas; echo "acilis $((k*8)) sn"
           read W H < <(python3 -c "import struct; print(*struct.unpack('>II', open('out/0_yas.png','rb').read()[16:24]))"); echo "ekran $W x $H" > out/ozet.txt
           dok() { adb shell input tap $(python3 -c "print(int($1*$W), int($2*$H))"); }
