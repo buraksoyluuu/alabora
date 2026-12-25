@@ -229,7 +229,7 @@ namespace Alabora
                            waves = new[] { new WaveCfg(4, 0, 0, 3, 2.8f, 3.5f), new WaveCfg(5, 0, 0, 3, 2.2f, 2.5f), new WaveCfg(5, 1, 0, 3, 1.9f, 2.5f) } },
             new LevelCfg { title = "Gözcü", egKilit = 2, width = 11f, length = 34f, mekan = 1, hedef = Hedef.NisanciAvi, hedefSayi = 4, yagmur = false, barrels = 3, shotgun = true, hareket = 0.9f, seed = 88,
                            waves = new[] { new WaveCfg(2, 0, 0, 2, 3f, 3f) { nisanci = 1 }, new WaveCfg(4, 0, 0, 3, 2.5f, 2.5f) { nisanci = 1 }, new WaveCfg(4, 1, 0, 3, 2.2f, 2.5f) { nisanci = 2 } } },
-            new LevelCfg { title = "Pusu", width = 11f, length = 34f, mekan = 1, hedef = Hedef.HayattaKal, hedefSayi = 60, yagmur = false, barrels = 4, shotgun = true, hareket = 1f, pusu = true, seed = 99,
+            new LevelCfg { title = "Pusu", egKilit = 2, width = 11f, length = 34f, mekan = 1, hedef = Hedef.HayattaKal, hedefSayi = 60, yagmur = false, barrels = 4, shotgun = true, hareket = 1f, pusu = true, seed = 99,
                            waves = new[] { new WaveCfg(6, 0, 0, 4, 1.9f, 2.5f), new WaveCfg(6, 2, 0, 6, 1.6f, 1f) { nisanci = 1 }, new WaveCfg(12, 3, 0, 9, 1.4f, 1f) } },
             new LevelCfg { title = "Muson", width = 11f, length = 34f, mekan = 1, hedef = Hedef.DenizeDok, hedefSayi = 14, yagmur = true, barrels = 3, shotgun = true, hareket = 1f, dalgaAralik = 9f, seed = 110,
                            waves = new[] { new WaveCfg(3, 1, 1, 3, 2.5f, 2.5f), new WaveCfg(4, 2, 1, 3, 2.2f, 2.5f), new WaveCfg(5, 2, 0, 3, 2f, 2.5f) } },

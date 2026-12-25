@@ -185,3 +185,41 @@ Kotu nisanci, cok egen 2/2 h0 d98%| 2/2 h0 d99%| 2/2 h18 d97%| 2/2 h54 d99%| 1/2
 Hic ates etmeyen       2/2 h5 d99%| 2/2 h0 d99%| 2/2 h18 d99%| 0/2 h186 d99%| 0/2 h693 d99%| 0/2 h260 d99%|
 ```
 Botlar oynayış biçimini taklit eder; beğeniyi ölçmez.
+
+## 0.9.4 (25 Aralık)
+- `A_Vitrin_360_SilahKesilmez`, `A_Kariyer_KuzeyeGecer`, `Bot_OzelOyun` (105 oyun) geçti.
+- EĞ dengesi, ilk 12 bölüm (kazanma, alınan hasar, denize dökülen %):
+```
+13 yas acemi           1/1 h21 d49| 1/1 h28 d44| 1/1 h71 d66| 1/1 h14 d81| 1/1 h77 d66| 1/1 h24 d81| 1/1 h21 d74| 1/1 h44 d57| 1/1 h51 d75| 1/1 h67 d60| 1/1 h115 d78| 1/1 h108 d61|
+13 yas heyecanli       1/1 h0 d91| 1/1 h0 d66| 1/1 h0 d83| 1/1 h0 d70| 1/1 h0 d53| 1/1 h21 d59| 1/1 h14 d83| 1/1 h7 d68| 1/1 h14 d80| 1/1 h42 d82| 1/1 h103 d78| 1/1 h73 d67|
+16 yas hizli           1/1 h7 d66| 1/1 h0 d49| 1/1 h0 d49| 1/1 h0 d74| 0/1 h127 d37| 1/1 h24 d45| 1/1 h7 d62| 1/1 h21 d33| 1/1 h28 d79| 1/1 h24 d66| 1/1 h10 d69| 1/1 h21 d38|
+Usta                   1/1 h0 d49| 1/1 h0 d33| 1/1 h0 d44| 1/1 h0 d52| 1/1 h64 d46| 1/1 h0 d40| 1/1 h0 d58| 1/1 h28 d66| 1/1 h7 d80| 1/1 h0 d53| 1/1 h10 d78| 1/1 h35 d41|
+Yetiskin ara sira      1/1 h84 d8| 1/1 h28 d53| 1/1 h35 d49| 1/1 h14 d74| 1/1 h108 d39| 1/1 h51 d36| 1/1 h42 d70| 1/1 h14 d66| 1/1 h14 d77| 1/1 h17 d60| 1/1 h126 d72| 1/1 h90 d61|
+Egmeyi kesfetmeyen     1/1 h63 d0| 1/1 h70 d5| 0/1 h100 d0| 0/1 h107 d24| 0/1 h124 d16| 0/1 h125 d0| 0/1 h152 d27| 1/1 h105 d12| 0/1 h200 d23| 0/1 h165 d12| 1/1 h169 d51| 0/1 h154 d18|
+Kotu nisanci, cok egen 1/1 h0 d99| 1/1 h0 d99| 1/1 h35 d94| 1/1 h7 d93| 0/1 h141 d77| 1/1 h20 d72| 1/1 h7 d95| 1/1 h65 d78| 1/1 h14 d93| 1/1 h20 d82| 1/1 h162 d87| 0/1 h196 d82|
+Hic ates etmeyen       1/1 h0 d99| 1/1 h0 d99| 1/1 h7 d99| 1/1 h7 d99| 0/1 h340 d99| 0/1 h290 d99| 0/1 h129 d99| 0/1 h270 d99| 1/1 h30 d99| 0/1 h490 d99| 0/1 h300 d99| 0/1 h210 d99|
+SONSUZ 13 yas acemi 13 0/1 180 sn
+SONSUZ 16 yas hizli 13 0/1 292 sn
+SONSUZ Usta 13 0/1 398 sn
+USTA zorluk 16 yas hizli 10 3/3 37 sn
+USTA zorluk 16 yas hizli 12 2/3 60.3333 sn
+USTA zorluk 16 yas hizli 3 3/3 45.3333 sn
+USTA zorluk 16 yas hizli 6 3/3 59 sn
+USTA zorluk 16 yas hizli 8 3/3 38 sn
+USTA zorluk Usta 10 3/3 43.6667 sn
+USTA zorluk Usta 12 3/3 65.6667 sn
+USTA zorluk Usta 3 3/3 45.3333 sn
+USTA zorluk Usta 6 3/3 56.3333 sn
+USTA zorluk Usta 8 3/3 36.6667 sn
+```
+- KUZEY:
+```
+13 yas acemi           2/2 h73 d67%| 1/2 h72 d83%| 2/2 h43 d87%| 1/2 h82 d65%| 1/2 h191 d74%| 1/2 h165 d80%|
+13 yas heyecanli       2/2 h56 d78%| 2/2 h6 d85%| 2/2 h36 d82%| 2/2 h52 d72%| 1/2 h122 d75%| 0/2 h237 d80%|
+16 yas hizli           2/2 h16 d60%| 2/2 h12 d62%| 2/2 h55 d77%| 2/2 h44 d52%| 2/2 h110 d71%| 2/2 h187 d72%|
+Usta                   2/2 h48 d46%| 2/2 h0 d73%| 2/2 h0 d76%| 2/2 h19 d57%| 2/2 h63 d67%| 2/2 h52 d69%|
+Yetiskin ara sira      1/2 h93 d66%| 2/2 h0 d73%| 2/2 h37 d83%| 2/2 h123 d61%| 1/2 h189 d73%| 1/2 h153 d79%|
+Egmeyi kesfetmeyen     1/2 h149 d28%| 1/2 h211 d33%| 0/2 h163 d26%| 2/2 h142 d23%| 0/2 h240 d35%| 0/2 h179 d22%|
+Kotu nisanci, cok egen 2/2 h88 d89%| 2/2 h0 d99%| 1/2 h94 d95%| 0/2 h175 d85%| 0/2 h202 d81%| 0/2 h247 d90%|
+Hic ates etmeyen       1/2 h164 d99%| 2/2 h0 d99%| 0/2 h167 d99%| 0/2 h205 d99%| 0/2 h453 d99%| 0/2 h471 d99%|
+```
