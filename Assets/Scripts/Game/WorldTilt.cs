@@ -131,7 +131,7 @@ namespace Alabora
 
         public void ResetState()
         {
-            SeaRise = 0f; zorla = 0f;
+            SeaRise = 0f; zorla = zorlaZ = 0f;
             tilt.Reset();
             energy.Reset();
             Apply(Vector3.right, Vector3.forward);
@@ -163,7 +163,7 @@ namespace Alabora
             // Buyuk dalga: gemi kendiliginden yatar; oyun durunca o da durur
             bool uyari; float da = input != null && dalga != null ? dalga.Tick(Time.deltaTime, out uyari) : DalgaYok(out uyari);
             if (uyari) { GameRoot.I.audioHub.Play(Sfx.Dalga, 1f); }
-            Vector3 dl = Quaternion.Euler(0f, -yaw, 0f) * new Vector3(da + zorla, 0f, 0f);
+            Vector3 dl = Quaternion.Euler(0f, -yaw, 0f) * new Vector3(da + zorla, 0f, zorlaZ);
             tilt.Update(raw, unscaledDt, new Vector2(dl.x, dl.z));
 
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);
@@ -185,6 +185,8 @@ namespace Alabora
         public DalgaModel dalga;
         /// <summary>Isyan: Kaptan'in gemiyi yatirisi, saga (+x) derece.</summary>
         public float zorla;
+        /// <summary>Batan gemi: surekli kica yatma (-z), derece.</summary>
+        public float zorlaZ;
         static float DalgaYok(out bool uyari) { uyari = false; return 0f; }
 
         static Vector3 KenarYonu(Vector3 oyuncu)

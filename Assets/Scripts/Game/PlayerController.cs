@@ -117,7 +117,7 @@ namespace Alabora
             OzelMotor oz = g.ozel; Vector2 m = oz != null && oz.Tutunuyor ? Vector2.zero : Vector2.ClampMagnitude(inp.Move, 1f);
             bool istek = inp.Crouch; if (Comelik && !istek && Physics.Raycast(transform.position + Vector3.up * 0.9f, Vector3.up, 0.95f, Layers.LevelMask)) istek = true;
             Comelik = istek; float b0 = boy; boy = Mathf.MoveTowards(boy, Comelik ? 0f : 1f, dt * 6.5f); if (b0 != boy) Boyla();
-            Vector3 wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y) * (pc.speed * hizK * Weapon.cfg.kosu * (Comelik ? pc.comelikHiz : 1f));
+            Vector3 wish = Quaternion.Euler(0f, yaw, 0f) * new Vector3(m.x, 0f, m.y) * (pc.speed * hizK * Weapon.cfg.kosu * (Comelik ? pc.comelikHiz : 1f) * (oz != null ? oz.SuHiz : 1f));
             bool yerde = cc.isGrounded; if (yerde && Havada && vy < -2f) { g.audioHub.Play(Sfx.Step, 0.7f); shake = Mathf.Max(shake, 0.15f); }
             Havada = !yerde && vy > -8f && Havada; vy = yerde ? -1f : vy - 12.5f * dt;
             if (inp.ConsumeJump() && yerde) { vy = pc.ziplama; Havada = true; g.audioHub.Play(Sfx.Step, 0.5f); }
@@ -228,7 +228,7 @@ namespace Alabora
         {
             dir = f; sonAci = 90f;
             RaycastHit h;
-            if (Physics.Raycast(o, f, out h, range, Layers.ShotMask) && (h.collider.GetComponent<Enemy>() != null || IpSahibi(h.collider) != null)) { sonAci = 0f; return true; }
+            if (Physics.Raycast(o, f, out h, range, Layers.ShotMask) && (h.collider.GetComponent<Enemy>() != null || IpSahibi(h.collider) != null || g.ozel != null && h.collider.GetComponent<BotParca>() != null)) { sonAci = 0f; return true; }
             float best = g.cfg.feel.aimAssistDegrees;
             bool found = false;
             for (int i = 0; i < g.enemies.Count; i++)
@@ -289,7 +289,7 @@ namespace Alabora
                         else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.hpMax); kafa |= e.SonKafa && r == HitKind.Kill; g.fx.Kan_(h.point, d, h.distance, e.SonKafa || r == HitKind.Kill); if (r == HitKind.Hit) Etki(sd, e, d, h.distance); }
                         if (r == HitKind.Blocked && sd.savur > 0f) Etki(sd, e, d, h.distance);
                     }
-                    else { g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f); Barrel vr = h.collider.GetComponentInParent<Barrel>(); if (vr != null && vr != vurulan) { vurulan = vr; vr.Vur(); } }
+                    else { g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f); BotParca bp = h.collider.GetComponent<BotParca>(); if (bp != null) { any = true; oldu |= bp.Vur(w.cfg.damage * kosuHasar * WeaponModel.MesafeCarpani(w.cfg, h.distance), h.point); } Barrel vr = h.collider.GetComponentInParent<Barrel>(); if (vr != null && vr != vurulan) { vurulan = vr; vr.Vur(); } }
                 }
                 g.fx.Tracer(muzzle, end, Pal.Warn);
             }
@@ -326,7 +326,7 @@ namespace Alabora
             for (int i = 0; i < n; i++)
             {
                 RaycastHit h = delik[i]; Enemy e = h.collider.GetComponent<Enemy>(), ip = e == null ? IpSahibi(h.collider) : null; if (ip != null) { ip.IpKopar(true); any = true; continue; }
-                if (e == null) { g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f); Barrel v = h.collider.GetComponentInParent<Barrel>(); if (v != null) v.Vur(); return h.point; }
+                if (e == null) { g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f); BotParca bp = h.collider.GetComponent<BotParca>(); if (bp != null) { any = true; bp.Vur(w.cfg.damage * kosuHasar * k, h.point); return h.point; } Barrel v = h.collider.GetComponentInParent<Barrel>(); if (v != null) v.Vur(); return h.point; }
                 HitKind r = e.TakeHit(h.point, d, w.cfg.damage * kosuHasar * k, shotId, w.cfg.kafa); if (r == HitKind.Blocked) { blocked = true; g.fx.Burst(h.point, Pal.Metal, 2, 3f); } else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; kafa |= e.SonKafa && r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.hpMax); g.fx.Kan_(h.point, d, h.distance, r == HitKind.Kill); }
                 k *= 0.8f; if (++gecen >= 3) return h.point;
             }

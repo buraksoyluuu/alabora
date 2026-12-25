@@ -716,6 +716,14 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void OzelOyun_Batan_Fitil_Borda()
+        {
+            BatanModel b = new BatanModel(1, 17f); for (int i = 0; i < 1500; i++) b.Tick(0.1f, -1); Assert.AreEqual(b.son, b.Su, 0.6f, "su en ileride durur"); int cal = 0; for (int i = 0; i < 60; i++) if (b.Tick(0.1f, 1) == 1) cal++; Assert.AreEqual(1, cal, "pompa bir kez calisir"); Assert.IsFalse(b.PompaAcik(1)); Assert.IsTrue(b.PompaAcik(0)); Assert.Less(b.Su, b.son - 5f);
+            FitilModel f = new FitilModel(1); int at = 0; for (int i = 0; i < 600; i++) if (f.Tick(0.1f, 0)) at++; Assert.IsTrue(at >= 5 && at <= 8, "varil " + at); Assert.IsFalse(f.Tick(60f, f.enCok), "sinirdan cok varil gelmez"); Assert.IsFalse(f.Patladi()); Assert.IsFalse(f.Patladi()); Assert.IsTrue(f.Patladi());
+            BordaModel d = new BordaModel(1, 4); bool g; int adam = 0, gel = 0; for (int i = 0; i < 500; i++) { if (d.Tick(0.1f, out g)) { adam++; d.Adam++; } if (g) gel++; Assert.IsTrue(d.Yakin >= -0.02f && d.Yakin <= 1.02f); } Assert.IsTrue(gel >= 1 && adam >= d.adam, "bot " + gel + " adam " + adam); while (d.hal != BordaModel.Hal.Bordada) d.Tick(0.1f, out g); Assert.IsFalse(d.Hasar(d.canMax * 0.5f)); Assert.IsTrue(d.Hasar(d.canMax)); Assert.AreEqual(1, d.Batan); Assert.IsFalse(d.Hasar(99f), "batan bota hasar islemez");
+        }
+
+        [Test]
         public void ReklamKurali_IlkUcBolumdeYok_SikGosterilmez()
         {
 ReklamKurali r = new ReklamKurali(); r.Kazandi(); r.Kazandi(); Assert.IsFalse(r.Goster(3, false, 999f)); Assert.IsFalse(r.Goster(5, true, 999f), "reklamsiz alan gormez"); Assert.IsTrue(r.Goster(5, false, 999f)); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 9999f), "tek kazanma yetmez"); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 1100f), "3 dakika dolmadi"); Assert.IsTrue(r.Goster(5, false, 1180f));

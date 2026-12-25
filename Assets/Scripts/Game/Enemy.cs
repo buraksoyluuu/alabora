@@ -587,6 +587,8 @@ namespace Alabora
             return HitKind.Hit;
         }
 
+        /// <summary>Batan gemide su ustune cikan dusman.</summary>
+        public void Bogul() { if (Alive) Die(true); }
         void Die(bool fell)
         {
             if (!Alive) return;

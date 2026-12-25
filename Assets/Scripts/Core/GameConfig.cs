@@ -109,7 +109,7 @@ namespace Alabora
     }
 
     /// <summary>Bolumun gorevi. Hicbiri tek basina cikmaz sokak degildir: butun dusman bitince de kazanilir.</summary>
-    public enum Hedef { Temizle, HayattaKal, DenizeDok, NisanciAvi, Indir, KaptanAvi, Merdiven }
+    public enum Hedef { Temizle, HayattaKal, DenizeDok, NisanciAvi, Indir, KaptanAvi, Merdiven, Fitil, Borda }
 
     [Serializable]
     public class LevelCfg

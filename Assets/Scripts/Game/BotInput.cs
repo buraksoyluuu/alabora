@@ -109,6 +109,8 @@ namespace Alabora
                 tiltHeld = (im.Uyariyor || im.Yatiyor) && isTut && isGec <= 0f; Vector3 dv = g.ozel.dumenYer - pos; dv.y = 0f; float yk2 = target != null ? (target.transform.position - pos).magnitude : 99f; if (im.DumenAcik && yk2 > 5f) { wish = dv.magnitude > 1.7f ? dv.normalized : Vector3.zero; dur = false; }
             }
 
+            if (g.ozel != null) OzelTick(p, pos, target, ref wish, dt);
+
             // Kenarlardan uzak dur
             float mx = g.level.halfW - 1.5f, mz = g.level.halfL - 1.5f;
             if (pos.x > mx) wish.x -= 2f; else if (pos.x < -mx) wish.x += 2f;
@@ -121,6 +123,23 @@ namespace Alabora
                 Vector3 local = Quaternion.Euler(0f, -p.yaw, 0f) * wish.normalized;
                 move = new Vector2(local.x, local.z);
             }
+        }
+
+        /// <summary>Batan gemi, fitil, borda: insan gibi once yakindaki dusmana, bos kalinca goreve bakar.</summary>
+        void OzelTick(PlayerController p, Vector3 pos, Enemy target, ref Vector3 wish, float dt)
+        {
+            OzelMotor o = g.ozel; float yk = target != null ? (target.transform.position - pos).magnitude : 99f;
+            if (o.batan != null)
+            {
+                float su = pos.z - o.batan.Su; int k = o.batan.PompaAcik(1) ? 1 : o.batan.PompaAcik(0) && o.pompa[0].z > o.batan.Su + 1f ? 0 : -1;
+                if (su < 4f) { wish = Vector3.forward; dur = false; } else if (k >= 0 && yk > 5f && o.batan.Su > o.batan.bas + 5f) { Vector3 v = o.pompa[k] - pos; v.y = 0f; wish = v.magnitude > 1.7f ? v.normalized : Vector3.zero; dur = false; }
+            }
+            if (o.fitil != null)
+            {
+                Barrel b = null; float en = 1e9f; foreach (Barrel q in g.level.barrels) { if (!q.gorev || !q.gameObject.activeSelf) continue; float u = q.sayac; if (u < en && (q.transform.position - pos).magnitude < u * 3.2f) { en = u; b = q; } }
+                if (b != null && (yk > 4f || en < 8f)) { Vector3 v = b.transform.position - pos; v.y = 0f; wish = v.magnitude > 1.5f ? v.normalized : Vector3.zero; dur = false; }
+            }
+            if (o.borda != null && o.borda.Vurulur && Kisi.ates && yk > 7f && o.borda.Yakin > 0.6f) { look = Vector2.zero; AimAt(p, o.BotYakit, dt); fark = 0f; Vector3 v = new Vector3(o.borda.Yan * 3.2f, 0f, 0f) - pos; v.y = 0f; wish = v.magnitude > 2f ? v.normalized : Vector3.zero; }
         }
 
         void AimAt(PlayerController p, Vector3 point, float dt)

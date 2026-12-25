@@ -6,6 +6,8 @@ namespace Alabora
     public class Barrel : MonoBehaviour
     {
         Rigidbody rb; public bool patlar; int isabet; float fitil = -1f; Transform kor;
+        /// <summary>Fitil modu: geri sayan gorev varili. Sure biterse gemi hasar alir.</summary>
+        public bool gorev; public float sayac, tutus; bool indi; Transform gorevKor;
         static PhysicsMaterial slick;
 
         public static PhysicsMaterial Slick
@@ -72,6 +74,29 @@ namespace Alabora
             if (fitil < 0f) { fitil = 1.4f; if (Gercek.Var) { kor = Gercek.Dortgen("Kor", transform, "isilti", true, new Color(1f, 0.5f, 0.15f, 1f)).transform; kor.localPosition = Vector3.up * 0.75f; kor.localScale = Vector3.one * 1.6f; kor.gameObject.AddComponent<Parilti>(); } }
         }
 
+        /// <summary>Kupesteden iceri firlatilan fitilli varil.</summary>
+        public static Barrel Firlat(Transform kok, Vector3 yer, Vector3 hiz, float sure)
+        {
+            Barrel b = Create(kok, yer); b.patlar = true; b.gorev = true; b.sayac = sure; b.rb.linearVelocity = hiz;
+            if (Gercek.Var)
+            {
+                Material m = Gercek.Malzeme("varil_fitil", "Canli", "_Renk", "varil_renk", "_Normal", "duz_normal", "_Puruz", "varil_puruz"); m.SetColor("_Boya", new Color(11f, 3.4f, 0.3f)); b.GetComponentInChildren<MeshRenderer>().sharedMaterial = m;
+                b.gorevKor = Gercek.Dortgen("Fitil", b.transform, "isilti", true, new Color(1f, 0.62f, 0.22f, 1f)).transform; b.gorevKor.localPosition = Vector3.up * 0.78f; b.gorevKor.localScale = Vector3.one * 0.9f; b.gorevKor.gameObject.AddComponent<Parilti>();
+            }
+            return b;
+        }
+        /// <summary>Fitil soner: varil siradan bos varil olur.</summary>
+        public void Sondur()
+        {
+            gorev = patlar = false; fitil = -1f; if (gorevKor != null) Destroy(gorevKor.gameObject); if (kor != null) Destroy(kor.gameObject);
+            if (Gercek.Var) GetComponentInChildren<MeshRenderer>().sharedMaterial = Gercek.Malzeme("varil", "Canli", "_Renk", "varil_renk", "_Normal", "duz_normal", "_Puruz", "varil_puruz");
+        }
+        void GorevTick(GameRoot g)
+        {
+            sayac -= Time.deltaTime; rb.linearDamping = indi && g.world.tilt.Angle < 5f ? 2.8f : 0f; if (gorevKor != null) { float k = sayac < 6f ? 1.5f + 0.4f * Mathf.Sin(sayac * 22f) : 0.9f; gorevKor.localScale = Vector3.one * k; }
+            if (sayac > 0f) return; gorev = false; Patla(); if (g.ozel != null) g.ozel.FitilPatladi();
+        }
+
         /// <summary>Yakindaki patlama fitili kisaltir.</summary>
         public void Tutustur() { isabet = 1; if (fitil < 0f || fitil > 0.18f) fitil = 0.18f; }
 
@@ -84,9 +109,11 @@ namespace Alabora
         {
             GameRoot g = GameRoot.I;
             if (g == null || g.world == null) return;
+            if (gorev) { GorevTick(g); if (!gameObject.activeSelf) return; }
             if (fitil >= 0f) { fitil -= Time.deltaTime; if (fitil < 0f) { Patla(); return; } }
             if (g.world.HeightAboveSea(transform.position) < 0f || transform.position.y < -60f)
             {
+                if (g.ozel != null) g.ozel.VarilDustu(this);
                 // Varil dususu sessizdir ve telefonu titretmez: bosuna gelen ses ve titresim buradandi
                 g.fx.Splash(transform.position, -g.world.GravityDir, 0.6f); g.audioHub.Play(Sfx.Splash, 0.16f);
                 gameObject.SetActive(false);
@@ -96,7 +123,7 @@ namespace Alabora
         void OnCollisionEnter(Collision c)
         {
             GameRoot g = GameRoot.I;
-            if (g == null) return;
+            if (g == null) return; indi = true;
             Enemy e = c.collider.GetComponent<Enemy>();
             if (e != null && c.relativeVelocity.magnitude >= g.cfg.feel.barrelKnockSpeed)
                 e.Knock(g.cfg.feel.barrelKnockSeconds, c.relativeVelocity * 0.5f);

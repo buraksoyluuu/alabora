@@ -79,7 +79,7 @@ namespace Alabora
         /// <summary>Odullu reklam: bolum sonunda CP iki katina cikar.</summary>
         public void CpKatla() { if (cpKatlandi) return; gelir.Odullu("cp_x2", () => { cpKatlandi = true; save.env.cp += bolumCp; bolumCp *= 2; Kaydet(); ui.Yenile(); }); }
         /// <summary>Odullu reklam: bolumde bir kez, kaldigi yerden yarim canla.</summary>
-        public bool CanlanVar { get { return !Sonsuz && !canlandi && level != null && !HasarAsti && gelir.OdulluVar && flow.Current == ScreenId.Lose; } }
+        public bool CanlanVar { get { return !Sonsuz && !canlandi && level != null && !HasarAsti && !(ozel != null && ozel.Kayip) && gelir.OdulluVar && flow.Current == ScreenId.Lose; } }
         public void Canlan() { if (CanlanVar) gelir.Odullu("revive", CanlanSimdi); }
         public void CanlanSimdi()
         {
@@ -102,6 +102,8 @@ namespace Alabora
                 case Hedef.NisanciAvi: return avlanan >= c.hedefSayi;
                 case Hedef.Indir: return director.Killed >= c.hedefSayi;
                 case Hedef.KaptanAvi: return kaptanGitti;
+                case Hedef.Fitil: return ozel != null && ozel.sonen >= c.hedefSayi;
+                case Hedef.Borda: return ozel != null && ozel.borda != null && ozel.borda.Batan >= c.hedefSayi;
                 case Hedef.Merdiven: return ozel != null && ozel.merdiven != null && ozel.merdiven.Bitti;
                 default: return false;
             }
@@ -118,6 +120,8 @@ namespace Alabora
                 case Hedef.NisanciAvi: return "NİŞANCI AVI  " + Mathf.Min(avlanan, c.hedefSayi) + "/" + c.hedefSayi;
                 case Hedef.Indir: return "İNDİR  " + Mathf.Min(director.Killed, c.hedefSayi) + "/" + c.hedefSayi;
                 case Hedef.KaptanAvi: return boss != null ? "KAPTAN'I YEN" : kaptanGitti ? "" : "KAPTAN GELİYOR";
+                case Hedef.Fitil: return "SÖNDÜR  " + Mathf.Min(ozel.sonen, c.hedefSayi) + "/" + c.hedefSayi;
+                case Hedef.Borda: return "BATIR  " + Mathf.Min(ozel.borda.Batan, c.hedefSayi) + "/" + c.hedefSayi;
                 case Hedef.Merdiven: return "MERDİVEN  " + Mathf.Min(ozel.merdiven.Basamak + 1, c.hedefSayi) + "/" + c.hedefSayi;
                 default: return Sonsuz ? "AKIN " + (director.WaveIndex + 1) + "  " + KariyerKurali.KademeAd[Kademe] : "Akın " + Mathf.Min(director.WaveIndex + 1, director.WaveCount) + "/" + director.WaveCount + "  Düşman: " + director.Remaining;
             }
@@ -416,6 +420,14 @@ namespace Alabora
             return true;
         }
 
+        /// <summary>Borda: bottan bir asker kupesteye tirmanir.</summary>
+        public bool BotAskeri(float yan, bool kosucu)
+        {
+            if (enemies.Count >= Mathf.Min(14, cfg.feel.maxAliveEnemies + 2 + level.cfg.canliEk)) return false; EnemyKind k = kosucu ? EnemyKind.Kosucu : EnemyKind.Asker; Vector3 en = Vector3.zero; int n = 0;
+            for (int i = 0; i < level.kenarlar.Count; i++) { Vector3 s = level.kenarlar[i]; if (Mathf.Sign(s.x) != yan || Mathf.Abs(s.z - 1f) > 9f || (s - player.transform.position).sqrMagnitude < 9f) continue; n++; if (Random.Range(0, n) == 0) en = s; } if (n == 0) return false;
+            Enemy e = pool[k].Count > 0 ? pool[k].Pop() : Enemy.Create(this, k, enemyRoot); e.Spawn(en, player.transform.position); enemies.Add(e); director.Ekle(); Tirmandir(e, en); return true;
+        }
+
         bool tirmanDendi;
         /// <summary>En yakin kupesteye halat atar; yonu oyuncuya bildirilir.</summary>
         void Tirmandir(Enemy e, Vector3 ic)
@@ -481,7 +493,7 @@ namespace Alabora
             for (int k = 0; k < n; k++)
             {
                 Vector3 s = list[(start + k) % n];
-                if ((s - playerPos).sqrMagnitude < min * min) continue;
+                if ((s - playerPos).sqrMagnitude < min * min || ozel != null && ozel.batan != null && world.HeightAboveSea(s) < 0.7f) continue;
                 NavMeshHit hit;
                 if (!NavMesh.SamplePosition(s, out hit, 2f, NavMesh.AllAreas)) continue;
                 pos = hit.position;
@@ -583,9 +595,9 @@ namespace Alabora
             if (introT > 0f) introT -= dt;
             audioHub.Loop(Sfx.Heli, Escaping && heli != null ? 0.6f : Mathf.Clamp01(introT / 5f) * 0.6f);
 
-            if (player.health.Dead || HasarAsti) { ui.hud.Refresh(); Lose(); return; }
+            if (player.health.Dead || HasarAsti || ozel != null && ozel.Kayip) { ui.hud.Refresh(); Lose(); return; }
             if (level.cfg.hedef != Hedef.Temizle && HedefTamam()) { ui.hud.Refresh(); Win(); return; }
-            if (director.Cleared)
+            if (director.Cleared && level.cfg.hedef != Hedef.Fitil && level.cfg.hedef != Hedef.Borda)
             {
                 if (level.cfg.iskele)
                 {

@@ -17,7 +17,7 @@ namespace Alabora
                 Vector3 v = e.Center - p; float d = v.magnitude; if (d > R) continue;
                 v.y = 0f; e.Savrul(v.normalized * Mathf.Lerp(itme, itme * 0.45f, d / R) + Vector3.up * 3.5f, Mathf.Lerp(hasar, hasar * 0.3f, d / R), k); n++;
             }
-            if (n > 1) g.ui.hud.Buyuk("PATLAMA x" + n, 1.1f);
+            if (n > 1) g.ui.hud.Buyuk("PATLAMA x" + n, 1.1f); if (g.ozel != null) g.ozel.PatlamaOldu(p, R, hasar);
             if (od < R * 0.7f && k != Kaynak.Dron) g.player.Damage(Mathf.Lerp(30f, 10f, od / (R * 0.7f)) * g.HasarK, p);
             for (int i = 0; i < g.level.barrels.Count; i++) { Barrel b = g.level.barrels[i]; if (b != kendisi && b.patlar && b.gameObject.activeSelf && (b.transform.position - p).magnitude < R) b.Tutustur(); }
             return n;

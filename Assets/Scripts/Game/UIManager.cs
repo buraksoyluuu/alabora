@@ -266,7 +266,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             bool ac = g.save.unlocked > 6; int k = g.save.kariyer, ru = g.save.Rutbe; kariyerBtn.interactable = ac; kariyerBtn.targetGraphic.color = ac ? Pal.UiKan : Pal.UiDim;
             kariyerAlt.text = ac ? "RÜTBE: " + KariyerKurali.Rutbeler[ru] : "6. BÖLÜMÜ BİTİRİNCE AÇILIR"; kariyerDolgu.Doluluk(ac ? KariyerKurali.Yol(k) : 0f);
             int rk = g.save.rekor[GameConfig.SonsuzNo]; kariyerRekor.text = !ac ? "KOLAYDAN USTAYA\nBİTMEYEN AKINLAR" : (rk > 0 ? "REKOR " + KariyerKurali.Sayi(rk) + (g.save.enIyiAkin > 0 ? "\nEN İYİ AKIN " + g.save.enIyiAkin : "") : "KOLAYDAN USTAYA\nDAYANABİLDİĞİN KADAR");
-            KademeDoldur(ac); GunDoldur(); bolumAlt.text = g.save.ToplamYildiz + "/" + g.cfg.levels.Length * 3 + (g.save.usta ? " USTA" : ""); bool oa = OzelKurali.Acik(g.save, 0); ozelBtn.targetGraphic.color = oa ? Pal.UiButton : Pal.UiDim; int ot = 0; foreach (int q in g.save.ozel) ot += q; ozelAlt.text = !oa ? "3. BÖLÜMDEN SONRA AÇILIR" : ot > 0 ? ot + " BÖLÜM GEÇTİN" : "4 MOD, BİTMEYEN BÖLÜMLER";
+            KademeDoldur(ac); GunDoldur(); bolumAlt.text = g.save.ToplamYildiz + "/" + g.cfg.levels.Length * 3 + (g.save.usta ? " USTA" : ""); bool oa = OzelKurali.Acik(g.save, 0); ozelBtn.targetGraphic.color = oa ? Pal.UiButton : Pal.UiDim; int ot = 0; foreach (int q in g.save.ozel) ot += q; ozelAlt.text = !oa ? "3. BÖLÜMDEN SONRA AÇILIR" : ot > 0 ? ot + " BÖLÜM GEÇTİN" : "8 MOD, BİTMEYEN BÖLÜMLER";
         }
         static string Gorev(LevelCfg l)
         {

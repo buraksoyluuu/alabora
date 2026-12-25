@@ -464,5 +464,7 @@ namespace Alabora
         }
 
         public void OnDead() { Alive--; Killed++; }
+        /// <summary>Sira disindan gelen dusman (bottan tirmanan).</summary>
+        public void Ekle() { Alive++; Spawned++; Total++; }
     }
 }

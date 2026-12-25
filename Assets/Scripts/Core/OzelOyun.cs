@@ -12,14 +12,17 @@ namespace Alabora
     /// </summary>
     public static class OzelKurali
     {
-        public const int Taban = 1000, Adet = 4, Aralik = 100000, EnCok = 9999;
+        public const int Taban = 1000, Adet = 7, Aralik = 100000, EnCok = 9999;
         public static readonly string[] Ad = { "İSYAN", "TEK MERMİ", "SİLAH MERDİVENİ", "KARARTMA", "BATAN GEMİ", "FİTİL", "BORDA" };
         public static readonly string[] Not =
         {
             "Dümen Kaptan'da, gemiyi o yatırıyor. Siren çalınca TUTUN. Dümene ulaş, gemiyi geri al.",
             "Şarjörde tek mermi var. Vurduğun ölür ve mermin geri gelir. Iskalarsan doldurursun.",
             "Her üç düşmanda silahın değişir. Çok hasar alırsan bir basamak düşersin.",
-            "Işık yok. Dürbünün ısıyı görür ama pili çabuk biter.", "", "", ""
+            "Işık yok. Dürbünün ısıyı görür ama pili çabuk biter.",
+            "Kıç batıyor, su güverteyi yutuyor. Yukarı kaç, pompaları çalıştır.",
+            "Güverteye fitilli variller düşüyor. Yanında durup söndür ya da EĞ ile denize yuvarla.",
+            "Düşman botu yanaşıp asker çıkarıyor. Damındaki yakıtı vur, botu batır."
         };
         /// <summary>Kac bolum gecilince acilir.</summary>
         public static readonly int[] Acilis = { 3, 3, 5, 6, 8, 8, 9 };
@@ -35,13 +38,16 @@ namespace Alabora
         // ---------- Gorevler ----------
 
         struct G { public Hedef h; public int s, hasar; public G(Hedef a, int b, int c = 0) { h = a; s = b; hasar = c; } }
-        static readonly Hedef I = Hedef.Indir, D = Hedef.DenizeDok, S = Hedef.HayattaKal, K = Hedef.KaptanAvi, M = Hedef.Merdiven;
+        static readonly Hedef I = Hedef.Indir, D = Hedef.DenizeDok, S = Hedef.HayattaKal, K = Hedef.KaptanAvi, M = Hedef.Merdiven, F = Hedef.Fitil, B = Hedef.Borda;
         static readonly G[][] ilkOn =
         {
             new[] { new G(I, 10), new G(D, 5), new G(S, 45), new G(I, 16), new G(K, 1), new G(D, 8), new G(I, 14, 60), new G(S, 60), new G(I, 25), new G(K, 1) },
             new[] { new G(I, 10), new G(I, 14), new G(S, 45), new G(I, 14, 60), new G(K, 1), new G(D, 7), new G(I, 22), new G(S, 60), new G(I, 18, 45), new G(K, 1) },
             new[] { new G(M, 4), new G(M, 4), new G(M, 5), new G(M, 5), new G(K, 1), new G(M, 6), new G(M, 6), new G(M, 7), new G(M, 7), new G(K, 1) },
             new[] { new G(I, 10), new G(S, 45), new G(I, 15), new G(D, 6), new G(K, 1), new G(I, 14, 60), new G(S, 60), new G(I, 25), new G(D, 10), new G(K, 1) },
+            new[] { new G(S, 45), new G(I, 12), new G(D, 7), new G(S, 60), new G(K, 1), new G(I, 20), new G(S, 75), new G(D, 10), new G(I, 25), new G(K, 1) },
+            new[] { new G(F, 3), new G(F, 4), new G(S, 60), new G(F, 5), new G(K, 1), new G(F, 6), new G(I, 20), new G(F, 7), new G(S, 75), new G(K, 1) },
+            new[] { new G(B, 1), new G(I, 14), new G(B, 2), new G(S, 60), new G(K, 1), new G(B, 2), new G(I, 22), new G(B, 3), new G(D, 10), new G(K, 1) },
         };
 
         /// <summary>0..1: 40. bolum dolaylarinda tavana yaklasir, sonra artmaz.</summary>
@@ -56,6 +62,8 @@ namespace Alabora
                 case Hedef.Indir: g.s = g.hasar > 0 ? Mathf.RoundToInt(16f + 10f * z) : Mathf.RoundToInt(22f + 18f * z) + n % 3; if (g.hasar > 0) g.hasar = Mathf.RoundToInt(60f - 25f * z); break;
                 case Hedef.DenizeDok: g.s = Mathf.RoundToInt(8f + 8f * z); break;
                 case Hedef.HayattaKal: g.s = 60 + 15 * Mathf.RoundToInt(4f * z); break;
+                case Hedef.Fitil: g.s = 6 + Mathf.RoundToInt(6f * z); break;
+                case Hedef.Borda: g.s = 2 + Mathf.RoundToInt(2f * z); break;
                 case Hedef.Merdiven: g.s = Mathf.Min(EnUzunMerdiven, 7 + (n - 1) / 10); break;
             }
             return g;
@@ -79,7 +87,8 @@ namespace Alabora
         {
             if (sonNo == index && son != null) return son;
             int mod = ModNo(index), n = BolumNo(index); G g = Gorev(mod, n); float z = Zor(n); int kural = Kural(n); OzelMod m = (OzelMod)mod;
-            bool ada = ((n - 1) / 2) % 2 == 1, gece = m == OzelMod.Karartma, kaptan = g.h == Hedef.KaptanAvi;
+            bool ada = ((n - 1) / 2) % 2 == 1 && m != OzelMod.Batan && m != OzelMod.Borda,   // bu iki mod acik deniz ister
+                 gece = m == OzelMod.Karartma, kaptan = g.h == Hedef.KaptanAvi;
             LevelCfg l = new LevelCfg
             {
                 title = Ad[mod], width = 11f, length = 34f, seed = 7000 + mod * 577 + n * 31, mekan = ada ? 1 : 0, yagmur = !ada || (kural & Firtina) != 0, barrels = 2 + n % 4, shotgun = true,
@@ -89,7 +98,7 @@ namespace Alabora
             };
             // Tek mermi: can carpani silahin tek atista oldurmesini bozmasin
             if (m == OzelMod.TekMermi) l.canK = 1f;
-            int adam = g.h == Hedef.Indir ? g.s + 3 : g.h == Hedef.DenizeDok ? g.s * 3 : g.h == Hedef.HayattaKal ? g.s + 10 : g.h == Hedef.Merdiven ? g.s * 7 : 0; float ara = Mathf.Lerp(2.8f, 0.7f, z);
+            int adam = g.h == Hedef.Indir ? g.s + 3 : g.h == Hedef.DenizeDok ? g.s * 3 : g.h == Hedef.HayattaKal ? g.s + 10 : g.h == Hedef.Merdiven ? g.s * 7 : g.h == Hedef.Fitil ? g.s * 6 : g.h == Hedef.Borda ? g.s * 14 : 0; float ara = Mathf.Lerp(2.8f, 0.7f, z);
             if (kaptan)
             {
                 int e = 4 + Mathf.RoundToInt(6f * z); l.waves = new[] { Dalga(e, n, ara, ada, 0), Dalga(e, n + 1, ara, ada, 1), Dalga(e + 2, n + 2, ara, ada, 0) }; l.waves[1].kaptan = 1;
@@ -100,6 +109,9 @@ namespace Alabora
                 for (int i = 0; i < d; i++) l.waves[i] = Dalga(boy, n + i, ara, ada, i);
                 if (n >= 7 && n % 4 == 3) l.waves[Mathf.Min(1, d - 1)].komutan = 1;
             }
+            // Batan gemide arkadan su gelir: pusu yok. Bordada askerlerin cogu bottan cikar.
+            if (m == OzelMod.Batan) { l.pusu = false; l.dalgaAralik = 0f; }
+            if (m == OzelMod.Borda && !kaptan) foreach (WaveCfg w in l.waves) w.interval += 0.8f;
             son = l; sonNo = index; return l;
         }
 
@@ -119,6 +131,8 @@ namespace Alabora
                 case Hedef.HayattaKal: return c.hedefSayi + " saniye dayan";
                 case Hedef.KaptanAvi: return "Kaptan'ı yen";
                 case Hedef.Merdiven: return c.hedefSayi + " basamağı çık";
+                case Hedef.Fitil: return c.hedefSayi + " fitili söndür";
+                case Hedef.Borda: return c.hedefSayi + " botu batır";
                 default: return "Hepsini temizle";
             }
         }
@@ -175,6 +189,55 @@ namespace Alabora
             if (t < Siren + Yatis) return Yon * aci * Mathf.Min(1f, 1.6f * Mathf.Sin(Mathf.PI * (t - Siren) / Yatis));
             t = -ara * (0.85f + 0.3f * (float)r.NextDouble()); Yon = r.NextDouble() < 0.65 ? -Yon : Yon; return 0f;
         }
+    }
+
+    /// <summary>BATAN GEMI: su kictan (-z) one dogru ilerler. Pompa calistirilinca geri cekilir.</summary>
+    public class BatanModel
+    {
+        public const float PompaSure = 2.2f, PompaBekle = 15f, Cekilme = 8f; public readonly float hiz, yatma, bas, son; public float Su; float cek; public readonly float[] bekle = new float[2], tutus = new float[2];
+        /// <summary>bas: suyun basladigi yer, son: varabilecegi en ileri yer (guvertenin ucunda hep kuru yer kalir).</summary>
+        public BatanModel(int n, float yariBoy) { float z = OzelKurali.Zor(n); hiz = Mathf.Lerp(0.24f, 0.48f, z); yatma = Mathf.Lerp(4.5f, 6.5f, z); bas = -yariBoy - 1.5f; son = yariBoy - 7f; Su = bas; }
+        public bool PompaAcik(int i) { return bekle[i] <= 0f; }
+        /// <summary>pompada: oyuncunun yanindaki pompa (-1 yok). Donen: bu adimda calisan pompa (-1 yok).</summary>
+        public int Tick(float dt, int pompada)
+        {
+            int r = -1; for (int i = 0; i < 2; i++) { if (bekle[i] > 0f) bekle[i] -= dt; tutus[i] = i == pompada && PompaAcik(i) ? tutus[i] + dt : Mathf.Max(0f, tutus[i] - dt); if (tutus[i] >= PompaSure) { tutus[i] = 0f; bekle[i] = PompaBekle; cek += Cekilme; r = i; } }
+            if (cek > 0f) { float d = Mathf.Min(cek, dt * 3.5f); cek -= d; Su = Mathf.Max(bas, Su - d); } else Su = Mathf.Min(son, Su + hiz * dt); return r;
+        }
+    }
+
+    /// <summary>FITIL: varillerin gelis sikligi ve geminin dayanimi.</summary>
+    public class FitilModel
+    {
+        public const float Sondur = 1.4f; public readonly float ara, sure; public readonly int enCok; public int Govde = 3, Sayi; float t = 3f; public FitilModel(int n) { float z = OzelKurali.Zor(n); ara = Mathf.Lerp(9f, 5f, z); sure = Mathf.Lerp(24f, 14f, z); enCok = 2 + Mathf.RoundToInt(2f * z); }
+        /// <summary>true: yeni varil atilir.</summary>
+        public bool Tick(float dt, int acik) { t -= dt; if (t > 0f || acik >= enCok) return false; t = ara; Sayi++; return true; }
+        public bool Patladi() { Govde--; return Govde <= 0; }
+    }
+
+    /// <summary>BORDA: bot yanasir, asker cikarir, sure dolunca ayrilir ya da batar.</summary>
+    public class BordaModel
+    {
+        public enum Hal { Yok, Yanasiyor, Bordada, Ayriliyor, Batiyor } public const float Yanas = 5f, Ayril = 4f, Bat = 5f; public readonly float canMax, kal, ara, adamAra; public Hal hal; public float t, Can, Yan = 1f; public int Batan, Sayi, Adam; public readonly int adam; readonly System.Random r; float adamT;
+        public BordaModel(int n, int tohum) { float z = OzelKurali.Zor(n); canMax = Mathf.Lerp(900f, 2600f, z); kal = Mathf.Lerp(26f, 22f, z); ara = Mathf.Lerp(7f, 3.5f, z); adamAra = Mathf.Lerp(4.2f, 2.0f, z); adam = 4 + Mathf.RoundToInt(4f * z); r = new System.Random(tohum); t = 3.5f; }
+        /// <summary>0: uzakta, 1: kupestenin dibinde.</summary>
+        public float Yakin { get { return hal == Hal.Yanasiyor ? 1f - t / Yanas : hal == Hal.Bordada || hal == Hal.Batiyor ? 1f : hal == Hal.Ayriliyor ? t / Ayril : 0f; } }
+        /// <summary>true: bottan bir asker tirmanmaya baslar.</summary>
+        public bool Tick(float dt, out bool geldi)
+        {
+            geldi = false; t -= dt; bool cik = false;
+            switch (hal)
+            {
+                case Hal.Yok: if (t <= 0f) { hal = Hal.Yanasiyor; t = Yanas; Can = canMax; Adam = 0; Sayi++; Yan = Sayi == 1 ? 1f : r.NextDouble() < 0.7 ? -Yan : Yan; geldi = true; } break;
+                case Hal.Yanasiyor: if (t <= 0f) { hal = Hal.Bordada; t = kal; adamT = 0.3f; } break;
+                case Hal.Bordada: adamT -= dt; if (adamT <= 0f && Adam < adam) { adamT = adamAra; cik = true; } if (t <= 0f) { hal = Hal.Ayriliyor; t = Ayril; } break;
+                default: if (t <= 0f) { hal = Hal.Yok; t = ara; } break;
+            }
+            return cik;
+        }
+        public bool Vurulur { get { return hal == Hal.Yanasiyor || hal == Hal.Bordada || hal == Hal.Ayriliyor; } }
+        /// <summary>true: bu vurusla batti.</summary>
+        public bool Hasar(float v) { if (!Vurulur) return false; Can -= v; if (Can > 0f) return false; Can = 0f; hal = Hal.Batiyor; t = Bat; Batan++; return true; }
     }
 
     /// <summary>KARARTMA: durbundeki isi goruntusunun pili. Biterse yeniden dolana kadar acilmaz.</summary>
