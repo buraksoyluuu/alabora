@@ -60,7 +60,7 @@ namespace Alabora
         float egKilitT; int egAkin; bool silahDendi; public bool EgKilitli { get { return egKilitT > 0f; } } public int EgKilitSn { get { return Mathf.CeilToInt(egKilitT); } }
         void EgKilitTick(float dt)
         {
-            if (director == null) return; if (director.WaveIndex != egAkin) { egAkin = director.WaveIndex; if (EgKurali.Kilit(level.cfg.egKilit, egAkin)) { egKilitT = EgKurali.KilitSn; ui.hud.Message("Dümen kilitlendi! 15 saniye silahla ve bombayla dayan", 4f); audioHub.Play(Sfx.Block, 0.9f); audioHub.Play(Sfx.Creak, 0.6f); } }
+            if (director == null) return; if (director.WaveIndex != egAkin) { egAkin = director.WaveIndex; if (EgKurali.Kilit(level.cfg.egKilit, egAkin)) { egKilitT = EgKurali.KilitSn; ui.hud.Tehlike("DÜMEN KİLİTLENDİ", 3f); ui.hud.Message("15 saniye silahla ve bombayla dayan", 3f); audioHub.Play(Sfx.Block, 0.9f); audioHub.Play(Sfx.Creak, 0.6f); } }
             if (egKilitT > 0f) { egKilitT -= dt; if (egKilitT <= 0f) { ui.hud.Buyuk("DÜMEN AÇILDI", 1.2f); audioHub.Play(Sfx.Kart, 0.8f); world.energy.Ekle(0.5f); } }
         }
         /// <summary>18. bolum: Kaptan'in yerinde Amiral var.</summary>
@@ -98,7 +98,7 @@ namespace Alabora
         public void CanlanSimdi()
         {
             if (canlandi || level == null || flow.Current != ScreenId.Lose) return; canlandi = true; losses--; yardim.Geri(); player.health.Canlan(0.6f); foreach (Enemy e in enemies.ToArray()) if (e.Alive && !e.cfg.yuvada && (e.transform.position - player.transform.position).sqrMagnitude < 36f) e.Savrul((e.transform.position - player.transform.position).normalized * 6f + Vector3.up * 2f, 0f, Kaynak.Silah);
-            flow.Go(ScreenId.Game); ui.hud.Buyuk("AYAĞA KALK!", 1.4f);
+            flow.Go(ScreenId.Game); ui.hud.Tehlike("AYAĞA KALK!", 1.4f);
         }
         /// <summary>Odullu reklam: kaptan bolumunden once bir bomba ve dolu dron.</summary>
         public bool TakviyeVar { get { return gelir.OdulluVar && ekBomba == 0; } } public void Takviye() { gelir.Odullu("captain_boost", () => { ekBomba = 1; PlayLatest(); }); }
@@ -190,7 +190,7 @@ namespace Alabora
         {
             if (dron != null) dron.Kapat(); dronGorus.Kapat(this); touch.DronModu = false; yay.Kapat(); zipkin.Bitir();
             for (int i = dying.Count - 1; i >= 0; i--) { dying[i].Despawn(); pool[dying[i].kind].Push(dying[i]); } dying.Clear(); fx.Clear();
-            KariyerKurali.MekanKur(cfg.sonsuz, sonDalga); level.Dispose(); if (GercekDunya.Acik) GercekDunya.I.Hava(levelIndex); level = LevelBuilder.Build(cfg, cfg.sonsuz); player.Tasi(level.playerStart); buzDendi = false; Isit();
+            KariyerKurali.MekanKur(cfg.sonsuz, sonDalga); level.Dispose(); MenuMekan(cfg.sonsuz.mekan); if (GercekDunya.Acik) GercekDunya.I.Hava(levelIndex); level = LevelBuilder.Build(cfg, cfg.sonsuz); player.Tasi(level.playerStart); buzDendi = false; Isit();
         }
 
         /// <summary>Kariyerde her akinda kayit ve kademe; iki akinda bir yeni patlayan variller.</summary>
@@ -292,7 +292,7 @@ namespace Alabora
         public int SonBolum { get { return Mathf.Clamp(save.unlocked, 1, cfg.levels.Length) - 1; } }
         public void PlayLatest() { Play(SonBolum); }
         /// <summary>Bu bolumun bolgesi (platform, ada) ilk kez mi acilacak.</summary>
-        public bool IlkAcilis(int index) { return index >= 0 && Gercek.Var && !BotMode && isitAda != cfg.Bolum(index).mekan; }
+        public bool IlkAcilis(int index) { return index >= 0 && Gercek.Var && !BotMode && (isitAda != cfg.Bolum(index).mekan || GercekDunya.Acik && !GercekDunya.I.Hazir(isitAda)); }
 
         public void Play(int index)
         {
@@ -347,7 +347,7 @@ namespace Alabora
         {
             dronGorus.Kapat(this); touch.DronModu = false; yay.Kapat(); UnloadLevel(); yazilan = komutanSayisi = 0; KariyerBitti = false; rutbeOnce = save.Rutbe; askerSira = 0; bolumCp = bolumXp = atis = bombaAtis = dronAcis = 0; canlandi = cpKatlandi = false; kancaDendi = false;
             levelIndex = index; yardim.Basla(index); if (Sonsuz) KariyerKurali.MekanKur(cfg.sonsuz, Mathf.Min(save.basKademe, KariyerKurali.AcikKademe(save.enIyiAkin)) * KariyerKurali.Boy);
-            world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
+            MenuMekan(cfg.Bolum(index).mekan); world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
             world.dalga = new DalgaModel(cfg.Bolum(index).dalgaAralik, cfg.Bolum(index).seed + yardim.Seri); introT = 0f;
             level = LevelBuilder.Build(cfg, cfg.Bolum(index));
             int ilkKademe = Sonsuz ? Mathf.Min(save.basKademe, KariyerKurali.AcikKademe(save.enIyiAkin)) : 0, ilkAkin = ilkKademe * KariyerKurali.Boy;
@@ -459,7 +459,7 @@ namespace Alabora
             float x = level.halfW - Mathf.Abs(ic.x), z = level.halfL - Mathf.Abs(ic.z); Vector3 d = x < z ? new Vector3(Mathf.Sign(ic.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(ic.z));
             e.Tirman(ic, d); Vector3 v = ic - player.transform.position; float a = Mathf.DeltaAngle(player.yaw, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg), m = Mathf.Abs(a);
             if (!tirmanDendi) { tirmanDendi = true; ui.hud.Message("Halatla tırmanıyorlar! Güverteye çıkmadan vur, denize düşsün", 4.5f); }
-            else if (m > 40f) ui.hud.Buyuk(m > 135f ? "ARKANDA!" : (a > 0f ? "SAĞINDA!" : "SOLUNDA!"), 0.9f, true);
+            else if (m > 40f) ui.hud.Tehlike(m > 135f ? "ARKANDA!" : (a > 0f ? "SAĞINDA!" : "SOLUNDA!"), 0.9f, true);
         }
 
         // ---------- Dron ve acilis ----------
@@ -541,12 +541,12 @@ namespace Alabora
                 fellCount++; bolumDenize++; OnSplash(pos);
                 // Denize dokmek odullu: EG enerjisi ve az can gelir (sarjor dolmaz); zincir kisa agir cekim yapar
                 int z = zincir.Dustu(); player.health.Heal(3f); world.energy.Ekle((0.08f + player.donanim.enerjiIade + (z > 1 ? 0.15f : 0f)) * EgKurali.DenizK(EgNo) * Zincir.IadeK(z) * level.cfg.iadeK);
-                if (e.kind != EnemyKind.Kaptan) ui.hud.Buyuk(z > 1 ? "DENİZE x" + z : "DENİZE!", 1.2f);
+                if (e.kind != EnemyKind.Kaptan) ui.hud.Basari(z > 1 ? "DENİZE x" + z : "DENİZE");
                 if (z > 1 && SpeedMul <= 1.01f) agirT = 0.4f;
             }
             else
             {
-                fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f); float eg = EgKurali.Silah(e.kind, e.SonKafa, e.kaynak != Kaynak.Silah); if (world.energy.Value < 0.99f && !(ozel != null && ozel.EgKapali)) ui.hud.EgDoldu(); world.energy.Ekle(eg);
+                if (e.kind != EnemyKind.Kaptan) ui.hud.Basari(e.kaynak == Kaynak.Bomba ? "BOMBAYLA" : e.kaynak == Kaynak.Varil ? "VARİLLE" : e.SonKafa ? "KAFADAN" : "İNDİRDİN"); fx.Burst(pos + Vector3.up, Pal.Enemy, 8, 4f); float eg = EgKurali.Silah(e.kind, e.SonKafa, e.kaynak != Kaynak.Silah); if (world.energy.Value < 0.99f && !(ozel != null && ozel.EgKapali)) ui.hud.EgDoldu(); world.energy.Ekle(eg);
                 if (!silahDendi && !Ozel && levelIndex >= 3 && !BotMode && world.energy.Value < 0.9f) { silahDendi = true; ui.hud.Message("Silahla ve bombayla indirdikçe EĞ dolar", 4f); }
             }
         }
@@ -659,7 +659,7 @@ namespace Alabora
         {
             if (buzVurusu == null) return; if (boss == null || !boss.Alive) { world.zorla = Mathf.MoveTowards(world.zorla, 0f, dt * 12f); return; }
             bool uy, vur; world.zorla = buzVurusu.Tick(dt, boss.CanOrani, out uy, out vur);
-            if (uy) { audioHub.Play(Sfx.Warn, 1f); audioHub.Play(Sfx.Dalga, 0.8f); Haptic(0); ui.hud.Buyuk("BUZA VURUYOR, ÇÖMEL!", 1.7f); }
+            if (uy) { audioHub.Play(Sfx.Warn, 1f); audioHub.Play(Sfx.Dalga, 0.8f); Haptic(0); ui.hud.Tehlike("BUZA VURUYOR, ÇÖMEL!", 1.9f); }
             if (vur) { audioHub.Play(Sfx.Patlama, 0.9f); audioHub.Play(Sfx.Creak, 1f); player.Sars(1.5f); Haptic(2); fx.Splash(new Vector3(buzVurusu.Yon * level.halfW, 0.4f, player.transform.position.z + 6f), Vector3.up, 1.6f); }
         }
 
@@ -687,12 +687,15 @@ namespace Alabora
             }
         }
 
-        float menuT;
+        float menuT; int menuBolum = -1;
+        /// <summary>Menunun arkasindaki mekan: acilista en ileri gidilen, sonra son oynanan (donuste yeniden yukleme olmaz).</summary>
+        public int MenuBolum { get { if (menuBolum < 0) menuBolum = save.unlocked > 12 ? 12 : save.unlocked > 6 ? 6 : 0; return menuBolum; } }
+        void MenuMekan(int m) { menuBolum = m == 2 ? 12 : m == 1 ? 6 : 0; }
         /// <summary>Menulerin arkasinda canli sahne: yavasca salinan kamera, hafifce yatan ufuk.</summary>
         void MenuManzara(float udt)
         {
             if (!GercekDunya.Acik) world.Gercekci(true);
-            GercekDunya.I.Hava(save.unlocked > 12 ? 12 : save.unlocked > 6 ? 6 : 0);
+            GercekDunya.I.Hava(MenuBolum);
             menuT += udt;
             world.pivot.rotation = Quaternion.Euler(Mathf.Sin(menuT * 0.31f) * 2f, 0f, Mathf.Sin(menuT * 0.23f) * 6f);
             cam.fieldOfView = 44f;
@@ -703,7 +706,7 @@ namespace Alabora
         void Karart(float dt)
         {
             if (!GercekDunya.Acik) return; if (level.cfg.gece) { GercekDunya.I.karart = 1f; return; } if (!level.cfg.karartma) return;
-            if (!karartildi && levelTime > 9f) { karartildi = true; karartT = 99f; GercekDunya.I.karart = 1f; ui.hud.Buyuk("IŞIKLAR KESİLDİ", 1.8f); audioHub.Play(Sfx.Block, 0.8f); audioHub.Play(Sfx.Dalga, 0.5f); }
+            if (!karartildi && levelTime > 9f) { karartildi = true; karartT = 99f; GercekDunya.I.karart = 1f; ui.hud.Tehlike("IŞIKLAR KESİLDİ", 1.8f); audioHub.Play(Sfx.Block, 0.8f); audioHub.Play(Sfx.Dalga, 0.5f); }
             if (karartT > 0f) { karartT -= dt; if (karartT <= 0f) GercekDunya.I.karart = 0f; }
         }
 
@@ -717,7 +720,7 @@ namespace Alabora
                 int n = 0; foreach (WaveCfg w in level.cfg.waves) n += k.Key == EnemyKind.Komutan ? w.komutan : k.Key == EnemyKind.Kosucu ? w.runners : k.Key == EnemyKind.Kalkanli ? w.shields : k.Key == EnemyKind.Miknatisli ? w.magnets : k.Key == EnemyKind.Asker ? w.soldiers : k.Key == EnemyKind.Nisanci ? w.nisanci : w.kaptan;
                 for (n = Mathf.Min(n, k.Key == EnemyKind.Kosucu || k.Key == EnemyKind.Asker ? 5 : 3); k.Value.Count < n;) k.Value.Push(Enemy.Create(this, k.Key, enemyRoot));
             }
-            if (!Gercek.Var || BotMode || isitAda == level.cfg.mekan) return;
+            bool yeni = GercekDunya.Acik && GercekDunya.I.YeniYuklendi; if (GercekDunya.Acik) GercekDunya.I.YeniYuklendi = false; if (!Gercek.Var || BotMode || isitAda == level.cfg.mekan && !yeni) return;
             isitAda = level.cfg.mekan; isitKare = 4; isit = new GameObject("Isitma"); isit.transform.SetParent(cam.transform, false); isit.transform.localPosition = new Vector3(0f, -1f, 9f);
             foreach (EnemyKind k in System.Enum.GetValues(typeof(EnemyKind))) { GameObject g = new GameObject("Dusman"); g.transform.SetParent(isit.transform, false); new AskerRig(k, cfg.Enemy(k), g.transform); }
             Gercek.Koy("varil", isit.transform, Gercek.Malzeme("varil", "Canli", "_Renk", "varil_renk", "_Normal", "duz_normal", "_Puruz", "varil_puruz"));

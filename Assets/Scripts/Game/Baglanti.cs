@@ -67,12 +67,16 @@ namespace Alabora
 
         // ---------- Magaza ----------
 
-        public string Fiyat(Cephane.Urun u) { string s = Magaza.P != null ? Magaza.P.Fiyat(u.kod) : ""; return string.IsNullOrEmpty(s) ? "" : s; }
+        public const string TestBedava = "TEST: BEDAVA";
+        /// <summary>0.x test surumlerinde, urun magazada henuz acik degilse testci ve inceleyen bedava dener. 1.0'da kendiliginden kapanir.</summary>
+        public static bool TestSurumu(string surum) { return surum != null && surum.StartsWith("0."); }
+        public string Fiyat(Cephane.Urun u) { if (Magaza.P == null) return ""; string s = Magaza.P.Fiyat(u.kod); return !string.IsNullOrEmpty(s) ? s : TestSurumu(Application.version) ? TestBedava : ""; }
         /// <summary>Urun bu oyuncuya gosterilsin mi: bolum kosulu ve tek seferlik urunler.</summary>
         public bool Goster(Cephane.Urun u) { SaveData s = g.save; if (!uzak.teklif && u.kod == "baslangic") return false; if (!u.tukenir && s.env.Var(u.kod)) return false; return Techizat.Biten(s) >= u.acilanBolum; }
         public void SatinAl(string kod, Action<AlimSonuc> bitti)
         {
             Cephane.Urun u = Cephane.UrunBul(kod); if (u == null || mesgul) return; if (Magaza.P == null || Fiyat(u) == "") { g.ui.Bilgi("Mağaza şu an kapalı. İnternetini kontrol edip yeniden dene"); return; }
+            if (Fiyat(u) == TestBedava) { Alindi(kod, "test-" + DateTime.UtcNow.Ticks); if (bitti != null) bitti(AlimSonuc.Tamam); return; }
             mesgul = true; Olcum.Olay("iap_start", ("item", kod)); Magaza.P.Al(kod, r => { mesgul = false; Olcum.Olay("iap_result", ("item", kod), ("result", r.ToString())); if (r == AlimSonuc.Hata) g.ui.Bilgi("Satın alma tamamlanmadı"); else if (r == AlimSonuc.Bekliyor) g.ui.Bilgi("Onay bekleniyor. Onaylanınca ürün kendiliğinden gelir"); if (bitti != null) bitti(r); });
         }
         /// <summary>Magaza onayladi: urun verilir ve hemen kaydedilir. Ayni islem iki kez verilmez.</summary>

@@ -89,12 +89,12 @@ namespace Alabora
             float a = isyan.Tick(dt, DumenUzak <= DumenMenzil, out yeni, out aldi, out bitti); g.world.zorla = a;
             if (yeni) { carpti = false; g.audioHub.Play(Sfx.Dalga, 1f); g.audioHub.Play(Sfx.Warn, 1f); g.Haptic(0); if (isyan.Sayi == 1) g.ui.hud.Message("Kaptan gemiyi yatırıyor! TUTUN'a basılı tut", 3.5f); }
             if (aldi) { g.world.energy.Reset(); g.ui.hud.Buyuk("DÜMEN SENDE!", 1.4f); g.ui.hud.Message("Şimdi sen yatır: EĞ'e basılı tut", 3f); g.audioHub.Play(Sfx.Odul, 0.8f); g.Haptic(1); }
-            if (bitti) { g.ui.hud.Buyuk("KAPTAN DÜMENİ ALDI", 1.4f); g.audioHub.Play(Sfx.Block, 0.8f); }
+            if (bitti) { g.ui.hud.Tehlike("KAPTAN DÜMENİ ALDI", 1.4f); g.audioHub.Play(Sfx.Block, 0.8f); }
             Tutunuyor = EgKapali && inp.TiltHeld;
             float egim = isyan.Sende > 0f ? 0f : g.world.tilt.Angle; if (egim < 6f || Tutunuyor || p.Havada) return;
             Vector3 yon = g.world.SlideVector(); if (yon.sqrMagnitude < 1e-5f) return; yon.Normalize(); float hiz = Mathf.Lerp(1.5f, 6.2f, Mathf.InverseLerp(6f, 17f, egim)) * (p.Comelik ? 0.7f : 1f); Kayis = yon * hiz;
             float kx = g.level.halfW - g.cfg.player.edgeMargin - 0.06f; if (!carpti && Mathf.Abs(p.transform.position.x) >= kx && Mathf.Sign(yon.x) == Mathf.Sign(p.transform.position.x) && hiz > 2.5f)
-            { carpti = true; p.Damage(15f * g.HasarK); p.Sars(1.6f); g.ui.hud.Buyuk("KÜPEŞTEYE ÇARPTIN", 1.1f); g.audioHub.Play(Sfx.Block, 1f); }
+            { carpti = true; p.Damage(15f * g.HasarK); p.Sars(1.6f); g.ui.hud.Tehlike("KÜPEŞTEYE ÇARPTIN", 1.1f); g.audioHub.Play(Sfx.Block, 1f); }
         }
 
         // ---------- Batan gemi ----------
@@ -105,7 +105,7 @@ namespace Alabora
             int c = batan.Tick(dt, yakin); if (c >= 0) { g.ui.hud.Buyuk("POMPA ÇALIŞTI", 1.3f); g.ui.hud.Message("Su çekiliyor", 2f); g.audioHub.Play(Sfx.Odul, 0.8f); g.audioHub.Play(Sfx.Kurma, 1f); g.Haptic(1); }
             if (yakin >= 0 && batan.tutus[yakin] > 0f && pompaT[yakin] != null) { vanaD += dt; if (vanaD > 0.45f) { vanaD = 0f; g.audioHub.Play(Sfx.Kart, 0.4f); } }
             float s = Mathf.Sin(batan.yatma * Mathf.Deg2Rad); g.world.zorlaZ = -batan.yatma; g.world.SeaRise = Mathf.MoveTowards(g.world.SeaRise, batan.Su * s - g.cfg.feel.seaLevel, dt * 6f);
-            float derin = -g.world.HeightAboveSea(p.transform.position); suHiz = derin > 0.15f ? Mathf.Lerp(0.75f, 0.45f, derin / 0.9f) : 1f; if (derin > 0.3f) { suT += dt; if (suT > 0.55f) { suT = 0f; p.Damage(4f * Mathf.Max(1f, g.HasarK)); g.audioHub.Play(Sfx.Splash, 0.35f); g.ui.hud.Buyuk("SUDASIN, YUKARI ÇIK", 0.8f, true); } } else suT = 0f;
+            float derin = -g.world.HeightAboveSea(p.transform.position); suHiz = derin > 0.15f ? Mathf.Lerp(0.75f, 0.45f, derin / 0.9f) : 1f; if (derin > 0.3f) { suT += dt; if (suT > 0.55f) { suT = 0f; p.Damage(4f * Mathf.Max(1f, g.HasarK)); g.audioHub.Play(Sfx.Splash, 0.35f); g.ui.hud.Tehlike("SUDASIN, YUKARI ÇIK", 0.8f, true); } } else suT = 0f;
             for (int i = g.enemies.Count - 1; i >= 0; i--) { if (i >= g.enemies.Count) continue; Enemy e = g.enemies[i]; if (!e.Alive || e.Tirmaniyor || e.cfg.yuvada || e.kind == EnemyKind.Kaptan) continue; if (g.world.HeightAboveSea(e.transform.position) < -0.6f) e.Bogul(); }
         }
 
@@ -118,22 +118,22 @@ namespace Alabora
             if (fitil.Tick(dt, acik))
             {
                 float yan = Random.value < 0.5f ? -1f : 1f; Vector3 k = new Vector3(yan * (g.level.halfW + 1.6f), 2.6f, Random.Range(-8f, 9f)); g.level.barrels.Add(Barrel.Firlat(g.level.root.transform, k, new Vector3(-yan * Random.Range(4.2f, 6.2f), 3.2f, 0f), fitil.sure)); g.audioHub.Play(Sfx.Warn, 0.8f); float a = Mathf.DeltaAngle(p.yaw, Mathf.Atan2(k.x - p.transform.position.x, k.z - p.transform.position.z) * Mathf.Rad2Deg);
-                g.ui.hud.Buyuk(Mathf.Abs(a) > 135f ? "ARKANDA FİTİL!" : a > 0f ? "SAĞDA FİTİL!" : "SOLDA FİTİL!", 1f);
+                g.ui.hud.Tehlike(Mathf.Abs(a) > 135f ? "ARKANDA FİTİL!" : a > 0f ? "SAĞDA FİTİL!" : "SOLDA FİTİL!", 1f);
             }
-            if (yk == null) return; if (en < 2.0f * 2.0f) { yk.tutus += dt; if (yk.tutus >= FitilModel.Sondur) { yk.Sondur(); sonen++; g.ui.hud.Buyuk("SÖNDÜ", 0.8f); g.audioHub.Play(Sfx.Odul, 0.6f); g.Haptic(0); g.puan.Toplam += 200; g.ui.hud.PuanGoster(200, 1); } } else yk.tutus = Mathf.Max(0f, yk.tutus - dt);
+            if (yk == null) return; if (en < 2.0f * 2.0f) { yk.tutus += dt; if (yk.tutus >= FitilModel.Sondur) { yk.Sondur(); sonen++; g.ui.hud.Basari("SÖNDÜ"); g.audioHub.Play(Sfx.Odul, 0.6f); g.Haptic(0); g.puan.Toplam += 200; g.ui.hud.PuanGoster(200, 1); } } else yk.tutus = Mathf.Max(0f, yk.tutus - dt);
         }
         public void VarilDustu(Barrel b)
         {
-            if (b.gorev) { b.gorev = false; sonen++; g.ui.hud.Buyuk("DENİZE GİTTİ", 0.9f); g.audioHub.Play(Sfx.Patlama, 0.35f); g.puan.Toplam += 300; g.ui.hud.PuanGoster(300, 1); }
-            else if (b.patlar && borda != null && borda.Vurulur && borda.Yakin > 0.9f && Mathf.Sign(b.transform.position.x) == borda.Yan) { g.fx.Patla(b.transform.position); g.audioHub.Play(Sfx.Patlama, 0.9f); BotHasar(borda.canMax * 0.45f); g.ui.hud.Buyuk("VARİL BOTA DÜŞTÜ", 1.2f); }
+            if (b.gorev) { b.gorev = false; sonen++; g.ui.hud.Basari("DENİZE GİTTİ"); g.audioHub.Play(Sfx.Patlama, 0.35f); g.puan.Toplam += 300; g.ui.hud.PuanGoster(300, 1); }
+            else if (b.patlar && borda != null && borda.Vurulur && borda.Yakin > 0.9f && Mathf.Sign(b.transform.position.x) == borda.Yan) { g.fx.Patla(b.transform.position); g.audioHub.Play(Sfx.Patlama, 0.9f); BotHasar(borda.canMax * 0.45f); g.ui.hud.Basari("VARİL BOTA DÜŞTÜ"); }
         }
-        public void FitilPatladi() { if (fitil == null) return; bool son = fitil.Patladi(); g.player.Sars(2.4f); g.Haptic(2); g.ui.hud.Buyuk(son ? "GEMİ PARÇALANDI" : "GEMİ HASAR ALDI  " + fitil.Govde + "/3", 1.6f); }
+        public void FitilPatladi() { if (fitil == null) return; bool son = fitil.Patladi(); g.player.Sars(2.4f); g.Haptic(2); g.ui.hud.Tehlike(son ? "GEMİ PARÇALANDI" : "GEMİ HASAR ALDI  " + fitil.Govde + "/3", 1.6f); }
 
         // ---------- Borda ----------
 
         void BordaTick(PlayerController p, float dt)
         {
-            bool geldi; bool cik = borda.Tick(dt, out geldi); if (geldi) { float a = Mathf.DeltaAngle(p.yaw, borda.Yan > 0f ? 90f : -90f); g.ui.hud.Buyuk(Mathf.Abs(a) > 135f ? "ARKADAN BOT!" : Mathf.Abs(a) < 45f ? "ÖNDEN BOT!" : a > 0f ? "SAĞDAN BOT!" : "SOLDAN BOT!", 1.5f); if (borda.Sayi == 1) g.ui.hud.Message("Damındaki kırmızı yakıt varillerini vur", 4f); g.audioHub.Play(Sfx.Warn, 1f); }
+            bool geldi; bool cik = borda.Tick(dt, out geldi); if (geldi) { float a = Mathf.DeltaAngle(p.yaw, borda.Yan > 0f ? 90f : -90f); g.ui.hud.Tehlike(Mathf.Abs(a) > 135f ? "ARKADAN BOT!" : Mathf.Abs(a) < 45f ? "ÖNDEN BOT!" : a > 0f ? "SAĞDAN BOT!" : "SOLDAN BOT!", 1.5f); if (borda.Sayi == 1) g.ui.hud.Message("Damındaki kırmızı yakıt varillerini vur", 4f); g.audioHub.Play(Sfx.Warn, 1f); }
             if (cik && g.BotAskeri(borda.Yan, borda.Adam % 2 == 1)) borda.Adam++; bot.Tick(dt);
         }
         /// <summary>true: bot batti.</summary>
@@ -158,12 +158,12 @@ namespace Alabora
             return false;
         }
 
-        void TekTick(PlayerController p) { if (atti && p.Weapon.Reloading) { atti = false; if (seri >= 3) g.ui.hud.Buyuk("SERİ BİTTİ  " + seri, 0.9f); seri = 0; if (!tekDendi) { tekDendi = true; g.ui.hud.Message("Iskaladın: mermi dolana kadar siper al", 3f); } } }
+        void TekTick(PlayerController p) { if (atti && p.Weapon.Reloading) { atti = false; if (seri >= 3) g.ui.hud.Basari("SERİ BİTTİ  " + seri); seri = 0; if (!tekDendi) { tekDendi = true; g.ui.hud.Message("Iskaladın: mermi dolana kadar siper al", 3f); } } }
 
         /// <summary>Isi durbunu: oyuncu kamerasindan sonra, dron kapaliyken.</summary>
         public void Durbun(float udt)
         {
-            if (pil == null) return; bool ist = g.player.NisanAcik && !g.dronGorus.Acik; bool bosOnce = pil.Bos, a = pil.Tick(udt, ist); if (pil.Bos && !bosOnce) { g.ui.hud.Buyuk("PİL BİTTİ", 0.9f); g.audioHub.Play(Sfx.Click, 0.8f); }
+            if (pil == null) return; bool ist = g.player.NisanAcik && !g.dronGorus.Acik; bool bosOnce = pil.Bos, a = pil.Tick(udt, ist); if (pil.Bos && !bosOnce) { g.ui.hud.Tehlike("PİL BİTTİ", 0.9f); g.audioHub.Play(Sfx.Click, 0.8f); }
             termal = Mathf.MoveTowards(termal, a ? 1f : 0f, udt * 6f); if (g.dronGorus.Acik) return; Shader.SetGlobalVector("_AlTermal", termal <= 0f ? Vector4.zero : new Vector4(termal, termal, GercekDunya.Acik ? Mathf.Lerp(0.55f, 6.5f, GercekDunya.I.Karanlik) : 0f, 0f));
         }
 
@@ -172,7 +172,7 @@ namespace Alabora
         public void Atti() { atti = true; }
         public void Dustu(Enemy e, bool deniz)
         {
-            if (mod == OzelMod.TekMermi && e.kaynak == Kaynak.Silah && !deniz) { atti = false; seri++; enSeri = Mathf.Max(enSeri, seri); WeaponModel w = g.player.Weapon; w.Doldur(); w.Cooldown = Mathf.Min(w.Cooldown, 0.12f); g.audioHub.Play(Sfx.Kurma, 0.8f); if (seri >= 3) g.ui.hud.Buyuk("SERİ " + seri, 0.7f, seri % 5 != 0); if (seri % 5 == 0) { g.player.health.Heal(12f); g.audioHub.Play(Sfx.Odul, 0.5f); } }
+            if (mod == OzelMod.TekMermi && e.kaynak == Kaynak.Silah && !deniz) { atti = false; seri++; enSeri = Mathf.Max(enSeri, seri); WeaponModel w = g.player.Weapon; w.Doldur(); w.Cooldown = Mathf.Min(w.Cooldown, 0.12f); g.audioHub.Play(Sfx.Kurma, 0.8f); if (seri >= 3) g.ui.hud.Basari("SERİ " + seri); if (seri % 5 == 0) { g.player.health.Heal(12f); g.audioHub.Play(Sfx.Odul, 0.5f); } }
             if (pil != null) pil.Doldur(0.12f);
             if (merdiven == null || !merdiven.Indirdi()) return;
             if (merdiven.Bitti) { if (g.level.cfg.hedef != Hedef.Merdiven) { merdiven.Basamak = merdiven.silah.Length - 1; } return; }

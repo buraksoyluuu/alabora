@@ -318,7 +318,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             otoBtn = AyarDugme(p, 5, "Otomatik ateş", () => g.save.autoFire = !g.save.autoFire); omuzBtn = AyarDugme(p, 6, "Kamera", () => g.save.omuz = !g.save.omuz); bildirimBtn = AyarDugme(p, 7, "Telsiz mesajları", () => { if (Bildirim.P == null) { Bilgi("Bildirimler telefonda çalışır"); return; } g.gelir.BildirimAc(!g.save.bildirim); });
             UIKit.Btn(p, "DÜĞMELERİ DÜZENLE", C, new Vector2(-160f, -146f), new Vector2(300f, 48f), Click(g.OpenDugmeler), 20); UIKit.Btn(p, "GİZLİLİK", C, new Vector2(160f, -146f), new Vector2(300f, 48f), Click(() => Application.OpenURL(GizlilikAdres)), 20).targetGraphic.color = Pal.UiDim;
         }
-        public const string GizlilikAdres = "https://github.com/buraksoyluuu/alabora/blob/main/GIZLILIK.md"; Button omuzBtn, bildirimBtn;
+        public const string GizlilikAdres = "https://buraksoyluuu.github.io/alabora/gizlilik/"; Button omuzBtn, bildirimBtn;
         static Vector2 AyarYer(int i) { return new Vector2(i % 2 == 0 ? -160f : 160f, 96f - i / 2 * 56f); }
         static Transform AyarKutu(Transform p, int i, string ad) { Levha k = Levha.Koy("Ayar", p, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.76f), 10f); UIKit.Place(k.rectTransform, C, AyarYer(i), new Vector2(312f, 51f)); UIKit.LabelAt(k.transform, ad, 18, new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(138f, 30f), TextAnchor.MiddleLeft); return k.transform; }
         Slider AyarSurgu(Transform p, int i, string ad, float a, float b, float v, Action<float> f) { return UIKit.SliderAt(AyarKutu(p, i, ad), new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(146f, 44f), a, b, v, f); }
