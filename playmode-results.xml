@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-25 23:19:02Z" end-time="2026-12-25 23:33:48Z" duration="886.6776306">
+  <test-suite type="TestSuite" id="1052" name="ALABORA" fullname="ALABORA" runstate="Runnable" testcasecount="45" result="Passed" start-time="2026-12-25 23:19:02Z" end-time="2026-12-25 23:33:48Z" duration="886.677631" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1047" name="Alabora.Tests.PlayMode.dll" fullname="/github/workspace/Library/ScriptAssemblies/Alabora.Tests.PlayMode.dll" runstate="Runnable" testcasecount="45" result="Passed" start-time="2026-12-25 23:19:02Z" end-time="2026-12-25 23:33:48Z" duration="886.665497" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="100" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1048" name="Alabora" fullname="Alabora" runstate="Runnable" testcasecount="45" result="Passed" start-time="2026-12-25 23:19:02Z" end-time="2026-12-25 23:33:48Z" duration="886.663312" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1049" name="Tests" fullname="Alabora.Tests" runstate="Runnable" testcasecount="45" result="Passed" start-time="2026-12-25 23:19:02Z" end-time="2026-12-25 23:33:48Z" duration="886.661343" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="PlayTests" fullname="Alabora.Tests.PlayTests" classname="Alabora.Tests.PlayTests" runstate="Runnable" testcasecount="45" result="Passed" start-time="2026-12-25 23:19:02Z" end-time="2026-12-25 23:33:48Z" duration="886.658450" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1018" name="M_Magaza_En" fullname="Alabora.Tests.PlayTests.M_Magaza_En" methodname="M_Magaza_En" classname="Alabora.Tests.PlayTests" runstate="Explicit" seed="1478085282" result="Passed" start-time="2026-12-25 23:19:02Z" end-time="2026-12-25 23:26:27Z" duration="445.088004" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3000000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1017" name="M_Magaza_Tr" fullname="Alabora.Tests.PlayTests.M_Magaza_Tr" methodname="M_Magaza_Tr" classname="Alabora.Tests.PlayTests" runstate="Explicit" seed="524352511" result="Passed" start-time="2026-12-25 23:26:27Z" end-time="2026-12-25 23:33:48Z" duration="441.539924" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3000000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: /root/.config/unity3d/Burak Soylu/ALABORA/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
