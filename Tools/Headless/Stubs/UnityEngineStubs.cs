@@ -68,7 +68,7 @@ namespace UnityEngine
     public class MonoBehaviour : Behaviour { public object StartCoroutine(System.Collections.IEnumerator r) { return null; } }
 
     public class Transform : Component
-    { public Transform Find(string n) { return null; } public void SetAsLastSibling() { }
+    { public Transform Find(string n) { return null; } public void SetAsLastSibling() { } public void SetSiblingIndex(int i) { }
         public Vector3 position { get; set; }
         public Quaternion rotation { get; set; }
         public Vector3 localPosition { get; set; }
