@@ -72,14 +72,16 @@ namespace Alabora
         /// <summary>Amiral: kirli beyaz palto; Kaptan'dan ilk bakista ayrilir.</summary>
         public override void Amiral(bool v)
         {
-            if (kapM == null) return; Material m = kapM; if (v) { m = Gercek.Malzeme("amiral", "Canli", "_Renk", "kaptan_renk", "_Normal", "duz_normal", "_Puruz", "kaptan_puruz"); m.SetVector("_Ayar", new Vector4(1f, 0.05f, 1f, 1f)); m.SetColor("_Boya", new Color(7.2f, 7.4f, 7.8f)); m.SetFloat("_Isi", 0.4f); }
+            if (kapM == null) return; Material m = kapM; if (v) { m = Gercek.Malzeme("amiral", "Canli", "_Renk", "kaptan_renk", "_Normal", "duz_normal", "_Puruz", "kaptan_puruz"); m.SetVector("_Ayar", new Vector4(1f, 0.05f, 1f, 1f)); m.SetColor("_Boya", new Color(6.0f, 6.0f, 6.1f)); m.SetFloat("_Isi", 0.4f); }
             foreach (Renderer r in palto) if (r != null) r.sharedMaterial = m;
+            if (govde == null) { govde = model.GetComponentInChildren<SkinnedMeshRenderer>(); govdeM = govde.sharedMaterial; }
+            Material b = govdeM; if (v) { b = Gercek.Malzeme("amiral_govde", "Canli", "_Renk", "asker_renk", "_Normal", "asker_normal"); b.SetFloat("_Isi", 1f); b.SetTexture("_Puruz", Texture2D.whiteTexture); b.SetVector("_Ayar", new Vector4(0.68f, 0.03f, 0.8f, 1f)); b.SetColor("_Boya", new Color(5.6f, 5.9f, 6.4f)); } govde.sharedMaterial = b;
         }
         /// <summary>Zipkinci: is guvenligi turuncusu parka ve belinde iri halat kangali.</summary>
         public override void Zipkin(bool v)
         {
             if (govde == null) { govde = model.GetComponentInChildren<SkinnedMeshRenderer>(); govdeM = govde.sharedMaterial; }
-            Material m = govdeM; if (v) { m = Gercek.Malzeme("zipkinci", "Canli", "_Renk", "asker_renk", "_Normal", "asker_normal"); m.SetFloat("_Isi", 1f); m.SetTexture("_Puruz", Texture2D.whiteTexture); m.SetVector("_Ayar", new Vector4(0.68f, 0.03f, 0.8f, 1f)); m.SetColor("_Boya", new Color(7.5f, 2.3f, 0.7f)); } govde.sharedMaterial = m;
+            if (kapM != null) return; Material m = govdeM; if (v) { m = Gercek.Malzeme("zipkinci", "Canli", "_Renk", "asker_renk", "_Normal", "asker_normal"); m.SetFloat("_Isi", 1f); m.SetTexture("_Puruz", Texture2D.whiteTexture); m.SetVector("_Ayar", new Vector4(0.68f, 0.03f, 0.8f, 1f)); m.SetColor("_Boya", new Color(7.5f, 2.3f, 0.7f)); } govde.sharedMaterial = m;
             if (zipkinBel == null) { if (!v) return; zipkinBel = Gercek.Koy("kancabel", o.kemik[0], SilahModel.Kapla("dusman_parca", "parca", 2.2f, Cephane.Ilk(GiysiTur.Kaplama))); Matrix4x4 b = o.set.bind[0]; zipkinBel.transform.localPosition = b.MultiplyPoint3x4(new Vector3(-0.235f, 0.96f, 0.05f)); zipkinBel.transform.localRotation = b.rotation * Quaternion.Euler(0f, 180f, 6f); zipkinBel.transform.localScale = Vector3.one * 2.6f; }
             zipkinBel.SetActive(v);
         }
