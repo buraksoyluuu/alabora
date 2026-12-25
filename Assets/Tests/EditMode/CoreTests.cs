@@ -435,7 +435,7 @@ namespace Alabora.Tests
         {
             Zincir z = new Zincir();
             Assert.AreEqual(1, z.Dustu()); z.Tick(1f); Assert.AreEqual(2, z.Dustu()); z.Tick(3.9f); Assert.AreEqual(3, z.Dustu());
-            z.Tick(Zincir.Sure + 0.1f); Assert.AreEqual(1, z.Dustu()); Assert.AreEqual(3, z.EnIyi);
+            z.Tick(Zincir.Sure + 0.1f); Assert.AreEqual(1, z.Dustu()); Assert.AreEqual(3, z.EnIyi); Assert.AreEqual(1f, Zincir.IadeK(5)); Assert.AreEqual(0.5f, Zincir.IadeK(6)); Assert.AreEqual(0.2f, Zincir.IadeK(11));
         }
 
         [Test]

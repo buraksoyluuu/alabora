@@ -294,7 +294,7 @@ namespace UnityEngine
         public static int width { get; } public static int height { get; } public static Rect safeArea { get; } public static int sleepTimeout { get; set; }
     }
     public static class SystemInfo { public static bool supportsAccelerometer { get; } public static bool supportsGyroscope { get; } }
-    public enum RuntimePlatform { IPhonePlayer, Android, LinuxPlayer } public enum TouchScreenKeyboardType { Default } public class TouchScreenKeyboard { public enum Status { Visible, Done, Canceled, LostFocus } public static bool isSupported { get; } public string text { get; set; } public Status status { get; } public static TouchScreenKeyboard Open(string t, TouchScreenKeyboardType k, bool a, bool b, bool c, bool d, string p) { return null; } }
+    public enum RuntimePlatform { IPhonePlayer, Android, LinuxPlayer } public enum TouchScreenKeyboardType { Default } public class TouchScreenKeyboard { public enum Status { Visible, Done, Canceled, LostFocus } public static bool isSupported { get; } public string text { get; set; } public Status status { get; } public static TouchScreenKeyboard Open(string t, TouchScreenKeyboardType k, bool a, bool b, bool c, bool d, string p, int n = 0) { return null; } public static bool hideInput { get; set; } public bool active { get; set; } }
     public enum SystemLanguage { Turkish, English }
     public enum LogType { Error, Assert, Warning, Log, Exception }
     public enum RuntimeInitializeLoadType { AfterSceneLoad, BeforeSceneLoad }
@@ -419,7 +419,7 @@ namespace UnityEngine.UI
         public bool supportRichText { get; set; } public HorizontalWrapMode horizontalOverflow { get; set; } public VerticalWrapMode verticalOverflow { get; set; }
         public bool resizeTextForBestFit { get; set; } public int resizeTextMinSize { get; set; } public int resizeTextMaxSize { get; set; }
     }
-    public class Selectable : MonoBehaviour { public Graphic targetGraphic { get; set; } public bool interactable { get; set; } }
+    public class Selectable : MonoBehaviour { public enum Transition { None } public Transition transition { get; set; } public Graphic targetGraphic { get; set; } public bool interactable { get; set; } }
     public struct ColorBlock { public Color disabledColor, pressedColor; }
     public class Button : Selectable
     {

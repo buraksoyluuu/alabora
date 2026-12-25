@@ -2,26 +2,30 @@ using UnityEngine;
 
 namespace Alabora
 {
-    /// <summary>El bombasi atilmadan once gidecegi yay. Gemi yatikken inis yerinden sonra yuvarlanacagi yonu de gosterir.</summary>
+    /// <summary>Bomba basili tutulurken havadaki yol, dusecegi yer ve alandaki asker sayisi. Cizilen yol ile atilan bomba ayni hesaptir.</summary>
     public class BombaYay
     {
-        const int N = 22, Y = 5; readonly Transform[] nokta = new Transform[N + Y]; Transform halka, kok;
+        const int N = 22, Y = 4; readonly Transform[] nokta = new Transform[N + Y]; Transform halka, dolu, uc, kok; public int Asker { get; private set; } public Vector3 Yer { get; private set; } public bool Indi { get; private set; }
         public BombaYay(Transform ust)
         {
             if (!Gercek.Var) return; kok = new GameObject("BombaYayi").transform; kok.SetParent(ust, false);
-            for (int i = 0; i < nokta.Length; i++) { nokta[i] = Gercek.Dortgen("Nokta", kok, "isilti", true, i < N ? new Color(1f, 0.62f, 0.25f, 1f) : new Color(0.45f, 0.85f, 1f, 1f)).transform; nokta[i].gameObject.AddComponent<Parilti>(); nokta[i].localScale = Vector3.one * (i < N ? 0.16f : 0.22f); }
-            halka = Gercek.Dortgen("Halka", kok, "disk", true, new Color(0.85f, 0.30f, 0.08f, 0.6f)).transform; halka.localRotation = Quaternion.Euler(90f, 0f, 0f); halka.localScale = Vector3.one * (ElBombasi.Alan * 2f); kok.gameObject.SetActive(false);
+            for (int i = 0; i < nokta.Length; i++) { nokta[i] = Gercek.Dortgen("Nokta", kok, "isilti", true, i < N ? new Color(1f, 0.70f, 0.28f, 1f) : new Color(0.45f, 0.85f, 1f, 1f)).transform; nokta[i].gameObject.AddComponent<Parilti>(); }
+            halka = Halka("Halka", new Color(0.85f, 0.42f, 0.10f, 0.6f)); dolu = Halka("HalkaDolu", new Color(1f, 0.12f, 0.05f, 0.95f)); uc = Gercek.Dortgen("Uc", kok, "isilti", true, new Color(1f, 0.85f, 0.5f, 1f)).transform; uc.gameObject.AddComponent<Parilti>(); kok.gameObject.SetActive(false);
         }
+        Transform Halka(string ad, Color c) { Transform t = Gercek.Dortgen(ad, kok, "disk", true, c).transform; t.localRotation = Quaternion.Euler(90f, 0f, 0f); return t; }
         public void Ciz(PlayerController p, bool v)
         {
-            if (kok == null) return; if (kok.gameObject.activeSelf != v) kok.gameObject.SetActive(v); if (!v) return; Vector3 o = p.BombaCikis, h = p.BombaHiz, son = o, once = o; bool indi = false; int n = 0; RaycastHit k;
+            GameRoot g = GameRoot.I; if (!v) { Asker = 0; Indi = false; if (g.ui.hud != null) g.ui.hud.BombaBilgi(-1, false); } if (kok == null) return; if (kok.gameObject.activeSelf != v) kok.gameObject.SetActive(v); if (!v) return;
+            Vector3 o = p.BombaCikis, h = p.BombaHiz, son = o, once = o; float sure = p.BombaSure; bool indi = false; RaycastHit k;
             for (int i = 0; i < N; i++)
             {
-                Vector3 q = ElBombasi.Yol(o, h, (i + 1) * 0.075f); if (!indi && Physics.Linecast(once, q, out k, Layers.LevelMask)) { indi = true; q = k.point; son = q; }
-                nokta[i].gameObject.SetActive(!indi || son == q); nokta[i].position = q; once = q; if (indi) { for (int j = i + 1; j < N; j++) nokta[j].gameObject.SetActive(false); n = i; break; }
+                if (indi) { nokta[i].gameObject.SetActive(false); continue; } Vector3 q = ElBombasi.Yol(o, h, sure * 1.08f * (i + 1) / N); if (Physics.Linecast(once, q, out k, Layers.LevelMask)) { indi = true; q = son = k.point; }
+                nokta[i].gameObject.SetActive(true); nokta[i].position = q; nokta[i].localScale = Vector3.one * Mathf.Clamp((q - p.EyePos).magnitude * 0.028f, 0.10f, 0.52f); once = q;   // uzaktaki nokta da ayni boyda gorunur
             }
-            halka.gameObject.SetActive(indi); if (indi) halka.position = son + Vector3.up * 0.06f; Vector3 s = GameRoot.I.world.SlideVector(); s.y = 0f; bool yuv = indi && s.magnitude > 0.05f;
-            for (int i = 0; i < Y; i++) { nokta[N + i].gameObject.SetActive(yuv); if (yuv) nokta[N + i].position = son + s.normalized * (0.7f * (i + 1)) + Vector3.up * 0.12f; }
+            float R = ElBombasi.Alan + p.donanim.patlamaAlan * 0.6f; Indi = indi; Yer = son; Asker = 0; if (indi) for (int i = 0; i < g.enemies.Count; i++) if (g.enemies[i].Alive && (g.enemies[i].Center - son).magnitude < R) Asker++;
+            float nb = 1f + 0.03f * Mathf.Sin(Time.unscaledTime * 9f); halka.gameObject.SetActive(indi && Asker == 0); dolu.gameObject.SetActive(indi && Asker > 0); uc.gameObject.SetActive(indi); halka.position = dolu.position = son + Vector3.up * 0.07f; halka.localScale = Vector3.one * (R * 2f); dolu.localScale = Vector3.one * (R * 2f * nb); uc.position = son + Vector3.up * 0.15f; uc.localScale = Vector3.one * Mathf.Clamp((son - p.EyePos).magnitude * 0.07f, 0.4f, 1.4f);
+            if (g.ui.hud != null) g.ui.hud.BombaBilgi(indi ? Asker : 0, indi && (p.AimPoint - son).magnitude < R * 0.7f);
+            Vector3 s = g.world.SlideVector(); s.y = 0f; bool yuv = indi && s.magnitude > 0.05f; for (int i = 0; i < Y; i++) { nokta[N + i].gameObject.SetActive(yuv); if (yuv) { nokta[N + i].position = son + s.normalized * (0.35f * (i + 1)) + Vector3.up * 0.12f; nokta[N + i].localScale = Vector3.one * 0.24f; } }
         }
         public void Kapat() { if (kok != null) kok.gameObject.SetActive(false); }
     }

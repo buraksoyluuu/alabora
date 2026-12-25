@@ -292,8 +292,8 @@ namespace Alabora
         public void OpenSettings() { flow.Go(ScreenId.Settings); }
         public void OpenGelistir() { flow.Go(ScreenId.Gelistir); }
         ScreenId cepDon = ScreenId.MainMenu; public void OpenCephanelik() { cepDon = flow.Current; if (flow.Go(ScreenId.Cephanelik)) Olcum.Olay("screen", ("name", "armory")); } public void CephaneliktenDon() { if (!flow.Go(cepDon)) flow.Go(ScreenId.MainMenu); }
-        public void OpenGorev() { save.iler.Hazirla(Bugun); if (flow.Go(ScreenId.Gorev)) Olcum.Olay("screen", ("name", "missions")); } public void OpenProfil() { if (flow.Go(ScreenId.Profil)) Olcum.Olay("screen", ("name", "profile")); } public void OpenDugmeler() { flow.Go(ScreenId.Dugmeler); }
-        public void OmuzDegis() { save.omuz = !save.omuz; Kaydet(); if (ui.hud != null && flow.Current == ScreenId.Game) ui.hud.Buyuk(save.omuz ? "OMUZ KAMERASI" : "GÖZ KAMERASI", 0.8f, true); Olcum.Olay("camera", ("shoulder", save.omuz)); }
+        public void OpenGorev() { save.iler.Hazirla(Bugun); ui.GorevSekmeSec(); if (flow.Go(ScreenId.Gorev)) Olcum.Olay("screen", ("name", "missions")); } public void OpenProfil() { if (flow.Go(ScreenId.Profil)) Olcum.Olay("screen", ("name", "profile")); } public void OpenDugmeler() { flow.Go(ScreenId.Dugmeler); }
+        public void OmuzDegis() { save.omuz = !save.omuz; Kaydet(); if (ui.hud != null && flow.Current == ScreenId.Game) ui.hud.Buyuk(save.omuz ? "3. ŞAHIS KAMERA" : "1. ŞAHIS KAMERA", 0.8f, true); Olcum.Olay("camera", ("shoulder", save.omuz)); }
         public void KartSec(int i)
         {
             Guc[] k = Techizat.Kartlar(save); if (i >= k.Length || !Techizat.Sec(save, k[i])) return;
@@ -519,7 +519,7 @@ namespace Alabora
             {
                 fellCount++; bolumDenize++; OnSplash(pos);
                 // Denize dokmek odullu: EG enerjisi ve az can gelir (sarjor dolmaz); zincir kisa agir cekim yapar
-                int z = zincir.Dustu(); player.health.Heal(3f); world.energy.Ekle(0.08f + player.donanim.enerjiIade + (z > 1 ? 0.15f : 0f));
+                int z = zincir.Dustu(); player.health.Heal(3f); world.energy.Ekle((0.08f + player.donanim.enerjiIade + (z > 1 ? 0.15f : 0f)) * Zincir.IadeK(z));
                 if (e.kind != EnemyKind.Kaptan) ui.hud.Buyuk(z > 1 ? "DENİZE x" + z : "DENİZE!", 1.2f);
                 if (z > 1 && SpeedMul <= 1.01f) agirT = 0.4f;
             }

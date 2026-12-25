@@ -81,7 +81,9 @@ namespace Alabora
         public bool SandikHazir { get { return !sandik && haftaAl[0] && haftaAl[1] && haftaAl[2]; } }
         public bool BasariHazir(int i) { Gorevler.Basari b = Gorevler.Genel[i]; return basari[i] < b.kademe.Length && sayac[(int)b.tur] >= b.kademe[basari[i]]; }
         /// <summary>Alinmayi bekleyen odul sayisi: menudeki isaret.</summary>
-        public int Bekleyen { get { int n = SandikHazir ? 1 : 0; for (int i = 0; i < 3; i++) { if (GunBitti(i) && !gunAl[i]) n++; if (HaftaBitti(i) && !haftaAl[i]) n++; } for (int i = 0; i < basari.Length; i++) if (BasariHazir(i)) n++; return n; } }
+        public int BekleyenGorev { get { int n = SandikHazir ? 1 : 0; for (int i = 0; i < 3; i++) { if (GunBitti(i) && !gunAl[i]) n++; if (HaftaBitti(i) && !haftaAl[i]) n++; } return n; } }
+        public int BekleyenBasari { get { int n = 0; for (int i = 0; i < basari.Length; i++) if (BasariHazir(i)) n++; return n; } }
+        public int Bekleyen { get { return BekleyenGorev + BekleyenBasari; } }
 
         public bool GunAl(SaveData s, int i) { if (!GunBitti(i) || gunAl[i]) return false; gunAl[i] = true; GorevTanim g = Gorevler.Gunluk[gunNo[i]]; Ver(s, g.cp, g.xp); if (gunAl[0] && gunAl[1] && gunAl[2]) { seri++; Ver(s, 20 * Mathf.Min(seri, 5), 0); } return true; }
         public bool HaftaAl(SaveData s, int i) { if (!HaftaBitti(i) || haftaAl[i]) return false; haftaAl[i] = true; GorevTanim g = Gorevler.Haftalik[haftaNo[i]]; Ver(s, g.cp, g.xp); return true; }

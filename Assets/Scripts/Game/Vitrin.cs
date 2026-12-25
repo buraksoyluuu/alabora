@@ -24,6 +24,8 @@ namespace Alabora
             rt = new RenderTexture(Mathf.RoundToInt(boyut.x * 2.4f), Mathf.RoundToInt(boyut.y * 2.4f), 24); GameObject c = new GameObject("VitrinKamera"); c.transform.SetParent(kok, false); cam = c.AddComponent<Camera>(); cam.enabled = false; cam.targetTexture = rt; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0f, 0f, 0f, 0f); cam.nearClipPlane = 0.05f; cam.farClipPlane = 12f; cam.cullingMask = 1 << Katman;
             RectTransform r = UIKit.Rect("VitrinResmi", ust); UIKit.Place(r, capa, yer, boyut); resim = r.gameObject.AddComponent<RawImage>(); resim.texture = rt; resim.raycastTarget = true; VitrinDokun d = r.gameObject.AddComponent<VitrinDokun>(); d.v = this; kok.gameObject.SetActive(false);
         }
+        /// <summary>Eldiven sekmesinde kamera ellere yaklasir.</summary>
+        public bool elYakin; float yakin;
         public void Cevir(float dx) { aci -= dx * 0.5f; elle = 2.5f; }
 
         public void Silah(int no, int[] eklenti, int kaplama)
@@ -34,7 +36,7 @@ namespace Alabora
         }
         public void Asker(Envanter e, int dene)
         {
-            askerMi = true; if (silah != null) { silah.Sil(); silah = null; } if (asker == null) asker = new OyuncuGovde(doner, "vitrin_", false); asker.Goster(true); string a = "a" + dene + "," + string.Join(",", e.giyili) + "," + string.Join(",", e.secili) + "," + string.Join(",", e.takili) + "," + string.Join(",", e.kaplama); if (a == anahtar) return; if (anahtar.Length == 0 || anahtar[0] != 'a') aci = 158f; anahtar = a;
+            askerMi = true; if (silah != null) { silah.Sil(); silah = null; } if (asker == null) asker = new OyuncuGovde(doner, "vitrin_", false) { rahat = true }; asker.Goster(true); string a = "a" + dene + "," + string.Join(",", e.giyili) + "," + string.Join(",", e.secili) + "," + string.Join(",", e.takili) + "," + string.Join(",", e.kaplama); if (a == anahtar) return; if (anahtar.Length == 0 || anahtar[0] != 'a') aci = 158f; anahtar = a;
             asker.Giydir(e, dene); int s = e.secili[2]; int[] ek = new int[5]; for (int i = 0; i < 5; i++) ek[i] = e.Takili(s, (EklentiTur)i); asker.SilahTak(s, ek, dene >= 0 && Cephane.Giysiler[dene].tur == GiysiTur.Kaplama ? dene : e.kaplama[s]); Katla(doner);
         }
 
@@ -43,7 +45,7 @@ namespace Alabora
         {
             if (!kok.gameObject.activeSelf || !resim.gameObject.activeInHierarchy) return; sure += udt; elle -= udt; if (elle <= 0f && !askerMi) aci = Mathf.Lerp(aci, -28f + Mathf.Sin(sure * 0.55f) * 46f, udt * 2f); else if (elle <= 0f) aci = Mathf.Lerp(aci, 158f + Mathf.Sin(sure * 0.5f) * 14f, udt * 1.5f);
             Transform c = cam.transform; Vector3 b;
-            if (askerMi) { doner.localRotation = Quaternion.Euler(0f, aci, 0f); asker.Tick(Vector2.zero, 0f, 0f, false, false, udt); float yk = kadraj == 1 ? 1.36f : kadraj == 2 ? 1.30f : 0.98f, uz = kadraj == 1 ? 1.62f : kadraj == 2 ? 1.75f : 2.75f, x = kadraj == 2 ? -0.24f : 0f; c.localPosition = new Vector3(x, yk + 0.10f, -uz); b = new Vector3(x, yk, 0f); cam.fieldOfView = 40f; }
+            if (askerMi) { doner.localRotation = Quaternion.Euler(0f, aci, 0f); asker.Tick(Vector2.zero, 0f, 0f, false, false, udt); yakin = Mathf.MoveTowards(yakin, elYakin ? 1f : 0f, udt * 3f); float yv = yakin * yakin * (3f - 2f * yakin), yk = kadraj == 1 ? 1.36f : kadraj == 2 ? Mathf.Lerp(1.30f, 1.10f, yv) : 0.98f, uz = kadraj == 1 ? 1.62f : kadraj == 2 ? Mathf.Lerp(1.75f, 1.05f, yv) : 2.75f, x = kadraj == 2 ? Mathf.Lerp(-0.30f, -0.16f, yv) : 0f; c.localPosition = new Vector3(x, yk + 0.10f, -uz); b = new Vector3(x, yk, 0f); cam.fieldOfView = 40f; }
             else { doner.localRotation = Quaternion.Euler(8f, 90f + aci, 0f); c.localPosition = new Vector3(0f, boy * 0.10f, -boy * 1.42f); b = Vector3.zero; cam.fieldOfView = 34f; }
             c.localRotation = Quaternion.LookRotation(b - c.localPosition);
             // Sicak yan isik, soguk karsi isik, ustten dolgu: menudeki kahraman resmiyle ayni duzen

@@ -322,6 +322,8 @@ namespace Alabora
     {
         public const float Sure = 6f;
         public int Sayi, EnIyi; float kalan;
+        /// <summary>Uzayan zincirde enerji iadesi azalir: ayni yerden surekli EG basmak tek basina yetmesin.</summary>
+        public static float IadeK(int z) { return z <= 5 ? 1f : z <= 10 ? 0.5f : 0.2f; }
         public void Reset() { Sayi = EnIyi = 0; kalan = 0f; }
         public int Dustu() { Sayi = kalan > 0f ? Sayi + 1 : 1; kalan = Sure; EnIyi = Math.Max(EnIyi, Sayi); return Sayi; }
         public void Tick(float dt) { if (kalan > 0f) { kalan -= dt; if (kalan <= 0f) Sayi = 0; } }

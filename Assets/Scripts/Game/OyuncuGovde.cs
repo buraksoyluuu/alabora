@@ -24,7 +24,29 @@ namespace Alabora
         {
             if (silahsiz != null) return silahsiz; BoneWeight[] w = m.boneWeights; int[] t = m.triangles; List<int> k = new List<int>(t.Length);
             for (int i = 0; i < t.Length; i += 3) if (w[t[i]].boneIndex0 != Silah) { k.Add(t[i]); k.Add(t[i + 1]); k.Add(t[i + 2]); }
-            silahsiz = Object.Instantiate(m); silahsiz.triangles = k.ToArray(); silahsiz.name = "askerSilahsiz"; return silahsiz;
+            // Eller ayri parcadir: secilen eldiven yalniz onlara boyanir
+            List<int> gv = new List<int>(k.Count), el = new List<int>(); for (int i = 0; i < k.Count; i += 3) { List<int> h = ElMi(w[k[i]].boneIndex0) && ElMi(w[k[i + 1]].boneIndex0) && ElMi(w[k[i + 2]].boneIndex0) ? el : gv; h.Add(k[i]); h.Add(k[i + 1]); h.Add(k[i + 2]); }
+            silahsiz = Object.Instantiate(m); silahsiz.subMeshCount = 2; silahsiz.SetTriangles(gv, 0); silahsiz.SetTriangles(el, 1); silahsiz.name = "askerSilahsiz"; return silahsiz;
+        }
+        static bool ElMi(int b) { return b >= SolEl && b < SolEl + 16 || b >= SagEl && b < SagEl + 16; }
+        const int SolEl = 9, SagEl = 28, SolKol = 7, SagKol = 26;
+        Material Eldiven(int no)
+        {
+            GiysiTanim g = Cephane.Giysiler[no]; Material m = Gercek.Malzeme(onek + "el" + no, "Canli", "_Renk", "asker_renk", "_Normal", "asker_normal"); m.SetTexture("_Puruz", Texture2D.whiteTexture); m.SetVector("_Ayar", new Vector4(0.62f, 0.04f, 0.9f, 1f)); m.SetFloat("_Isi", 1f);
+            m.SetColor("_Boya", g.desen < 0 ? new Color(1.8f, 1.8f, 1.85f) : new Color(3f, 3f, 3f)); SilahModel.Desen(m, g, 7f, 0.05f, 0.95f); return m;
+        }
+        /// <summary>Menude: silah gogsun onunde capraz, iki dirsek kirik. Her yandan duzgun gorunur.</summary>
+        public bool rahat;
+        void RahatPoz()
+        {
+            Vector3 y0 = p[Silah], y1 = new Vector3(0.115f, 1.175f, 0.185f) + new Vector3(0f, 0.004f * Mathf.Sin(sal * 1.6f), 0f); Quaternion d = Quaternion.Euler(24f, -44f, -6f) * Quaternion.Inverse(q[Silah]);
+            KolKur(SolKol, d * (p[SolEl] - y0) + y1, new Vector3(-1f, -0.75f, -0.15f)); KolKur(SagKol, d * (p[SagEl] - y0) + y1, new Vector3(1f, -0.8f, -0.5f));
+            for (int i = 0; i < p.Length; i++) { if (!ElMi(i) && i != Silah) continue; p[i] = d * (p[i] - y0) + y1; q[i] = d * q[i]; }
+        }
+        void KolKur(int b, Vector3 bilek, Vector3 dirsekYon)
+        {
+            Vector3 o = p[b], d0 = p[b + 1], a0 = p[b + 2]; float l1 = (d0 - o).magnitude, l2 = (a0 - d0).magnitude; Vector3 v = bilek - o; float m = Mathf.Clamp(v.magnitude, 0.1f, (l1 + l2) * 0.995f); v = v.normalized; bilek = o + v * m;
+            float c = Mathf.Clamp((l1 * l1 + m * m - l2 * l2) / (2f * l1 * m), -1f, 1f); Vector3 dr = o + v * (l1 * c) + Vector3.ProjectOnPlane(dirsekYon, v).normalized * (l1 * Mathf.Sqrt(1f - c * c)); q[b] = Quaternion.FromToRotation(d0 - o, dr - o) * q[b]; q[b + 1] = Quaternion.FromToRotation(a0 - d0, bilek - dr) * q[b + 1]; p[b + 1] = dr;
         }
         Material Malzeme(int kam)
         {
@@ -36,7 +58,7 @@ namespace Alabora
         /// <summary>Kamuflaj, kask ve yelegi giydirir. dene: sahip olunmayan parcayi onizler (-1 yok).</summary>
         public void Giydir(Envanter e, int dene = -1)
         {
-            int[] g = { e.giyili[0], e.giyili[1], e.giyili[2] }; if (dene >= 0 && (int)Cephane.Giysiler[dene].tur < 3) g[(int)Cephane.Giysiler[dene].tur] = dene; mal = Malzeme(g[0]); deri.sharedMaterial = mal;
+            int[] g = { e.giyili[0], e.giyili[1], e.giyili[2] }; if (dene >= 0 && (int)Cephane.Giysiler[dene].tur < 3) g[(int)Cephane.Giysiler[dene].tur] = dene; mal = Malzeme(g[0]); int eld = dene >= 0 && Cephane.Giysiler[dene].tur == GiysiTur.Eldiven ? dene : e.giyili[3]; deri.sharedMaterials = new[] { mal, Eldiven(eld) };
             foreach (GameObject o in giysi) if (o != null) Object.Destroy(o); giysi.Clear(); parca = SilahModel.Kapla(onek + "giysi_parca", "parca", 0.5f, Cephane.Ilk(GiysiTur.Kaplama)); Material sac = SilahModel.Kapla(onek + "giysi_sac", "parca", 0.42f, Cephane.Ilk(GiysiTur.Kaplama)); GiysiTanim km = Cephane.Giysiler[g[0]]; if (km.desen >= 0) SilahModel.Desen(parca, km, 4f, 0.03f, 0.75f); else { parca.SetColor("_Boya", new Color(0.40f, 0.43f, 0.36f)); SilahModel.Desen(parca, km, 4f, 0.03f, 0f); }
             for (int i = 1; i < 3; i++)
             {
@@ -61,6 +83,7 @@ namespace Alabora
             for (int i = BacakIlk; i < Silah; i++) { Vector3 b = Vector3.Lerp(p[i], p2[i], nisan); p[i] = d * (b - Vector3.Lerp(h0, p2[0], nisan)) + h1; q[i] = d * HareketSeti.Karis(q[i], q2[i], nisan); }
             if (comel > 0.01f || havada) Diz(havada ? 0.16f : 0f);
             Quaternion bel = Quaternion.Euler(Mathf.Clamp(egim, -45f, 45f) * 0.85f - 2.2f * geri + 5f * comel, 0f, 0f); Vector3 mer = h0 + Vector3.up * 0.16f, y1 = h1 + Vector3.up * 0.16f; float sek = Mathf.Sin(kos * kl.fps / kl.kare * Mathf.PI * 4f) * 0.012f * nisan;
+            if (rahat) RahatPoz();
             for (int i = 0; i < p.Length; i++) { if (i >= BacakIlk && i < Silah) continue; bool kalca = i == 0; p[i] = kalca ? h1 : bel * (p[i] - mer) + y1 + new Vector3(0f, sek, -0.02f * geri); q[i] = (kalca ? d : bel) * q[i]; }
             for (int i = 0; i < p.Length; i++) { kemik[i].localPosition = p[i]; kemik[i].localRotation = q[i]; }
         }

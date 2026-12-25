@@ -188,7 +188,7 @@ namespace Alabora
             new EnemyCfg { name = "Kalkanlı", hp = 75f, speed = 2.5f, damage = 25f, attackRange = 2.5f, attackCooldown = 1.6f,
                            slideAngle = 14f, frontShield = true, topples = true, height = 1.9f, radius = 0.45f },
             new EnemyCfg { name = "Mıknatıslı", hp = 100f, speed = 1.5f, damage = 10f, attackRange = 15f, attackCooldown = 2f, ranged = true,
-                           slideAngle = 0f, footHitsNeeded = 2, slideAngleAfterFoot = 8f, height = 2.0f, radius = 0.55f, footZone = 0.5f },
+                           slideAngle = 0f, footHitsNeeded = 2, slideAngleAfterFoot = 8f, height = 2.0f, radius = 0.55f, footZone = 0.24f },
             new EnemyCfg { name = "Asker", hp = 100f, speed = 3.8f, damage = 7f, attackRange = 13f, attackCooldown = 1.7f, warnTime = 0.7f, ranged = true, seri = 2,
                            slideAngle = 8f, height = 1.8f, radius = 0.35f },
             // Nisanci: kulede, lazeriyle izler. Egince tutunur, nisani bozulur; tutunurken tek isabet onu denize dusurur.
@@ -196,10 +196,10 @@ namespace Alabora
                            slideAngle = 0f, height = 1.8f, radius = 0.45f, yuvada = true },
             // Kaptan: bes ayak isabetine kadar guverteye tutunur, yarisinda ofkelenir
             new EnemyCfg { name = "Kaptan", hp = 1000f, speed = 2.6f, damage = 7f, attackRange = 14f, attackCooldown = 2.2f, warnTime = 0.9f, ranged = true,
-                           slideAngle = 0f, footHitsNeeded = 5, slideAngleAfterFoot = 9f, height = 2.3f, radius = 0.55f, seri = 3, footZone = 0.42f },
+                           slideAngle = 0f, footHitsNeeded = 5, slideAngleAfterFoot = 9f, height = 2.3f, radius = 0.55f, seri = 3, footZone = 0.27f },
             // Komutan (kariyer): cevresindekileri hizlandirir; indiren aninda odul alir
             new EnemyCfg { name = "Komutan", hp = 320f, speed = 3.4f, damage = 8f, attackRange = 14f, attackCooldown = 1.9f, warnTime = 0.75f, ranged = true,
-                           slideAngle = 0f, footHitsNeeded = 3, slideAngleAfterFoot = 9f, height = 2.05f, radius = 0.42f, seri = 3, footZone = 0.45f },
+                           slideAngle = 0f, footHitsNeeded = 3, slideAngleAfterFoot = 9f, height = 2.05f, radius = 0.42f, seri = 3, footZone = 0.27f },
         };
 
         // Butun bolumler ayni 11 x 34 m platformda gecer. WaveCfg: kosucu, kalkanli, miknatisli, asker, aralik, ilk bekleme

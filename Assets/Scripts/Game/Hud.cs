@@ -80,7 +80,7 @@ namespace Alabora
             healthText = Sert(UIKit.LabelAt(p, "100", 24, new Vector2(0f, 1f), new Vector2(195f, -12f), new Vector2(46f, 28f), TextAnchor.MiddleLeft));
 
             enemyText = Sert(UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(196f, 26f)));
-            puanText = Sert(UIKit.LabelAt(p, "", 25, new Vector2(1f, 1f), new Vector2(-126f, -13f), new Vector2(120f, 28f), TextAnchor.MiddleRight)); puanText.color = Pal.UiVurgu;
+            puanText = Sert(UIKit.LabelAt(p, "", 25, new Vector2(1f, 1f), new Vector2(-150f, -13f), new Vector2(120f, 28f), TextAnchor.MiddleRight)); puanText.color = Pal.UiVurgu;
             puanArti = Sert(UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(92f, 6f), new Vector2(110f, 28f), TextAnchor.MiddleLeft)); puanArti.color = Pal.UiVurgu;
             messageText = UIKit.LabelAt(p, "", 20, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(410f, 36f)); UIKit.Iz(messageText);
 
@@ -99,7 +99,8 @@ namespace Alabora
 
             Button pause = UIKit.Btn(p, "", new Vector2(1f, 1f), new Vector2(-14f, -12f), new Vector2(50f, 46f), g.PauseGame, 22); pause.targetGraphic.color = Pal.UiDim; UIKit.Ikon(pause.transform, Ik.Dur, new Vector2(0.5f, 0.5f), Vector2.zero, 20f, Pal.UiYazi);
             g.touch.blockers.Add((RectTransform)pause.transform);
-            omuzBtn = UIKit.Btn(p, "", new Vector2(1f, 1f), new Vector2(-70f, -12f), new Vector2(50f, 46f), g.OmuzDegis, 22); omuzBtn.targetGraphic.color = Pal.UiDim; UIKit.Ikon(omuzBtn.transform, Ik.Kamera, new Vector2(0.5f, 0.5f), Vector2.zero, 24f, Pal.UiYazi); g.touch.blockers.Add((RectTransform)omuzBtn.transform);
+            omuzBtn = UIKit.Btn(p, "", new Vector2(1f, 1f), new Vector2(-70f, -12f), new Vector2(74f, 46f), g.OmuzDegis, 22); omuzBtn.targetGraphic.color = Pal.UiDim; sahis1 = UIKit.Resim2(omuzBtn.transform, "sahis_1", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(40f, 25f)); sahis3 = UIKit.Resim2(omuzBtn.transform, "sahis_3", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(40f, 25f)); sahisY = UIKit.Vur(UIKit.LabelAt(omuzBtn.transform, "", 12, new Vector2(0.5f, 0f), new Vector2(0f, 3f), new Vector2(70f, 15f))); sahisY.color = Pal.UiYazi;
+            bombaNot = Sert(UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 0.5f), new Vector2(0f, -56f), new Vector2(360f, 28f))); g.touch.blockers.Add((RectTransform)omuzBtn.transform);
 
             // Sag basparmak: ates ve durbun. Ikisi de suruklenince bakar.
             Image bos; atesImg = Ham(p, "ATEŞ", Ik.Mermi, new Vector2(-32f, 30f), 118f, 28, new Color(0.80f, 0.36f, 0.09f), out atesIkon); durbunImg = Ham(p, "DÜRBÜN", Ik.Nisan, new Vector2(-16f, 158f), 82f, 0, Soguk, out bos);
@@ -190,13 +191,17 @@ namespace Alabora
         /// <summary>Buyuk dalga: geminin yatacagi yon, dalga gecene kadar oyuncunun bakisina gore yazar. Donunce ok da doner.</summary>
         /// <summary>Ilk bolum yalniz yuru, eg, ates: bomba ve comelme 2., dron 3. bolumde acilir.</summary>
         static void Ac(Levha l, bool v) { if (l.gameObject.activeSelf != v) l.gameObject.SetActive(v); }
+        Image sahis1, sahis3; Text sahisY, bombaNot;
+        /// <summary>Bomba nisaninda alandaki asker sayisi; -1 gizler.</summary>
+        public void BombaBilgi(int n, bool yakin) { if (bombaNot == null) return; string s = n < 0 ? "" : yakin ? "ÇOK YAKIN, SEN DE YARALANIRSIN" : n > 0 ? n + " ASKER ALANDA, BIRAK" : "ALAN BOŞ"; if (bombaNot.text != s) bombaNot.text = s; bombaNot.color = yakin ? new Color(1f, 0.78f, 0.25f) : n > 0 ? new Color(1f, 0.36f, 0.18f) : Pal.UiSoluk; }
+        void SahisCiz() { bool o = g.save.omuz; if (sahis3.gameObject.activeSelf != o || sahisY.text == "") { sahis3.gameObject.SetActive(o); sahis1.gameObject.SetActive(!o); sahisY.text = o ? "3. ŞAHIS" : "1. ŞAHIS"; } }
         void DalgaTick(PlayerController pl, float udt)
         {
             DalgaModel d = g.world.dalga; bool v = d != null && (d.Uyariyor || d.Vuruyor);
             if (!v) { if (dalgaYazi.text != "") dalgaYazi.text = ""; dalgaNabiz = 0f; return; }
             dalgaNabiz += udt; float a = Mathf.DeltaAngle(pl.yaw, d.Yon > 0f ? 90f : -90f), m = Mathf.Abs(a);
             string s = m < 40f ? "DALGA  ^^^" : (m > 140f ? "DALGA  vvv" : (a > 0f ? "DALGA  >>>" : "<<<  DALGA")); if (dalgaYazi.text != s) dalgaYazi.text = s;
-            dalgaYazi.rectTransform.anchoredPosition = new Vector2(a > 0f && m >= 40f && m <= 140f ? 170f : -170f, 62f);
+            dalgaYazi.rectTransform.anchoredPosition = new Vector2(a > 0f && m >= 40f && m <= 140f ? 246f : -246f, 70f);
             Color c = dalgaYazi.color; c.a = 0.75f + 0.25f * Mathf.Sin(dalgaNabiz * 9f); dalgaYazi.color = c; float k = 1f + 0.07f * Mathf.Sin(dalgaNabiz * 9f); dalgaYazi.rectTransform.localScale = new Vector3(k, k, 1f);
         }
         void DronGoster()
@@ -282,7 +287,7 @@ namespace Alabora
             }
             kucukAra -= udt; hedefT -= udt; bool hc = hedefT > 0f; if (hedefZemin.gameObject.activeSelf != hc) hedefZemin.gameObject.SetActive(hc);
             if (hc) hedefDolgu.rectTransform.anchorMax = new Vector2(hedefOran, 1f);
-            Ogret(udt); Oklar(pl); ElOgret(pl, udt); DalgaTick(pl, udt); ozel.Tick(pl, udt); OdulTick(udt); DronGoster();
+            Ogret(udt); Oklar(pl); ElOgret(pl, udt); DalgaTick(pl, udt); SahisCiz(); ozel.Tick(pl, udt); OdulTick(udt); DronGoster();
             if (buyukT > 0f)
             {
                 buyukT -= udt; if (buyukT <= 0f) buyuk.text = "";

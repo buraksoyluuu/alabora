@@ -685,6 +685,30 @@ namespace Alabora.Tests
             yield return Bekle(() => { g.player.health.Reset(); return !g.dron.Acik; }, 14f); yield return Dayan(0.3f); yield return Capture("dron_d_isaret.png", pt, null);
         }
 
+        /// <summary>0.9.2 geri bildirimleri: durus, eldiven, kilit yazisi, ad penceresi, rozet, kamera dugmesi, soru X, bomba isabeti.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator B_GeriBildirim_092()
+        {
+            Magaza.P = new SahteMagaza(); yield return Boot(false, 1f); Vector2 pt = Sizes[0]; Envanter e = g.save.env; for (int i = 0; i < 24 && i < e.giysi.Length; i++) if (Cephane.Giysiler[i].yol == Edinme.Cp) e.giysi[i] = true; e.Giy(16); e.Giy(12); g.save.isim = "LUCİ"; g.ToMenu();
+            for (int k = 0; k < 4; k++) { foreach (Vitrin v in new[] { g.ui.VitrinMenu }) v.Cevir(k == 0 ? 0f : 180f); yield return WaitReal(0.2f); yield return Capture("gb_menu_" + k + ".png", pt, null); }
+            g.OpenProfil(); for (int k = 0; k < 4; k++) { g.ui.VitrinProfil.Cevir(k == 0 ? 0f : 180f); yield return WaitReal(0.2f); yield return Capture("gb_profil_" + k + ".png", pt, () => CheckLayout(ScreenId.Profil)); }
+            g.ui.IsimYaz(); yield return null; Assert.IsTrue(g.ui.IsimAcik); Assert.AreEqual("LUCİ", g.ui.IsimTaslak); g.ui.IsimHarf("Yağmur 7"); yield return Capture("gb_isim.png", pt, null); g.ui.IsimVazgec(); Assert.AreEqual("LUCİ", g.save.isim, "vazgecince ad degismez"); g.ui.IsimYaz(); g.ui.IsimHarf(""); g.ui.IsimKaydet(); Assert.AreEqual("LUCİ", g.save.isim, "bos ad eski adi silmez"); yield return Capture("gb_isim_bos.png", pt, null); g.ui.IsimHarf("deniz"); g.ui.IsimKaydet(); Assert.AreEqual("DENİZ", g.save.isim); Assert.IsFalse(g.ui.IsimAcik); g.ToMenu();
+            g.OpenCephanelik(); g.ui.SekmeAc(1); yield return null; foreach (string gy in new[] { "KAMUFLAJ", "KASK", "YELEK", "ELDİVEN" })
+            {
+                Bul(gy).onClick.Invoke(); yield return null; List<UnityEngine.UI.Button> l = Dugmeler(p => p.x == 222f && p.y > -150f); for (int i = 0; i < l.Count; i++) { l[i].onClick.Invoke(); yield return WaitReal(0.5f); foreach (Vector2 b in gy == "KAMUFLAJ" ? Sizes : new[] { pt }) yield return Capture("gb_giy_" + gy + "_" + i + "_" + (int)b.x + ".png", b, () => CheckLayout(ScreenId.Cephanelik)); }
+            }
+            g.ToMenu(); g.save.iler.Hazirla(GameRoot.Bugun); GorevTanim t = Gorevler.Gunluk[g.save.iler.gunNo[0]]; g.save.iler.Ekle(t.tur, t.hedef); g.save.iler.Ekle(Sayac.Deniz, 500); g.OpenGorev(); Assert.Greater(g.save.iler.BekleyenBasari, 0); yield return Shot(ScreenId.Gorev, "_rozet"); g.ToMenu();
+            g.ui.Soru("KAPTAN GÜVERTEDE", "Kısa bir reklam izlersen bu bölüme 1 el bombası ve 20 can fazlasıyla başlarsın.", "REKLAM İZLE", "BÖYLE GİR", () => Assert.Fail(), () => Assert.Fail()); yield return Capture("gb_soru.png", pt, null); g.ui.SoruKapat(); Assert.IsFalse(g.ui.SoruAcik); Assert.AreEqual(ScreenId.MainMenu, g.flow.Current); g.OpenSettings(); yield return Shot(ScreenId.Settings); g.Back();
+
+            // Bomba: cizilen daire ile gercek patlama yeri ayni mi
+            ScriptedInput inp = new ScriptedInput(); g.input = inp; g.save.unlocked = 12; g.Play(6); yield return Bekle(() => g.enemies.Count >= 2, 30f); int n = 0; float enKotu = 0f; foreach (float pc in new[] { 22f, 12f, 6f, 1f, -6f })
+            {
+                g.player.health.Reset(); g.player.bomba = 2; g.player.Place(new Vector3(0f, 0.05f, -g.level.halfL + 2.5f), n * 7f - 14f, g.level.halfW, g.level.halfL, true); g.player.pitch = pc; yield return Dayan(0.5f); inp.bomba = true; yield return Dayan(0.25f); yield return Capture("gb_bomba_" + n + ".png", pt, null); Assert.IsTrue(g.yay.Indi, "daire gorunmeli"); Vector3 yer = g.yay.Yer; inp.bomba = false; yield return null; yield return null;
+                ElBombasi eb = Object.FindFirstObjectByType<ElBombasi>(); Assert.IsNotNull(eb); Vector3 son = eb.transform.position; float sn = 0f; while (eb != null && sn < 5f) { son = eb.transform.position; sn += Time.deltaTime; g.player.health.Reset(); yield return null; } float hata = new Vector2(son.x - yer.x, son.z - yer.z).magnitude; enKotu = Mathf.Max(enKotu, hata); Debug.Log("BOMBA pitch " + pc + " uzaklik " + (yer - g.player.transform.position).magnitude.ToString("0.0") + " m, sapma " + hata.ToString("0.00") + " m"); n++; yield return Dayan(0.6f);
+            }
+            Assert.Less(enKotu, 1.2f, "bomba dairenin icine dusmeli"); foreach (Vector2 b in Sizes) yield return Capture("gb_oyun_" + (int)b.x + ".png", b, () => CheckLayout(ScreenId.Game)); g.OmuzDegis(); yield return Dayan(0.6f); yield return Capture("gb_oyun_3sahis.png", pt, () => CheckLayout(ScreenId.Game)); YerlesimBitti();
+        }
+
         /// <summary>Her silahla ayni bolumler: satilan silah gercekten vaat ettigi kadar guclu mu.</summary>
         [UnityTest, Timeout(3600000)]
         public IEnumerator Olcum_Silahlar()

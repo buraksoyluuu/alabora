@@ -169,11 +169,12 @@ namespace Alabora
         public bool BombaHazir { get { return bomba > 0 && !health.Dead; } }
         /// <summary>Basili tutunca yay gorunur, birakinca atilir.</summary>
         public bool BombaNisan { get; private set; }
-        public Vector3 BombaCikis { get { return EyePos + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0.25f, -0.12f, 0.45f); } } public Vector3 BombaHiz { get { return ElBombasi.IlkHiz(Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward) + new Vector3(hizi.x, 0f, hizi.z) * 0.5f; } }
+        public Vector3 BombaCikis { get { return EyePos + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0.25f, -0.12f, 0.45f); } } /// <summary>Bombanin havada kalacagi sure; BombaHiz okununca guncellenir.</summary>
+        public float BombaSure { get; private set; } public Vector3 BombaHiz { get { float s; Vector3 v = ElBombasi.HedefHiz(BombaCikis, ElBombasi.Hedef(g, EyePos, Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward), out s); BombaSure = s; return v; } }
         void Bomba(IGameInput inp, float dt)
         {
             if (bombaT > 0f) bombaT -= dt; bool tut = inp.BombaTut && bomba > 0 && !g.dron.Acik && bombaT <= 0f; if (tut && !BombaNisan) g.audioHub.Play(Sfx.Pim, 0.9f);
-            if (!tut && BombaNisan && !inp.BombaIptal && !g.dron.Acik) { bomba--; bombaT = 0.35f; g.audioHub.Play(Sfx.Swap, 0.6f); ElBombasi.At(g, BombaCikis, BombaHiz); g.OlayBomba(); } BombaNisan = tut; g.yay.Ciz(this, BombaNisan);
+            if (!tut && BombaNisan && !inp.BombaIptal && !g.dron.Acik) { bomba--; bombaT = 0.35f; g.audioHub.Play(Sfx.Swap, 0.6f); Vector3 bh = BombaHiz; ElBombasi.At(g, BombaCikis, bh, false, BombaSure + ElBombasi.DususSonra); g.OlayBomba(); } BombaNisan = tut; g.yay.Ciz(this, BombaNisan);
         }
 
         void GovdeTick(Vector2 m, float hiz01, IGameInput inp, float dt)
