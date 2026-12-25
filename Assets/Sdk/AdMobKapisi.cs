@@ -22,7 +22,7 @@ namespace Alabora.Sdk
         private static void Boot() { if (!Application.isEditor) Reklam.P = new AdMobKapisi(); }
 
         /// <summary>Kendi gerçek reklamına dokunmak politikaya aykırı: test sürümlerinde ve reklam.json "live" değilken Google'ın test birimleri.</summary>
-        private static bool Live => Cfg("live") == "true";
+        private static bool Live => Cfg("live") == "true" && !Gelir.TestSurumu(Application.version);   // 0.x: her zaman test reklami
         private static string Cfg(string key) { var t = Resources.Load<TextAsset>("reklam"); if (t == null) return null; var m = System.Text.RegularExpressions.Regex.Match(t.text, "\"" + key + "\"\\s*:\\s*\"?([^\",}]+)\"?"); return m.Success ? m.Groups[1].Value.Trim() : null; }
 
         public void Basla(YasGrubu band)

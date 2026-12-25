@@ -200,3 +200,5 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - **Gizlilik sayfası** `site` dalında, GitHub Pages ile yayında.
 
 - **Takılan asker (0.9.5):** kenarın dışında bir yere takılan asker vurulamaz durumda kalabiliyordu; bölüm bitmezdi. Kenar dışında 4 sn, kesintisiz kaymada 15 sn sınır var; süre dolunca denize sayılır.
+- **Gerçek reklam kimlikleri (1.0):** AdMob'da iOS ve Android uygulaması, geçiş ve ödüllü birimler açıldı. 0.x sürümlerinde yine Google'ın test reklamı gösterilir; gerçek reklam 1.0 ile başlar.
+- **İngilizce (1.0):** Metinler kodda Türkçe kalır, `Resources/Dil/en.txt` ile ekrana yazılırken çevrilir. Telefon Türkçe değilse oyun İngilizce açılır; Ayarlar'dan değişir.
