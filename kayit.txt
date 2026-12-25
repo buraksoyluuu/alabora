@@ -1,0 +1,140 @@
+12-25 03:00:51.413  5310  5310 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:00:51.426  5310  5310 I AndroidRuntime: Using default boot image
+12-25 03:00:51.427  5310  5310 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:00:52.831  5310  5310 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-25 03:00:53.240  5310  5310 I AndroidRuntime: VM exiting with result code 0.
+12-25 03:00:54.710  5351  5351 V Unity   : Context Type: GameActivity
+12-25 03:00:54.758  5351  5379 I Unity   : UnityApplication::CreateInstance
+12-25 03:00:54.758  5351  5379 I Unity   : GameActivity Package Version '3.0.5'
+12-25 03:00:54.759  5351  5379 I Unity   : Starting Game Loop
+12-25 03:00:54.796  5351  5379 I Unity   : Handle cmd APP_CMD_START(11)
+12-25 03:00:54.799  5351  5379 I Unity   : Handle cmd APP_CMD_RESUME(12)
+12-25 03:00:54.802  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:54.812  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:54.812  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:54.812  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:54.812  5351  5379 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-25 03:00:54.837  5351  5379 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+12-25 03:00:54.890  5351  5379 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+12-25 03:00:55.521  5351  5379 I Unity   : SystemInfo CPU = x86-64, Cores = 2, Memory = 3929mb
+12-25 03:00:55.521  5351  5379 I Unity   : ApplicationInfo 'com.kilimgames.alabora', Version '0.8.0', Min API Level '24', Target API Level '36'
+12-25 03:00:55.521  5351  5379 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Disabled'
+12-25 03:00:55.522  5351  5379 I Unity   : Device Model 'Google sdk_gphone_x86_64', OS 'Android OS 11 (API 30)'
+12-25 03:00:58.396  5351  5379 I Unity   : Company Name: Burak Soylu
+12-25 03:00:58.396  5351  5379 I Unity   : Product Name: ALABORA
+12-25 03:00:59.068  5351  5379 I Unity   :     HasWindow = 1, HasFocus = 0
+12-25 03:00:59.073  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-25 03:00:59.074  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-25 03:00:59.074  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.074  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.074  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_CONFIG_CHANGED(9)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-25 03:00:59.075  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:00:59.076  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:01:01.504  5351  5379 W Unity   : Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+12-25 03:01:01.504  5351  5379 W Unity   : - Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+12-25 03:01:01.504  5351  5379 W Unity   : or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+12-25 03:01:01.504  5351  5379 W Unity   : - If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+12-25 03:01:01.504  5351  5379 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-25 03:01:01.504  5351  5379 W Unity   : UnityEngine.Purchasing.UnityPurchasing:Initialize(IStoreListener, ConfigurationBuilder, ILogger, String, IAnalyticsAdapter, IAnalyticsAdapter, ICatalogProvider, IUnityServicesInitializationChecker)
+12-25 03:01:01.504  5351  5379 W Unity   : UnityEngine.Purchasing.UnityPurchasing:Initialize(IDetailedStoreListener, Configurat
+12-25 03:01:01.533  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:01:01.533  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:02:33.048  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:02:33.048  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:02:33.333  5351  5379 I Unity   : RenderGraph is now enabled.
+12-25 03:02:33.333  5351  5379 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-25 03:02:33.333  5351  5379 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipeline:.ctor(UniversalRenderPipelineAsset)
+12-25 03:02:33.333  5351  5379 I Unity   : UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset:CreatePipeline()
+12-25 03:02:33.333  5351  5379 I Unity   : UnityEngine.Rendering.RenderPipelineAsset:InternalCreatePipeline()
+12-25 03:02:33.333  5351  5379 I Unity   : UnityEngine.Rendering.RenderPipelineManager:TryPrepareRenderPipeline(RenderPipelineAsset)
+12-25 03:02:33.333  5351  5379 I Unity   : UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal(RenderPipelineAsset, IntPtr, Object)
+12-25 03:02:33.333  5351  5379 I Unity   : 
+12-25 03:07:57.506  5351  5379 W Unity   : [Shop] PurchasingUnavailable GoogleBillingResponseCode: BillingUnavailable
+12-25 03:07:57.506  5351  5379 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-25 03:07:57.506  5351  5379 W Unity   : Alabora.Sdk.IapProvider:OnInitializeFailed(InitializationFailureReason, String)
+12-25 03:07:57.506  5351  5379 W Unity   : UnityEngine.Purchasing.Extension.UnityUtil:Update()
+12-25 03:07:57.506  5351  5379 W Unity   : 
+12-25 03:07:59.564  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:07:59.565  5351  5379 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-25 03:08:11.776  6239  6239 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:08:11.804  6239  6239 I AndroidRuntime: Using default boot image
+12-25 03:08:11.805  6239  6239 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:08:12.067  6239  6239 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:08:12.075  6239  6239 D AndroidRuntime: Shutting down VM
+12-25 03:08:12.082  6239  6251 I AndroidRuntime: NOTE: attach of thread 'Binder:6239_2' failed
+12-25 03:08:16.782  6252  6252 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:08:16.830  6252  6252 I AndroidRuntime: Using default boot image
+12-25 03:08:16.831  6252  6252 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:08:17.153  6252  6252 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:08:17.166  6252  6252 D AndroidRuntime: Shutting down VM
+12-25 03:08:21.841  6265  6265 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:08:21.877  6265  6265 I AndroidRuntime: Using default boot image
+12-25 03:08:21.877  6265  6265 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:08:21.978  6265  6265 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:08:22.017  6265  6265 D AndroidRuntime: Shutting down VM
+12-25 03:08:27.586  6282  6282 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:08:27.610  6282  6282 I AndroidRuntime: Using default boot image
+12-25 03:08:27.611  6282  6282 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:08:27.879  6282  6282 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:08:27.885  6282  6282 D AndroidRuntime: Shutting down VM
+12-25 03:08:38.409  6502  6502 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:08:38.974  6502  6502 I AndroidRuntime: Using default boot image
+12-25 03:08:38.975  6502  6502 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:08:39.403  6502  6502 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:08:39.408  6502  6502 D AndroidRuntime: Shutting down VM
+12-25 03:08:49.085  6522  6522 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:08:49.127  6522  6522 I AndroidRuntime: Using default boot image
+12-25 03:08:49.127  6522  6522 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:08:49.338  6522  6522 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:08:49.449  6522  6522 D AndroidRuntime: Shutting down VM
+12-25 03:12:42.075  6653  6653 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:12:42.096  6653  6653 I AndroidRuntime: Using default boot image
+12-25 03:12:42.096  6653  6653 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:12:42.266  6653  6653 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:12:44.780  6653  6653 D AndroidRuntime: Shutting down VM
+12-25 03:12:51.585  6670  6670 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:12:51.642  6670  6670 I AndroidRuntime: Using default boot image
+12-25 03:12:51.642  6670  6670 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:12:51.814  6670  6670 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:12:51.860  6670  6670 D AndroidRuntime: Shutting down VM
+12-25 03:12:53.528  6683  6683 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:12:53.550  6683  6683 I AndroidRuntime: Using default boot image
+12-25 03:12:53.550  6683  6683 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:12:53.682  6683  6683 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:12:56.195  6683  6683 D AndroidRuntime: Shutting down VM
+12-25 03:12:57.901  6704  6704 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:12:57.914  6704  6704 I AndroidRuntime: Using default boot image
+12-25 03:12:57.914  6704  6704 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:12:58.292  6704  6704 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:12:58.606  6704  6704 D AndroidRuntime: Shutting down VM
+12-25 03:13:04.190  6721  6721 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:13:04.210  6721  6721 I AndroidRuntime: Using default boot image
+12-25 03:13:04.210  6721  6721 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:13:04.537  6721  6721 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:13:08.049  6721  6721 D AndroidRuntime: Shutting down VM
+12-25 03:13:08.712  6738  6738 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:13:08.744  6738  6738 I AndroidRuntime: Using default boot image
+12-25 03:13:08.744  6738  6738 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:13:08.978  6738  6738 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:13:08.982  6738  6738 D AndroidRuntime: Shutting down VM
+12-25 03:13:13.619  6750  6750 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 03:13:13.695  6750  6750 I AndroidRuntime: Using default boot image
+12-25 03:13:13.695  6750  6750 I AndroidRuntime: Leaving lock profiling enabled
+12-25 03:13:13.861  6750  6750 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-25 03:13:13.865  6750  6750 D AndroidRuntime: Shutting down VM
+12-25 03:13:13.868  6750  6762 I AndroidRuntime: NOTE: attach of thread 'Binder:6750_2' failed
