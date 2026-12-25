@@ -22,7 +22,7 @@ namespace Alabora
         static void Ac(GameObject o, bool v) { if (o.activeSelf != v) o.SetActive(v); }
         static void Yaz(Text t, string s) { if (t.text != s) t.text = s; }
 
-        public void Tick(PlayerController pl, float udt, float olcek)
+        public void Tick(PlayerController pl, float udt)
         {
             OzelMotor o = g.ozel; bool v = o != null && !g.dronGorus.Acik; Goster(v); if (!v) return; nabiz += udt;
             float d; bool sicak; Yaz(durum, o.Durum(out d, out sicak)); Ac(cubuk.gameObject, d >= 0f); if (d >= 0f) { cubuk.Doluluk(d); cubuk.Renk(sicak ? Sicak : Dolu); }
@@ -32,8 +32,8 @@ namespace Alabora
             bool acik = i.DumenAcik && o.DumenUzak > OzelMotor.DumenMenzil; Ac(isaretKok, acik);
             if (acik)
             {
-                Vector3 s = g.cam.WorldToScreenPoint(o.dumenYer + Vector3.up * 1.9f); float w = Screen.width, h = Screen.height, mx = 0.30f * w, y = Mathf.Clamp(s.y, h * 0.42f, h * 0.74f), x = s.x; if (s.z < 0f) { x = Mathf.DeltaAngle(pl.yaw, Mathf.Atan2(o.dumenYer.x - pl.transform.position.x, o.dumenYer.z - pl.transform.position.z) * Mathf.Rad2Deg) > 0f ? w : 0f; y = h * 0.5f; }
-                ((RectTransform)isaretKok.transform).anchoredPosition = new Vector2(Mathf.Clamp(x, mx, w - mx), y) / Mathf.Max(0.01f, olcek); Yaz(isaret, (x < mx ? "< " : "") + "DÜMEN " + Mathf.RoundToInt(o.DumenUzak) + " M" + (x > w - mx ? " >" : ""));
+                Vector3 s = g.cam.WorldToViewportPoint(o.dumenYer + Vector3.up * 1.9f); float w = tuval.rect.width, h = tuval.rect.height; s.x *= w; s.y *= h; float mx = 0.30f * w, y = Mathf.Clamp(s.y, h * 0.42f, h * 0.74f), x = s.x; if (s.z < 0f) { x = Mathf.DeltaAngle(pl.yaw, Mathf.Atan2(o.dumenYer.x - pl.transform.position.x, o.dumenYer.z - pl.transform.position.z) * Mathf.Rad2Deg) > 0f ? w : 0f; y = h * 0.5f; }
+                ((RectTransform)isaretKok.transform).anchoredPosition = new Vector2(Mathf.Clamp(x, mx, w - mx), y); Yaz(isaret, (x < mx ? "< " : "") + "DÜMEN " + Mathf.RoundToInt(o.DumenUzak) + " M" + (x > w - mx ? " >" : ""));
             }
             bool uy = i.Uyariyor || i.Yatiyor; Ac(uyariKok, uy); if (!uy) return;
             float a = Mathf.DeltaAngle(pl.yaw, i.Yon > 0f ? 90f : -90f), m = Mathf.Abs(a); string yon = m < 40f ? "^^^" : m > 140f ? "vvv" : a > 0f ? ">>>" : "<<<";

@@ -282,7 +282,7 @@ namespace Alabora
             }
             kucukAra -= udt; hedefT -= udt; bool hc = hedefT > 0f; if (hedefZemin.gameObject.activeSelf != hc) hedefZemin.gameObject.SetActive(hc);
             if (hc) hedefDolgu.rectTransform.anchorMax = new Vector2(hedefOran, 1f);
-            Ogret(udt); Oklar(pl); ElOgret(pl, udt); DalgaTick(pl, udt); ozel.Tick(pl, udt, canvas.scaleFactor); OdulTick(udt); DronGoster();
+            Ogret(udt); Oklar(pl); ElOgret(pl, udt); DalgaTick(pl, udt); ozel.Tick(pl, udt); OdulTick(udt); DronGoster();
             if (buyukT > 0f)
             {
                 buyukT -= udt; if (buyukT <= 0f) buyuk.text = "";

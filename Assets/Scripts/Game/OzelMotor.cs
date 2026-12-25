@@ -123,7 +123,7 @@ namespace Alabora
                     if (isyan.Sende > 0f) { dolu = isyan.Sende / isyan.sende; return "DÜMEN SENDE  " + Mathf.CeilToInt(isyan.Sende); }
                     if (!isyan.DumenAcik) { dolu = 1f - isyan.Bekle / IsyanModel.DumenBekle; sicak = true; return "DÜMEN KİLİTLİ  " + Mathf.CeilToInt(isyan.Bekle); }
                     dolu = isyan.Tutus / IsyanModel.DumenSure; return DumenUzak <= DumenMenzil ? "DÜMENİ BIRAKMA" : "DÜMENE KOŞ  " + Mathf.RoundToInt(DumenUzak) + " M";
-                case OzelMod.Merdiven: dolu = merdiven.Adam / (float)OzelKurali.BasamakAdam; return "BASAMAK " + Mathf.Min(merdiven.Basamak + 1, merdiven.silah.Length) + "/" + merdiven.silah.Length + "  " + merdiven.Adam + "/" + OzelKurali.BasamakAdam;
+                case OzelMod.Merdiven: dolu = merdiven.Adam / (float)OzelKurali.BasamakAdam; return merdiven.Basamak >= merdiven.silah.Length - 1 ? "SON BASAMAK  " + merdiven.Adam + "/" + OzelKurali.BasamakAdam : "SIRADA " + Cephane.Silahlar[merdiven.silah[merdiven.Basamak + 1]].ad;
                 case OzelMod.Karartma: dolu = pil.Deger; sicak = pil.Bos; return hs != "" ? hs : pil.Bos ? "PİL DOLUYOR" : "DÜRBÜN PİLİ";
                 default: if (hs != "") { dolu = 1f - g.player.health.Toplam / c.hasarSinir; sicak = dolu < 0.35f; return hs; } return seri > 1 ? "SERİ " + seri : "";
             }

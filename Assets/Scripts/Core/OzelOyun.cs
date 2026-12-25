@@ -45,7 +45,7 @@ namespace Alabora
         };
 
         /// <summary>0..1: 40. bolum dolaylarinda tavana yaklasir, sonra artmaz.</summary>
-        public static float Zor(int n) { return 1f - Mathf.Exp(-(n - 1) / 14f); }
+        public static float Zor(int n) { return 1f - Mathf.Exp(-(n - 1) / 13f); }
 
         static G Gorev(int mod, int n)
         {
@@ -85,18 +85,18 @@ namespace Alabora
                 title = Ad[mod], width = 11f, length = 34f, seed = 7000 + mod * 577 + n * 31, mekan = ada ? 1 : 0, yagmur = !ada || (kural & Firtina) != 0, barrels = 2 + n % 4, shotgun = true,
                 hareket = Mathf.Lerp(0.7f, 1f, z), hedef = g.h, hedefSayi = g.s, hasarSinir = g.hasar, gece = gece || (kural & Gece) != 0, pusu = (kural & Pusu) != 0,
                 dalgaAralik = m == OzelMod.Isyan ? 0f : (kural & Firtina) != 0 ? 13f : n >= 4 && n % 3 == 0 ? 19f : 0f,
-                hava = ada ? 6 + n % 6 : n % 5, canK = Mathf.Lerp(0.9f, 1.5f, z), hasarK = Mathf.Lerp(0.8f, 1.35f, z) * (m == OzelMod.TekMermi ? 1.35f : 1f), kaptanK = Mathf.Lerp(0.55f, 1.6f, z)
+                hava = ada ? 6 + n % 6 : n % 5, canK = Mathf.Lerp(0.95f, 1.5f, z), hasarK = Mathf.Lerp(0.85f, 2.0f, z) * (m == OzelMod.TekMermi ? 1.3f : 1f), kaptanK = Mathf.Lerp(0.55f, 1.8f, z), uyariK = Mathf.Lerp(1.05f, 0.68f, z), canliEk = Mathf.RoundToInt(6f * z)
             };
             // Tek mermi: can carpani silahin tek atista oldurmesini bozmasin
             if (m == OzelMod.TekMermi) l.canK = 1f;
-            int adam = g.h == Hedef.Indir ? g.s + 3 : g.h == Hedef.DenizeDok ? g.s * 3 : g.h == Hedef.HayattaKal ? g.s / 2 + 12 : g.h == Hedef.Merdiven ? g.s * 7 : 0; float ara = Mathf.Lerp(3.0f, 1.3f, z);
+            int adam = g.h == Hedef.Indir ? g.s + 3 : g.h == Hedef.DenizeDok ? g.s * 3 : g.h == Hedef.HayattaKal ? g.s / 2 + 12 : g.h == Hedef.Merdiven ? g.s * 7 : 0; float ara = Mathf.Lerp(2.8f, 0.7f, z);
             if (kaptan)
             {
-                int e = 4 + Mathf.RoundToInt(4f * z); l.waves = new[] { Dalga(e, n, ara, ada, 0), Dalga(e, n + 1, ara, ada, 1), Dalga(e + 2, n + 2, ara, ada, 0) }; l.waves[1].kaptan = 1;
+                int e = 4 + Mathf.RoundToInt(6f * z); l.waves = new[] { Dalga(e, n, ara, ada, 0), Dalga(e, n + 1, ara, ada, 1), Dalga(e + 2, n + 2, ara, ada, 0) }; l.waves[1].kaptan = 1;
             }
             else
             {
-                int boy = 7 + Mathf.RoundToInt(3f * z), d = Mathf.Max(1, Mathf.CeilToInt(adam / (float)boy)); l.waves = new WaveCfg[d];
+                int boy = 7 + Mathf.RoundToInt(7f * z), d = Mathf.Max(1, Mathf.CeilToInt(adam / (float)boy)); l.waves = new WaveCfg[d];
                 for (int i = 0; i < d; i++) l.waves[i] = Dalga(boy, n + i, ara, ada, i);
                 if (n >= 7 && n % 4 == 3) l.waves[Mathf.Min(1, d - 1)].komutan = 1;
             }
@@ -106,8 +106,8 @@ namespace Alabora
         /// <summary>Bir akinin karisimi: once kosucu ve asker; kalkanli 3., miknatisli 6., nisanci (adada) 6. bolumden sonra.</summary>
         static WaveCfg Dalga(int adam, int n, float ara, bool ada, int sira)
         {
-            int kalkan = n >= 3 ? Mathf.Min(3, 1 + n / 12) : 0, mik = n >= 6 && n % 2 == 0 ? 1 : 0, kalan = Mathf.Max(2, adam - kalkan - mik), asker = Mathf.RoundToInt(kalan * (n % 2 == 0 ? 0.6f : 0.4f));
-            return new WaveCfg(kalan - asker, kalkan, mik, asker, ara, sira == 0 ? 2.2f : 1.4f) { nisanci = ada && n >= 6 && sira % 3 == 1 ? 1 : 0 };
+            int kalkan = n >= 3 ? Mathf.Min(4, 1 + n / 10) : 0, mik = n >= 6 && n % 2 == 0 ? 1 + (n > 25 ? 1 : 0) : 0, kalan = Mathf.Max(2, adam - kalkan - mik), asker = Mathf.RoundToInt(kalan * (n % 2 == 0 ? 0.65f : 0.5f));
+            return new WaveCfg(kalan - asker, kalkan, mik, asker, ara, sira == 0 ? 2.2f : 1.4f) { nisanci = ada && n >= 6 && sira % 3 == 1 ? (n > 20 ? 2 : 1) : 0 };
         }
 
         public static string HedefAd(LevelCfg c)

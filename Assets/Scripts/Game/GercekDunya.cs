@@ -167,7 +167,7 @@ namespace Alabora
         public void Hava(int bolum)
         {
             LevelCfg c = GameRoot.I.cfg.Bolum(bolum); Mekan(c.mekan); Yagmur(c.yagmur);
-            karart = karartN = c.gece ? 1f : 0f; hava = havaHedef = Hava_[Mathf.Clamp(c.hava >= 0 ? c.hava : bolum, 0, Hava_.Length - 1)]; Shader.SetGlobalVector(Ton, hava);
+            karart = c.gece ? 1f : 0f; karartN = 0f; hava = havaHedef = Hava_[Mathf.Clamp(c.hava >= 0 ? c.hava : bolum, 0, Hava_.Length - 1)]; Shader.SetGlobalVector(Ton, hava);
         }
 
         public bool Yagiyor { get { return yagar; } }

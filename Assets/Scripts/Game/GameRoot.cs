@@ -189,7 +189,7 @@ namespace Alabora
             if (k == EnemyKind.Kaptan) return Sonsuz ? KariyerKurali.BossCan(Akin) : 1.4f * yardim.Hasar * level.cfg.kaptanK;
             return Sonsuz ? KariyerKurali.Can(Akin) : level.cfg.canK;
         }
-        public float UyariK { get { return Sonsuz ? KariyerKurali.Uyari(Akin) : (Usta ? UstaKurali.Uyari : yardim.Uyari); } }
+        public float UyariK { get { return Sonsuz ? KariyerKurali.Uyari(Akin) : (Usta ? UstaKurali.Uyari : yardim.Uyari) * (level != null ? level.cfg.uyariK : 1f); } }
         public void ZorlukDegis() { save.usta = !save.usta; save.Store(store); ui.Show(flow.Current); }
         public readonly Zincir zincir = new Zincir();
         /// <summary>Egme dersi: 1. bolumde dusman yaklasinca zaman agirlasir ve oyuncu ilk kez eger.</summary>
@@ -325,7 +325,7 @@ namespace Alabora
             world.dalga = new DalgaModel(cfg.Bolum(index).dalgaAralik, cfg.Bolum(index).seed + yardim.Seri); introT = 0f;
             level = LevelBuilder.Build(cfg, cfg.Bolum(index));
             int ilkKademe = Sonsuz ? Mathf.Min(save.basKademe, KariyerKurali.AcikKademe(save.enIyiAkin)) : 0, ilkAkin = ilkKademe * KariyerKurali.Boy;
-            director = new WaveDirector(level.cfg, Usta ? cfg.feel.maxAliveEnemies : Mathf.Max(3, cfg.feel.maxAliveEnemies - yardim.Seri * 2), Usta ? UstaKurali.Aralik : 1f, ilkAkin); if (ilkAkin > 0) director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + ilkAkin / 2);
+            director = new WaveDirector(level.cfg, Usta ? cfg.feel.maxAliveEnemies + level.cfg.canliEk : Mathf.Max(3, cfg.feel.maxAliveEnemies + level.cfg.canliEk - yardim.Seri * 2), Usta ? UstaKurali.Aralik : 1f, ilkAkin); if (ilkAkin > 0) director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + ilkAkin / 2);
             player.gameObject.SetActive(true); if (index != cfg.levels.Length - 1) ekBomba = 0;
             kartGecildi = false; karartildi = false; karartT = 0f; Isit();
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);

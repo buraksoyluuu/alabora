@@ -134,7 +134,7 @@ namespace Alabora
         public int hasarSinir = 0;      // >0: bu kadar hasar alinca bolum kaybedilir
         public bool gece = false;       // bastan sona karanlik
         public int hava = -1;           // gokyuzu tonu (-1: bolumun kendi tonu)
-        public float canK = 1f, hasarK = 1f, kaptanK = 1f;   // dusman cani, dusman hasari, Kaptan cani
+        public float canK = 1f, hasarK = 1f, kaptanK = 1f, uyariK = 1f; public int canliEk = 0;   // dusman cani, dusman hasari, Kaptan cani, nisan alma suresi, ayni anda fazladan dusman
         public bool iskele = false;    // bitince on parcaya iskele iner, oyuncu ormana gecer
         public int Total { get { int t = 0; for (int i = 0; i < waves.Length; i++) t += waves[i].Total; return t; } }
     }

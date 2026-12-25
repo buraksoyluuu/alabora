@@ -11,3 +11,6 @@
 /build/
 /Packages/com.google.firebase.*/
 /Tools/SdkCheck/bin/
+/Assets/google-services.json*
+/Assets/GoogleService-Info.plist*
+/Assets/Plugins/Android/FirebaseApp.androidlib/
