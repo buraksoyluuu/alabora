@@ -25,7 +25,7 @@ jobs:
               W, H = im.size
               def tur(x, y):
                   r, g, b = im.getpixel((int(x*W), int(y*H))); return r > 90 and g < r*0.65 and b < r*0.5
-              return sum(tur(x, y) for x in (0.31, 0.34, 0.37) for y in (0.42, 0.45, 0.49)) >= 6
+              n = [tur(x/100, y/100) for x in range(14, 41, 2) for y in range(37, 56, 2)]; return sum(n) >= 0.45*len(n)   # pas lekesi ve centik payi yaniltmasin
           EOF
           cat > run.sh <<'EOF'
           APK=$(find apk -name "*.apk" | head -1); PKG=com.kilimgames.alabora; mkdir -p out

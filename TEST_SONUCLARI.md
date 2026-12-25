@@ -3,7 +3,8 @@
 ## 0.8.0 (2026-12-25)
 - Kural testleri 52/52.
 - Oyuncu tipleri (12 bölüm x 2 tur): ateş edip eğen altı tip 142/144; eğmeyi keşfetmeyen 11/24; hiç ateş etmeyen 12/24. USTA zorluk 30/30.
-- Kariyer: 13 yaş acemi 8., 16 yaş hızlı 25., Usta 20. akın.
+- Kariyer: 13 yaş acemi 15., 16 yaş hızlı 15., Usta 25. akın (önceki koşuda 8, 25, 20).
+- Unity oynanış testleri 20/20; Linux paket testi geçti. Android emülatörü: doğum yılı, OYNA, DEVAM ET, dürbün, ateş ve bot 12 bölüm hatasız (menü tanıma denetimi çentik payı yüzünden yanlış alarm verdi, düzeltildi; görüntüler gözle doğrulandı).
 - Bağımsız değerlendirme (5 ajan, ekran görüntüsü ve kurallarla, oynamadan): heyecan 7,0; eğlence 7,0; görsellik 6,9; derinlik 6,6; memnuniyet 6,4; ödül 6,2; hissiyat 6,1. En çok yinelenen sorun: iki mekân az.
 - Ölçülmedi: gerçek telefonda kare hızı, eğim hissi, titreşim, ses; gerçek mağaza satın alması.
 
