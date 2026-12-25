@@ -75,6 +75,8 @@ namespace Alabora
             flash.SetActive(false);
         }
 
+        /// <summary>Kosu surerken yeni mekana gecis: yalniz yer ve bakis degisir.</summary>
+        public void Tasi(Vector3 pos) { cc.enabled = false; transform.SetPositionAndRotation(pos, Quaternion.identity); cc.enabled = true; yaw = pitch = vy = 0f; hizi = Vector3.zero; Havada = false; UpdateCamera(0f); }
         public void Place(Vector3 pos, float startYaw, float levelHalfW, float levelHalfL, bool shotgun)
         {
             halfW = levelHalfW; halfL = levelHalfL; donanim = g.Donanimim(shotgun); Comelik = Havada = false; boy = 1f; Boyla();

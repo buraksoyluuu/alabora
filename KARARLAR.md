@@ -179,3 +179,7 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Ödüller: KRAMPON (buzda 16°'ye kadar kaymaz), TERMAL YELEK (+20 can, can 1,2 sn erken dolar), KUTUP BEYAZI kaplama. Hepsi yalnız oynayarak.
 - Bölüm seçimi: solda üç mekân, sağda altı bölüm.
 - Emülatör denemesi ilk kez açılan mekânın doku yüklemesini süreye saymaz (yazılımla çözen emülatörde 9 dk sürüyor; telefonda değil).
+
+## 0.9.4: kariyer KUZEY'e taşınır
+- 11. akından (ZOR kademe) itibaren koşu sürerken yer değişir: 11-15 KUZEY, 16-20 ada, 21-25 KUZEY. Can, mermi, puan ve komutan ödülleri korunur. Geçiş yalnız akın arasında, güverte boşken olur.
+- Kariyerin kuzeyinde ve özel oyunun 8. bölümünden sonraki kuzey bölümlerinde zıpkıncı gelir (İSYAN hariç: orada zaten kayıyorsun).

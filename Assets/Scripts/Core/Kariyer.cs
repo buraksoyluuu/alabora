@@ -13,7 +13,7 @@ namespace Alabora
     {
         public const int Boy = 5, SonKademe = 3;
         public static readonly string[] KademeAd = { "KOLAY", "NORMAL", "ZOR", "USTA" };
-        public static readonly string[] KademeNot = { "Isınma turu: 5. akında Kaptan var", "Fırtına çıktı, nişancılar kulede", "Gece çöktü, ışıklar kesilecek", "Dalgalar sıklaştı, iki uçtan geliyorlar" };
+        public static readonly string[] KademeNot = { "Isınma turu: 5. akında Kaptan var", "Fırtına çıktı, nişancılar kulede", "KUZEY'desin: buz, zıpkıncılar ve karanlık", "Dalgalar sıklaştı, iki uçtan geliyorlar" };
         public static int Kademe(int akin) { return Mathf.Clamp(akin / Boy, 0, SonKademe); }
         /// <summary>Bir kademenin ilk akinina varan oyuncu artik oradan baslayabilir.</summary>
         public static int AcikKademe(int enIyiAkin) { return Mathf.Clamp((enIyiAkin - 1) / Boy, 0, SonKademe); }
@@ -40,9 +40,13 @@ namespace Alabora
         public static float Uyari(int akin) { return new[] { 1.1f, 1f, 0.88f, UstaKurali.Uyari }[Kademe(akin)]; }
         public static float DalgaAralik(int akin) { return new[] { 18f, 14f, 12f, 9f }[Kademe(akin)]; }
         public static bool Karanlik(int akin) { return Kademe(akin) >= 2 && akin % 2 == 1; }
-        public static bool Yagmur(int akin) { return Kademe(akin) == 1 || Kademe(akin) == 3; }
+        /// <summary>1 ada, 2 KUZEY. ZOR kademe kuzeyde baslar, sonra her bes akinda bir yer degisir.</summary>
+        public static int Mekan(int akin) { return Kademe(akin) >= 2 && akin / Boy % 2 == 0 ? 2 : 1; }
+        /// <summary>Kosu ortasinda mekan degisince yalniz mekana bagli kurallar degisir; akinlar ayni kalir.</summary>
+        public static void MekanKur(LevelCfg c, int akin) { bool k = Mekan(akin) == 2; c.mekan = k ? 2 : 1; c.zipkinHer = k ? Mathf.Max(3, 7 - akin / 10) : 0; c.iadeK = k ? 0.5f : 1f; c.buzEk = 1.5f; }
+        public static bool Yagmur(int akin) { return Mekan(akin) == 1 && Kademe(akin) == 1 || Kademe(akin) == 3 && Mekan(akin) == 1; }
         /// <summary>Gokyuzu tonu, bolum havalarindan: sabah, muson, gece, gun batimi firtinasi.</summary>
-        public static int Hava(int akin) { return new[] { 7, 9, 10, 4 }[Kademe(akin)]; }
+        public static int Hava(int akin) { return Mekan(akin) == 2 ? 13 + akin % 3 : new[] { 7, 9, 10, 4 }[Kademe(akin)]; }
         public static KomutanOdulu Odul(int sira) { return (KomutanOdulu)(sira % 4); }
         public static string OdulAd(KomutanOdulu o) { return new[] { "KESKİN ATIŞ", "SAĞLIK PAKETİ", "DOLU KEMER", "DENGE SERUMU" }[(int)o]; }
         public static string OdulNot(KomutanOdulu o) { return new[] { "Bu koşuda hasar +%15", "Can dolar, +20 can", "Bu koşuda şarjör +%25", "EĞ enerjisi dolar, +0,5 sn" }[(int)o]; }

@@ -177,11 +177,19 @@ namespace Alabora
             ui.hud.OdulKarti("KOMUTAN ÖDÜLÜ", KariyerKurali.OdulAd(o), KariyerKurali.OdulNot(o)); audioHub.Play(Sfx.Odul, 0.8f); Haptic(1); CpVer(CpKurali.Komutan);
         }
 
+        /// <summary>Kariyerde kosu surerken yer degisir: can, mermi, puan ve oduller aynen kalir. Yalniz akin arasinda, guverte bosken.</summary>
+        void MekanTasi()
+        {
+            if (dron != null) dron.Kapat(); dronGorus.Kapat(this); touch.DronModu = false; yay.Kapat(); zipkin.Bitir();
+            for (int i = dying.Count - 1; i >= 0; i--) { dying[i].Despawn(); pool[dying[i].kind].Push(dying[i]); } dying.Clear(); fx.Clear();
+            KariyerKurali.MekanKur(cfg.sonsuz, sonDalga); level.Dispose(); if (GercekDunya.Acik) GercekDunya.I.Hava(levelIndex); level = LevelBuilder.Build(cfg, cfg.sonsuz); player.Tasi(level.playerStart); buzDendi = false; Isit();
+        }
+
         /// <summary>Kariyerde her akinda kayit ve kademe; iki akinda bir yeni patlayan variller.</summary>
         void SonsuzTick()
         {
             if (!Sonsuz || director.WaveIndex == sonDalga) return;
-            sonDalga = director.WaveIndex; Say(Sayac.Akin); CpVer(CpKurali.Akin); player.bomba = Mathf.Min(player.BombaHak + 1, player.bomba + 1); director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + sonDalga / 2); KariyerKaydet(); KademeKur(false); if (sonDalga % 2 == 1) return;
+            sonDalga = director.WaveIndex; Say(Sayac.Akin); CpVer(CpKurali.Akin); player.bomba = Mathf.Min(player.BombaHak + 1, player.bomba + 1); director.EnCokCanli = Mathf.Min(14, cfg.feel.maxAliveEnemies + sonDalga / 2); KariyerKaydet(); bool tasindi = KariyerKurali.Mekan(sonDalga) != level.cfg.mekan; if (tasindi) MekanTasi(); KademeKur(false); if (tasindi) { ui.hud.Buyuk(level.cfg.mekan == 2 ? "KUZEY'E GEÇTİN" : "ADAYA DÖNDÜN", 2.4f); return; } if (sonDalga % 2 == 1) return;
             int acik = 0; for (int i = 0; i < level.barrels.Count; i++) if (level.barrels[i].gameObject.activeSelf) acik++;
             for (int i = acik; i < 5; i++)
                 for (int d = 0; d < 12; d++)
@@ -330,7 +338,7 @@ namespace Alabora
         void LoadLevel(int index)
         {
             dronGorus.Kapat(this); touch.DronModu = false; yay.Kapat(); UnloadLevel(); yazilan = komutanSayisi = 0; KariyerBitti = false; rutbeOnce = save.Rutbe; askerSira = 0; bolumCp = bolumXp = atis = bombaAtis = dronAcis = 0; canlandi = cpKatlandi = false; kancaDendi = false;
-            levelIndex = index; yardim.Basla(index);
+            levelIndex = index; yardim.Basla(index); if (Sonsuz) KariyerKurali.MekanKur(cfg.sonsuz, Mathf.Min(save.basKademe, KariyerKurali.AcikKademe(save.enIyiAkin)) * KariyerKurali.Boy);
             world.Gercekci(true); if (GercekDunya.Acik) GercekDunya.I.Hava(index);
             world.dalga = new DalgaModel(cfg.Bolum(index).dalgaAralik, cfg.Bolum(index).seed + yardim.Seri); introT = 0f;
             level = LevelBuilder.Build(cfg, cfg.Bolum(index));

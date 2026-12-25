@@ -259,6 +259,13 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void Kariyer_MekanDegisir_AkinlarAyniKalir()
+        {
+            for (int i = 0; i < 10; i++) Assert.AreEqual(1, KariyerKurali.Mekan(i)); for (int i = 10; i < 15; i++) Assert.AreEqual(2, KariyerKurali.Mekan(i)); Assert.AreEqual(1, KariyerKurali.Mekan(15)); Assert.AreEqual(2, KariyerKurali.Mekan(20)); Assert.IsFalse(KariyerKurali.Yagmur(20));
+            LevelCfg c = Cfg().sonsuz; WaveCfg[] w = c.waves; KariyerKurali.MekanKur(c, 10); Assert.AreEqual(2, c.mekan); Assert.Greater(c.zipkinHer, 2); KariyerKurali.MekanKur(c, 15); Assert.AreEqual(1, c.mekan); Assert.AreEqual(0, c.zipkinHer); Assert.AreEqual(1f, c.iadeK); Assert.AreSame(w, c.waves);
+        }
+
+        [Test]
         public void Zipkin_VeBuzVurusu_Kurallari()
         {
             float kosu = Cfg().player.speed; Assert.Less(ZipkinKurali.Hiz(10f, false, false), kosu, "yuruyen kurtulabilir"); Assert.Less(ZipkinKurali.Hiz(10f, true, false), ZipkinKurali.Hiz(10f, false, false)); int n = 0; for (int i = 0; i < 9; i++) if (ZipkinKurali.Zipkinci(EnemyKind.Asker, 3, i)) n++; Assert.AreEqual(3, n); Assert.IsFalse(ZipkinKurali.Zipkinci(EnemyKind.Kosucu, 3, 2)); Assert.IsFalse(ZipkinKurali.Zipkinci(EnemyKind.Asker, 0, 2));
