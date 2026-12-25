@@ -37,7 +37,7 @@ namespace Alabora
         {
             if (bilgiT > 0f) { bilgiT -= udt; if (bilgiT <= 0f) bilgiKok.SetActive(false); } if (g.flow == null) return; ScreenId id = g.flow.Current;
             if (vitrinCep != null) { vitrinCep.Goster(id == ScreenId.Cephanelik && sekme < 2); vitrinCep.Ciz(udt); } if (vitrinPro != null) { vitrinPro.Goster(id == ScreenId.Profil); vitrinPro.Ciz(udt); } if (vitrinMenu != null) { vitrinMenu.Goster(id == ScreenId.MainMenu && menuUc); vitrinMenu.Ciz(udt); }
-            if (levelT > 0f) { levelT -= udt; if (levelT <= 0f) levelKok.SetActive(false); }
+            if (levelT > 0f) { levelT -= udt; if (levelT <= 0f || id != ScreenId.Win && id != ScreenId.Lose) levelKok.SetActive(false); }
         }
 
         // ---------- Ana menu ekleri ----------
@@ -63,7 +63,7 @@ namespace Alabora
         class Satir { public GameObject kok; public Text ad, say; public Levha dolu; public Button al; public Text alYazi; } readonly Satir[] gunS = new Satir[3], haftaS = new Satir[3], basS = new Satir[12]; Satir sandikS; GameObject gorevKok, basariKok; Button gorevSekme, basariSekme; Text gunNot; bool basariAcik;
         Satir SatirKur(Transform p, float x, float y, float w, float h, Action al)
         {
-            Satir s = new Satir(); Levha c = Levha.Koy("Gorev", p, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.80f), 9f); UIKit.Place(c.rectTransform, C, new Vector2(x, y), new Vector2(w, h)); s.kok = c.gameObject; float bw = 82f; s.ad = Baslik(c.transform, "", 18, Sol, new Vector2(13f, h * 0.17f), new Vector2(w - bw - 30f, 22f), TextAnchor.MiddleLeft);
+            Satir s = new Satir(); Levha c = Levha.Koy("Gorev", p, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.80f), 9f); UIKit.Place(c.rectTransform, C, new Vector2(x, y), new Vector2(w, h)); s.kok = c.gameObject; float bw = 82f; s.ad = Baslik(c.transform, "", 18, Sol, new Vector2(13f, h * 0.20f), new Vector2(w - bw - 30f, 22f), TextAnchor.MiddleLeft);
             s.dolu = Levha.Koy("Dolu", c.transform, LevhaTur.Cubuk, Pal.UiVurgu, 3f); UIKit.Place(s.dolu.rectTransform, Sol, new Vector2(13f, -h * 0.22f), new Vector2(w - bw - 100f, 10f)); s.say = Baslik(c.transform, "", 14, Sol, new Vector2(w - bw - 80f, -h * 0.22f), new Vector2(66f, 16f), TextAnchor.MiddleLeft); s.say.color = Pal.UiSoluk;
             s.al = UIKit.Btn(c.transform, "", new Vector2(1f, 0.5f), new Vector2(-5f, 0f), new Vector2(bw, Mathf.Max(44f, h - 10f)), Click(al), 19); s.alYazi = s.al.GetComponentInChildren<Text>(); return s;
         }
@@ -102,11 +102,11 @@ namespace Alabora
             RectTransform v = UIKit.Rect("Vitrin", p); UIKit.Stretch(v); vitrinKok = v.gameObject;
             for (int i = 0; i < 5; i++) { int k = i; solB[i] = UIKit.Btn(v, "", C, new Vector2(-264f, 104f - i * 52f), new Vector2(108f, 47f), Click(() => SolBas(k)), 17); }
             Levha z = Levha.Koy("Zemin", v, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.55f), 14f); UIKit.Place(z.rectTransform, C, new Vector2(-46f, 26f), new Vector2(316f, 204f)); vitrinCep = Vitrin.Kur(g, v, C, new Vector2(-46f, 26f), new Vector2(312f, 200f)); if (vitrinCep != null) vitrinCep.kadraj = 2;
-            urunAd = Baslik(v, "", 28, C, new Vector2(-46f, 110f), new Vector2(296f, 32f), TextAnchor.MiddleLeft); urunNot = UIKit.LabelAt(v, "", 15, C, new Vector2(-46f, 88f), new Vector2(296f, 20f), TextAnchor.MiddleLeft); urunNot.color = Pal.UiVurgu;
+            urunAd = Baslik(v, "", 28, C, new Vector2(-46f, 112f), new Vector2(296f, 26f), TextAnchor.MiddleLeft); urunNot = UIKit.LabelAt(v, "", 15, C, new Vector2(-46f, 88f), new Vector2(296f, 20f), TextAnchor.MiddleLeft); urunNot.color = Pal.UiVurgu;
             RectTransform o = UIKit.Rect("Olculer", v); UIKit.Stretch(o); olcuKok = o.gameObject; for (int i = 0; i < 5; i++) { float x = -174f + i * 64f; olcuY[i] = Baslik(o, "", 12, C, new Vector2(x, -52f), new Vector2(62f, 14f)); olcuY[i].color = Pal.UiSoluk; olcu[i] = Levha.Koy("Olcu", o, LevhaTur.Cubuk, Pal.UiVurgu, 3f); UIKit.Place(olcu[i].rectTransform, C, new Vector2(x, -65f), new Vector2(56f, 9f)); }
             RectTransform e = UIKit.Rect("Eklentiler", v); UIKit.Stretch(e); ekKok = e.gameObject; for (int i = 0; i < 5; i++) { int k = i; ekB[i] = UIKit.Btn(e, "", C, new Vector2(-174f + i * 64f, -104f), new Vector2(60f, 48f), Click(() => { eklentiTur = eklentiTur == k ? -1 : k; eklentiSec = -1; CepDoldur(); }), 13); }
             ekNot = UIKit.LabelAt(v, "", 15, C, new Vector2(-46f, -154f), new Vector2(320f, 40f)); ekNot.color = Pal.UiYazi;
-            for (int i = 0; i < 6; i++) { int k = i; sagB[i] = UIKit.Btn(v, "", C, new Vector2(222f, 112f - i * 44f), new Vector2(204f, 44f), Click(() => SagBas(k)), 19); Text t = sagB[i].GetComponentInChildren<Text>(); t.alignment = TextAnchor.MiddleLeft; t.rectTransform.offsetMin = new Vector2(18f, 15f); sagAlt[i] = UIKit.LabelAt(sagB[i].transform, "", 12, Vector2.zero, new Vector2(18f, 5f), new Vector2(180f, 15f), TextAnchor.MiddleLeft); sagAlt[i].color = Pal.UiVurgu; }
+            for (int i = 0; i < 6; i++) { int k = i; sagB[i] = UIKit.Btn(v, "", C, new Vector2(222f, 112f - i * 44f), new Vector2(204f, 43.8f), Click(() => SagBas(k)), 19); Text t = sagB[i].GetComponentInChildren<Text>(); t.alignment = TextAnchor.MiddleLeft; t.rectTransform.offsetMin = new Vector2(18f, 15f); sagAlt[i] = UIKit.LabelAt(sagB[i].transform, "", 12, Vector2.zero, new Vector2(18f, 5f), new Vector2(180f, 15f), TextAnchor.MiddleLeft); sagAlt[i].color = Pal.UiVurgu; }
             dene = UIKit.Btn(v, "", C, new Vector2(173f, -156f), new Vector2(106f, 50f), Click(DeneBas), 15); deneY = dene.GetComponentInChildren<Text>(); dene.targetGraphic.color = Pal.UiDim; ana = UIKit.Btn(v, "", C, new Vector2(222f, -156f), new Vector2(204f, 50f), Click(AnaBas), 23); anaY = ana.GetComponentInChildren<Text>();
             RectTransform m = UIKit.Rect("Magaza", p); UIKit.Stretch(m); magazaKok = m.gameObject; float[] sx = { -266f, -160f, -54f, 52f, 158f, 264f };
             for (int i = 0; i < Cephane.Urunler.Length; i++)
@@ -257,7 +257,7 @@ namespace Alabora
         void SonucDoldur(bool kazandi)
         {
             int cp = g.bolumCp; Text t = kazandi ? winCp : loseCp; t.transform.parent.gameObject.SetActive(cp > 0); t.text = "+" + KariyerKurali.Sayi(cp) + " CP" + (g.cpKatlandi ? "  (x2)" : ""); bool k = cp > 0 && !g.cpKatlandi && g.gelir.OdulluVar; (kazandi ? winKat : loseKat).gameObject.SetActive(k && (kazandi || g.Sonsuz)); if (!kazandi) loseCan.gameObject.SetActive(g.CanlanVar);
-            if (g.save.yeniLevel > 0) { bool trf = KariyerKurali.Rutbe(Mathf.Max(0, g.save.kariyer - g.bolumXp)) < g.save.Rutbe; levelYazi.text = trf ? "TERFİ ETTİN" : "LEVEL " + g.save.yeniLevel; levelAlt.text = KariyerKurali.Rutbeler[g.save.Rutbe] + "   +" + Level.Cp(g.save.yeniLevel) + " CP"; g.save.yeniLevel = 0; levelT = 3.5f; levelKok.SetActive(true); levelKok.transform.SetAsLastSibling(); g.audioHub.Play(Sfx.Odul, 0.7f); }
+            if (g.save.yeniLevel > 0) { bool trf = KariyerKurali.Rutbe(Mathf.Max(0, g.save.kariyer - g.bolumXp)) < g.save.Rutbe; levelYazi.text = trf ? "TERFİ ETTİN" : "LEVEL " + g.save.yeniLevel; levelAlt.text = KariyerKurali.Rutbeler[g.save.Rutbe] + "   +" + Level.Cp(g.save.yeniLevel) + " CP"; g.save.yeniLevel = 0; if (trf && !kazandi && g.Sonsuz) return; levelT = 3.5f; levelKok.SetActive(true); levelKok.transform.SetAsLastSibling(); g.audioHub.Play(Sfx.Odul, 0.7f); }
         }
         /// <summary>Sonraki bolum: 3. bolumden sonra bir kez bildirim sorulur, sonra devam eder.</summary>
         void SonrakiBas()
@@ -273,7 +273,7 @@ namespace Alabora
         Kart RutbeKartKur(Transform p)
         {
             Levha g0 = Levha.Koy("RutbeKarti", p, LevhaTur.Plaka, Pal.UiDim, 16f); g0.asinma = 0.9f; UIKit.Place(g0.rectTransform, C, new Vector2(256f, -62f), new Vector2(172f, 216f)); Kart k = new Kart(this, g0.rectTransform); Transform o = k.on; Image b = UIKit.Box("Bant", o, new Color(0.42f, 0.095f, 0.07f, 0.95f)); UIKit.Place(b.rectTransform, Top, new Vector2(0f, -14f), new Vector2(172f, 26f)); Text t = Baslik(b.transform, "TERFİ ETTİN", 20, C, Vector2.zero, new Vector2(160f, 24f)); t.color = Pal.UiYazi;
-            Levha ap = Levha.Koy("Apolet", o, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.95f), 10f); UIKit.Place(ap.rectTransform, Top, new Vector2(0f, -48f), new Vector2(92f, 80f)); apolet = ap.rectTransform; kunyeAd = Baslik(o, "", 14, new Vector2(0.5f, 0f), new Vector2(0f, 62f), new Vector2(150f, 18f)); kunyeAd.color = Pal.UiSoluk; kunyeRutbe = Baslik(o, "", 27, new Vector2(0.5f, 0f), new Vector2(0f, 32f), new Vector2(156f, 30f)); kunyeNot = Baslik(o, "", 14, new Vector2(0.5f, 0f), new Vector2(0f, 13f), new Vector2(150f, 18f)); kunyeNot.color = Pal.UiVurgu; return k;
+            Levha ap = Levha.Koy("Apolet", o, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.95f), 10f); UIKit.Place(ap.rectTransform, Top, new Vector2(0f, -48f), new Vector2(92f, 80f)); apolet = ap.rectTransform; kunyeAd = Baslik(o, "", 14, new Vector2(0.5f, 0f), new Vector2(0f, 64f), new Vector2(150f, 18f)); kunyeAd.color = Pal.UiSoluk; kunyeRutbe = Baslik(o, "", 27, new Vector2(0.5f, 0f), new Vector2(0f, 32f), new Vector2(156f, 30f)); kunyeNot = Baslik(o, "", 14, new Vector2(0.5f, 0f), new Vector2(0f, 13f), new Vector2(150f, 18f)); kunyeNot.color = Pal.UiVurgu; return k;
         }
         /// <summary>Apolet rutbeye gore cizilir: er-bascavus sirma, tegmen-yuzbasi yildiz, ust rutbe yildiz ve kusak.</summary>
         void RutbeKartDoldur(int r)
