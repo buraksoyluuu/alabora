@@ -524,7 +524,7 @@ namespace Alabora
             {
                 fellCount++; bolumDenize++; OnSplash(pos);
                 // Denize dokmek odullu: EG enerjisi ve az can gelir (sarjor dolmaz); zincir kisa agir cekim yapar
-                int z = zincir.Dustu(); player.health.Heal(3f); world.energy.Ekle((0.08f + player.donanim.enerjiIade + (z > 1 ? 0.15f : 0f)) * Zincir.IadeK(z));
+                int z = zincir.Dustu(); player.health.Heal(3f); world.energy.Ekle((0.08f + player.donanim.enerjiIade + (z > 1 ? 0.15f : 0f)) * Zincir.IadeK(z) * level.cfg.iadeK);
                 if (e.kind != EnemyKind.Kaptan) ui.hud.Buyuk(z > 1 ? "DENİZE x" + z : "DENİZE!", 1.2f);
                 if (z > 1 && SpeedMul <= 1.01f) agirT = 0.4f;
             }

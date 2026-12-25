@@ -136,6 +136,7 @@ namespace Alabora
         public int hava = -1;           // gokyuzu tonu (-1: bolumun kendi tonu)
         public float canK = 1f, hasarK = 1f, kaptanK = 1f, uyariK = 1f; public int canliEk = 0, kancaHer = 0;   // dusman cani, dusman hasari, Kaptan cani, nisan alma suresi, ayni anda fazladan dusman, kac askerde bir kanca
         public float buzEk = 2.5f;      // buzda dusman bu kadar derece erken kayar; ileride krampon takarlar
+        public float iadeK = 1f;        // denize dokunce donen EG enerjisinin carpani (KUZEY'de dumen agir)
         public int zipkinHer = 0;       // kac askerde bir zipkinci (0: yok)
         public float tipi = 0f;         // kar firtinasi: gorus kapanir (0..1)
         public bool amiral = false;     // Kaptan yerine Amiral: buz kirar, zipkin atar
@@ -236,18 +237,18 @@ namespace Alabora
             new LevelCfg { title = "Kaptan", width = 11f, length = 34f, mekan = 1, yagmur = false, barrels = 4, shotgun = true, hareket = 1f, dalgaAralik = 18f, iskele = true, seed = 132,
                            waves = new[] { new WaveCfg(4, 1, 0, 3, 2.2f, 2.5f), new WaveCfg(4, 1, 1, 3, 2.2f, 2.5f) { nisanci = 1 }, new WaveCfg(6, 1, 0, 3, 4f, 3f) { kaptan = 1 } } },
             // ---- 3. kisim: KUZEY. Buz: herkes erken kayar. Zipkinci, kar firtinasi ve Amiral.
-            new LevelCfg { title = "Buz Kıran", width = 11f, length = 34f, mekan = 2, hava = 13, yagmur = false, barrels = 3, shotgun = true, hareket = 0.9f, dalgaAralik = 16f, canK = 1.1f, hasarK = 1.35f, uyariK = 0.95f, canliEk = 1, kancaHer = 7, seed = 143,
-                           waves = new[] { new WaveCfg(3, 0, 0, 4, 2.6f, 3.5f), new WaveCfg(5, 1, 0, 4, 2.1f, 2.5f), new WaveCfg(5, 1, 0, 5, 1.8f, 2.5f) } },
-            new LevelCfg { title = "Zıpkın", width = 11f, length = 34f, mekan = 2, hava = 15, yagmur = false, hedef = Hedef.DenizeDok, hedefSayi = 15, zipkinHer = 3, barrels = 3, shotgun = true, hareket = 0.9f, dalgaAralik = 18f, canK = 1.15f, hasarK = 1.5f, uyariK = 0.92f, canliEk = 2, kancaHer = 5, seed = 154,
-                           waves = new[] { new WaveCfg(2, 0, 0, 5, 2.6f, 3f), new WaveCfg(4, 1, 0, 6, 2.2f, 2.5f), new WaveCfg(5, 1, 1, 7, 2f, 2.5f) } },
-            new LevelCfg { title = "Tipi", width = 11f, length = 34f, mekan = 2, hava = 13, yagmur = false, tipi = 1f, hedef = Hedef.HayattaKal, hedefSayi = 70, barrels = 4, shotgun = true, hareket = 1f, pusu = true, canK = 1.15f, hasarK = 1.5f, uyariK = 1.05f, canliEk = 3, kancaHer = 4, buzEk = 2f, seed = 165,
-                           waves = new[] { new WaveCfg(6, 0, 0, 4, 2f, 2.5f), new WaveCfg(8, 2, 0, 5, 1.7f, 1f), new WaveCfg(14, 3, 0, 9, 1.5f, 1f) } },
-            new LevelCfg { title = "Kutup Gecesi", width = 11f, length = 34f, mekan = 2, hava = 14, yagmur = false, gece = true, hedef = Hedef.NisanciAvi, hedefSayi = 5, zipkinHer = 5, barrels = 3, shotgun = true, hareket = 1f, dalgaAralik = 20f, canK = 1.2f, hasarK = 1.55f, uyariK = 0.9f, canliEk = 3, kancaHer = 4, buzEk = 2f, seed = 176,
-                           waves = new[] { new WaveCfg(3, 1, 0, 3, 2.6f, 3f) { nisanci = 2 }, new WaveCfg(4, 1, 0, 4, 2.3f, 2.5f) { nisanci = 2 }, new WaveCfg(5, 2, 1, 4, 2f, 2.5f) { nisanci = 2 } } },
-            new LevelCfg { title = "Son Hat", width = 11f, length = 34f, mekan = 2, hava = 15, yagmur = false, zipkinHer = 3, barrels = 5, shotgun = true, hareket = 1f, pusu = true, dalgaAralik = 13f, canK = 1.25f, hasarK = 1.6f, uyariK = 0.85f, canliEk = 3, kancaHer = 3, buzEk = 1f, seed = 187,
-                           waves = new[] { new WaveCfg(4, 1, 1, 4, 2.2f, 2.5f), new WaveCfg(5, 2, 1, 4, 2f, 2.5f) { nisanci = 1 }, new WaveCfg(6, 2, 2, 5, 1.7f, 2.5f) { nisanci = 1 } } },
-            new LevelCfg { title = "Amiral", width = 11f, length = 34f, mekan = 2, hava = 14, yagmur = false, amiral = true, zipkinHer = 4, barrels = 5, shotgun = true, helicopter = true, hareket = 1f, canK = 1.25f, hasarK = 1.5f, uyariK = 0.88f, canliEk = 2, kancaHer = 3, buzEk = 1f, kaptanK = 1.6f, seed = 198,
-                           waves = new[] { new WaveCfg(4, 1, 0, 4, 2.2f, 2.5f), new WaveCfg(5, 1, 1, 4, 2f, 2.5f) { nisanci = 1 }, new WaveCfg(7, 2, 0, 5, 3.4f, 3f) { kaptan = 1 } } },
+            new LevelCfg { title = "Buz Kıran", width = 11f, length = 34f, mekan = 2, hava = 13, yagmur = false, iadeK = 0.4f, barrels = 3, shotgun = true, hareket = 0.9f, dalgaAralik = 16f, canK = 1.1f, hasarK = 1.6f, uyariK = 0.95f, canliEk = 3, kancaHer = 5, seed = 143,
+                           waves = new[] { new WaveCfg(3, 0, 0, 4, 1.98f, 3.5f), new WaveCfg(5, 1, 0, 4, 1.6f, 2.5f), new WaveCfg(5, 1, 0, 5, 1.37f, 2.5f) } },
+            new LevelCfg { title = "Zıpkın", width = 11f, length = 34f, mekan = 2, hava = 15, yagmur = false, iadeK = 0.4f, hedef = Hedef.DenizeDok, hedefSayi = 15, zipkinHer = 3, barrels = 3, shotgun = true, hareket = 0.9f, dalgaAralik = 18f, canK = 1.15f, hasarK = 1.75f, uyariK = 0.92f, canliEk = 4, kancaHer = 5, seed = 154,
+                           waves = new[] { new WaveCfg(2, 0, 0, 5, 1.98f, 3f), new WaveCfg(4, 1, 0, 6, 1.67f, 2.5f), new WaveCfg(5, 1, 1, 7, 1.52f, 2.5f) } },
+            new LevelCfg { title = "Tipi", width = 11f, length = 34f, mekan = 2, hava = 13, yagmur = false, iadeK = 0.4f, tipi = 1f, hedef = Hedef.HayattaKal, hedefSayi = 70, barrels = 4, shotgun = true, hareket = 1f, pusu = true, canK = 1.15f, hasarK = 1.75f, uyariK = 1.05f, canliEk = 5, kancaHer = 3, buzEk = 2f, seed = 165,
+                           waves = new[] { new WaveCfg(6, 0, 0, 4, 1.52f, 2.5f), new WaveCfg(8, 2, 0, 5, 1.29f, 1f), new WaveCfg(14, 3, 0, 9, 1.14f, 1f) } },
+            new LevelCfg { title = "Kutup Gecesi", width = 11f, length = 34f, mekan = 2, hava = 14, yagmur = false, iadeK = 0.4f, gece = true, hedef = Hedef.NisanciAvi, hedefSayi = 5, zipkinHer = 5, barrels = 3, shotgun = true, hareket = 1f, dalgaAralik = 20f, canK = 1.2f, hasarK = 1.8f, uyariK = 0.9f, canliEk = 5, kancaHer = 3, buzEk = 2f, seed = 176,
+                           waves = new[] { new WaveCfg(3, 1, 0, 3, 1.98f, 3f) { nisanci = 2 }, new WaveCfg(4, 1, 0, 4, 1.75f, 2.5f) { nisanci = 2 }, new WaveCfg(5, 2, 1, 4, 1.52f, 2.5f) { nisanci = 2 } } },
+            new LevelCfg { title = "Son Hat", width = 11f, length = 34f, mekan = 2, hava = 15, yagmur = false, iadeK = 0.4f, zipkinHer = 3, barrels = 5, shotgun = true, hareket = 1f, pusu = true, dalgaAralik = 13f, canK = 1.25f, hasarK = 1.85f, uyariK = 0.85f, canliEk = 5, kancaHer = 3, buzEk = 1f, seed = 187,
+                           waves = new[] { new WaveCfg(4, 1, 1, 4, 1.67f, 2.5f), new WaveCfg(5, 2, 1, 4, 1.52f, 2.5f) { nisanci = 1 }, new WaveCfg(6, 2, 2, 5, 1.29f, 2.5f) { nisanci = 1 } } },
+            new LevelCfg { title = "Amiral", width = 11f, length = 34f, mekan = 2, hava = 14, yagmur = false, iadeK = 0.4f, amiral = true, zipkinHer = 4, barrels = 5, shotgun = true, helicopter = true, hareket = 1f, canK = 1.25f, hasarK = 1.5f, uyariK = 0.88f, canliEk = 3, kancaHer = 3, buzEk = 1f, kaptanK = 1.6f, seed = 198,
+                           waves = new[] { new WaveCfg(4, 1, 0, 4, 1.67f, 2.5f), new WaveCfg(5, 1, 1, 4, 1.52f, 2.5f) { nisanci = 1 }, new WaveCfg(7, 2, 0, 5, 2.58f, 3f) { kaptan = 1 } } },
         };
 
         /// <summary>Kariyerin sira numarasi: hikaye bolumleri buyudukce cakismaz.</summary>
