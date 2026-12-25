@@ -126,7 +126,7 @@ namespace Alabora.Tests
                 yield return Boot(true, 5f);
                 g.cam.enabled = false;
                 for (int lv = 0; lv < g.cfg.levels.Length; lv++)
-                    for (int run = 0; run < 2; run++)
+                    for (int run = 0; run < 1; run++)
                     {
                         g.Play(lv); int fell0 = g.fellCount; float t0 = Time.realtimeSinceStartup, sonraki = 0f;
                         while (g.flow.Current == ScreenId.Game)

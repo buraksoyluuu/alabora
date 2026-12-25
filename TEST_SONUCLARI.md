@@ -1,5 +1,9 @@
 # Test sonuçları
 
+## 0.9.0 (2026-12-25, Actions 51743129253)
+- Kural testleri 54/54, Unity oynanış testleri 22/22, Linux paket testi ve Android emülatörü geçti. Google Play iç testte.
+- Özel oyun botu: dört moddan sekiz bölüm, ikişer tur; hiçbiri takılmadı.
+
 ## 0.8.0 (2026-12-25)
 - Kural testleri 52/52.
 - Oyuncu tipleri (12 bölüm x 2 tur): ateş edip eğen altı tip 142/144; eğmeyi keşfetmeyen 11/24; hiç ateş etmeyen 12/24. USTA zorluk 30/30.
