@@ -35,8 +35,8 @@ jobs:
           for k in $(seq 100); do sleep 8; cek 1_menu; [ $(stat -c %s out/1_menu.png) -gt 60000 ] && break; done; sleep 6; cek 0_yas; echo "acilis $((k*8)) sn"
           read W H < <(python3 -c "import struct; print(*struct.unpack('>II', open('out/0_yas.png','rb').read()[16:24]))"); echo "ekran $W x $H" > out/ozet.txt
           dok() { adb shell input tap $(python3 -c "print(int($1*$W), int($2*$H))"); }
-          # Ilk acilis: dogum yili (-10 uc kez, DEVAM)
-          dok 0.218 0.459; sleep 2; dok 0.218 0.459; sleep 2; dok 0.218 0.459; sleep 2; cek 0_yas2; dok 0.5 0.72; sleep 8; cek 1_menu
+          # Ilk acilis: dogum yili (-10 uc kez, DEVAM). 0.248: centik payi olsa da olmasa da dugmenin ustu
+          dok 0.248 0.459; sleep 4; dok 0.248 0.459; sleep 4; dok 0.248 0.459; sleep 4; cek 0_yas2; dok 0.5 0.72; sleep 8; cek 1_menu
           dok 0.25 0.464; sleep 8; cek 2_secim; dok 0.22 0.36; sleep 25; cek 2_oyna; date +%T
           # Yazilimla cizen emulator dokulari dakikalarca acar: ekran menuden belirgin ayrilana kadar bekle
           for k in $(seq 75); do sleep 8; cek 3_oyun; python3 -c "

@@ -128,3 +128,13 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Kariyer, ulaşılmış kademeden başlatılabilir; atlanan kademelerin komutan ödülleri verilir, puan sıfırdan başlar.
 - Günlük görev cihazın gününe göre seçilir, internet istemez; ödülü yalnız rütbe puanıdır.
 - Başlık yazı tipi Big Shoulders (SIL Open Font License 1.1).
+
+## 0.8.0: ilerleme, donanım ve gelir
+- Kancasız asker her zaman kayar; kancalı bir kez ip atar, ip vurulursa ya da eğim 2 sn sürerse düşer. Düşen Kaptan yakınındakileri çeker.
+- Dürbün eğilirken de açık kalır, yalnız nişan salınır (0.7.0'daki "eğince iner" kuralı kaldırıldı).
+- Sol başparmak hareket, sağ başparmak silah ve donanım; düğmeler taşınır ve büyütülür, kayıtta yalnız fark tutulur.
+- İlk bölümde yalnız yürü, zıpla, EĞ, dürbün, ATEŞ var; bomba ve çömelme 2., dron 3. bölümde açılır.
+- Satılan silahın gücü ölçülür: ölümsüz bot, kariyer 10. akın, 150 sn (`Olcum_Silahlar`). "Daha güçlü" etiketi yalnız ölçüm destekliyorsa kullanılır. Rastgele kutu yok.
+- SDK'lar `Assets/Sdk` altında ayrı derlemede; SDK'sız oyun eksiksiz çalışır. Reklam 1.0'a kadar Google deneme birimleriyle.
+- Firebase kapısı hazır ama kapalı (`AL_FIREBASE`): ayar dosyaları gelince `Tools/firebase/bagla.py` bağlar ve başka uygulamanın dosyasını reddeder.
+- Tüfekli asker 4,8 m'den yakına girmez, yer değiştirir.
