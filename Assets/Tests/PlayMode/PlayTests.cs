@@ -125,7 +125,7 @@ namespace Alabora.Tests
                 BotInput.Kisi = k;
                 yield return Boot(true, 5f);
                 g.cam.enabled = false;
-                for (int lv = 0; lv < g.cfg.levels.Length; lv++)
+                for (int lv = 0; lv < 12; lv++)   // KUZEY: Bot_KuzeyTipleri
                     for (int run = 0; run < 1; run++)
                     {
                         g.Play(lv); int fell0 = g.fellCount; float t0 = Time.realtimeSinceStartup, sonraki = 0f;
@@ -167,6 +167,25 @@ namespace Alabora.Tests
                           .Append(Mathf.CeilToInt(g.player.health.Hp)).Append(';').Append(Mathf.RoundToInt(g.player.health.Toplam)).Append(';').Append(g.flow.Current == ScreenId.Win ? g.sonYildiz : 0).Append('\n'); g.ToMenu(); yield return null;
                     }
                 File.WriteAllText(Path.Combine(OutDir, "tipler.csv"), sb.ToString()); Object.Destroy(g.gameObject); g = null; yield return null;
+            }
+            BotInput.Kisi = BotKisi.Olagan;
+        }
+
+        /// <summary>KUZEY bolumleri: her oyuncu tipi iki kez. Kazanma orani ve alinan hasar yazilir.</summary>
+        [UnityTest, Timeout(5400000)]
+        public IEnumerator Bot_KuzeyTipleri()
+        {
+            StringBuilder sb = new StringBuilder("tip;bolum;tur;sonuc;sure;denize;toplam;can;alinan_hasar;yildiz\n");
+            foreach (BotKisi k in BotKisi.Hepsi)
+            {
+                BotInput.Kisi = k; yield return Boot(true, 5f); g.cam.enabled = false;
+                for (int lv = 12; lv < 18; lv++) for (int run = 0; run < 2; run++)
+                    {
+                        g.Play(lv); int fell0 = g.fellCount; float t0 = Time.realtimeSinceStartup;
+                        while (g.flow.Current == ScreenId.Game) { if (!k.ates && g.levelTime > 240f) { g.PauseGame(); break; } if (g.levelTime > 700f || Time.realtimeSinceStartup - t0 > 300f) Assert.Fail("Takildi: " + k.ad + " bolum " + (lv + 1) + " " + Durum()); yield return null; }
+                        bool w = g.flow.Current == ScreenId.Win; sb.Append(k.ad).Append(';').Append(lv + 1).Append(';').Append(run + 1).Append(';').Append(w ? 1 : 0).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(';').Append(g.fellCount - fell0).Append(';').Append(g.director != null ? g.director.Killed : 0).Append(';').Append(Mathf.CeilToInt(g.player.health.Hp)).Append(';').Append(Mathf.RoundToInt(g.player.health.Toplam)).Append(';').Append(w ? g.sonYildiz : 0).Append('\n'); g.ToMenu(); yield return null;
+                    }
+                File.WriteAllText(Path.Combine(OutDir, "kuzey_tipler.csv"), sb.ToString()); Object.Destroy(g.gameObject); g = null; yield return null;
             }
             BotInput.Kisi = BotKisi.Olagan;
         }

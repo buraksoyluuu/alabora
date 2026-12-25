@@ -62,7 +62,7 @@ jobs:
     needs: tests
     if: inputs.ios_run_id == ''
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 200
     permissions: { contents: write, actions: read, checks: write }
     steps:
       - uses: actions/checkout@v5

@@ -169,3 +169,12 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Mıknatıslı bot yalnız ayak bölgesinden söner (boyun %24-27'si; önceden %42-50).
 - Denize dökme zincirinde enerji iadesi 6.'dan sonra yarıya, 11.'den sonra beşte bire iner: EĞ tek başına yetmesin.
 - Soru pencerelerinde X vardır, boşluğa dokunmak da kapatır; hiçbir seçenek uygulanmaz.
+
+## 0.9.3: KUZEY hikâyesi
+- 13-18. bölümler: BUZ KIRAN, ZIPKIN, TİPİ, KUTUP GECESİ, SON HAT, AMİRAL. Kariyerin sıra numarası 60'a taşındı; eski kayıttaki rekor taşınır, Kaptan'ı yenmiş oyuncuya 13. bölüm açılır.
+- Zıpkıncı (turuncu parka): görüşü varsa 1,15 sn nişan alıp halatlı zıpkın atar. Halat oyuncuyu 2,4 m/sn çeker (çömelince yarısından az), atan vurulunca kopar. Atan denize düşerse oyuncuyu da savurur: EĞ'den önce ipi kes.
+- Tipi: görüş 15 metreye iner; dronun termali işe yarar.
+- Amiral: 7-15 sn'de bir sirenle gemiyi buza vurur (15° yatış). Çömelen tutunur, ayaktaki kayar. Zıpkınını koparmak dört isabet ister. Sonunda helikopterle kaçış.
+- Ödüller: KRAMPON (buzda 16°'ye kadar kaymaz), TERMAL YELEK (+20 can, can 1,2 sn erken dolar), KUTUP BEYAZI kaplama. Hepsi yalnız oynayarak.
+- Bölüm seçimi: solda üç mekân, sağda altı bölüm.
+- Emülatör denemesi ilk kez açılan mekânın doku yüklemesini süreye saymaz (yazılımla çözen emülatörde 9 dk sürüyor; telefonda değil).
