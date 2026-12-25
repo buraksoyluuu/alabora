@@ -84,7 +84,7 @@ namespace Alabora
             puanArti = Sert(UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(92f, 6f), new Vector2(110f, 28f), TextAnchor.MiddleLeft)); puanArti.color = Pal.UiVurgu;
             messageText = UIKit.LabelAt(p, "", 20, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(410f, 36f)); UIKit.Iz(messageText);
 
-            bossCubuk = Levha.Koy("KaptanCani", p, LevhaTur.Cubuk, new Color(0.78f, 0.15f, 0.09f), 5f); UIKit.Place(bossCubuk.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(236f, 16f));
+            bossCubuk = Levha.Koy("KaptanCani", p, LevhaTur.Cubuk, new Color(0.78f, 0.15f, 0.09f), 5f); UIKit.Place(bossCubuk.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -83f), new Vector2(236f, 16f));
             bossAd = UIKit.Vur(UIKit.Label("Ad", bossCubuk.transform, "KAPTAN", 18, Pal.UiYazi, TextAnchor.MiddleRight)); UIKit.Place(bossAd.rectTransform, new Vector2(0f, 0.5f), new Vector2(-66f, 0f), new Vector2(60f, 22f)); bossCubuk.gameObject.SetActive(false);
             // Dalga uyarisi kendi yerinde: baska buyuk yazilar silemez
             dalgaYazi = Sert(UIKit.LabelAt(p, "", 29, new Vector2(0.5f, 0.5f), new Vector2(-185f, 100f), new Vector2(136f, 34f))); dalgaYazi.color = new Color(0.62f, 0.86f, 0.94f);

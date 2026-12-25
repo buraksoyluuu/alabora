@@ -80,18 +80,22 @@ namespace Alabora
             }
         }
         /// <summary>Agir agir savrulan kar.</summary>
-        void KarKur(Transform pivot)
+        static Mesh KarAgi(int n, float boy, float a0, float a1)
         {
-            int n = 620; System.Random r = new System.Random(11); Vector3[] v = new Vector3[n * 4]; Vector2[] u = new Vector2[n * 4]; Color[] c = new Color[n * 4]; int[] t = new int[n * 6];
+            System.Random r = new System.Random(11); Vector3[] v = new Vector3[n * 4]; Vector2[] u = new Vector2[n * 4]; Color[] c = new Color[n * 4]; int[] t = new int[n * 6];
             for (int i = 0; i < n; i++)
             {
-                float a = (float)r.NextDouble() * 6.283f, d = 1.4f + 10f * Mathf.Sqrt((float)r.NextDouble()), w = 0.010f + d * 0.0022f; Vector3 p = new Vector3(Mathf.Sin(a) * d, (float)r.NextDouble() * Kutu, Mathf.Cos(a) * d), s = new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a)) * w, e = Vector3.up * w;
-                Color k = new Color(0.75f, 0.85f, 1f, 0.22f + 0.30f * (float)r.NextDouble()); int o = i * 4, z = i * 6; v[o] = p - s - e; v[o + 1] = p + s - e; v[o + 2] = p + s + e; v[o + 3] = p - s + e; u[o] = Vector2.zero; u[o + 1] = new Vector2(1f, 0f); u[o + 2] = Vector2.one; u[o + 3] = new Vector2(0f, 1f); c[o] = c[o + 1] = c[o + 2] = c[o + 3] = k;
+                float a = (float)r.NextDouble() * 6.283f, d = 1.4f + 10f * Mathf.Sqrt((float)r.NextDouble()), w = (0.010f + d * 0.0022f) * boy; Vector3 p = new Vector3(Mathf.Sin(a) * d, (float)r.NextDouble() * Kutu, Mathf.Cos(a) * d), s = new Vector3(Mathf.Cos(a), 0f, -Mathf.Sin(a)) * w, e = Vector3.up * w;
+                Color k = new Color(0.75f, 0.85f, 1f, a0 + a1 * (float)r.NextDouble()); int o = i * 4, z = i * 6; v[o] = p - s - e; v[o + 1] = p + s - e; v[o + 2] = p + s + e; v[o + 3] = p - s + e; u[o] = Vector2.zero; u[o + 1] = new Vector2(1f, 0f); u[o + 2] = Vector2.one; u[o + 3] = new Vector2(0f, 1f); c[o] = c[o + 1] = c[o + 2] = c[o + 3] = k;
                 t[z] = o; t[z + 1] = o + 2; t[z + 2] = o + 1; t[z + 3] = o; t[z + 4] = o + 3; t[z + 5] = o + 2;
             }
-            Mesh m = new Mesh(); m.name = "Kar"; m.vertices = v; m.uv = u; m.colors = c; m.triangles = t; m.bounds = new Bounds(Vector3.zero, Vector3.one * 80f); kar = new GameObject("Kar").transform; kar.SetParent(pivot, false);
+            Mesh m = new Mesh(); m.name = "Kar"; m.vertices = v; m.uv = u; m.colors = c; m.triangles = t; m.bounds = new Bounds(Vector3.zero, Vector3.one * 80f); return m;
+        }
+        void KarKur(Transform pivot)
+        {
+            Mesh m = KarAgi(620, 1f, 0.22f, 0.30f), y = KarAgi(900, 1.9f, 0.50f, 0.45f); kar = new GameObject("Kar").transform; kar.SetParent(pivot, false);
             for (int i = 0; i < 2; i++) { GameObject go = new GameObject("Katman"); go.transform.SetParent(kar, false); go.transform.localPosition = new Vector3(0f, i * Kutu, 0f); go.AddComponent<MeshFilter>().sharedMesh = m; Gercek.Ciz(go, Gercek.Isilti("isilti", true)); }
-            tipiKat = new GameObject("Tipi"); tipiKat.transform.SetParent(kar, false); for (int i = 0; i < 6; i++) { GameObject go = new GameObject("Katman"); go.transform.SetParent(tipiKat.transform, false); go.transform.localPosition = new Vector3(0f, i % 2 * Kutu, 0f); go.transform.localRotation = Quaternion.Euler(0f, 47f + i / 2 * 61f, 0f); go.transform.localScale = new Vector3(0.8f - i / 2 * 0.18f, 1f, 0.8f - i / 2 * 0.18f); go.AddComponent<MeshFilter>().sharedMesh = m; Gercek.Ciz(go, Gercek.Isilti("isilti", false)); } tipiKat.SetActive(false);
+            tipiKat = new GameObject("Tipi"); tipiKat.transform.SetParent(kar, false); for (int i = 0; i < 6; i++) { GameObject go = new GameObject("Katman"); go.transform.SetParent(tipiKat.transform, false); go.transform.localPosition = new Vector3(0f, i % 2 * Kutu, 0f); go.transform.localRotation = Quaternion.Euler(0f, 47f + i / 2 * 61f, 0f); go.transform.localScale = new Vector3(0.8f - i / 2 * 0.18f, 1f, 0.8f - i / 2 * 0.18f); go.AddComponent<MeshFilter>().sharedMesh = y; Gercek.Ciz(go, Gercek.Isilti("isilti", false)); } tipiKat.SetActive(false);
             kar.gameObject.SetActive(false);
         }
         public static bool AdaVar { get { return Resources.Load<TextAsset>("Gercek/ada_sabit") != null; } }
