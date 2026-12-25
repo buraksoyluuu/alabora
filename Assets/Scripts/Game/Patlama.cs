@@ -77,7 +77,7 @@ namespace Alabora
         void Patlat(GameRoot g) { Vector3 p = transform.position; gameObject.SetActive(false); Destroy(gameObject); Patlama.Yap(g, p + Vector3.up * 0.2f, Alan + g.player.donanim.patlamaAlan * 0.6f, Guc * g.player.donanim.patlamaHasar, 11f, dronun ? Kaynak.Dron : Kaynak.Bomba); }
         void OnCollisionEnter(Collision c)
         {
-            GameRoot g = GameRoot.I; if (g == null || g.level == null) return; if (dronun) { Patlat(g); return; } if (!indi && c.contactCount > 0 && c.GetContact(0).normal.y < 0.5f) havada = 0f; else if (!indi) { indi = true; rb.linearVelocity *= 0.05f; rb.angularVelocity *= 0.05f; }   // yayin gosterdigi yerde kalir; gemi yatarsa oradan yuvarlanir
+            GameRoot g = GameRoot.I; if (g == null || g.level == null) return; if (dronun) { Patlat(g); return; } if (!indi && c.contactCount > 0 && c.GetContact(0).normal.y < 0.5f) havada = 0f; else if (!indi) { indi = true; rb.linearVelocity *= 0.05f; rb.angularVelocity *= 0.05f; rb.linearDamping = 4f; rb.angularDamping = 6f; }   // yayin gosterdigi yerde kalir; gemi yatarsa oradan yuvarlanir
             if (c.relativeVelocity.magnitude > 1.5f) g.audioHub.Play(Sfx.Block, Mathf.Clamp01(c.relativeVelocity.magnitude / 12f) * 0.35f);
         }
     }

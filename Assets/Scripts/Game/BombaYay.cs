@@ -37,7 +37,7 @@ namespace Alabora
             float nb = 1f + 0.03f * Mathf.Sin(Time.unscaledTime * 9f); halka.gameObject.SetActive(indi && Asker == 0); dolu.gameObject.SetActive(indi && Asker > 0); uc.gameObject.SetActive(indi); direk.gameObject.SetActive(indi); float du = Mathf.Lerp(3.4f, 8f, (son - p.EyePos).magnitude / 22f); direk.position = son + Vector3.up * (du * 0.36f); direk.rotation = Quaternion.Euler(0f, p.yaw, 0f); direk.localScale = new Vector3(Mathf.Clamp((son - p.EyePos).magnitude * 0.03f, 0.22f, 0.7f), du, 1f); halka.position = dolu.position = son + Vector3.up * 0.09f;   // uzakta halka yandan gorunur: isik diregi yeri belli eder
             halka.localScale = Vector3.one * (R * 2f); dolu.localScale = Vector3.one * (R * 2f * nb); uc.position = son + Vector3.up * 0.15f; uc.localScale = Vector3.one * Mathf.Clamp((son - p.EyePos).magnitude * 0.07f, 0.4f, 1.4f);
             if (g.ui.hud != null) g.ui.hud.BombaBilgi(indi ? Asker : 0, indi && (p.AimPoint - son).magnitude < R * 0.7f);
-            Vector3 s = g.world.SlideVector(); s.y = 0f; bool yuv = indi && s.magnitude > 0.05f; for (int i = 0; i < Y; i++) { nokta[N + i].gameObject.SetActive(yuv); if (yuv) { nokta[N + i].position = son + s.normalized * (0.35f * (i + 1)) + Vector3.up * 0.12f; nokta[N + i].localScale = Vector3.one * 0.24f; } }
+            Vector3 s = g.world.SlideVector(); s.y = 0f; bool yuv = indi && s.magnitude > 0.05f; for (int i = 0; i < Y; i++) { nokta[N + i].gameObject.SetActive(yuv); if (yuv) { nokta[N + i].position = son + s.normalized * (0.22f * (i + 1)) + Vector3.up * 0.12f; nokta[N + i].localScale = Vector3.one * 0.24f; } }
         }
         public void Kapat() { if (kok != null) kok.gameObject.SetActive(false); }
     }
