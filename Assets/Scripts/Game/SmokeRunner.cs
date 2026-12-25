@@ -113,6 +113,7 @@ namespace Alabora
         void Finish(string problem)
         {
             bool ok = problem == null && firstError == null;
+            Debug.Log("[SMOKE] dil " + (Dil.En ? "en" : "tr") + " eksik " + Dil.Eksik.Count + ": " + string.Join(" | ", Dil.Eksik));
             Debug.Log("[SMOKE] " + (ok ? "GECTI" : "KALDI: " + problem + " | " + firstError));
             Application.Quit(ok ? 0 : 1);
         }

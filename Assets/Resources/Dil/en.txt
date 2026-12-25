@@ -1,0 +1,735 @@
+KESKİN TABANCA ~ MARKSMAN PISTOL
+Kafadan tek kurşun ~ One shot to the head
+POMPALI ~ SHOTGUN
+Yakında tek atış ~ One shot up close
+TÜFEK ~ RIFLE
+Her mesafede dengeli ~ Balanced at any range
+HAFİF MAKİNELİ ~ SMG
+Hızlı ateş, hızlı koşu ~ Fires fast, runs fast
+GÖLGE ~ SHADOW
+Susturuculu: düşman seni daha zor vurur ~ Suppressed: enemies hit you less often
+Gölge ~ Shadow
+ÇEKİÇ ~ HAMMER
+Tek ağır mermi: vurduğunu geriye savurur ~ One heavy slug that throws targets back
+Çekiç ~ Hammer
+ARI ~ HORNET
+Saniyede 18 mermi, yakında biçer ~ 18 rounds a second, shreds up close
+Arı ~ Hornet
+MIZRAK ~ MIZRAK
+Mermisi arka arkaya üç düşmanı deler ~ Rounds pierce three enemies in a row
+Mızrak ~ Mizrak
+LODOS ~ LODOS
+Geniş saçma: kalabalığı küpeşteye iter ~ Wide spread that shoves crowds to the rail
+FIRTINA ~ FIRTINA
+75 mermi, hiç susmaz; taşıması ağır ~ 75 rounds, never stops; heavy to carry
+Fırtına ~ Storm
+KRAKEN ~ KRAKEN
+Bombaatar: patlar, çevresindekileri uçurur ~ Grenade launcher: blasts everyone nearby
+AKREP ~ AKREP
+Ağır toplu tabanca: vurduğunu tutuşturur ~ Heavy revolver that sets targets on fire
+KIRMIZI NOKTA ~ RED DOT
+Nişan %40 hızlı açılır ~ Aims 40% faster
+Daha az yakınlaştırır ~ Less zoom
+4x DÜRBÜN ~ 4x SCOPE
+Uzağı iki kat yakın gösterir ~ Doubles your zoom
+Nişan %25 yavaş açılır ~ Aims 25% slower
+HAFİF DİPÇİK ~ LIGHT STOCK
+%7 hızlı koşarsın ~ You run 7% faster
+Seri ateşte %30 fazla teper ~ 30% more recoil in bursts
+AĞIR DİPÇİK ~ HEAVY STOCK
+Seri ateşte %45 az teper ~ 45% less recoil in bursts
+%5 yavaş koşarsın ~ You run 5% slower
+DİKEY TUTAMAK ~ VERTICAL GRIP
+Gemi yatarken nişan %60 az oynar ~ 60% less sway while the ship tilts
+Şarjör %10 yavaş değişir ~ Reloads 10% slower
+AÇILI TUTAMAK ~ ANGLED GRIP
+Silah %40 hızlı değişir ~ Swaps weapons 40% faster
+Gemi yatarken nişan %25 fazla oynar ~ 25% more sway while the ship tilts
+SUSTURUCU ~ SUPPRESSOR
+Düşman seni %12 az vurur, alev görünmez ~ Enemies hit you 12% less, no muzzle flash
+Menzil %15 kısalır ~ 15% less range
+NAMLU FRENİ ~ MUZZLE BRAKE
+Vurduğun düşman daha çok sendeler ~ Hits stagger enemies more
+Gürültülü: düşman seni %6 fazla vurur ~ Loud: enemies hit you 6% more
+UZUN ŞARJÖR ~ EXTENDED MAG
+%40 fazla mermi ~ 40% more ammo
+Şarjör %25 yavaş değişir ~ Reloads 25% slower
+ÇABUK ŞARJÖR ~ FAST MAG
+Şarjör %30 hızlı değişir ~ Reloads 30% faster
+%20 az mermi ~ 20% less ammo
+NİŞANGÂH ~ OPTIC
+DİPÇİK ~ STOCK
+TUTAMAK ~ GRIP
+NAMLU UCU ~ MUZZLE
+ŞARJÖR ~ MAGAZINE
+STANDART ~ STANDARD
+Göreve başladığın üniforma ~ The uniform you started in
+DERİN SU ~ DEEP WATER
+Koyu lacivert deniz deseni ~ Dark navy sea pattern
+KUMSAL ~ BEACH
+Ada çatışmaları için açık desen ~ Light pattern for island fights
+GECE NÖBETİ ~ NIGHT WATCH
+Siyah ve kurşuni ~ Black and gunmetal
+KAPTAN AVCISI ~ CAPTAIN HUNTER
+Kariyerde 3. seviye Kaptan'ı yenene ~ Beat the level 3 Captain in Career
+FIRTINA KOMANDOSU ~ STORM COMMANDO
+Fırtına Komandosu ~ Storm Commando
+Set: kamuflaj, maske, ağır zırh, eldiven ~ Set: camo, mask, heavy armor, gloves
+KASK ~ HELMET
+Standart balistik kask ~ Standard ballistic helmet
+GECE GÖRÜŞÜ ~ NIGHT VISION
+Kaskın önünde ikili dürbün ~ Twin tubes on the helmet
+TELSİZ KULAKLIĞI ~ RADIO HEADSET
+Ağır kulaklık ve mikrofon ~ Heavy headset with mic
+ÇELİK MASKE ~ STEEL MASK
+Fırtına Komandosu setinde ~ In the Storm Commando set
+GENERAL YILDIZI ~ GENERAL'S STAR
+Kariyerde Albay olana ~ Reach Colonel in Career
+YELEK ~ VEST
+Etkisi yok ~ No effect
+HÜCUM YELEĞİ ~ ASSAULT VEST
++1 el bombası, -5 can ~ +1 grenade, -5 health
+AĞIR ZIRH ~ HEAVY ARMOR
++25 can, %4 yavaş koşu ~ +25 health, 4% slower
+PLAKA ZIRH ~ PLATE ARMOR
++15 can, %3 yavaş koşu ~ +15 health, 3% slower
+KEVLAR ~ KEVLAR
+Standart eldiven ~ Standard gloves
+DALGIÇ ~ DIVER
+Koyu mavi neopren ~ Dark blue neoprene
+ÇÖL ~ DESERT
+Kum rengi süet ~ Sand suede
+KOMANDO ~ COMMANDO
+FABRİKA ÇELİĞİ ~ FACTORY STEEL
+Silahın kendi rengi ~ The weapon's own finish
+PASLI GÜVERTE ~ RUSTED DECK
+Gemi sacından ~ Cut from ship plate
+DENİZ KAPLANI ~ SEA TIGER
+Lacivert çizgiler ~ Navy stripes
+ÇÖL TOZU ~ DESERT DUST
+Mat kum boya ~ Matte sand paint
+KAN GÖLÜ ~ BLOOD LAKE
+2.000 düşmanı denize dökene ~ Dump 2,000 enemies into the sea
+KUTUP BEYAZI ~ POLAR WHITE
+18. bölümde Amiral'i yenene ~ Beat the Admiral in chapter 18
+KAMUFLAJ ~ CAMO
+ELDİVEN ~ GLOVES
+SİLAH KAPLAMASI ~ WEAPON FINISH
+BAŞLANGIÇ PAKETİ ~ STARTER PACK
+2.000 CP, 4x dürbün, Pas kaplama ~ 2,000 CP, 4x scope, Rust finish
+REKLAMSIZ ~ NO ADS
+Bölüm arası reklam biter. Ödüllü reklamlar isteğe bağlı kalır ~ No more ads between chapters. Reward ads stay optional
+1.000 CP ~ 1,000 CP
+6.000 CP ~ 6,000 CP
+%20 fazlası içinde ~ 20% extra included
+14.000 CP ~ 14,000 CP
+%40 fazlası içinde ~ 40% extra included
+CP silahlarıyla aynı güçte, farklı oynanır ~ Same power as CP weapons, plays differently
+CP silahlarından daha güçlü ~ Stronger than CP weapons
+Kamuflaj, çelik maske, ağır zırh, eldiven ~ Camo, steel mask, heavy armor, gloves
+Pompalı ~ Shotgun
+Tüfek ~ Rifle
+Asker ~ Soldier
+Koşucu ~ Runner
+Kalkanlı ~ Shield
+Mıknatıslı ~ Magnet
+Nişancı ~ Sniper
+Kaptan ~ Captain
+Baskın ~ Raid
+Kayan Variller ~ Rolling Barrels
+Mıknatıs ~ Magnet
+Kaçış ~ Escape
+Gözcü ~ Lookout
+Kuşatma ~ Siege
+Buz Kıran ~ Icebreaker
+Zıpkın ~ Harpoon
+Kutup Gecesi ~ Polar Night
+Son Hat ~ Last Line
+40 düşman indir ~ Take down 40 enemies
+15 düşmanı denize dök ~ Dump 15 enemies into the sea
+12 kafa vuruşu yap ~ Land 12 headshots
+Patlamayla 6 düşman indir ~ Take down 6 with explosions
+El bombasıyla 4 düşman indir ~ Take down 4 with grenades
+3 bölüm bitir ~ Finish 3 chapters
+Dronla 10 düşman işaretle ~ Mark 10 enemies with the drone
+3 askerin ipini kopar ~ Cut 3 soldiers' ropes
+120 düşmanı denize dök ~ Dump 120 enemies into the sea
+350 düşman indir ~ Take down 350 enemies
+2 Kaptan yen ~ Beat 2 Captains
+80 kafa vuruşu yap ~ Land 80 headshots
+Kariyerde 20 akın geç ~ Clear 20 waves in Career
+Bölümlerden 15 yıldız topla ~ Earn 15 stars in chapters
+DENİZE DÖK ~ DUMPED AT SEA
+DÜŞMAN İNDİR ~ TAKEDOWNS
+KAFA VURUŞU ~ HEADSHOTS
+PATLAMAYLA İNDİR ~ EXPLOSIVE KILLS
+EL BOMBASIYLA İNDİR ~ GRENADE KILLS
+KOMUTAN İNDİR ~ COMMANDERS DOWN
+KAPTAN YEN ~ CAPTAINS BEATEN
+KAPTAN SEVİYESİ ~ CAPTAIN LEVEL
+KARİYER AKINI ~ CAREER WAVES
+YILDIZ TOPLA ~ STARS EARNED
+DRONLA İŞARETLE ~ DRONE MARKS
+İP KOPAR ~ ROPES CUT
+{0}. bölüm ~ Chapter {0}
+Kaptan güverteye döndü. Kariyerde {0}. akında kaldın. Onu geçebilir misin? ~ The Captain is back on deck. You stopped at Career wave {0}. Can you get past him?
+Kaptan güvertede. Son seferinde kazandı. Bu gece de mi? ~ The Captain is on deck. He won last time. Tonight too?
+{0} bıraktığın yerde. Adamları seni bekliyor. ~ {0} is right where you left it. His men are waiting.
+{0} ödül sandıkta bekliyor. Almadan savaşa girme. ~ {0} rewards are waiting in the chest. Grab them before you fight.
+Yeni üç görev geldi. İlki kısa sürer. ~ Three new missions are in. The first one is quick.
+Deniz sakin değil. Gemiyi yatır, güverteyi temizle. ~ The sea is rough. Tilt the ship, clear the deck.
+{0} CP duruyor. Atölyede silahına bir parça tak. ~ You have {0} CP. Fit a part to your weapon in the workshop.
+Bir haftalık sandık için üç görev kaldı. ~ Three missions left for the weekly chest.
+Telsiz sessiz. Güvertede kimse kalmadı sanıyorlar. ~ Radio silence. They think nobody is left on deck.
+Son mesaj bu, asker. Dönmek istersen gemi yerinde. ~ Last message, soldier. The ship is here if you want back in.
+Görev listesi ~ Mission list
+Dalga yükseliyor ~ The swell is rising
+Atölye ~ Workshop
+Güverte boş ~ Empty deck
+Son telsiz ~ Last call
+KOLAY ~ EASY
+NORMAL ~ NORMAL
+ZOR ~ HARD
+USTA ~ MASTER
+Isınma turu: 5. akında Kaptan var ~ Warm-up: the Captain comes at wave 5
+Fırtına çıktı, nişancılar kulede ~ Storm's up, snipers in the tower
+KUZEY'desin: buz, zıpkıncılar ve karanlık ~ You're in the NORTH: ice, harpooners and darkness
+Dalgalar sıklaştı, iki uçtan geliyorlar ~ Faster waves, coming from both ends
+KESKİN ATIŞ ~ SHARP SHOT
+SAĞLIK PAKETİ ~ MEDKIT
+DOLU KEMER ~ FULL BELT
+DENGE SERUMU ~ BALANCE SERUM
+Bu koşuda hasar +%15 ~ +15% damage this run
+Can dolar, +20 can ~ Full heal, +20 health
+Bu koşuda şarjör +%25 ~ +25% magazine this run
+EĞ enerjisi dolar, +0,5 sn ~ TILT energy refills, +0.5 s
+ER ~ PRIVATE
+ONBAŞI ~ CORPORAL
+ÇAVUŞ ~ SERGEANT
+ÜSTÇAVUŞ ~ STAFF SERGEANT
+BAŞÇAVUŞ ~ MASTER SERGEANT
+TEĞMEN ~ LIEUTENANT
+ÜSTEĞMEN ~ FIRST LIEUTENANT
+YÜZBAŞI ~ CAPTAIN
+BİNBAŞI ~ MAJOR
+YARBAY ~ LT. COLONEL
+ALBAY ~ COLONEL
+GENERAL ~ GENERAL
+{0}, en çok {1} hasar al ~ {0}, take {1} damage at most
+, en çok {0} hasar al ~ , take {0} damage at most
+İSYAN ~ MUTINY
+TEK MERMİ ~ ONE BULLET
+SİLAH MERDİVENİ ~ GUN LADDER
+KARARTMA ~ BLACKOUT
+BATAN GEMİ ~ SINKING SHIP
+FİTİL ~ FUSE
+BORDA ~ BOARDING
+Dümen Kaptan'da, gemiyi o yatırıyor. Siren çalınca TUTUN. Dümene ulaş, gemiyi geri al. ~ The Captain has the helm and tilts the ship. HOLD ON when the siren sounds. Reach the helm and take her back.
+Şarjörde tek mermi var. Vurduğun ölür ve mermin geri gelir. Iskalarsan doldurursun. ~ One bullet in the mag. A hit kills and gives it back. Miss and you reload.
+Her üç düşmanda silahın değişir. Çok hasar alırsan bir basamak düşersin. ~ Your weapon changes every three kills. Take too much damage and you drop a step.
+Işık yok. Dürbünün ısıyı görür ama pili çabuk biter. ~ No light. Your scope sees heat, but its battery drains fast.
+Kıç batıyor, su güverteyi yutuyor. Yukarı kaç, pompaları çalıştır. ~ The stern is going under. Get uphill and start the pumps.
+Güverteye fitilli variller düşüyor. Yanında durup söndür ya da EĞ ile denize yuvarla. ~ Fused barrels drop on deck. Stand by them to put them out, or TILT them into the sea.
+Düşman botu yanaşıp asker çıkarıyor. Damındaki yakıtı vur, botu batır. ~ Enemy boats pull up and land troops. Shoot the fuel on the roof and sink them.
+GECE ~ NIGHT
+PUSU ~ AMBUSH
+{0} GECE ~ {0} NIGHT
+{0} PUSU ~ {0} AMBUSH
+{0} düşman indir ~ Take down {0} enemies
+{0} düşman indir{1} ~ Take down {0} enemies{1}
+{0} düşmanı denize dök ~ Dump {0} enemies into the sea
+{0} saniye dayan ~ Hold out for {0} seconds
+Kaptan'ı yen ~ Beat the Captain
+{0} basamağı çık ~ Climb {0} steps
+{0} fitili söndür ~ Put out {0} fuses
+{0} botu batır ~ Sink {0} boats
+Hepsini temizle ~ Clear them all
+ASKER ~ SOLDIER
+ÇELİK YELEK ~ STEEL VEST
+DELİCİ MERMİ ~ PIERCING ROUNDS
+SEÇKİN TÜFEK ~ ELITE RIFLE
+KRAMPON ~ CRAMPONS
+TERMAL YELEK ~ THERMAL VEST
+KUTUP KAPLAMASI ~ POLAR FINISH
+GELİŞTİRME ~ UPGRADE
+Kafadan tek kurşun, çok hızlı dolar ~ One shot to the head, reloads fast
+Saniyede 12 mermi, elinde daha hızlı koşarsın ~ 12 rounds a second, and you run faster with it
++25 can ~ +25 health
+Kalkan 5 isabette kırılır ~ Shields break in 5 hits
+Tüfek hasarı 20 yerine 27 ~ Rifle damage 27 instead of 20
+Buzda ayakta da kaymazsın ~ You don't slip on ice, even standing
++20 can, canın erken dolar ~ +20 health, healing starts sooner
+Silahına Amiral'in beyazı ~ The Admiral's white for your weapon
+Üç karttan birini seç ~ Pick one of three cards
+DENGE ~ BALANCE
+GENİŞ ŞARJÖR ~ BIG MAG
+ZIRH ~ ARMOR
+BARUT ~ GUNPOWDER
+HIZLI EL ~ QUICK HANDS
+AKINTI ~ CURRENT
+DRON PİLİ ~ DRONE BATTERY
+EĞ 1 saniye daha uzun sürer ~ TILT lasts 1 second longer
+Bütün silahlarda %30 fazla mermi ~ 30% more ammo for every weapon
++20 can ~ +20 health
+Varil daha geniş ve daha güçlü patlar ~ Barrels blast wider and harder
+Şarjör %25 hızlı dolar, silah çabuk değişir ~ Reloads 25% faster, swaps quicker
+Denize dökünce enerjinin dörtte biri geri gelir ~ Each sea kill returns a quarter of your energy
+DRON 1,5 saniye daha uzun kalır, daha çabuk dolar ~ DRONE stays 1.5 s longer and recharges faster
+Reklam tamamlanmadı, ödül verilmedi ~ Ad not finished, no reward given
+Mağaza şu an kapalı. İnternetini kontrol edip yeniden dene ~ The store is unavailable. Check your connection and try again
+Satın alma tamamlanmadı ~ Purchase not completed
+Onay bekleniyor. Onaylanınca ürün kendiliğinden gelir ~ Waiting for approval. The item arrives once approved
+Bildirim izni kapalı. Telefon ayarlarından açabilirsin ~ Notifications are off. Turn them on in your phone settings
+TEST: BEDAVA ~ TEST: FREE
+Sürükle: gezdir   İki parmak: yakınlaştır ~ Drag: move   Two fingers: zoom
+TERMAL ~ THERMAL
+BOMBA BIRAK ~ DROP BOMB
+REC  00:{0}:{1} ~ REC  00:{0}:{1}
+YÜK  {0} m\nMES  {1} m\nYÖN  {2}   {3}x ~ ALT  {0} m\nRNG  {1} m\nHDG  {2}   {3}x
+{0} HEDEF ~ {0} TARGETS
+TIRMANIYOR ~ CLIMBING
+ZIPKINCI ~ HARPOON
+KANCALI ~ HOOK
+{0} m ~ {0} m
+KALKAN ~ SHIELD
+MIKNATIS ~ MAGNET
+NİŞANCI ~ SNIPER
+KAPTAN ~ CAPTAIN
+KOMUTAN ~ COMMANDER
+KOŞUCU ~ RUNNER
+EĞ ~ TILT
+ZIPLA ~ JUMP
+ÇÖMEL ~ CROUCH
+ATEŞ ~ FIRE
+DÜRBÜN ~ SCOPE
+BOMBA ~ GRENADE
+DRON ~ DRONE
+DEĞİŞTİR ~ SWAP
+MERMİ ~ AMMO
+SAĞ ~ RIGHT
+SOL ~ LEFT
+YENİ SÜRÜM GEREKLİ ~ UPDATE REQUIRED
+Bu sürüm artık desteklenmiyor. Güncelleyince kaldığın yerden devam edersin; silahların, CP'n ve rekorların silinmez. ~ This version is no longer supported. Update and pick up where you left off; your weapons, CP and records stay.
+GÜNCELLE ~ UPDATE
+CEPHANELİK ~ ARMORY
+GÖREVLER ~ MISSIONS
+YENİ SÜRÜM VAR ~ UPDATE AVAILABLE
+Yeni sürüm mağazada. Güncellemek kısa sürer, kayıtların yerinde kalır. ~ A new version is out. Updating is quick and your progress stays.
+SONRA ~ LATER
+AL {0} ~ CLAIM {0}
+AL ~ CLAIM
+GÜNLÜK VE HAFTALIK ~ DAILY & WEEKLY
+BAŞARILAR ~ AWARDS
+GÜNLÜK ~ DAILY
+HAFTALIK ~ WEEKLY
+BİR GÖREVİ DEĞİŞTİR (REKLAM) ~ SWAP A MISSION (AD)
+{0} CP ~ {0} CP
+HAFTA SANDIĞI: ÜÇÜNÜ DE BİTİR ~ WEEKLY CHEST: FINISH ALL THREE
+GİYSİ ~ OUTFIT
+Bu ürün {0}. bölümden sonra açılır ~ This item unlocks after chapter {0}
+Silah, eklenti ve giyim almak için ~ For weapons, parts and outfits
+Rastgele kutu yok: ne alıyorsan o gelir. CP silahları da oyunu bitirmeye yeter. ~ No loot boxes: you get exactly what you buy. CP weapons are enough to finish the game.
+Mağaza şu an kapalı ~ The store is unavailable
+Satın alımların geri yüklendi ~ Purchases restored
+Geri yükleme tamamlanmadı ~ Restore not completed
+GERİ YÜKLE ~ RESTORE
+CP YETMİYOR ~ NOT ENOUGH CP
+{0} CP daha gerekiyor. Görevlerden ve yıldızlardan kazanabilirsin. ~ You need {0} more CP. Earn it from missions and stars.
+MAĞAZA ~ SHOP
+TAMAM ~ OK
+BOŞ ~ EMPTY
+SABİT ~ FIXED
+ÜZERİNDE ~ WEARING
+KULLAN ~ USE
+PROFİL ~ PROFILE
+adını değiştir ~ change name
+MADALYALAR ~ MEDALS
+ADINI YAZ ~ ENTER YOUR NAME
+KAYDET ~ SAVE
+DOĞUM YILIN ~ YEAR OF BIRTH
+Reklam ayarı için yaş aralığın kullanılır. Doğum yılın telefonundan çıkmaz. ~ We use your age range for ad settings. Your birth year never leaves your phone.
+DEVAM ~ CONTINUE
+SIFIRLA ~ RESET
+T{0} ~ T{0}
+REKLAM İZLE: CP x2 ~ WATCH AD: CP x2
+REKLAM İZLE, KALK ~ WATCH AD, GET UP
+TELSİZİ AÇ? ~ TURN ON THE RADIO?
+Yeni görev gelince ve Kaptan döndüğünde haber veririz. Günde en çok bir mesaj; istediğin an kapatırsın. ~ We'll call when new missions arrive or the Captain returns. One message a day at most; turn it off anytime.
+TELSİZİ AÇ ~ TURN IT ON
+SESSİZ KAL ~ STAY SILENT
+AMİRAL GÜVERTEDE ~ ADMIRAL ON DECK
+KAPTAN GÜVERTEDE ~ CAPTAIN ON DECK
+Kısa bir reklam izlersen bu bölüme 1 el bombası ve 20 can fazlasıyla başlarsın. ~ Watch a short ad to start this chapter with 1 extra grenade and 20 extra health.
+REKLAM İZLE ~ WATCH AD
+BÖYLE GİR ~ GO IN AS IS
+TERFİ ETTİN ~ PROMOTED
+LEVEL {0}   {1} ~ LEVEL {0}   {1}
+ALINDI ~ CLAIMED
+{0} GÜN ÜST ÜSTE ~ {0} DAYS IN A ROW
+HER GÜN YENİLENİR ~ RESETS EVERY DAY
+TABANCA ~ PISTOL
+ANA SİLAH ~ PRIMARY
+HAFİF ~ LIGHT
+HASAR ~ DAMAGE
+HIZ ~ RATE
+MENZİL ~ RANGE
+KOŞU ~ SPEED
+İSABET ~ ACCURACY
+SİLAH ~ WEAPONS
+GİYİM ~ OUTFITS
+ALBAY OLUNCA AÇILIR ~ UNLOCKS AT COLONEL
+SV. 3 KAPTANI YENİNCE ~ BEAT THE LV. 3 CAPTAIN
+2.000 DENİZE DÖK ~ DUMP 2,000 AT SEA
+AMİRAL'İ YENİNCE ~ BEAT THE ADMIRAL
+BAŞARIYLA AÇILIR ~ UNLOCKED BY AWARD
+TAKILI ~ FITTED
+SENDE VAR ~ OWNED
+Bir parça seç. Her parçanın bir artısı, bir eksisi var ~ Pick a part. Each has one upside and one downside
+SEÇ ~ SELECT
+ÇIKAR ~ REMOVE
+TAK ~ FIT
+KULLANILIYOR ~ IN USE
+BÖLÜM ÖDÜLÜ ~ CHAPTER REWARD
+SATILIK, DAHA GÜÇLÜ ~ FOR SALE, STRONGER
+SATILIK, EŞİT GÜÇTE ~ FOR SALE, EQUAL POWER
+BÖLÜMDE KAZANILIR ~ EARNED IN A CHAPTER
+Silahın altındaki parçalara dokunup değiştir ~ Tap the parts under the weapon to change them
+Oyunda kazandığın CP ile alınır ~ Bought with CP you earn in game
+YAKINDA ~ COMING SOON
+Gerçek parayla satılır. CP silahlarından daha güçlüdür ~ Sold for real money. Stronger than CP weapons
+Gerçek parayla satılır. CP silahlarıyla aynı güçte, farklı oynanır ~ Sold for real money. Same power as CP weapons, plays differently
+1 BÖLÜM\nDENE ~ TRY FOR\n1 CHAPTER
+KAPLAMA ~ FINISH
+PARALI SET {0} ~ PAID SET {0}
+PARALI SET ~ PAID SET
+MAĞAZADA YAKINDA ~ COMING TO THE SHOP
+SETİ AL  {0} ~ BUY SET  {0}
+{0} için ~ For {0}
+Yeleklerin etkisi gerçek: seçince oyunda geçerli olur ~ Vest effects are real: they apply in game once worn
+Yalnız görünüş; menüde, 3. şahıs kamerada ve helikopterde görünür ~ Looks only; shown in menus, third person and the helicopter
+SENDE ~ OWNED
+{0}. BÖLÜMDEN SONRA ~ AFTER CHAPTER {0}
+LV {0} ~ LV {0}
+{0} puan ~ {0} points
+EN ÜST ~ TOP
+DENİZE DÖKTÜĞÜN ~ DUMPED AT SEA
+İNDİRDİĞİN ~ TAKEDOWNS
+YENDİĞİN KAPTAN ~ CAPTAINS BEATEN
+EN İYİ AKIN ~ BEST WAVE
+KARİYER REKORU ~ CAREER RECORD
+YILDIZ ~ STARS
+EN SEVDİĞİN ~ FAVORITE
+Kırmızı düğmeler üst üste biniyor ~ The red buttons overlap
+Düğmeyi sürükle, taşı ~ Drag a button to move it
+{0}: sürükle, sürgüyle büyüt ~ {0}: drag it, resize with the slider
++{0} CP{1} ~ +{0} CP{1}
++{0} CP ~ +{0} CP
+LEVEL {0} ~ LEVEL {0}
+{0}   +{1} CP ~ {0}   +{1} CP
+KARİYERDE +{0} CAN ~ +{0} HEALTH IN CAREER
+ZIPKIN ISKALADI ~ HARPOON MISSED
+İPİ KOPTU ~ ROPE CUT
+BİRİNİ DE ÇEKTİ ~ DRAGGED ONE ALONG
+{0} KİŞİYİ DE ÇEKTİ ~ DRAGGED {0} ALONG
+KALKANI DÜŞTÜ ~ SHIELD DOWN
+ELİ KAYDI ~ LOST HIS GRIP
+ISKALADI ~ MISSED
+BOT {0}/{1} ~ BOOTS {0}/{1}
+BOTLARI SÖNDÜ, ŞİMDİ EĞ! ~ BOOTS ARE DEAD, TILT NOW!
+{0} SENDELEDİ ~ {0} STAGGERED
+{0} ÖFKELENDİ ~ {0} IS ENRAGED
+DÜMEN KİLİTLENDİ ~ HELM LOCKED
+15 saniye silahla ve bombayla dayan ~ Hold 15 seconds with guns and grenades
+DÜMEN AÇILDI ~ HELM FREE
+Buz üstündesin: ÇÖMEL, yoksa sen de kayarsın ~ You're on ice: CROUCH or you'll slide too
+Kancalı asker! İpi vur ya da EĞ'i 2 saniye bırakma ~ Hook soldier! Shoot the rope or hold TILT for 2 seconds
+GÖREV TAMAM ~ MISSION COMPLETE
+Ödülünü GÖREVLER ekranından al ~ Claim your reward in MISSIONS
+AYAĞA KALK! ~ GET UP!
+{0} sıradaki bölümde sende ~ {0} is yours for the next chapter
+Işıklar kesildi ~ The lights are out
+{0} KADEME ~ {0} TIER
+AKIN {0} ~ WAVE {0}
+{0} destek çağırdı! ~ {0} called for backup!
+KOMUTAN ÖDÜLÜ ~ COMMANDER REWARD
+KUZEY'E GEÇTİN ~ YOU'VE REACHED THE NORTH
+ADAYA DÖNDÜN ~ BACK ON THE ISLAND
+3. ŞAHIS KAMERA ~ THIRD PERSON CAMERA
+1. ŞAHIS KAMERA ~ FIRST PERSON CAMERA
+KAPTAN  SEVİYE {0} ~ CAPTAIN  LEVEL {0}
+{0} GELDİ ~ {0} IS HERE
+KOMUTAN GELDİ ~ COMMANDER ON DECK
+Altın ışıklı komutanı indir: ödül onda ~ Take down the commander with the gold light: he has the reward
+NİŞANCI KULEDE ~ SNIPER IN THE TOWER
+Mıknatıslı eğimde kaymaz! Önce ayağındaki mavi ışığı vur ~ Magnet troops don't slide! Shoot the blue light on their boots first
+Halatla tırmanıyorlar! Güverteye çıkmadan vur, denize düşsün ~ They're climbing ropes! Shoot them off before they reach the deck
+SAĞINDA! ~ ON YOUR RIGHT!
+SOLUNDA! ~ ON YOUR LEFT!
+ARKANDA! ~ BEHIND YOU!
+{0} DENİZDE! ~ {0} OVERBOARD!
+{0} DÜŞTÜ ~ {0} IS DOWN
+DENİZE x{0} ~ OVERBOARD x{0}
+DENİZE ~ OVERBOARD
+BOMBAYLA ~ GRENADE
+VARİLLE ~ BARREL
+KAFADAN ~ HEADSHOT
+İNDİRDİN ~ TAKEDOWN
+Silahla ve bombayla indirdikçe EĞ dolar ~ Gun and grenade kills refill TILT
+İskele indi: karaya koş! ~ Gangway's down: run ashore!
+Helikoptere koş! ~ Run to the helicopter!
+BUZA VURUYOR, ÇÖMEL! ~ HITTING THE ICE, CROUCH!
+{0} tutunuyor: ayağına ateş et ~ {0} is holding on: shoot his feet
+IŞIKLAR KESİLDİ ~ LIGHTS OUT
+AMİRAL ~ ADMIRAL
+Amiral ~ Admiral
+HAYATTA KAL  {0}:{1} ~ SURVIVE  {0}:{1}
+DENİZE DÖK  {0}/{1} ~ OVERBOARD  {0}/{1}
+NİŞANCI AVI  {0}/{1} ~ SNIPERS  {0}/{1}
+İNDİR  {0}/{1} ~ TAKE DOWN  {0}/{1}
+KAPTAN'I YEN ~ BEAT THE CAPTAIN
+KAPTAN GELİYOR ~ CAPTAIN INCOMING
+SÖNDÜR  {0}/{1} ~ PUT OUT  {0}/{1}
+BATIR  {0}/{1} ~ SINK  {0}/{1}
+MERDİVEN  {0}/{1} ~ LADDER  {0}/{1}
+AKIN {0}  {1} ~ WAVE {0}  {1}
+Akın {0}/{1}  Düşman: {2} ~ Wave {0}/{1}  Enemies: {2}
+{0}. Bölüm: {1} ~ Chapter {0}: {1}
+Sol parmak yürür, sağ parmak bakar. ATEŞ'e basılı tut, DÜRBÜN yakınlaştırır ~ Left thumb moves, right thumb looks. Hold FIRE, SCOPE zooms in
+Görev: {0} ~ Mission: {0}
+Yeni kural: {0}. {1} ~ New rule: {0}. {1}
+{0}. Bölüm. {1} ~ Chapter {0}. {1}
+Yeni: EL BOMBASI, basılı tut ve bırak. Görev: 8 düşmanı DENİZE DÖK ~ New: GRENADE, hold and release. Mission: DUMP 8 enemies into the sea
+Yeni: DRON, düşmanı yukarıdan gör. Kalkan mermi geçirmez, EĞ ile devir ~ New: DRONE, see enemies from above. Shields stop bullets, TILT them over
+Pompalı sende! Görev: karanlıkta 45 saniye HAYATTA KAL ~ You have the shotgun! Mission: SURVIVE 45 seconds in the dark
+Keskin tabanca sende: kafadan tek kurşun ~ You have the marksman pistol: one shot to the head
+Hafif makineli sende! Kırmızı varile ateş et, patlasın ~ You have the SMG! Shoot the red barrels to blow them up
+Görev: 4 NİŞANCI. Lazerden kaç, EĞ: tutunurken tek kurşun ~ Mission: 4 SNIPERS. Dodge the laser, TILT: one shot while they hang on
+Görev: 60 saniye HAYATTA KAL. İki uçtan geliyorlar ~ Mission: SURVIVE 60 seconds. They come from both ends
+Görev: 14 düşmanı DENİZE DÖK. Dalgayla aynı yöne EĞ ~ Mission: DUMP 14 enemies into the sea. TILT with the swell
+Gece baskını: iki uçtan geliyorlar ~ Night raid: they come from both ends
+Güverte buz: düşman daha erken kayar. Gemi yatınca sen de kayarsın, ÇÖMEL ~ Icy deck: enemies slide sooner. So do you when she tilts, CROUCH
+Yeni: turuncu ZIPKINCI. Görev: 15 düşmanı DENİZE DÖK ~ New: orange HARPOONER. Mission: DUMP 15 enemies into the sea
+Kar fırtınası! 70 saniye HAYATTA KAL. DRON'un termali tipiyi deler ~ Blizzard! SURVIVE 70 seconds. The DRONE's thermal sees through snow
+Görev: 5 NİŞANCI, zifiri karanlıkta. Lazerleri seni ele verir, seninki onları ~ Mission: 5 SNIPERS in pitch dark. Their lasers find you, yours finds them
+Son hat: iki uçtan geliyorlar ve kramponlular, daha zor kayarlar ~ Last line: both ends, and with crampons they're harder to slide
+AMİRAL burada. Siren çalınca ÇÖMEL: gemiyi buza vuracak ~ The ADMIRAL is here. CROUCH at the siren: he'll ram the ice
+KARİYER: {0} ~ CAREER: {0}
+Kaptan burada. Ayaklarını vur, sonra denize dök ~ The Captain is here. Shoot his feet, then dump him overboard
+SOL TARAF\nsürükle: yürü ~ LEFT SIDE\ndrag: move
+SAĞ TARAF\nkaydır: bak ~ RIGHT SIDE\nswipe: look
+Sağ tarafı kaydırarak bakabilir ve nişan alabilirsin ~ Swipe the right side to look and aim
+DALGA  >>> ~ SWELL  >>>
+<<<  DALGA ~ <<<  SWELL
+DALGA  vvv ~ SWELL  vvv
+DALGA  ^^^ ~ SWELL  ^^^
+ŞİMDİ TELEFONU YATIR ~ NOW TILT YOUR PHONE
+PARMAĞINI KAYDIR ~ SLIDE YOUR FINGER
+Sağa, sola ya da ileri ~ Right, left or forward
+EĞ'ye basılı tut: gemi yatar, düşman denize kayar ~ Hold TILT: the ship leans and enemies slide into the sea
+{0}: DOLDUR ~ {0}: RELOAD
+{0}: DOLUYOR ~ {0}: RELOADING
+ÇOK YAKIN, SEN DE YARALANIRSIN ~ TOO CLOSE, IT WILL HURT YOU
+{0} ASKER ALANDA, BIRAK ~ {0} IN RANGE, RELEASE
+ALAN BOŞ ~ NOBODY IN RANGE
+3. ŞAHIS ~ 3RD PERSON
+1. ŞAHIS ~ 1ST PERSON
+TUTUN ~ HOLD ON
+KİLİT {0} ~ LOCK {0}
+EĞ'E BASILI TUT ~ HOLD TILT
+Platform yatar, düşman denize kayar ~ The deck leans, enemies slide into the sea
+EĞİM {0}° ~ TILT {0}°
+SV. {0} ~ LV. {0}
+ÖZEL OYUN ~ CUSTOM GAME
+AKIN ~ WAVE
+OYNA ~ PLAY
+EN İYİ AKIN {0} ~ BEST WAVE {0}
+6. BÖLÜMÜ BİTİR ~ FINISH CHAPTER 6
+{0} BÖLÜM GEÇTİN ~ {0} CHAPTERS CLEARED
+YENİ ~ NEW
+en uzun seri {0} ~ best streak {0}
+yeni kural {0} ~ new rule {0}
+{0}. BÖLÜMÜ BİTİR ~ FINISH CHAPTER {0}
+Kariyerin. Akınlar bitmez, her beşinde Kaptan daha güçlü döner. ~ Your career. The waves never end, and every fifth one the Captain returns stronger.
+DAYANABİLDİĞİN KADAR DAYAN ~ HOLD OUT AS LONG AS YOU CAN
+{0}/AKIN ~ {0}/WAVE
+KİLİTLİ ~ LOCKED
+BÖLÜM {0} ~ CHAPTER {0}
+KAPTAN BÖLÜMÜ ~ CAPTAIN CHAPTER
+KAPTAN BÖLÜMÜ{0} ~ CAPTAIN CHAPTER{0}
+GEÇİLDİ ~ CLEARED
+Puan {0}   ·   {1} sn\nSıradaki: {2} ~ Score {0}   ·   {1} s\nNext: {2}
+Puan {0}   ·   {1} sn{2}\nSıradaki: {3} ~ Score {0}   ·   {1} s{2}\nNext: {3}
+İpucu: bu bölümde hasar sınırı var, siperden siperi geç ~ Tip: this chapter caps your damage, move from cover to cover
+İpucu: siren çalınca TUTUN'a bas, küpeşteye çarpma ~ Tip: press HOLD ON at the siren, don't hit the rail
+İpucu: dümeni 2,5 saniye tut, gemi senin olsun ~ Tip: hold the helm for 2.5 seconds and the ship is yours
+İpucu: acele etme, ıskalayınca 1,5 saniye savunmasız kalırsın ~ Tip: don't rush, a miss leaves you open for 1.5 seconds
+İpucu: vananın yanında 2 saniye dur, su 8 metre çekilir ~ Tip: stand by the valve for 2 seconds and the water drops 8 meters
+Üç varil patladı. İpucu: hepsine koşma, EĞ ile yuvarla ~ Three barrels blew. Tip: don't chase them all, TILT them away
+İpucu: fitilli variller EĞ ile denize yuvarlanır ~ Tip: TILT rolls fused barrels into the sea
+İpucu: kırmızı yakıt varilleri botu 2,5 kat hızlı batırır ~ Tip: red fuel barrels sink the boat 2.5x faster
+İpucu: 45 hasar alınca basamak düşer, siperden çık ve geri gir ~ Tip: 45 damage drops you a step, peek out and get back in cover
+İpucu: dürbünü kısa kısa aç, her düşman pili biraz doldurur ~ Tip: use the scope in bursts, each kill recharges it a little
+TUTUNDUN ~ HOLDING ON
+Ateş edebilirsin, yürüyemezsin ~ You can shoot, but not move
+{0}  TUTUN  {1} ~ {0}  HOLD ON  {1}
+TUTUN  {0} ~ HOLD ON  {0}
+{0}  TUTUN ~ {0}  HOLD ON
+Kaptan gemiyi yatırıyor ~ The Captain is tilting the ship
+Kaptan gemiyi yatırıyor! TUTUN'a basılı tut ~ The Captain is tilting the ship! Hold HOLD ON
+DÜMEN SENDE! ~ YOU HAVE THE HELM!
+Şimdi sen yatır: EĞ'e basılı tut ~ Your turn to tilt: hold TILT
+KAPTAN DÜMENİ ALDI ~ THE CAPTAIN TOOK THE HELM
+KÜPEŞTEYE ÇARPTIN ~ YOU HIT THE RAIL
+POMPA ÇALIŞTI ~ PUMP RUNNING
+Su çekiliyor ~ The water is dropping
+SUDASIN, YUKARI ÇIK ~ YOU'RE IN THE WATER, GET UPHILL
+ARKANDA FİTİL! ~ FUSE BEHIND YOU!
+SAĞDA FİTİL! ~ FUSE ON THE RIGHT!
+SOLDA FİTİL! ~ FUSE ON THE LEFT!
+SÖNDÜ ~ PUT OUT
+DENİZE GİTTİ ~ OVERBOARD
+VARİL BOTA DÜŞTÜ ~ BARREL HIT THE BOAT
+GEMİ PARÇALANDI ~ THE SHIP BROKE UP
+GEMİ HASAR ALDI  {0}/3 ~ SHIP DAMAGED  {0}/3
+ARKADAN BOT! ~ BOAT BEHIND!
+ÖNDEN BOT! ~ BOAT AHEAD!
+SAĞDAN BOT! ~ BOAT ON THE RIGHT!
+SOLDAN BOT! ~ BOAT ON THE LEFT!
+Damındaki kırmızı yakıt varillerini vur ~ Shoot the red fuel barrels on its roof
+BOT BATIYOR! ~ BOAT SINKING!
+SERİ BİTTİ  {0} ~ STREAK OVER  {0}
+Iskaladın: mermi dolana kadar siper al ~ You missed: take cover until you reload
+PİL BİTTİ ~ BATTERY DEAD
+SERİ {0} ~ STREAK {0}
+BASAMAK {0}  {1} ~ STEP {0}  {1}
+DÜŞTÜN  {0} ~ DROPPED  {0}
+DÜMEN {0} M ~ HELM {0} M
+POMPA {0} M ~ PUMP {0} M
+YAKIT ~ FUEL
+{0} SN ~ {0} S
+HASAR {0}/{1} ~ DAMAGE {0}/{1}
+DÜMEN SENDE  {0} ~ HELM IS YOURS  {0}
+DÜMEN KİLİTLİ  {0} ~ HELM LOCKED  {0}
+DÜMENİ BIRAKMA ~ KEEP HOLDING THE HELM
+DÜMENE KOŞ  {0} M ~ RUN TO THE HELM  {0} M
+SON BASAMAK  {0}/{1} ~ LAST STEP  {0}/{1}
+SIRADA {0} ~ NEXT {0}
+VANAYI ÇEVİR ~ TURN THE VALVE
+SUDASIN ~ IN THE WATER
+SU {0} M GERİDE ~ WATER {0} M BACK
+SÖNDÜRÜYORSUN ~ PUTTING IT OUT
+GEMİ {0}/3 ~ SHIP {0}/3
+BOT YANAŞIYOR ~ BOAT CLOSING IN
+BOT KAÇIYOR ~ BOAT LEAVING
+BOT BORDADA ~ BOAT ALONGSIDE
+UFKU KOLLA ~ WATCH THE HORIZON
+PİL DOLUYOR ~ RECHARGING
+DÜRBÜN PİLİ ~ SCOPE BATTERY
+PATLAMA x{0} ~ BLAST x{0}
+TAM İSABET ~ DIRECT HIT
+YÜKLENİYOR ~ LOADING
+(2. kademe) ~ (tier 2)
+AYARLAR ~ SETTINGS
+DEVAM ET ~ CONTINUE
+KARİYER ~ CAREER
+BÖLÜMLER ~ CHAPTERS
+ÖDÜL HAZIR ~ REWARD READY
+REKOR {0} ~ RECORD {0}
+KOLAYDAN USTAYA\nDAYANABİLDİĞİN KADAR ~ FROM EASY TO MASTER\nAS LONG AS YOU LAST
+KOLAYDAN USTAYA\nBİTMEYEN AKINLAR ~ FROM EASY TO MASTER\nENDLESS WAVES
+{0} USTA ~ {0} MASTER
+BÖLÜM SEÇ ~ SELECT CHAPTER
+Bakış hızı ~ Look speed
+Ses ~ Sound
+Kamera ~ Camera
+Dil ~ Language
+Titreşim ~ Vibration
+Sensörle eğim ~ Tilt with phone
+Ekran sarsıntısı ~ Screen shake
+Otomatik ateş ~ Auto fire
+Bildirimler telefonda çalışır ~ Notifications work on phones
+Telsiz mesajları ~ Radio messages
+DÜĞMELERİ DÜZENLE ~ EDIT BUTTONS
+GİZLİLİK ~ PRIVACY
+DURAKLATILDI ~ PAUSED
+YENİDEN BAŞLA ~ RESTART
+ANA MENÜ ~ MAIN MENU
+KAZANDIN ~ VICTORY
+SONRAKİ BÖLÜM ~ NEXT CHAPTER
+TEKRAR OYNA ~ PLAY AGAIN
+KAYBETTİN ~ DEFEATED
+Bölüm baştan başlar ~ The chapter starts over
+TEKRAR DENE ~ TRY AGAIN
+SIRADAKİ BÜYÜK ÖDÜL ~ NEXT BIG REWARD
+{0}. bölümün sonunda ~ At the end of chapter {0}
+Yıldız için: düşmanların en az dörtte birini silahla ya da bombayla indir ~ For the star: take down at least a quarter with guns or grenades
+Yıldız için: düşmanların en az dörtte birini denize dök ~ For the star: dump at least a quarter into the sea
+Yıldız için: en fazla {0} hasar al ~ For the star: take {0} damage at most
+YENİ REKOR! ~ NEW RECORD!
+rekor {0} ~ record {0}
+Platformdan kurtuldun!   Sıradaki durak: ADA ~ You made it off the platform!   Next stop: THE ISLAND
+Puan {0}   ·   {1} sn ~ Score {0}   ·   {1} s
+Amiral yenildi. Kuzey temiz, filo dağıldı! ~ The Admiral is beaten. The North is clear, the fleet has scattered!
+Kaptan yenildi!   Sıradaki durak: KUZEY ~ The Captain is beaten!   Next stop: THE NORTH
+{0} İÇİN {1} PUAN ~ {1} POINTS TO {0}
+{0} SENİN! ~ {0} IS YOURS!
+GELİŞTİRME SEÇ ~ CHOOSE AN UPGRADE
+{0} seçim hakkın var, seçtiğin kalıcı ~ You have {0} picks, and they are permanent
+Seçtiğin kalıcı olarak sende kalır ~ Your pick is permanent
+BAŞLANGIÇ: {0} ~ START: {0}
+TAMAMLANDI ~ COMPLETE
+GÜNLÜK GÖREV   {0}/3{1} ~ DAILY MISSIONS   {0}/3{1}
+{0}. BÖLÜM: {1}, {2} ~ CHAPTER {0}: {1}, {2}
+BÜTÜN BÖLÜMLER BİTTİ ~ ALL CHAPTERS CLEARED
+ÖDÜL: {0} ~ REWARD: {0}
+RÜTBE: {0} ~ RANK: {0}
+6. BÖLÜMÜ BİTİRİNCE AÇILIR ~ UNLOCKS AFTER CHAPTER 6
+3. BÖLÜMDEN SONRA AÇILIR ~ UNLOCKS AFTER CHAPTER 3
+8 MOD, BİTMEYEN BÖLÜMLER ~ 8 MODES, ENDLESS CHAPTERS
+{0} sn hayatta kal ~ Survive {0} s
+{0} nişancıyı avla ~ Hunt {0} snipers
+PLATFORM ~ PLATFORM
+ADA ~ ISLAND
+KUZEY ~ NORTH
+{0}/18 YILDIZ ~ {0}/18 STARS
+İpucu: EĞ'ye basılı tut, gemi yatsın; düşman denize kayar. Telefonu yatırman gerekmez ~ Tip: hold TILT to lean the ship; enemies slide into the sea. No need to tilt your phone
+İpucu: kalkan önden mermi geçirmez, EĞ ile devir ~ Tip: shields stop bullets from the front, TILT them over
+İpucu: Kaptan'ın ayaklarına ateş et; dalgayla aynı anda EĞ ~ Tip: shoot the Captain's feet; TILT together with the swell
+İpucu: lazer üzerine gelince yana koş; kırmızı varilleri kalabalığa patlat ~ Tip: run sideways when a laser finds you; blow red barrels into crowds
+İpucu: mıknatıslının ayaklarına ateş et, sonra EĞ ~ Tip: shoot the magnet soldier's feet, then TILT
+İpucu: sandığın arkasına geç, canın dolsun ~ Tip: get behind a crate and let your health refill
+AÇIK ~ ON
+KAPALI ~ OFF
+ZORLUK: USTA ~ DIFFICULTY: MASTER
+ZORLUK: NORMAL ~ DIFFICULTY: NORMAL
+BİTİR VE KAYDET ~ FINISH AND SAVE
+{0}. BÖLÜM: {1} ~ CHAPTER {0}: {1}
+{0}. BÖLÜM ~ CHAPTER {0}
+GELİŞTİR ({0}) ~ UPGRADE ({0})
+ÖDÜLÜNÜ SEÇ ~ CHOOSE YOUR REWARD
+Üç yıldız! Kusursuz ~ Three stars! Flawless
+SINIRI AŞTIN ~ LIMIT EXCEEDED
+Puan {0} ~ Score {0}
+ZIPKIN! ATANI VUR ~ HARPOON! SHOOT THE THROWER
+Halat vurunca kopar, ÇÖMELİNCE yavaş çeker ~ Shoot to cut the rope, CROUCH to slow the pull
+HALAT KOPTU ~ ROPE CUT
+SENİ DE ÇEKTİ! ~ HE DRAGGED YOU IN!
+DİPÇİKLE VURDU ~ HIT YOU WITH THE STOCK
+AL {0} CP ~ CLAIM {0} CP
+Hassasiyet ~ Sensitivity
+Lodos ~ Lodos
+Kraken ~ Kraken
+Akrep ~ Akrep
+Hafif ~ Light
+Kalkanlar ~ Shields
+Karartma ~ Blackout
+Enkaz ~ Wreck
+Pusu ~ Ambush
+Muson ~ Monsoon
+Kariyer ~ Career
+Komutan ~ Commander
+DİL: TÜRKÇE ~ LANGUAGE: TURKISH
+DİL: İNGİLİZCE ~ LANGUAGE: ENGLISH
+Puan {0}   ·   {1} sn{2} ~ Score {0}   ·   {1} s{2}
+{0} sn ~ {0} s
+Tipi ~ Blizzard

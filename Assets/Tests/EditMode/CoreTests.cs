@@ -754,6 +754,20 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void Dil_IngilizceKaliplar()
+        {
+            string yol = "Assets/Resources/Dil/en.txt"; if (!System.IO.File.Exists(yol)) yol = "../../" + yol; Dil.Yukle(System.IO.File.ReadAllText(yol)); Dil.Sec(0, true); Assert.AreEqual("KAZANDIN", Dil.Cevir("KAZANDIN"), "Turk telefonunda Turkce kalir"); Dil.Sec(0, false); Assert.IsTrue(Dil.En);
+            string[,] c = { { "KAZANDIN", "VICTORY" }, { "MIZRAK SENİN!", "MIZRAK IS YOURS!" }, { "18. BÖLÜM: KUŞATMA, ZOR", "CHAPTER 18: SIEGE, HARD" }, { "Puan 1.250   ·   73 sn   ·   rekor 2.100", "Score 1,250   ·   73 s   ·   record 2,100" }, { "AMİRAL ÖFKELENDİ", "ADMIRAL IS ENRAGED" },
+                { "EĞ enerjisi dolar, +0,5 sn", "TILT energy refills, +0.5 s" }, { "120 düşman indir, en çok 60 hasar al", "Take down 120 enemies, take 60 damage at most" }, { "KAPTAN DENİZDE!", "CAPTAIN OVERBOARD!" }, { "7. Bölüm: Enkaz", "Chapter 7: Wreck" }, { "TÜFEK: DOLUYOR", "RIFLE: RELOADING" }, { "12  x3", "12  x3" }, { "AL 500 CP", "CLAIM 500 CP" }, { "TAMAM", "OK" }, { "14.000 CP", "14,000 CP" } };
+            for (int i = 0; i < c.GetLength(0); i++) Assert.AreEqual(c[i, 1], Dil.Cevir(c[i, 0]));
+            Assert.AreEqual(0, Dil.Eksik.Count, string.Join(" | ", Dil.Eksik)); Dil.Cevir("Bu metin yok"); Assert.AreEqual(1, Dil.Eksik.Count);
+            // Kural tablolarindaki butun adlar ve aciklamalar cevrilmis olmali
+            Dil.Eksik.Clear(); GameConfig g = ScriptableObject.CreateInstance<GameConfig>(); foreach (LevelCfg l in g.levels) { Dil.Cevir(l.title); Dil.Cevir(Metin.Buyuk(l.title)); } foreach (string r in KariyerKurali.Rutbeler) Dil.Cevir(r);
+            Assert.AreEqual(0, Dil.Eksik.Count, string.Join(" | ", Dil.Eksik)); Dil.Sec(1, false); Assert.IsFalse(Dil.En);
+            SaveData s = new SaveData(); s.dil = 2; MemoryStore m = new MemoryStore(); s.Store(m); Assert.AreEqual(2, SaveData.Load(m, 18).dil); Dil.Yukle(null);
+        }
+
+        [Test]
         public void ReklamKurali_IlkUcBolumdeYok_SikGosterilmez()
         {
 ReklamKurali r = new ReklamKurali(); r.Kazandi(); r.Kazandi(); Assert.IsFalse(r.Goster(3, false, 999f)); Assert.IsFalse(r.Goster(5, true, 999f), "reklamsiz alan gormez"); Assert.IsTrue(r.Goster(5, false, 999f)); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 9999f), "tek kazanma yetmez"); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 1100f), "3 dakika dolmadi"); Assert.IsTrue(r.Goster(5, false, 1180f));

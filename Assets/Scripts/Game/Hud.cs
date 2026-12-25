@@ -198,7 +198,7 @@ namespace Alabora
         static void Ac(Levha l, bool v) { if (l.gameObject.activeSelf != v) l.gameObject.SetActive(v); }
         Image sahis1, sahis3; Text sahisY, bombaNot;
         /// <summary>Bomba nisaninda alandaki asker sayisi; -1 gizler.</summary>
-        public void BombaBilgi(int n, bool yakin) { if (bombaNot == null) return; string s = n < 0 ? "" : yakin ? "ÇOK YAKIN, SEN DE YARALANIRSIN" : n > 0 ? n + " ASKER ALANDA, BIRAK" : "ALAN BOŞ"; if (bombaNot.text != s) { bombaNot.text = s; bombaZemin.gameObject.SetActive(s != ""); if (s != "") { bombaZemin.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(bombaNot.preferredWidth + 46f, 110f, 330f), 32f); bombaNot.rectTransform.sizeDelta = new Vector2(bombaZemin.rectTransform.sizeDelta.x - 26f, 26f); bombaZemin.SetVerticesDirty(); } } bombaNot.color = yakin ? new Color(1f, 0.78f, 0.25f) : n > 0 ? Pal.UiYazi : Pal.UiSoluk; }
+        public void BombaBilgi(int n, bool yakin) { if (bombaNot == null) return; string s = n < 0 ? "" : yakin ? "ÇOK YAKIN, SEN DE YARALANIRSIN" : n > 0 ? n + " ASKER ALANDA, BIRAK" : "ALAN BOŞ"; if (DilMetin.HamMetin(bombaNot) != s) { bombaNot.text = s; bombaZemin.gameObject.SetActive(s != ""); if (s != "") { bombaZemin.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(bombaNot.preferredWidth + 46f, 110f, 330f), 32f); bombaNot.rectTransform.sizeDelta = new Vector2(bombaZemin.rectTransform.sizeDelta.x - 26f, 26f); bombaZemin.SetVerticesDirty(); } } bombaNot.color = yakin ? new Color(1f, 0.78f, 0.25f) : n > 0 ? Pal.UiYazi : Pal.UiSoluk; }
         void SahisCiz() { bool o = g.save.omuz; if (sahis3.gameObject.activeSelf != o || sahisY.text == "") { sahis3.gameObject.SetActive(o); sahis1.gameObject.SetActive(!o); sahisY.text = o ? "3. ŞAHIS" : "1. ŞAHIS"; } }
         void DalgaTick(PlayerController pl, float udt)
         {
@@ -332,7 +332,7 @@ namespace Alabora
             }
             if (swapBtn.gameObject.activeSelf != pl.hasShotgun) swapBtn.gameObject.SetActive(pl.hasShotgun);
 
-            string hy = g.director != null && g.level != null ? g.HedefYazi() : ""; if (enemyText.text != hy) { enemyText.text = hy; bool gv = hy != ""; gorevZemin.gameObject.SetActive(gv); if (gv) { gorevZemin.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(enemyText.preferredWidth + 44f, 100f, 216f), 29f); gorevZemin.SetVerticesDirty(); } } duyuru.Tick(udt);
+            string hy = g.director != null && g.level != null ? g.HedefYazi() : ""; if (DilMetin.HamMetin(enemyText) != hy) { enemyText.text = hy; bool gv = hy != ""; gorevZemin.gameObject.SetActive(gv); if (gv) { gorevZemin.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(enemyText.preferredWidth + 44f, 100f, 216f), 29f); gorevZemin.SetVerticesDirty(); } } duyuru.Tick(udt);
             string py = g.puan.Toplam.ToString() + (g.puan.Carpan > 1 ? "  x" + g.puan.Carpan : ""); if (puanText.text != py) puanText.text = py;
             bool bs = g.boss != null && g.boss.Alive; if (bossCubuk.gameObject.activeSelf != bs) bossCubuk.gameObject.SetActive(bs); if (bs) { string ba = g.Sonsuz ? "SV. " + KariyerKurali.BossSeviye(g.Akin) : g.BossAd; if (bossAd.text != ba) bossAd.text = ba; } if (bs) bossCubuk.Doluluk(g.boss.hp / g.boss.hpMax);
 

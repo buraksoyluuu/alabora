@@ -9,6 +9,9 @@ namespace Alabora
     {
         public static GameRoot I;
         public static bool BotMode;                 // testlerde otomatik oyuncu
+        public static int DilTest;                   // testlerde dil: 1 Turkce, 2 Ingilizce
+        /// <summary>Ayarlar: Turkce ile Ingilizce arasinda gecer, acik ekran hemen yenilenir.</summary>
+        public void DilDegis() { save.dil = Dil.En ? 1 : 2; Dil.Sec(save.dil, true); SaveSettings(); DilMetin.HepsiniYenile(ui.transform); ui.RefreshSettings(); gelir.BildirimKur(); }
         public static float SpeedMul = 1f;          // testlerde zaman hizlandirma
         public static int BotSilah = -1;            // olcum: bot bu silahla oynar
         public static bool CizimKapali;             // paket denemesi: 3B cizim parca parca acilir
@@ -236,6 +239,8 @@ namespace Alabora
             if (cfg == null) cfg = ScriptableObject.CreateInstance<GameConfig>();
             store = StoreOverride != null ? StoreOverride : new PlayerPrefsStore();
             save = SaveData.Load(store, cfg.levels.Length);
+            if (!Dil.Yuklu) { TextAsset dl = Resources.Load<TextAsset>("Dil/en"); if (dl != null) Dil.Yukle(dl.text); }
+            Dil.Sec(DilTest > 0 ? DilTest : save.dil, Application.systemLanguage == SystemLanguage.Turkish);
             flow = new ScreenFlow();
             flow.Changed += OnScreen;
 

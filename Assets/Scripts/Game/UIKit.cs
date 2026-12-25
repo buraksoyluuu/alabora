@@ -93,7 +93,7 @@ namespace Alabora
         public static Text Label(string name, Transform parent, string s, int size, Color c, TextAnchor align = TextAnchor.MiddleCenter)
         {
             RectTransform r = Rect(name, parent);
-            Text t = r.gameObject.AddComponent<Text>();
+            Text t = r.gameObject.AddComponent<DilMetin>();
             t.font = Font; t.text = s; t.fontSize = size; t.color = c; t.alignment = align;
             t.raycastTarget = false; t.supportRichText = false;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;

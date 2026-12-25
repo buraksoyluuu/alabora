@@ -86,7 +86,7 @@ namespace Alabora
 
         // ---------- Bildirim ----------
 
-        public void BildirimKur() { if (Bildirim.P == null) return; string[] ad = new string[g.cfg.levels.Length]; for (int i = 0; i < ad.Length; i++) ad[i] = g.cfg.levels[i].title; Bildirim.P.Kur(g.save.bildirim ? BildirimPlani.Kur(g.save, DateTime.Now, ad) : new BildirimPlani.Mesaj[0]); }
+        public void BildirimKur() { if (Bildirim.P == null) return; string[] ad = new string[g.cfg.levels.Length]; for (int i = 0; i < ad.Length; i++) ad[i] = g.cfg.levels[i].title; BildirimPlani.Mesaj[] ml = g.save.bildirim ? BildirimPlani.Kur(g.save, DateTime.Now, ad) : new BildirimPlani.Mesaj[0]; for (int i = 0; i < ml.Length; i++) { ml[i].baslik = Dil.Cevir(ml[i].baslik); ml[i].metin = Dil.Cevir(ml[i].metin); } Bildirim.P.Kur(ml); }
         /// <summary>Izin, 3. bolumden sonra ve once oyunun kendi sorusuyla istenir.</summary>
         public bool BildirimSor { get { return Bildirim.P != null && !g.save.bildirimSoruldu && Techizat.Biten(g.save) >= 3; } }
         public void BildirimAc(bool ac) { g.save.bildirimSoruldu = true; if (!ac || Bildirim.P == null) { g.save.bildirim = false; g.Kaydet(); BildirimKur(); Olcum.Olay("push_choice", ("on", false)); return; } Bildirim.P.Izin(ok => { g.save.bildirim = ok; g.Kaydet(); BildirimKur(); Olcum.Olay("push_choice", ("on", ok)); g.ui.Yenile(); if (!ok) g.ui.Bilgi("Bildirim izni kapalı. Telefon ayarlarından açabilirsin"); }); }

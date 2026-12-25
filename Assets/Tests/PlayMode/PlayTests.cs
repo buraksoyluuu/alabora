@@ -54,7 +54,7 @@ namespace Alabora.Tests
             if (GameRoot.I != null) Object.Destroy(GameRoot.I.gameObject);
             yield return null;
             GameRoot.BotMode = bot;
-            GameRoot.SpeedMul = speed; GameRoot.AcilisKapali = true; Gelir.GercekSatis = true;
+            GameRoot.SpeedMul = speed; GameRoot.AcilisKapali = true; Gelir.GercekSatis = true; if (GameRoot.DilTest == 0) GameRoot.DilTest = 1;
             store = new MemoryStore();
             GameRoot.StoreOverride = store;
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;   // yazilimla cizen sunucuda cok yavas
@@ -68,7 +68,7 @@ namespace Alabora.Tests
         public IEnumerator TearDown()
         {
             if (g != null) Object.Destroy(g.gameObject);
-            Gelir.GercekSatis = false; GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null; GameRoot.BotSilah = -1; Reklam.P = null; Magaza.P = null; Bildirim.P = null; Gelir.SurumZorla = null;
+            Gelir.GercekSatis = false; GameRoot.DilTest = 0; GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null; GameRoot.BotSilah = -1; Reklam.P = null; Magaza.P = null; Bildirim.P = null; Gelir.SurumZorla = null;
             yield return null;
         }
 
@@ -237,6 +237,23 @@ namespace Alabora.Tests
             BotInput.Kisi = BotKisi.Olagan;
         }
 
+        // ---------- Ingilizce: ayni ekran ve oynanis testleri ikinci dilde; cevrilmemis metin kalmamali ----------
+
+        IEnumerator EnDene(IEnumerator t)
+        {
+            GameRoot.DilTest = 2; Dil.Eksik.Clear(); yield return t; Assert.IsTrue(Dil.En, "oyun Ingilizce degil");
+            File.AppendAllText(Path.Combine(OutDir, "en_eksik.txt"), string.Join("\n", Dil.Eksik) + "\n"); Assert.AreEqual(0, Dil.Eksik.Count, "cevrilmemis: " + string.Join(" | ", Dil.Eksik));
+        }
+        [UnityTest, Timeout(900000)] public IEnumerator En_Ekranlar() { yield return EnDene(A_Ekranlar_TasmaVeUstUsteBinmeYok_GoruntuAlinir()); }
+        [UnityTest, Timeout(900000)] public IEnumerator En_YeniEkranlar() { yield return EnDene(B_YeniEkranlar_AkisVeGoruntu()); }
+        [UnityTest, Timeout(900000)] public IEnumerator En_Kariyer() { yield return EnDene(A_Kariyer_RekorKaybolmaz_KomutanDronKart()); }
+        [UnityTest, Timeout(900000)] public IEnumerator En_OzelOyun() { yield return EnDene(B_OzelOyun_ModlarVeEkran()); }
+        [UnityTest, Timeout(900000)] public IEnumerator En_OzelOyun2() { yield return EnDene(B_OzelOyun_BatanFitilBorda()); }
+        [UnityTest, Timeout(900000)] public IEnumerator En_Kuzey() { yield return EnDene(A_KuzeyHikaye()); }
+        [UnityTest, Timeout(900000)] public IEnumerator En_Oynanis() { yield return EnDene(B_YeniOynanis_KancaBotBombaOmuzDron()); }
+        [UnityTest, Timeout(900000)] public IEnumerator En_GeriBildirim() { yield return EnDene(B_GeriBildirim_092()); }
+        [UnityTest, Timeout(900000)] public IEnumerator En_Duyuru() { yield return EnDene(A_Duyuru()); }
+
         // ---------- Egim ve kayma (gercek fizik) ----------
 
         IEnumerator FirstEnemy()
@@ -341,7 +358,7 @@ namespace Alabora.Tests
         List<UnityEngine.UI.Button> Dugmeler(System.Func<Vector2, bool> ok) { List<UnityEngine.UI.Button> l = new List<UnityEngine.UI.Button>(); foreach (UnityEngine.UI.Button b in g.ui.panels[g.flow.Current].GetComponentsInChildren<UnityEngine.UI.Button>(false)) if (ok(((RectTransform)b.transform).anchoredPosition)) l.Add(b); return l; }
         UnityEngine.UI.Button Bul(string yazi)
         {
-            foreach (UnityEngine.UI.Button b in g.ui.canvas.GetComponentsInChildren<UnityEngine.UI.Button>(false)) { UnityEngine.UI.Text t = b.GetComponentInChildren<UnityEngine.UI.Text>(); if (t != null && t.text == yazi) return b; }
+            foreach (UnityEngine.UI.Button b in g.ui.canvas.GetComponentsInChildren<UnityEngine.UI.Button>(false)) { UnityEngine.UI.Text t = b.GetComponentInChildren<UnityEngine.UI.Text>(); if (t != null && DilMetin.HamMetin(t) == yazi) return b; }
             Assert.Fail(yazi + " dugmesi gorunmeli"); return null;
         }
 
@@ -890,7 +907,7 @@ namespace Alabora.Tests
             Texture2D tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0f, 0f, w, h), 0, 0); tex.Apply();
             RenderTexture.active = old;
-            string path = Path.Combine(OutDir, file);
+            string path = Path.Combine(OutDir, (Dil.En ? "en_" : "") + file);
             File.WriteAllBytes(path, ImageConversion.EncodeToPNG(tex));
             Color32[] px = tex.GetPixels32();
             bool flat = true;
