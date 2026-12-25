@@ -84,10 +84,10 @@ namespace Alabora
             puanArti = Sert(UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(92f, 6f), new Vector2(110f, 28f), TextAnchor.MiddleLeft)); puanArti.color = Pal.UiVurgu;
             messageText = UIKit.LabelAt(p, "", 20, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(410f, 36f)); UIKit.Iz(messageText);
 
-            bossCubuk = Levha.Koy("KaptanCani", p, LevhaTur.Cubuk, new Color(0.78f, 0.15f, 0.09f), 5f); UIKit.Place(bossCubuk.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(300f, 16f));
+            bossCubuk = Levha.Koy("KaptanCani", p, LevhaTur.Cubuk, new Color(0.78f, 0.15f, 0.09f), 5f); UIKit.Place(bossCubuk.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(236f, 16f));
             bossAd = UIKit.Vur(UIKit.Label("Ad", bossCubuk.transform, "KAPTAN", 18, Pal.UiYazi, TextAnchor.MiddleRight)); UIKit.Place(bossAd.rectTransform, new Vector2(0f, 0.5f), new Vector2(-66f, 0f), new Vector2(60f, 22f)); bossCubuk.gameObject.SetActive(false);
             // Dalga uyarisi kendi yerinde: baska buyuk yazilar silemez
-            dalgaYazi = Sert(UIKit.LabelAt(p, "", 36, new Vector2(0.5f, 0.5f), new Vector2(-185f, 32f), new Vector2(176f, 44f))); dalgaYazi.color = new Color(0.62f, 0.86f, 0.94f);
+            dalgaYazi = Sert(UIKit.LabelAt(p, "", 29, new Vector2(0.5f, 0.5f), new Vector2(-185f, 100f), new Vector2(136f, 34f))); dalgaYazi.color = new Color(0.62f, 0.86f, 0.94f);
             Levha ok = Levha.Koy("OdulKarti", p, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.86f), 10f); ok.isik = 0f; odulKart = ok.rectTransform; UIKit.Place(odulKart, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(214f, 74f)); odulKart.pivot = new Vector2(0.5f, 0.5f); odulKart.anchoredPosition = new Vector2(-28f, 56f);   // alt orta: hicbir dugmenin ustune gelmez
             RectTransform oo = UIKit.Rect("On", odulKart); UIKit.Stretch(oo); odulOn = oo.gameObject; Vector2 os = new Vector2(0f, 0.5f);
             odulFoto = Levha.Koy("Foto", oo, LevhaTur.Foto, Pal.UiDim, 7f); odulFoto.karartma = 0.5f; UIKit.Place(odulFoto.rectTransform, os, new Vector2(6f, 0f), new Vector2(66f, 62f));
@@ -201,7 +201,7 @@ namespace Alabora
             if (!v) { if (dalgaYazi.text != "") dalgaYazi.text = ""; dalgaNabiz = 0f; return; }
             dalgaNabiz += udt; float a = Mathf.DeltaAngle(pl.yaw, d.Yon > 0f ? 90f : -90f), m = Mathf.Abs(a);
             string s = m < 40f ? "DALGA  ^^^" : (m > 140f ? "DALGA  vvv" : (a > 0f ? "DALGA  >>>" : "<<<  DALGA")); if (dalgaYazi.text != s) dalgaYazi.text = s;
-            dalgaYazi.rectTransform.anchoredPosition = new Vector2(a > 0f && m >= 40f && m <= 140f ? 246f : -246f, 70f);
+            dalgaYazi.rectTransform.anchoredPosition = new Vector2(a > 0f && m >= 40f && m <= 140f ? 185f : -185f, 100f);
             Color c = dalgaYazi.color; c.a = 0.75f + 0.25f * Mathf.Sin(dalgaNabiz * 9f); dalgaYazi.color = c; float k = 1f + 0.07f * Mathf.Sin(dalgaNabiz * 9f); dalgaYazi.rectTransform.localScale = new Vector3(k, k, 1f);
         }
         void DronGoster()
