@@ -162,3 +162,10 @@ Yetiskin ara sira    4/4  42s d18% 4/4  61s d16% 4/4  74s d36% 3/4  78s d35% 3/4
 Egmeyi kesfetmeyen   4/4  44s d 0% 4/4  62s d 0% 1/4  44s d 0% 1/4  43s d 0% 1/4  62s d 0% 1/4  49s d 0%
 Yalniz egen          4/4  49s d64% 4/4  64s d58% 3/4  63s d72% 3/4  75s d63% 3/4  75s d62% 1/4  71s d59%
 ```
+
+## 0.9.1 ve 0.9.2 (25 Aralık)
+- 0.9.1 ayrı yüklenmedi; içeriği (BATAN GEMİ, FİTİL, BORDA) 0.9.2 ile çıkar.
+- `B_GeriBildirim_092`: 12 geri bildirimin ekran ve davranış testi. Geçti.
+- El bombası: çizilen daire ile patlama yeri arası 4,0 m'de 0,20 m; 7,5 m'de 0,39 m; 10,1 m'de 0,42 m; 21,8 m'de 0,35 m.
+- `A_Kuzey_BuzdaKayma`, `Bot_OzelOyun_HicbirBolumTakilmaz`, `Bot_HerBolumuOynar_Takilmaz`: geçti.
+- Ölçülmedi: gerçek telefonda kare hızı, eğme ve titreşim hissi, ses, gerçek satın alma, Android klavyesi.
