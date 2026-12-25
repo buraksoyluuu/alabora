@@ -31,7 +31,7 @@ namespace Alabora
     public class ElBombasi : MonoBehaviour
     {
         public const float Fitil = 2.4f, Alan = 4f, Guc = 160f, EnUzak = 22f, DususSonra = 0.7f;
-        Rigidbody rb; float t; bool dronun, indi; Transform kor;
+        Rigidbody rb; float t, havada; Vector3 hedef; bool dronun, indi; Transform kor;
 
         /// <summary>Baktigin yer hedeftir: duvara bakarsan dibine, askere bakarsan ayagina. En cok EnUzak metre.</summary>
         public static Vector3 Hedef(GameRoot g, Vector3 goz, Vector3 yon)
@@ -51,7 +51,7 @@ namespace Alabora
             for (int i = 0; i < 4; i++) { if (YolAcik(o, h, t)) { sure = t; return HizIcin(o, h, t); } t *= 1.28f; } sure = t0; return HizIcin(o, h, t0);
         }
         static Vector3 HizIcin(Vector3 o, Vector3 h, float t) { return (h - o) / t - Physics.gravity * (0.5f * t); }
-        static bool YolAcik(Vector3 o, Vector3 h, float t) { Vector3 v = HizIcin(o, h, t), once = o; for (int i = 1; i <= 10; i++) { Vector3 q = Yol(o, v, t * i / 10f * 0.96f); if (Physics.Linecast(once, q, Layers.LevelMask)) return false; once = q; } return true; }
+        static bool YolAcik(Vector3 o, Vector3 h, float t) { Vector3 v = HizIcin(o, h, t), once = o; for (int i = 1; i <= 10; i++) { Vector3 q = Yol(o, v, t * i / 10f * 0.96f); Vector3 u = q - once; RaycastHit k; if (Physics.SphereCast(once, 0.13f, u.normalized, out k, u.magnitude, Layers.LevelMask) && (k.point - h).magnitude > 0.7f) return false; once = q; } return true; }
         /// <summary>Atis yayi: s saniye sonraki yer.</summary>
         public static Vector3 Yol(Vector3 o, Vector3 v, float s) { return o + v * s + Physics.gravity * (0.5f * s * s); }
 
@@ -62,8 +62,11 @@ namespace Alabora
             ElBombasi b = go.AddComponent<ElBombasi>(); b.rb = go.AddComponent<Rigidbody>(); b.rb.mass = 0.4f; b.rb.angularDamping = 0.4f; b.rb.linearVelocity = hiz; b.rb.angularVelocity = new Vector3(9f, 3f, 5f); b.rb.interpolation = RigidbodyInterpolation.Interpolate; b.rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic; b.dronun = dron; b.t = dron ? 6f : fitil;
             if (Gercek.Var) { Transform t = Gercek.Koy("bomba", go.transform, SilahModel.Kapla("el_parca", "parca", 1.6f, Cephane.Ilk(GiysiTur.Kaplama))).transform; t.localScale = Vector3.one * (dron ? 3.2f : 2.1f); b.kor = Gercek.Dortgen("Kor", go.transform, "isilti", true, new Color(1f, 0.35f, 0.12f, 1f)).transform; b.kor.localScale = Vector3.one * 0.7f; b.kor.gameObject.AddComponent<Parilti>().yanip = 0.34f; }
             else Prims.Make(PrimitiveType.Sphere, "Govde", go.transform, Vector3.zero, Vector3.one * 0.2f, Pal.EnemyDark);
+            if (!dron) { b.havada = fitil - DususSonra; b.hedef = Yol(p, hiz, b.havada); }
             return b;
         }
+        // Dalga ucus sirasinda yercekimini cevirir: bomba yine de gosterilen yere iner
+        void FixedUpdate() { if (dronun || indi || havada <= 0f) return; havada -= Time.fixedDeltaTime; if (havada > 0.08f) rb.linearVelocity = HizIcin(rb.position, hedef, havada); }
 
         void Update()
         {
@@ -74,7 +77,7 @@ namespace Alabora
         void Patlat(GameRoot g) { Vector3 p = transform.position; gameObject.SetActive(false); Destroy(gameObject); Patlama.Yap(g, p + Vector3.up * 0.2f, Alan + g.player.donanim.patlamaAlan * 0.6f, Guc * g.player.donanim.patlamaHasar, 11f, dronun ? Kaynak.Dron : Kaynak.Bomba); }
         void OnCollisionEnter(Collision c)
         {
-            GameRoot g = GameRoot.I; if (g == null || g.level == null) return; if (dronun) { Patlat(g); return; } if (!indi) { indi = true; rb.linearVelocity *= 0.05f; rb.angularVelocity *= 0.05f; }   // yayin gosterdigi yerde kalir; gemi yatarsa oradan yuvarlanir
+            GameRoot g = GameRoot.I; if (g == null || g.level == null) return; if (dronun) { Patlat(g); return; } if (!indi && c.contactCount > 0 && c.GetContact(0).normal.y < 0.5f) havada = 0f; else if (!indi) { indi = true; rb.linearVelocity *= 0.05f; rb.angularVelocity *= 0.05f; }   // yayin gosterdigi yerde kalir; gemi yatarsa oradan yuvarlanir
             if (c.relativeVelocity.magnitude > 1.5f) g.audioHub.Play(Sfx.Block, Mathf.Clamp01(c.relativeVelocity.magnitude / 12f) * 0.35f);
         }
     }

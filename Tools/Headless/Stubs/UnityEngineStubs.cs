@@ -142,7 +142,7 @@ namespace UnityEngine
     public enum ForceMode { Force, Acceleration, Impulse, VelocityChange }
 
     public class Rigidbody : Component
-    {
+    { public Vector3 position { get; set; }
         public float mass { get; set; } public bool isKinematic { get; set; } public bool useGravity { get; set; }
         public RigidbodyConstraints constraints { get; set; } public RigidbodyInterpolation interpolation { get; set; }
         public float linearDamping { get; set; } public float angularDamping { get; set; }
@@ -152,7 +152,7 @@ namespace UnityEngine
         public void AddTorque(Vector3 t, ForceMode m) { }
     }
 
-    public class Collision { public Collider collider { get; } public Vector3 relativeVelocity { get; } }
+    public class Collision { public Collider collider { get; } public Vector3 relativeVelocity { get; } public int contactCount { get; } public ContactPoint GetContact(int i) { return default(ContactPoint); } } public struct ContactPoint { public Vector3 normal, point; }
 
     public struct RaycastHit { public Vector3 point { get; set; } public Vector3 normal { get; set; } public float distance { get; set; } public Collider collider { get; } }
 

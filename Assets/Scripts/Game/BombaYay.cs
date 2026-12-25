@@ -30,7 +30,7 @@ namespace Alabora
             Vector3 o = p.BombaCikis, h = p.BombaHiz, son = o, once = o; float sure = p.BombaSure; bool indi = false; RaycastHit k;
             for (int i = 0; i < N; i++)
             {
-                if (indi) { nokta[i].gameObject.SetActive(false); continue; } Vector3 q = ElBombasi.Yol(o, h, sure * 1.08f * (i + 1) / N); if (Physics.Linecast(once, q, out k, Layers.LevelMask)) { indi = true; q = son = k.point; }
+                if (indi) { nokta[i].gameObject.SetActive(false); continue; } Vector3 q = ElBombasi.Yol(o, h, sure * 1.08f * (i + 1) / N); Vector3 u = q - once; if (Physics.SphereCast(once, 0.09f, u.normalized, out k, u.magnitude, Layers.LevelMask)) { indi = true; q = son = k.point; }
                 nokta[i].gameObject.SetActive(true); nokta[i].position = q; nokta[i].localScale = Vector3.one * Mathf.Clamp((q - p.EyePos).magnitude * 0.028f, 0.10f, 0.52f); once = q;   // uzaktaki nokta da ayni boyda gorunur
             }
             float R = ElBombasi.Alan + p.donanim.patlamaAlan * 0.6f; Indi = indi; Yer = son; Asker = 0; if (indi) for (int i = 0; i < g.enemies.Count; i++) if (g.enemies[i].Alive && (g.enemies[i].Center - son).magnitude < R) Asker++;
