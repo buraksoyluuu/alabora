@@ -193,3 +193,8 @@ Soru sormadan, belirsizlikte en basit çözüm seçilerek verilen kararlar.
 - Yalnız içinde bulunulan mekân bellekte durur (dokular: platform 28, ada 46, KUZEY 43, ortak 44 MB; üçü birden 160 MB idi, artık en çok 90 MB). Mekân değişince eskisinin dokusu, ağı ve malzemesi atılır.
 - Menünün arkasında açılışta en ileri gidilen, sonra son oynanan mekân görünür: bölümden çıkınca yeniden yükleme olmaz.
 - KUZEY'in gökyüzü ve güverte dokularına öteki mekânlarla aynı sarma ve keskinlik ayarı verildi (unutulmuştu).
+
+## 0.9.5: duyurular ve mağaza hazırlığı
+- **Oyun içi yazılar tek yerden (`Duyuru`).** Üç tür: tehlike (şeritli kırmızı çelik), haber (ıslak çelik), ipucu (koyu cam). Kazanç satırı puanın yanında, nişanın sağ üstünde. Önemli olan yer alır, diğeri sırada bekler; hiçbir ekran boyunda iki yazı üst üste gelmez (`A_Duyuru`).
+- **Test sürümünde satış:** sürüm 0.x iken mağazada henüz açılmamış ürün "TEST: BEDAVA" görünür ve parasız verilir. 1.0'da kendiliğinden kapanır.
+- **Gizlilik sayfası** `site` dalında, GitHub Pages ile yayında.
