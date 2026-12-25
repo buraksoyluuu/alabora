@@ -58,7 +58,7 @@ namespace Alabora
         readonly List<GameObject> lambaI = new List<GameObject>();
         Transform platform, ada, adaKiyi; MeshRenderer gokR, denizR; int mekan = -1; bool yagar = true; Color sisRenk = SisRengi;
         readonly Vector4[] lambaP = new Vector4[4], lambaY = new Vector4[4], lambaR = new Vector4[4];
-        Transform buz, buzKiyi, kar; float karKay, tipiKay; readonly Vector4[] buzP = new Vector4[4], buzY = new Vector4[4], buzR = new Vector4[4];
+        Transform buz, buzKiyi, kar; GameObject tipiKat; float karKay, tipiKay; readonly Vector4[] buzP = new Vector4[4], buzY = new Vector4[4], buzR = new Vector4[4];
         public static bool BuzVar { get { return Resources.Load<TextAsset>("Gercek/buz_sabit") != null; } }
         /// <summary>KUZEY: buz tutmus guverte kaygandir.</summary>
         public bool Buzda { get { return mekan == 2; } }
@@ -91,6 +91,7 @@ namespace Alabora
             }
             Mesh m = new Mesh(); m.name = "Kar"; m.vertices = v; m.uv = u; m.colors = c; m.triangles = t; m.bounds = new Bounds(Vector3.zero, Vector3.one * 80f); kar = new GameObject("Kar").transform; kar.SetParent(pivot, false);
             for (int i = 0; i < 2; i++) { GameObject go = new GameObject("Katman"); go.transform.SetParent(kar, false); go.transform.localPosition = new Vector3(0f, i * Kutu, 0f); go.AddComponent<MeshFilter>().sharedMesh = m; Gercek.Ciz(go, Gercek.Isilti("isilti", true)); }
+            tipiKat = new GameObject("Tipi"); tipiKat.transform.SetParent(kar, false); for (int i = 0; i < 6; i++) { GameObject go = new GameObject("Katman"); go.transform.SetParent(tipiKat.transform, false); go.transform.localPosition = new Vector3(0f, i % 2 * Kutu, 0f); go.transform.localRotation = Quaternion.Euler(0f, 47f + i / 2 * 61f, 0f); go.transform.localScale = new Vector3(0.8f - i / 2 * 0.18f, 1f, 0.8f - i / 2 * 0.18f); go.AddComponent<MeshFilter>().sharedMesh = m; Gercek.Ciz(go, Gercek.Isilti("isilti", false)); } tipiKat.SetActive(false);
             kar.gameObject.SetActive(false);
         }
         public static bool AdaVar { get { return Resources.Load<TextAsset>("Gercek/ada_sabit") != null; } }
@@ -205,7 +206,7 @@ namespace Alabora
         public void Gecis(int ton, bool yagmurlu, bool karanlik) { havaHedef = Hava_[Mathf.Clamp(ton, 0, Hava_.Length - 1)]; if (yagmurlu != yagar) Yagmur(yagmurlu); karart = karanlik ? 1f : 0f; }
         public void Hava(int bolum)
         {
-            LevelCfg c = GameRoot.I.cfg.Bolum(bolum); if (tipi != c.tipi) { tipi = c.tipi; mekan = mekan == 2 || c.mekan == 2 ? -1 : mekan; } Mekan(c.mekan); Yagmur(c.yagmur);
+            LevelCfg c = GameRoot.I.cfg.Bolum(bolum); if (tipi != c.tipi) { tipi = c.tipi; tipiKat.SetActive(tipi > 0f); mekan = mekan == 2 || c.mekan == 2 ? -1 : mekan; } Mekan(c.mekan); Yagmur(c.yagmur);
             karart = c.gece ? 1f : 0f; karartN = 0f; hava = havaHedef = Hava_[Mathf.Clamp(c.hava >= 0 ? c.hava : bolum, 0, Hava_.Length - 1)]; Shader.SetGlobalVector(Ton, hava);
         }
 
