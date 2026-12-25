@@ -280,7 +280,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             for (int i = 0; i < KisimAd.Length; i++)
             {
                 int k = i; Button kb = UIKit.Btn(p, KisimAd[i], C, new Vector2(-262f, 86f - i * 88f), new Vector2(150f, 80f), Click(() => { kisim = k; KisimGoster(); }), 25); Levha kl = (Levha)kb.targetGraphic; kl.tur = LevhaTur.Foto; kl.kesik = 12f; kl.karartma = 0.42f; kl.Foto(new[] { "bolum_0", "bolum_6", "kuzey" }[i]);
-                Text kt = kb.GetComponentInChildren<Text>(); kt.alignment = TextAnchor.LowerLeft; kt.rectTransform.offsetMin = new Vector2(12f, 24f); kisimAlt[i] = AltYazi(kb.transform, "", 14, new Vector2(12f, 9f), new Vector2(126f, 16f)); kisimAlt[i].color = Pal.UiVurgu; kisimB[i] = kb;
+                Text kt = kb.GetComponentInChildren<Text>(); kt.alignment = TextAnchor.LowerLeft; kt.rectTransform.offsetMin = new Vector2(12f, 28f); kisimAlt[i] = AltYazi(kb.transform, "", 14, new Vector2(12f, 9f), new Vector2(126f, 16f)); kisimAlt[i].color = Pal.UiVurgu; kisimB[i] = kb;
             }
             zorBtn = UIKit.Btn(p, "", C, new Vector2(0f, -164f), new Vector2(230f, 44f), Click(g.ZorlukDegis), 20);
             toplamYildiz = Baslik(p, "", 24, new Vector2(1f, 1f), new Vector2(-18f, -20f), new Vector2(130f, 30f), TextAnchor.MiddleRight); toplamYildiz.color = YildizDolu;
