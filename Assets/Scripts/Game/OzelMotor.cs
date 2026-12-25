@@ -53,7 +53,7 @@ namespace Alabora
             BoxCollider b = go.AddComponent<BoxCollider>(); b.center = new Vector3(0f, 0.62f, 0.02f); b.size = new Vector3(0.62f, 1.25f, 0.62f); NavMeshObstacle o = go.AddComponent<NavMeshObstacle>(); o.shape = NavMeshObstacleShape.Box; o.center = b.center; o.size = new Vector3(0.9f, 1.3f, 0.9f); o.carving = true;
             if (Gercek.Var)
             {
-                GameObject m = Gercek.Koy("dumen", dumen, Gercek.Malzeme("dumen", "Canli", "_Renk", "dumen_renk", "_Normal", "duz_normal", "_Puruz", "dumen_puruz")); m.transform.localScale = Vector3.one * 1.12f;
+                Material mt = Gercek.Malzeme("dumen", "Canli", "_Renk", "dumen_renk", "_Normal", "duz_normal", "_Puruz", "dumen_puruz"); mt.SetVector("_Ayar", new Vector4(1f, 0.05f, 1f, 1f)); GameObject m = Gercek.Koy("dumen", dumen, mt); m.transform.localScale = Vector3.one * 1.12f;
                 GameObject s = Gercek.Dortgen("Golge", dumen, "leke", false, new Color(0f, 0f, 0f, 0.6f)); s.transform.localPosition = new Vector3(0f, 0.012f, 0f); s.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); s.transform.localScale = new Vector3(1.6f, 1.6f, 1f);
             }
             else Prims.Make(PrimitiveType.Cube, "Kaide", dumen, new Vector3(0f, 0.6f, 0f), new Vector3(0.6f, 1.2f, 0.6f), Pal.Metal);
