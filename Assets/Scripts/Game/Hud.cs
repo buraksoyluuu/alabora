@@ -80,7 +80,7 @@ namespace Alabora
             healthText = Sert(UIKit.LabelAt(p, "100", 24, new Vector2(0f, 1f), new Vector2(195f, -12f), new Vector2(46f, 28f), TextAnchor.MiddleLeft));
 
             enemyText = Sert(UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(196f, 26f)));
-            puanText = Sert(UIKit.LabelAt(p, "", 25, new Vector2(1f, 1f), new Vector2(-150f, -13f), new Vector2(120f, 28f), TextAnchor.MiddleRight)); puanText.color = Pal.UiVurgu;
+            puanText = Sert(UIKit.LabelAt(p, "", 25, new Vector2(1f, 1f), new Vector2(-136f, -13f), new Vector2(102f, 28f), TextAnchor.MiddleRight)); puanText.color = Pal.UiVurgu;
             puanArti = Sert(UIKit.LabelAt(p, "", 24, new Vector2(0.5f, 0.5f), new Vector2(92f, 6f), new Vector2(110f, 28f), TextAnchor.MiddleLeft)); puanArti.color = Pal.UiVurgu;
             messageText = UIKit.LabelAt(p, "", 20, new Vector2(0.5f, 1f), new Vector2(0f, -42f), new Vector2(410f, 36f)); UIKit.Iz(messageText);
 
@@ -93,13 +93,13 @@ namespace Alabora
             odulFoto = Levha.Koy("Foto", oo, LevhaTur.Foto, Pal.UiDim, 7f); odulFoto.karartma = 0.5f; UIKit.Place(odulFoto.rectTransform, os, new Vector2(6f, 0f), new Vector2(66f, 62f));
             odulUst = UIKit.Vur(UIKit.LabelAt(oo, "", 13, os, new Vector2(79f, 22f), new Vector2(130f, 16f), TextAnchor.MiddleLeft)); odulUst.color = Pal.UiVurgu; odulAd = UIKit.Vur(UIKit.LabelAt(oo, "", 23, os, new Vector2(79f, 2f), new Vector2(130f, 26f), TextAnchor.MiddleLeft)); odulAd.color = Pal.UiYazi; odulNot = UIKit.LabelAt(oo, "", 12, os, new Vector2(79f, -21f), new Vector2(130f, 16f), TextAnchor.MiddleLeft); odulNot.color = Pal.UiSoluk;
             Levha oa = Levha.Koy("Arka", odulKart, LevhaTur.Plaka, Pal.UiButton, 10f); UIKit.Stretch(oa.rectTransform); odulArka = oa.gameObject; odulKart.gameObject.SetActive(false);
-            buyuk = Sert(UIKit.LabelAt(p, "", 46, new Vector2(0.5f, 0.5f), new Vector2(0f, 66f), new Vector2(440f, 54f))); buyuk.color = Pal.UiYazi;
+            buyuk = Sert(UIKit.LabelAt(p, "", 46, new Vector2(0.5f, 0.5f), new Vector2(0f, 66f), new Vector2(400f, 54f))); buyuk.color = Pal.UiYazi;
             ders = Sert(UIKit.LabelAt(p, "", 50, new Vector2(0.5f, 0.5f), new Vector2(0f, 60f), new Vector2(560f, 60f))); ders.color = Pal.UiVurgu;
             dersAlt = UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f), new Vector2(560f, 36f));
 
             Button pause = UIKit.Btn(p, "", new Vector2(1f, 1f), new Vector2(-14f, -12f), new Vector2(50f, 46f), g.PauseGame, 22); pause.targetGraphic.color = Pal.UiDim; UIKit.Ikon(pause.transform, Ik.Dur, new Vector2(0.5f, 0.5f), Vector2.zero, 20f, Pal.UiYazi);
             g.touch.blockers.Add((RectTransform)pause.transform);
-            omuzBtn = UIKit.Btn(p, "", new Vector2(1f, 1f), new Vector2(-70f, -12f), new Vector2(74f, 46f), g.OmuzDegis, 22); omuzBtn.targetGraphic.color = Pal.UiDim; sahis1 = UIKit.Resim2(omuzBtn.transform, "sahis_1", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(40f, 25f)); sahis3 = UIKit.Resim2(omuzBtn.transform, "sahis_3", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(40f, 25f)); sahisY = UIKit.Vur(UIKit.LabelAt(omuzBtn.transform, "", 12, new Vector2(0.5f, 0f), new Vector2(0f, 3f), new Vector2(70f, 15f))); sahisY.color = Pal.UiYazi;
+            omuzBtn = UIKit.Btn(p, "", new Vector2(1f, 1f), new Vector2(-70f, -12f), new Vector2(60f, 46f), g.OmuzDegis, 22); omuzBtn.targetGraphic.color = Pal.UiDim; sahis1 = UIKit.Resim2(omuzBtn.transform, "sahis_1", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(40f, 25f)); sahis3 = UIKit.Resim2(omuzBtn.transform, "sahis_3", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(40f, 25f)); sahisY = UIKit.Vur(UIKit.LabelAt(omuzBtn.transform, "", 12, new Vector2(0.5f, 0f), new Vector2(0f, 3f), new Vector2(57f, 15f))); sahisY.color = Pal.UiYazi;
             bombaNot = Sert(UIKit.LabelAt(p, "", 22, new Vector2(0.5f, 0.5f), new Vector2(0f, -56f), new Vector2(360f, 28f))); g.touch.blockers.Add((RectTransform)omuzBtn.transform);
 
             // Sag basparmak: ates ve durbun. Ikisi de suruklenince bakar.
@@ -193,7 +193,7 @@ namespace Alabora
         static void Ac(Levha l, bool v) { if (l.gameObject.activeSelf != v) l.gameObject.SetActive(v); }
         Image sahis1, sahis3; Text sahisY, bombaNot;
         /// <summary>Bomba nisaninda alandaki asker sayisi; -1 gizler.</summary>
-        public void BombaBilgi(int n, bool yakin) { if (bombaNot == null) return; string s = n < 0 ? "" : yakin ? "ÇOK YAKIN, SEN DE YARALANIRSIN" : n > 0 ? n + " ASKER ALANDA, BIRAK" : "ALAN BOŞ"; if (bombaNot.text != s) bombaNot.text = s; bombaNot.color = yakin ? new Color(1f, 0.78f, 0.25f) : n > 0 ? new Color(1f, 0.36f, 0.18f) : Pal.UiSoluk; }
+        public void BombaBilgi(int n, bool yakin) { if (bombaNot == null) return; string s = n < 0 ? "" : yakin ? "ÇOK YAKIN, SEN DE YARALANIRSIN" : n > 0 ? n + " ASKER ALANDA, BIRAK" : "ALAN BOŞ"; if (bombaNot.text != s) bombaNot.text = s; bombaNot.color = yakin ? new Color(1f, 0.78f, 0.25f) : n > 0 ? Pal.UiYazi : Pal.UiSoluk; }
         void SahisCiz() { bool o = g.save.omuz; if (sahis3.gameObject.activeSelf != o || sahisY.text == "") { sahis3.gameObject.SetActive(o); sahis1.gameObject.SetActive(!o); sahisY.text = o ? "3. ŞAHIS" : "1. ŞAHIS"; } }
         void DalgaTick(PlayerController pl, float udt)
         {
