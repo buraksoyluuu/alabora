@@ -19,6 +19,5 @@ for tur, ds in (("icon", [D + "/gorsel/ikon.png"]), ("featureGraphic", [D + "/go
     for f in ds:
         bak(s.post(f"{U}/{e}/listings/{L}/{tur}", params={"uploadType": "media"}, data=open(f, "rb").read(), headers={"Content-Type": "image/png" if f.endswith("png") else "image/jpeg"}), tur + " " + os.path.basename(f))
 r = s.post(f"{B}/{e}:commit", params={"changesNotSentForReview": "true"})
-if not r.ok and "changesNotSentForReview" in r.text:
-    print(r.text[:300]); r = s.post(f"{B}/{e}:commit")
+# Bayrak reddedilirse kaydetme: bayraksiz kayit degisikligi kendiliginden incelemeye yollar
 bak(r, "kayıt")
