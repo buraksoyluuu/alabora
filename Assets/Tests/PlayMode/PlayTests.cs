@@ -273,7 +273,7 @@ namespace Alabora.Tests
             {
                 g.Play(b[i]); yield return Bekle(() => g.enemies.Count > 1, 60f); g.player.health.Reset(); yield return WaitReal(1.5f); g.player.health.Reset(); Time.timeScale = 0f;
                 for (int h = 0; h < 2; h++) { Assert.AreEqual(i, GercekDunya.I.MekanNo); Kalite.HafifYap(h == 1); Assert.AreEqual(h == 1, Kalite.Hafif); foreach (SkinnedMeshRenderer r in Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Assert.AreEqual(Kalite.Deri, r.quality); yield return null; yield return Capture("hafif_" + b[i] + (h == 1 ? "_hafif" : "_tam") + ".png", Sizes[0], null); }
-                Kalite.HafifYap(false); Time.timeScale = 1f; g.ToMenu(); yield return null;
+                Kalite.HafifYap(false); Time.timeScale = 1f; g.PauseGame(); g.ToMenu(); yield return null; Assert.AreNotEqual(ScreenId.Game, g.flow.Current);
             }
         }
 
