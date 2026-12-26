@@ -1,4 +1,4 @@
-"""Google Play İngilizce mağaza sayfası: metin, ikon, tanıtım görseli, ekran görüntüleri. Değişikliği taslak bırakır, incelemeye GÖNDERMEZ."""
+"""Google Play İngilizce mağaza sayfası: metin, ikon, tanıtım görseli, ekran görüntüleri. Kaydedince Google incelemesine gider."""
 import glob, json, os, sys
 from google.oauth2 import service_account
 from google.auth.transport.requests import AuthorizedSession
@@ -18,6 +18,5 @@ for tur, ds in (("icon", [D + "/gorsel/ikon.png"]), ("featureGraphic", [D + "/go
     bak(s.delete(f"{B}/{e}/listings/{L}/{tur}"), "sil " + tur)
     for f in ds:
         bak(s.post(f"{U}/{e}/listings/{L}/{tur}", params={"uploadType": "media"}, data=open(f, "rb").read(), headers={"Content-Type": "image/png" if f.endswith("png") else "image/jpeg"}), tur + " " + os.path.basename(f))
-r = s.post(f"{B}/{e}:commit", params={"changesNotSentForReview": "true"})
-# Bayrak reddedilirse kaydetme: bayraksiz kayit degisikligi kendiliginden incelemeye yollar
+r = s.post(f"{B}/{e}:commit")   # kayit sayfayi kendiliginden incelemeye yollar
 bak(r, "kayıt")
