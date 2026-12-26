@@ -4,6 +4,8 @@
 - 0.9.5 mağazaya gitmedi. İlk denemede sanal telefonda bot 18. bölümde takıldı; ikincide bot bütün bölümleri bitirdi ama oyunun ilk açılışı öne gelmedi.
 - 18. bölüm Unity'de 37 kez oynandı: 36 galibiyet, takılma yok. Takılmanın kesin nedeni yinelenemedi; kenar dışında kalan askerin bölümü kilitleyebildiği bulundu ve düzeltildi (A_KenardaTakilan_BolumuKilitlemez).
 - İngilizce: 9 ekran ve oynanış testi ikinci dilde geçti, çevrilmemiş metin kalmadı.
+- Actions 51867465499: kural testleri 60/60, Unity oynanış testleri, Android emülatörü ve paket testi geçti; Play iç test ve TestFlight'a yüklendi, Play kapalı testi incelemede.
+- iOS 1.0 (derleme 141, Actions 51867491914): Unity 41/45, 4 test elle çalıştırıldığı için atlandı; TestFlight'ta.
 - Ölçülmedi: gerçek telefonda kare hızı, eğim hissi, titreşim, ses; gerçek mağaza satın alması.
 
 ## 0.9.0 (2026-12-25, Actions 51743129253)
