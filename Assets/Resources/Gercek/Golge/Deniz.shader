@@ -16,6 +16,7 @@ Shader "Alabora/Deniz"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.5
+            #pragma multi_compile_fragment _ AL_HAFIF
             #include "AlaboraOrtak.cginc"
             TEX(_Gok) TEX(_Kopuk) TEX(_Dalga)
             struct S2 { float4 pos : SV_POSITION; float3 p : TEXCOORD0; float3 l : TEXCOORD1; float3 n : TEXCOORD2; float k : TEXCOORD3; };
@@ -36,6 +37,18 @@ Shader "Alabora/Deniz"
             }
             float4 frag(S2 i) : SV_Target
             {
+            #ifdef AL_HAFIF
+                float3 v = _WorldSpaceCameraPos - i.p; float d = length(v); v /= d;
+                float3 vl = normalize(mul(v, (float3x3)unity_ObjectToWorld));
+                float t = _AlZaman.x; float2 a = T2(_Dalga, i.l.xz * 0.17 + float2(t * 0.04, t * 0.03)).xy * 2 - 1;
+                float3 n = normalize(float3(i.n.x + a.x * 0.5 * saturate(1.1 - d / 130), 1, i.n.z + a.y * 0.5 * saturate(1.1 - d / 130)));
+                float3 R = reflect(-vl, n); R.y = abs(R.y);
+                float3 c = lerp(_AlDeniz.rgb + _AlDenizTepe.rgb * saturate(i.k * 0.8 + 0.15), HdrAc(T2L(_Gok, Pano(R), 4).rgb) * 0.95, saturate(0.02 + 0.98 * Fres(dot(n, vl))));
+                float w = smoothstep(0.72, 1.02, T2(_Kopuk, i.l.xz * 0.12 + a * 0.05).r * 1.12 + saturate(i.k * 1.5 - 0.12) * 0.55);
+                c = lerp(c, _AlKopukRenk.rgb, w * 0.85 * _AlDenizTepe.w * saturate(1.2 - d / 260));
+                c = lerp(Sisle(c, d), _AlSis.rgb * 1.12 + _AlSis.a, smoothstep(60, 620, d) * 0.8);
+                return CikIsi(c, 1, -1);
+            #else
                 float3 v = _WorldSpaceCameraPos - i.p; float d = length(v); v /= d;
                 float3 vl = normalize(mul(v, (float3x3)unity_ObjectToWorld));       // yatmis denizin kendi eksenine
                 float t = _AlZaman.x, ya = saturate(1.1 - d / 130);
@@ -52,6 +65,7 @@ Shader "Alabora/Deniz"
                 c += sp * 0.03 + dif * 0.02;
                 c = lerp(Sisle(c, d), _AlSis.rgb * 1.12 + _AlSis.a, smoothstep(60, 620, d) * 0.8);
                 return CikIsi(c, 1, -1);
+            #endif
             }
             ENDHLSL
         }

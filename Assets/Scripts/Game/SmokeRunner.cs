@@ -85,10 +85,10 @@ namespace Alabora
             }
             Debug.Log("[SMOKE] bolum " + (bolum + 1) + " acilis " + (Time.realtimeSinceStartup - acilis).ToString("0") + " sn");
             g.cam.enabled = true;
-            string[] tur = { "yalin", "msaa", "aniso", "hepsi" };
-            for (int k = 0; k < (bolum == 0 ? 4 : 1); k++)
+            string[] tur = { "yalin", "msaa", "aniso", "hepsi", "hafif" };
+            for (int k = 0; k < (bolum == 0 ? 5 : 1); k++)
             {
-                g.cam.allowMSAA = k == 1 || k == 3; QualitySettings.anisotropicFiltering = k >= 2 ? AnisotropicFiltering.Enable : AnisotropicFiltering.Disable;
+                Kalite.HafifYap(k == 4); g.cam.allowMSAA = k == 1 || k == 3; QualitySettings.anisotropicFiltering = k == 2 || k == 3 ? AnisotropicFiltering.Enable : AnisotropicFiltering.Disable;
                 foreach (string ad in adlar)
                 {
                     if (k > 0 && ad != "deniz" && ad != "asker3" && ad != "sabit" && ad != "guverte") continue;
@@ -100,7 +100,7 @@ namespace Alabora
                 }
             }
             for (int i = 0; i < hepsi.Length; i++) if (hepsi[i] != null) hepsi[i].enabled = eski[i];
-            g.PauseGame(); g.ToMenu(); yield return null;
+            Kalite.HafifYap(false); g.PauseGame(); g.ToMenu(); yield return null;
         }
 
         /// <summary>Bir bolum uzarsa neyin takildigini yazar.</summary>

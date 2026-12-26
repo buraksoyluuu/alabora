@@ -57,5 +57,6 @@ GECTI   OzelOyun_BolumlerUretilir_ZorlukTavandaDurur_KayitDonusur
 GECTI   OzelOyun_Isyan_Merdiven_Pil
 GECTI   OzelOyun_Batan_Fitil_Borda
 GECTI   Dil_IngilizceKaliplar
+GECTI   Kalite_ZayifTelefonHafifBaslar_KilitliTelefonBozulmaz
 GECTI   ReklamKurali_IlkUcBolumdeYok_SikGosterilmez
-Kural testleri: 60 gecti, 0 kaldi
+Kural testleri: 61 gecti, 0 kaldi

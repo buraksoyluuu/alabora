@@ -18,11 +18,24 @@ Shader "Alabora/Guverte"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.5
+            #pragma multi_compile_fragment _ AL_HAFIF
             #include "AlaboraOrtak.cginc"
             TEX(_Renk) TEX(_Puruz) TEX(_Isik) TEX(_Desen) TEX(_Dalga)
             Ara vert(Gir v) { return Dik(v); }
             float4 frag(Ara i) : SV_Target
             {
+            #ifdef AL_HAFIF
+                float4 des = T2(_Desen, i.p.xz * 1.6667);
+                float3 alb = Ac(T2(_Renk, i.uv).rgb) * (0.72 + 0.56 * des.a), lm = HdrAc(T2(_Isik, i.uv).rgb);
+                float r = T2(_Puruz, i.uv).r, su = saturate(1 - r * 3.2);
+                float3 v = _WorldSpaceCameraPos - i.p; float d = length(v); v /= d;
+                float2 wn = (T2(_Dalga, i.p.xz * 1.2 + _AlZaman.x * float2(0.07, 0.05)).xy * 2 - 1) * (0.03 + 0.05 * su) * saturate(1.2 - d * 0.03) + (des.xy * 2 - 1) * (0.26 * (1 - su) * saturate(1.15 - d * 0.06));
+                float3 n = i.n.y < 0.5 ? normalize(i.n) : normalize(float3(wn.x, 1, wn.y));
+                float3 R = reflect(-v, n); R.y = abs(R.y);
+                float f = lerp(0.05, 0.03, su) + lerp(0.55, 0.97, su) * Fres(dot(n, v));
+                float3 c = alb * (lm + IsiklarHafif(i.p, n, 0)) * (1 - su * 0.35) + Ortam(R, lerp(max(r, 0.2), 0.05, su) * 0.8) * f * lerp(0.75, 1.0, su);
+                return Cik(Sisle(c, d), 1);
+            #else
                 float4 des = T2(_Desen, i.p.xz * 1.6667);
                 float3 alb = Ac(T2(_Renk, i.uv).rgb) * (0.72 + 0.56 * des.a), lm = HdrAc(T2(_Isik, i.uv).rgb);
                 float r = T2(_Puruz, i.uv).r, su = saturate(1 - r * 3.2);
@@ -43,6 +56,7 @@ Shader "Alabora/Guverte"
                 float f = lerp(0.05, 0.03, su) + (lerp(0.55, 0.97, su)) * Fres(dot(n, v)) ;
                 float3 c = alb * (lm + dif) * (1 - su * 0.35) + Ortam(Rk, pr * 0.8) * f * lerp(0.75, 1.0, su) + sp * lerp(f, 0.06, 0.5);
                 return Cik(Sisle(c, d), 1);
+            #endif
             }
             ENDHLSL
         }

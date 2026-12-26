@@ -191,7 +191,7 @@ namespace UnityEngine
         public void RecalculateBounds() { }
     }
 
-    public class Shader : Object { public static Shader Find(string name) { return null; } public static int PropertyToID(string n) { return 0; } public static void SetGlobalTexture(string n, Texture t) { } public static void SetGlobalVector(int n, Vector4 v) { } public static void SetGlobalVector(string n, Vector4 v) { } public static Vector4 GetGlobalVector(string n) { return Vector4.zero; } public static void SetGlobalVectorArray(string n, Vector4[] v) { } }
+    public class Shader : Object { public static void EnableKeyword(string k) { } public static void DisableKeyword(string k) { } public static Shader Find(string name) { return null; } public static int PropertyToID(string n) { return 0; } public static void SetGlobalTexture(string n, Texture t) { } public static void SetGlobalVector(int n, Vector4 v) { } public static void SetGlobalVector(string n, Vector4 v) { } public static Vector4 GetGlobalVector(string n) { return Vector4.zero; } public static void SetGlobalVectorArray(string n, Vector4[] v) { } }
 
     public class Material : Object
     {
@@ -295,7 +295,7 @@ namespace UnityEngine
         public static void SetResolution(int w, int h, bool f) { }
         public static int width { get; } public static int height { get; } public static Rect safeArea { get; } public static int sleepTimeout { get; set; }
     }
-    public static class SystemInfo { public static bool supportsAccelerometer { get; } public static bool supportsGyroscope { get; } }
+    public static class SystemInfo { public static string graphicsDeviceName { get; } public static int systemMemorySize { get; } public static bool supportsAccelerometer { get; } public static bool supportsGyroscope { get; } }
     public enum RuntimePlatform { IPhonePlayer, Android, LinuxPlayer } public enum TouchScreenKeyboardType { Default } public class TouchScreenKeyboard { public enum Status { Visible, Done, Canceled, LostFocus } public static bool isSupported { get; } public string text { get; set; } public Status status { get; } public static TouchScreenKeyboard Open(string t, TouchScreenKeyboardType k, bool a, bool b, bool c, bool d, string p, int n = 0) { return null; } public static bool hideInput { get; set; } public bool active { get; set; } }
     public enum SystemLanguage { Turkish, English }
     public enum LogType { Error, Assert, Warning, Log, Exception }
@@ -306,7 +306,7 @@ namespace UnityEngine
         public static bool runInBackground;
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceived; public static bool isMobilePlatform { get; } public static void Quit(int code) { }
-        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.9.6"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
+        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.9.7"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
     }
     public enum AnisotropicFiltering { Disable, Enable, ForceEnable }
     public static class QualitySettings

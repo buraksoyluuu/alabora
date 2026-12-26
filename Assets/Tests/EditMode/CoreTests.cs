@@ -768,6 +768,20 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void Kalite_ZayifTelefonHafifBaslar_KilitliTelefonBozulmaz()
+        {
+            Assert.AreEqual(3, KaliteKurali.Baslangic("Adreno (TM) 506", 3700)); Assert.AreEqual(3, KaliteKurali.Baslangic("Mali-G52 MC2", 5600)); Assert.AreEqual(3, KaliteKurali.Baslangic("PowerVR Rogue GE8320", 3800)); Assert.AreEqual(3, KaliteKurali.Baslangic("Adreno (TM) 740", 2800));
+            Assert.AreEqual(0, KaliteKurali.Baslangic("Adreno (TM) 740", 11000)); Assert.AreEqual(0, KaliteKurali.Baslangic("Adreno (TM) 618", 5600)); Assert.AreEqual(0, KaliteKurali.Baslangic("Adreno (TM) 540", 3900)); Assert.AreEqual(0, KaliteKurali.Baslangic("Mali-G78", 7600)); Assert.AreEqual(0, KaliteKurali.Baslangic(null, 0));
+            KaliteKurali k = new KaliteKurali(); Assert.IsFalse(k.Olc(58f)); Assert.AreEqual(0, k.kademe, "akici telefon dokunulmaz");
+            // Cozunurlugun ise yaramadigi telefon yine de hafif golgelendiriciye ulasir (eski surum burada pes ediyordu)
+            Assert.IsTrue(k.Olc(20f)); Assert.IsTrue(k.Olc(20f)); Assert.AreEqual(2, k.kademe); Assert.IsTrue(k.Hafif); Assert.IsTrue(k.Olc(33f)); Assert.IsTrue(k.Olc(33.5f)); Assert.IsTrue(k.kilit); Assert.IsTrue(k.otuz); Assert.IsTrue(k.Hafif); Assert.IsFalse(k.Olc(10f));
+            // Dusuk guc modu: ekran 30'a kilitli, hafifletmek bosuna
+            k = new KaliteKurali(); k.Olc(30f); k.Olc(30f); Assert.IsTrue(k.Olc(29.9f)); Assert.AreEqual(0, k.kademe); Assert.IsTrue(k.kilit); Assert.IsFalse(k.otuz);
+            // En zayif telefon: sona iner, duzenli 30
+            k = new KaliteKurali { kademe = 3 }; Assert.IsTrue(k.Olc(24f)); Assert.AreEqual(4, k.kademe); Assert.IsTrue(k.Olc(31.5f)); Assert.IsTrue(k.otuz); Assert.AreEqual(4, k.kademe);
+        }
+
+        [Test]
         public void ReklamKurali_IlkUcBolumdeYok_SikGosterilmez()
         {
 ReklamKurali r = new ReklamKurali(); r.Kazandi(); r.Kazandi(); Assert.IsFalse(r.Goster(3, false, 999f)); Assert.IsFalse(r.Goster(5, true, 999f), "reklamsiz alan gormez"); Assert.IsTrue(r.Goster(5, false, 999f)); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 9999f), "tek kazanma yetmez"); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 1100f), "3 dakika dolmadi"); Assert.IsTrue(r.Goster(5, false, 1180f));

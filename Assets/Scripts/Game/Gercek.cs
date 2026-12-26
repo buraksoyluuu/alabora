@@ -68,7 +68,7 @@ namespace Alabora
         public readonly Transform kok;
         public readonly Transform[] kemik;
         readonly Vector3[] p, p2; readonly Quaternion[] q, q2;
-        HareketSeti.Klip simdi; public float zaman; float gecis = 1f, gecisSure = 0.15f;
+        HareketSeti.Klip simdi; public float zaman; float birik; bool atla; float gecis = 1f, gecisSure = 0.15f;
 
         public Oynatici(HareketSeti s, Transform root)
         {
@@ -84,13 +84,14 @@ namespace Alabora
             if (simdi != null && simdi.ad == ad && !bastan) return;
             for (int i = 0; i < p.Length; i++) { p2[i] = p[i]; q2[i] = q[i]; }   // eldeki pozdan karis
             gecis = simdi == null || sure <= 0f ? 1f : 0f; gecisSure = Mathf.Max(0.01f, sure);
-            simdi = set.klipler[ad]; zaman = 0f;
+            simdi = set.klipler[ad]; zaman = birik = 0f;
         }
 
         public void Ilerle(float dt, float hiz)
         {
             if (simdi == null) return;
-            zaman += dt * hiz; if (gecis < 1f) gecis = Mathf.Min(1f, gecis + dt / gecisSure);
+            if (Kalite.Hafif && gecis >= 1f && GameRoot.I != null && (kok.position - GameRoot.I.cam.transform.position).sqrMagnitude > 256f) { if (atla = !atla) { birik += dt * hiz; return; } }
+            zaman += dt * hiz + birik; birik = 0f; if (gecis < 1f) gecis = Mathf.Min(1f, gecis + dt / gecisSure);
             set.Poz(simdi, zaman, p, q);
             if (gecis < 1f)
             {
@@ -242,7 +243,7 @@ namespace Alabora
             SkinnedMeshRenderer r = kok.gameObject.AddComponent<SkinnedMeshRenderer>();
             r.sharedMesh = mesh; r.bones = o.kemik; r.rootBone = kok; r.sharedMaterial = m;
             r.localBounds = new Bounds(new Vector3(0f, 0.9f, 0f), new Vector3(4f, 4f, 4f));
-            r.quality = SkinQuality.Bone4; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            r.quality = Kalite.Deri; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
             r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             return o;
         }

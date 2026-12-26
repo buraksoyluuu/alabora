@@ -106,6 +106,21 @@ void Isiklar(float3 p, float3 n, float3 v, float r, float lambaDif, float golge,
     dif += float3(1.0, 0.6, 0.24) * ak * saturate(dot(n, A) * 0.8 + 0.2); sp += float3(1.0, 0.6, 0.24) * ak * Parla(n, v, A, r);
 }
 
+// Zayif telefon: ayni isiklar, parlama hesabi olmadan. lambaDif = 0 ise lamba dongusu tamamen duser.
+float3 IsiklarHafif(float3 p, float3 n, float lambaDif)
+{
+    float3 dif = 0;
+    if (lambaDif > 0) [unroll] for (int i = 0; i < 4; i++)
+    {
+        float3 L = _AlLamba[i].xyz - p; float d2 = dot(L, L); L *= rsqrt(d2);
+        dif += _AlLambaRenk[i].rgb * (smoothstep(_AlLambaYon[i].w, _AlLambaYon[i].w + 0.22, dot(-L, _AlLambaYon[i].xyz)) / d2 * saturate(dot(n, L)) * lambaDif);
+    }
+    float3 F = _AlFener.xyz - p; float f2 = dot(F, F); F *= rsqrt(f2);
+    dif += float3(0.9, 0.95, 1.0) * (_AlFener.w * smoothstep(0.93, 1.0, dot(-F, _AlFenerYon.xyz)) * smoothstep(1.0, 20.0, f2) / max(f2, 1.0) * saturate(dot(n, F)));
+    float3 A = _AlAlev.xyz - p; float a2 = dot(A, A) + 0.05;
+    return dif + float3(1.0, 0.6, 0.24) * (_AlAlev.w / a2 * saturate(dot(n, A) * rsqrt(a2) * 0.8 + 0.2));
+}
+
 // Teget verisi olmadan normal haritasi
 float3 HaritaNormal(float3 n, float3 p, float2 uv, float3 t)
 {
