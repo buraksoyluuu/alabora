@@ -3,7 +3,7 @@ name: Magaza sayfasi
 on:
   workflow_dispatch:
     inputs:
-      is: { description: "durum | metin | gorsel | yas | genel | urun-gorsel | play", default: durum }
+      is: { description: "durum | metin | gorsel | yas | genel | derleme | urun-gorsel | play", default: durum }
 permissions: { contents: read }
 jobs:
   play:
@@ -17,7 +17,7 @@ jobs:
   apple:
     if: inputs.is != 'play'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - run: |

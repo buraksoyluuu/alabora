@@ -143,6 +143,22 @@ def genel():
         print("metin: inceleme bilgisi yazıldı")
 
 
+def derleme():
+    """1.0 sürümüne en yeni 1.0 derlemesini bağlar (işlenmesini bekler)."""
+    import time
+    aid = app_id(); vid = surum(aid)
+    for _ in range(60):
+        b = call("GET", "/v1/builds", params={"filter[app]": aid, "filter[preReleaseVersion.version]": "1.0", "sort": "-uploadedDate", "limit": 1})["data"]
+        if b and b[0]["attributes"]["processingState"] == "VALID":
+            break
+        print("sürüm işleniyor", [x["attributes"]["processingState"] for x in b], flush=True); time.sleep(30)
+    else:
+        raise SystemExit("derleme hazır değil")
+    b = b[0]; print("sürüm derleme", b["attributes"]["version"], "şifreleme beyanı", b["attributes"].get("usesNonExemptEncryption"))
+    call("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
+    print("sürüm derleme bağlandı", call("GET", f"/v1/appStoreVersions/{vid}/build")["data"]["attributes"]["version"])
+
+
 NOT = """No account or login. The game runs fully offline and is landscape only.
 How to play: left thumb moves, right thumb looks, FIRE shoots. Hold TILT (left side) to lean the ship so enemies slide into the sea; no need to tilt the phone.
 In-app purchases: main menu > ARMORY > SHOP. Some items unlock after chapter 3 or chapter 12. No loot boxes. RESTORE is on the same screen.
@@ -150,4 +166,4 @@ Ads (Google AdMob) are non-personalized on iOS, we do not use the IDFA and do no
 On first launch the game asks for a birth year only to choose ad settings; the year stays on the device."""
 
 if __name__ == "__main__":
-    {"durum": durum, "metin": metin, "gorsel": gorsel, "yas": yas, "genel": genel}[sys.argv[1]]()
+    {"durum": durum, "metin": metin, "gorsel": gorsel, "yas": yas, "genel": genel, "derleme": derleme}[sys.argv[1]]()
