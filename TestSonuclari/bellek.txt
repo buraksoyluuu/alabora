@@ -1,0 +1,9 @@
+tur 0 mekan 0 doku+ag MB 821
+tur 0 mekan 1 doku+ag MB 909
+tur 0 mekan 2 doku+ag MB 867
+tur 1 mekan 0 doku+ag MB 822
+tur 1 mekan 1 doku+ag MB 909
+tur 1 mekan 2 doku+ag MB 867
+tur 2 mekan 0 doku+ag MB 822
+tur 2 mekan 1 doku+ag MB 909
+tur 2 mekan 2 doku+ag MB 867

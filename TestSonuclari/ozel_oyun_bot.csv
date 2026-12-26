@@ -1,0 +1,113 @@
+mod;bolum;gorev;tur;sonuc;sure;indirilen;denize;hasar
+İSYAN;1;10 düşman indir;1;Win;32;10;4;0
+İSYAN;1;10 düşman indir;2;Win;31;10;4;0
+İSYAN;2;5 düşmanı denize dök;1;Win;42;14;5;5
+İSYAN;2;5 düşmanı denize dök;2;Win;22;7;5;0
+İSYAN;3;45 saniye dayan;1;Win;45;16;10;12
+İSYAN;3;45 saniye dayan;2;Win;45;15;10;47
+İSYAN;5;Kaptan'ı yen;1;Win;43;16;10;112
+İSYAN;5;Kaptan'ı yen;2;Win;40;13;7;123
+İSYAN;7;14 düşman indir, en çok 60 hasar al;1;Win;34;14;9;17
+İSYAN;7;14 düşman indir, en çok 60 hasar al;2;Lose;30;11;7;63
+İSYAN;14;35 düşman indir;1;Win;61;35;21;81
+İSYAN;14;35 düşman indir;2;Win;63;35;21;50
+İSYAN;25;Kaptan'ı yen;1;Win;37;21;16;141
+İSYAN;25;Kaptan'ı yen;2;Win;37;19;10;131
+İSYAN;42;16 düşmanı denize dök;1;Lose;17;9;4;173
+İSYAN;42;16 düşmanı denize dök;2;Win;32;25;16;84
+TEK MERMİ;1;10 düşman indir;1;Win;29;10;2;0
+TEK MERMİ;1;10 düşman indir;2;Win;29;10;2;0
+TEK MERMİ;2;14 düşman indir;1;Win;37;14;3;0
+TEK MERMİ;2;14 düşman indir;2;Win;39;14;6;0
+TEK MERMİ;3;45 saniye dayan;1;Win;45;17;6;0
+TEK MERMİ;3;45 saniye dayan;2;Win;45;17;8;0
+TEK MERMİ;5;Kaptan'ı yen;1;Win;31;12;5;84
+TEK MERMİ;5;Kaptan'ı yen;2;Win;31;13;8;0
+TEK MERMİ;7;22 düşman indir;1;Win;47;22;6;0
+TEK MERMİ;7;22 düşman indir;2;Win;49;22;8;0
+TEK MERMİ;14;22 düşman indir, en çok 44 hasar al;1;Win;35;22;6;0
+TEK MERMİ;14;22 düşman indir, en çok 44 hasar al;2;Win;36;22;10;0
+TEK MERMİ;25;Kaptan'ı yen;1;Win;36;21;14;90
+TEK MERMİ;25;Kaptan'ı yen;2;Lose;40;20;12;199
+TEK MERMİ;42;39 düşman indir;1;Win;41;39;29;25
+TEK MERMİ;42;39 düşman indir;2;Win;41;39;29;25
+SİLAH MERDİVENİ;1;4 basamağı çık;1;Win;35;12;4;0
+SİLAH MERDİVENİ;1;4 basamağı çık;2;Win;37;12;5;0
+SİLAH MERDİVENİ;2;4 basamağı çık;1;Win;33;12;6;0
+SİLAH MERDİVENİ;2;4 basamağı çık;2;Win;35;12;6;0
+SİLAH MERDİVENİ;3;5 basamağı çık;1;Win;42;15;12;0
+SİLAH MERDİVENİ;3;5 basamağı çık;2;Win;42;15;9;0
+SİLAH MERDİVENİ;5;Kaptan'ı yen;1;Win;36;14;9;44
+SİLAH MERDİVENİ;5;Kaptan'ı yen;2;Win;39;15;8;32
+SİLAH MERDİVENİ;7;6 basamağı çık;1;Win;42;18;8;0
+SİLAH MERDİVENİ;7;6 basamağı çık;2;Win;40;18;9;34
+SİLAH MERDİVENİ;14;8 basamağı çık;1;Win;44;24;16;0
+SİLAH MERDİVENİ;14;8 basamağı çık;2;Win;42;24;18;0
+SİLAH MERDİVENİ;25;Kaptan'ı yen;1;Win;23;16;13;0
+SİLAH MERDİVENİ;25;Kaptan'ı yen;2;Win;28;21;14;89
+SİLAH MERDİVENİ;42;10 basamağı çık;1;Win;32;30;24;51
+SİLAH MERDİVENİ;42;10 basamağı çık;2;Win;29;30;24;25
+KARARTMA;1;10 düşman indir;1;Win;30;10;6;0
+KARARTMA;1;10 düşman indir;2;Win;30;10;7;0
+KARARTMA;2;45 saniye dayan;1;Win;45;15;11;0
+KARARTMA;2;45 saniye dayan;2;Win;45;15;8;0
+KARARTMA;3;15 düşman indir;1;Win;40;15;11;0
+KARARTMA;3;15 düşman indir;2;Win;41;15;10;0
+KARARTMA;5;Kaptan'ı yen;1;Win;31;12;9;32
+KARARTMA;5;Kaptan'ı yen;2;Win;47;15;11;100
+KARARTMA;7;60 saniye dayan;1;Win;60;26;18;43
+KARARTMA;7;60 saniye dayan;2;Win;60;25;15;0
+KARARTMA;14;13 düşmanı denize dök;1;Win;35;20;13;0
+KARARTMA;14;13 düşmanı denize dök;2;Win;34;20;13;0
+KARARTMA;25;Kaptan'ı yen;1;Win;35;19;16;149
+KARARTMA;25;Kaptan'ı yen;2;Win;33;20;17;131
+KARARTMA;42;120 saniye dayan;1;Win;120;99;82;253
+KARARTMA;42;120 saniye dayan;2;Win;120;118;98;51
+BATAN GEMİ;1;45 saniye dayan;1;Win;45;15;7;0
+BATAN GEMİ;1;45 saniye dayan;2;Win;45;15;7;0
+BATAN GEMİ;2;12 düşman indir;1;Win;32;12;4;0
+BATAN GEMİ;2;12 düşman indir;2;Win;33;12;9;0
+BATAN GEMİ;3;7 düşmanı denize dök;1;Win;32;11;7;4
+BATAN GEMİ;3;7 düşmanı denize dök;2;Win;33;12;7;0
+BATAN GEMİ;5;Kaptan'ı yen;1;Win;38;15;13;83
+BATAN GEMİ;5;Kaptan'ı yen;2;Win;35;14;12;65
+BATAN GEMİ;7;75 saniye dayan;1;Win;75;33;22;12
+BATAN GEMİ;7;75 saniye dayan;2;Win;75;33;23;12
+BATAN GEMİ;14;105 saniye dayan;1;Win;105;63;46;14
+BATAN GEMİ;14;105 saniye dayan;2;Win;105;63;40;33
+BATAN GEMİ;25;Kaptan'ı yen;1;Win;34;20;17;120
+BATAN GEMİ;25;Kaptan'ı yen;2;Win;39;21;14;82
+BATAN GEMİ;42;39 düşman indir;1;Win;39;39;31;51
+BATAN GEMİ;42;39 düşman indir;2;Win;42;39;30;152
+FİTİL;1;3 fitili söndür;1;Win;25;8;5;0
+FİTİL;1;3 fitili söndür;2;Win;23;7;3;0
+FİTİL;2;4 fitili söndür;1;Win;34;12;8;0
+FİTİL;2;4 fitili söndür;2;Win;32;10;4;0
+FİTİL;3;60 saniye dayan;1;Win;60;21;15;15
+FİTİL;3;60 saniye dayan;2;Win;60;22;15;0
+FİTİL;5;Kaptan'ı yen;1;Win;37;13;10;28
+FİTİL;5;Kaptan'ı yen;2;Win;43;16;13;84
+FİTİL;7;20 düşman indir;1;Win;47;20;15;12
+FİTİL;7;20 düşman indir;2;Win;44;20;14;12
+FİTİL;14;10 fitili söndür;1;Win;64;36;26;0
+FİTİL;14;10 fitili söndür;2;Win;65;38;26;0
+FİTİL;25;Kaptan'ı yen;1;Win;33;19;16;138
+FİTİL;25;Kaptan'ı yen;2;Win;37;20;14;140
+FİTİL;42;12 fitili söndür;1;Win;62;58;51;25
+FİTİL;42;12 fitili söndür;2;Win;66;59;51;101
+BORDA;1;1 botu batır;1;Win;18;6;5;0
+BORDA;1;1 botu batır;2;Win;18;6;5;0
+BORDA;2;14 düşman indir;1;Win;40;14;13;0
+BORDA;2;14 düşman indir;2;Win;40;14;13;0
+BORDA;3;2 botu batır;1;Win;44;17;16;0
+BORDA;3;2 botu batır;2;Win;43;16;13;0
+BORDA;5;Kaptan'ı yen;1;Lose;49;20;16;148
+BORDA;5;Kaptan'ı yen;2;Win;52;21;17;138
+BORDA;7;22 düşman indir;1;Win;51;22;18;130
+BORDA;7;22 düşman indir;2;Win;48;22;17;25
+BORDA;14;105 saniye dayan;1;Win;105;60;49;86
+BORDA;14;105 saniye dayan;2;Win;105;58;46;78
+BORDA;25;Kaptan'ı yen;1;Lose;44;23;21;200
+BORDA;25;Kaptan'ı yen;2;Lose;42;23;20;206
+BORDA;42;39 düşman indir;1;Win;56;39;35;162
+BORDA;42;39 düşman indir;2;Lose;39;22;21;311
