@@ -3,19 +3,19 @@ name: Magaza sayfasi
 on:
   workflow_dispatch:
     inputs:
-      is: { description: "durum | metin | gorsel | yas | genel | derleme | urun-gorsel | play", default: durum }
+      is: { description: "durum | metin | gorsel | yas | genel | derleme | urun-gorsel | play | play-ikon", default: durum }
 permissions: { contents: read }
 jobs:
   play:
-    if: inputs.is == 'play'
+    if: startsWith(inputs.is, 'play')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - run: pip install -q google-auth requests && python Tools/magaza/play_sayfa.py
+      - run: pip install -q google-auth requests && python Tools/magaza/${{ inputs.is == 'play-ikon' && 'play_ikon' || 'play_sayfa' }}.py
         env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }
   apple:
-    if: inputs.is != 'play'
+    if: ${{ !startsWith(inputs.is, 'play') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
