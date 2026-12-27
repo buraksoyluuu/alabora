@@ -384,6 +384,7 @@ namespace Alabora
 
         public void Damage(float amount)
         {
+            if (ultra != null && ultra.Acik) amount *= UltraKurali.Zirh;
             if (health.Dead || g.SonCekimde) return;
             health.Damage(amount); if (health.Dead && g.guc[KosuGucu.SonNefes] > 0 && !g.sonNefesBitti) { g.sonNefesBitti = true; health.Canlan(0.4f); g.ui.hud.Buyuk("SON NEFES", 1.4f); g.audioHub.Play(Sfx.Kalp, 1f); } if (g.ozel != null) g.ozel.Hasar(amount);
             shake = 1f;

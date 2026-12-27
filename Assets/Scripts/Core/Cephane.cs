@@ -59,9 +59,9 @@ namespace Alabora
             new SilahTanim { no = Poseidon, yuva = 4, ad = "POSEIDON", not = "Gemi su topu: önündeki herkesi denize süpürür", kod = "poseidon", yol = Edinme.Oyun,
                 ayar = new WeaponCfg { name = "Poseidon", damage = 5f, shotsPerSecond = 12f, magazine = 999, reloadSeconds = 1f, range = 19f, gorus = 46f, tepki = 0f, kafa = 1f, kosu = 0.92f } },
             new SilahTanim { no = Kasirga, yuva = 4, ad = "KASIRGA", not = "Altı namlu, saniyede 22 mermi, siper tanımaz", kod = "kasirga", yol = Edinme.Cp, fiyat = 9000,
-                ayar = new WeaponCfg { name = "Kasırga", damage = 30f, shotsPerSecond = 22f, magazine = 999, reloadSeconds = 1f, range = 44f, hipSpread = 1.7f, gorus = 46f, tepki = 0f, kafa = 1.5f, kosu = 0.86f } },
+                ayar = new WeaponCfg { name = "Kasırga", damage = 42f, shotsPerSecond = 22f, magazine = 999, reloadSeconds = 1f, range = 44f, hipSpread = 1.25f, gorus = 46f, tepki = 0f, kafa = 1.5f, kosu = 0.86f } },
             new SilahTanim { no = Capa, yuva = 4, ad = "ÇAPA", not = "Zıpkın topu: saplar, halatla denize çeker", kod = "capa", yol = Edinme.Para,
-                ayar = new WeaponCfg { name = "Çapa", damage = 95f, shotsPerSecond = 1.25f, magazine = 999, reloadSeconds = 1f, range = 36f, gorus = 46f, tepki = 0f, kafa = 1f, kosu = 0.9f } },
+                ayar = new WeaponCfg { name = "Çapa", damage = 110f, shotsPerSecond = 1.7f, magazine = 999, reloadSeconds = 1f, range = 36f, gorus = 46f, tepki = 0f, kafa = 1f, kosu = 0.9f } },
             new SilahTanim { no = Simsek, yuva = 4, ad = "ŞİMŞEK", not = "Elektromanyetik top: hattaki herkesi deler", kod = "simsek", yol = Edinme.Para,
                 ayar = new WeaponCfg { name = "Şimşek", damage = 420f, shotsPerSecond = 0.8f, magazine = 999, reloadSeconds = 1f, range = 60f, gorus = 46f, tepki = 0f, kafa = 1f, kosu = 0.9f } },
         };

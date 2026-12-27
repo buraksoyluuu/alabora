@@ -5,7 +5,7 @@ namespace Alabora
     /// <summary>ULTRA silah kurali: dusman indirdikce dolar, basinca 8 saniye elde kalir, sonra biter.</summary>
     public static class UltraKurali
     {
-        public const int Yuva = 4, AcilanBolum = 6; public const float Sure = 8f, Baslangic = 0.30f, Indirme = 0.085f, Deniz = 0.12f, Agir = 0.10f, Pasif = 1f / 95f, AcikPay = 0.30f, KaptanPay = 0.22f;
+        public const int Yuva = 4, AcilanBolum = 6; public const float Sure = 8f, Baslangic = 0.30f, Indirme = 0.085f, Deniz = 0.12f, Agir = 0.10f, Pasif = 1f / 95f, AcikPay = 0.30f, KaptanPay = 0.22f, Zirh = 0.6f;
         /// <summary>Bir dusmanin doldurdugu pay. Denize dokmek daha cok, zirhli dusman daha da cok doldurur.</summary>
         public static float Dolum(EnemyKind k, bool deniz) { return (deniz ? Deniz : Indirme) + (k == EnemyKind.Kaptan || k == EnemyKind.Miknatisli || k == EnemyKind.Kalkanli ? Agir * 0.5f : 0f); }
         /// <summary>Patron tek atista en cok caninin bu kadarini kaybeder: ultra, patron dovusunu bitirmez.</summary>

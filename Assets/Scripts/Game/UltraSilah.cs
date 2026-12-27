@@ -43,7 +43,7 @@ namespace Alabora
             switch (No)
             {
                 case Cephane.Kasirga:
-                    don = Mathf.MoveTowards(don, atesli ? 1f : 0f, dt * (atesli ? 2.4f : 0.9f)); bool at = atesli && don > 0.85f; isi = Mathf.MoveTowards(isi, at ? 1f : 0f, dt * (at ? 0.32f : 0.16f));
+                    don = Mathf.MoveTowards(don, atesli ? 1f : 0f, dt * (atesli ? 3.6f : 0.9f)); bool at = atesli && don > 0.85f; isi = Mathf.MoveTowards(isi, at ? 1f : 0f, dt * (at ? 0.32f : 0.16f));
                     if (at && w.CanFire) { p.UltraAtes(w, goz, yon); w.Ammo = w.cfg.magazine; if (Random.value < 0.35f) g.fx.NamluDumani(p.UltraNamlu, yon); }
                     g.audioHub.Loop(Sfx.DonerMotor, don * 0.55f); g.audioHub.Loop(Sfx.DonerAtis, at ? 0.95f : 0f); if (at) p.Sars(0.20f); break;
                 case Cephane.Poseidon:
@@ -83,7 +83,7 @@ namespace Alabora
                 if (!e.Alive || ilk != null && (e.Center - ilk.Center).magnitude > 6f) continue; say++; if (ilk == null) { ilk = e; son = e.Center; } bool cn = e.Alive; e.Cek(UltraKurali.CekisYonu(e.transform.position.x), e.kind == EnemyKind.Kaptan ? UltraKurali.KaptanHasar(w.cfg.damage * p.kosuHasar, e.hpMax) : w.cfg.damage * p.kosuHasar); oldu |= cn; g.fx.Kan_(e.Center, d, 5f, true); if (cn && !e.Alive) vurus++;
             }
             if (say > 0) { g.ui.hud.Isabet(true); g.ui.hud.Basari(say > 1 ? "ÇAPA x" + say : "ÇAPA"); g.HitStop(1.4f); g.audioHub.Play(Sfx.KafaVurus, 0.7f); }
-            ucA = p.UltraNamlu; ucB = son; ucT = 0f; tutulan = ilk != null && ilk.kind != EnemyKind.Kaptan ? ilk : null; tutX = son.x >= 0f ? 1f : -1f; ipT = 1.3f; zipkinT = 0.55f;
+            ucA = p.UltraNamlu; ucB = son; ucT = 0f; tutulan = ilk != null && ilk.kind != EnemyKind.Kaptan ? ilk : null; tutX = son.x >= 0f ? 1f : -1f; ipT = 1.3f; zipkinT = 0.42f;
         }
 
         // ---------- SIMSEK ----------
@@ -93,7 +93,7 @@ namespace Alabora
             g.OlayAtis(); g.audioHub.Play(Sfx.RayAtis, 1f); g.Haptic(2); p.UltraTep(7.5f, 1.35f); float R = w.cfg.range; int n = 0; bool any = false;
             for (int i = g.enemies.Count - 1; i >= 0; i--)
             {
-                if (i >= g.enemies.Count) continue; Enemy e = g.enemies[i]; if (!e.Alive) continue; Vector3 v = e.Center - o; float b = Vector3.Dot(v, d); if (b < 0f || b > R || (v - d * b).magnitude > 0.95f) continue; any = true;
+                if (i >= g.enemies.Count) continue; Enemy e = g.enemies[i]; if (!e.Alive) continue; Vector3 v = e.Center - o; float b = Vector3.Dot(v, d); if (b < 0f || b > R || (v - d * b).magnitude > 1.15f) continue; any = true;
                 float hs = w.cfg.damage * p.kosuHasar; if (e.kind == EnemyKind.Kaptan) hs = UltraKurali.KaptanHasar(hs, e.hpMax); Vector3 c = e.Center; if (e.RayVur(c, d, hs)) { n++; vurus++; } g.fx.Kan_(c, d, 6f, true); g.fx.Burst(c, Pal.Metal, 8, 7f);
             }
             for (int i = 0; i < g.level.barrels.Count; i++) { Barrel q = g.level.barrels[i]; if (!q.gameObject.activeSelf) continue; Vector3 v = q.transform.position + Vector3.up * 0.4f - o; float b = Vector3.Dot(v, d); if (b < 0f || b > R || (v - d * b).magnitude > 0.8f) continue; if (q.sandik) q.Kir(true); else if (q.patlar) q.Tutustur(); }

@@ -68,7 +68,7 @@ namespace Alabora.Tests
         public IEnumerator TearDown()
         {
             if (g != null) Object.Destroy(g.gameObject);
-            Time.captureFramerate = 0; Gelir.GercekSatis = false; GameRoot.DilTest = 0; GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null; GameRoot.BotSilah = -1; Reklam.P = null; Magaza.P = null; Bildirim.P = null; Gelir.SurumZorla = null;
+            Time.captureFramerate = 0; UltraSilah.BotKapali = false; Gelir.GercekSatis = false; GameRoot.DilTest = 0; GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null; GameRoot.BotSilah = -1; Reklam.P = null; Magaza.P = null; Bildirim.P = null; Gelir.SurumZorla = null;
             yield return null;
         }
 
@@ -1032,16 +1032,16 @@ namespace Alabora.Tests
         {
             bool istendi = false; foreach (string ar in System.Environment.GetCommandLineArgs()) if (ar.Contains("Olcum_Silahlar")) istendi = true; if (!istendi) yield break;   // 25 dk surer: yalniz adiyla cagrilinca
             // Bolum suresi dalga araligina bagli oldugundan silahi ayirt etmez: kariyerde 10. akindan, hic egmeden, yalniz bu silahla dayanilan yer olculur
-            StringBuilder sb = new StringBuilder("silah;tur;oldurulen;hasar;saniye\n"); BotKisi kisi = new BotKisi("Silah olcumu", 0.3f, 170f, 1.1f, 0f, 0f, 0.7f);
+            StringBuilder sb = new StringBuilder("silah;tur;oldurulen;hasar;saniye;ultra;ultra_indirme;ultra_sn\n"); BotKisi kisi = new BotKisi("Silah olcumu", 0.3f, 170f, 1.1f, 0f, 0f, 0.7f);
             bool yalnizUltra = false; foreach (string ar in System.Environment.GetCommandLineArgs()) if (ar.Contains("Olcum_SilahlarUltra")) yalnizUltra = true;
             for (int no = 0; no < Cephane.Silahlar.Length; no++)
             {
-                if (yalnizUltra && no != 2 && no < 12) continue; GameRoot.BotSilah = no; BotInput.Kisi = kisi; yield return Boot(true, 5f); GameRoot.BotSilah = no; g.cam.enabled = false; g.save.unlocked = 12; g.save.enIyiAkin = 11; g.save.basKademe = 2;
+                if (yalnizUltra && no != 2 && no < 12) continue; GameRoot.BotSilah = no; UltraSilah.BotKapali = no < 12; BotInput.Kisi = kisi; yield return Boot(true, 5f); GameRoot.BotSilah = no; g.cam.enabled = false; g.save.unlocked = 12; g.save.enIyiAkin = 11; g.save.basKademe = 2;
                 for (int run = 0; run < 5; run++)
                 {
                     // Olumsuz oyuncuyla sabit 150 sn: olum anindaki sans olcumu bozmasin
-                    g.SonsuzOyna(); yield return null; float hasar = 0f, son = g.player.health.Hp; while (g.flow.Current == ScreenId.Game && g.levelTime < 150f) { float h = g.player.health.Hp; if (h < son) hasar += son - h; if (h < 60f) g.player.health.Reset(); son = g.player.health.Hp; yield return null; }
-                    sb.Append(Cephane.Silahlar[no].kod).Append(';').Append(run + 1).Append(';').Append(g.director != null ? g.director.Killed : 0).Append(';').Append(Mathf.RoundToInt(hasar)).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append('\n'); if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); yield return null;
+                    g.SonsuzOyna(); yield return null; float hasar = 0f, son = g.player.health.Hp, uSn = 0f; int uSay = 0, uBas = 0, uOl = 0; bool uAcik = false; while (g.flow.Current == ScreenId.Game && g.levelTime < 150f) { float h = g.player.health.Hp; bool ua = g.player.ultra.Acik; if (ua != uAcik) { if (ua) { uSay++; uBas = g.director.Killed; } else uOl += g.director.Killed - uBas; uAcik = ua; } if (ua) uSn += Time.deltaTime; if (h < son) hasar += son - h; if (h < 60f) g.player.health.Reset(); son = g.player.health.Hp; yield return null; }
+                    sb.Append(Cephane.Silahlar[no].kod).Append(';').Append(run + 1).Append(';').Append(g.director != null ? g.director.Killed : 0).Append(';').Append(Mathf.RoundToInt(hasar)).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(';').Append(uSay).Append(';').Append(uOl).Append(';').Append(Mathf.RoundToInt(uSn)).Append('\n'); if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); yield return null;
                 }
                 File.WriteAllText(Path.Combine(OutDir, "silahlar.csv"), sb.ToString()); Object.Destroy(g.gameObject); g = null; yield return null;
             }
