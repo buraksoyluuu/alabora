@@ -156,27 +156,60 @@ def genel():
         print("metin: inceleme bilgisi yazıldı")
 
 
-def derleme():
-    """1.0 sürümüne en yeni 1.0 derlemesini bağlar (işlenmesini bekler)."""
+def derleme(ad="1.0.2"):
+    """Reddedilen sürümün adını `ad` yapar, o adın en yeni derlemesini ve inceleme notunu bağlar. İncelemeye GÖNDERMEZ."""
     import time
     aid = app_id(); vid = surum(aid)
     for _ in range(60):
-        b = call("GET", "/v1/builds", params={"filter[app]": aid, "filter[preReleaseVersion.version]": "1.0", "sort": "-uploadedDate", "limit": 1})["data"]
+        b = call("GET", "/v1/builds", params={"filter[app]": aid, "filter[preReleaseVersion.version]": ad, "sort": "-uploadedDate", "limit": 1})["data"]
         if b and b[0]["attributes"]["processingState"] == "VALID":
             break
         print("sürüm işleniyor", [x["attributes"]["processingState"] for x in b], flush=True); time.sleep(30)
     else:
         raise SystemExit("derleme hazır değil")
-    b = b[0]; print("sürüm derleme", b["attributes"]["version"], "şifreleme beyanı", b["attributes"].get("usesNonExemptEncryption"))
+    b = b[0]; print("sürüm derleme", ad, b["attributes"]["version"], "şifreleme beyanı", b["attributes"].get("usesNonExemptEncryption"))
+    call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": {"versionString": ad, "releaseType": "MANUAL"}}})
     call("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
-    print("sürüm derleme bağlandı", call("GET", f"/v1/appStoreVersions/{vid}/build")["data"]["attributes"]["version"])
+    d = call("GET", f"/v1/appStoreVersions/{vid}/appStoreReviewDetail")["data"]
+    call("PATCH", f"/v1/appStoreReviewDetails/{d['id']}", {"data": {"type": "appStoreReviewDetails", "id": d["id"], "attributes": {"notes": NOT}}})
+    v = call("GET", f"/v1/appStoreVersions/{vid}")["data"]["attributes"]
+    n = call("GET", f"/v1/appStoreVersions/{vid}/appStoreReviewDetail")["data"]["attributes"].get("notes") or ""
+    print("sürüm son durum", v["versionString"], v.get("appStoreState"), v.get("releaseType"), "derleme", call("GET", f"/v1/appStoreVersions/{vid}/build")["data"]["attributes"]["version"], "not", len(n), n == NOT)
 
 
-NOT = """No account or login. The game runs fully offline and is landscape only.
-How to play: left thumb moves, right thumb looks, FIRE shoots. Hold TILT (left side) to lean the ship so enemies slide into the sea; no need to tilt the phone.
-In-app purchases: main menu > ARMORY > SHOP. Some items unlock after chapter 3 or chapter 12. No loot boxes. RESTORE is on the same screen.
-Ads (Google AdMob) are non-personalized on iOS, we do not use the IDFA and do not track, so there is no App Tracking Transparency prompt. Reward ads are optional.
-On first launch the game asks for a birth year only to choose ad settings; the year stays on the device."""
+NOT = """1. Screen recording
+A recording captured on a physical iPhone is attached to our reply in App Store Connect. It starts with launching the app and shows the first-launch birth year question, the main menu, two full chapters, the ARMORY, the SHOP, two in-app purchases (1,000 CP and 14,000 CP) and the SETTINGS screen. The RESTORE button is visible at the bottom right of the SHOP. The game language in the recording is Turkish; it can be switched to English in SETTINGS.
+- The recording was made with build 1.0.1 (162). The submitted version 1.0.2 has the same launch, menu, shop and purchase flows. It adds improved explosion and water effects, aiming help, a tilt demonstration and one more difficulty level.
+- Accounts: the app has no registration, login or account, so there is no account deletion flow.
+- User-generated content: none. There is no chat, sharing or multiplayer.
+- Paid content: shown in the recording under main menu > ARMORY > SHOP.
+
+2. Purpose and audience
+ALABORA is a single-player first-person action game for players aged 13 and over. The player defends a ship and can tilt the whole deck so that enemies slide into the sea. It offers short missions of about one minute that can be played offline.
+
+3. How to access the main features
+No login or sample files are needed. The game is landscape only.
+- Tap PLAY, choose the story mode and start chapter 1.
+- Left thumb moves, right thumb looks, the FIRE button shoots.
+- Hold TILT on the left side to lean the ship. The phone itself does not need to be tilted.
+- ARMORY contains weapons, outfits and the SHOP. Some shop items unlock after chapter 3 or chapter 12.
+
+4. External services
+- Apple In-App Purchase (StoreKit): all payments.
+- Google AdMob: ads. On iOS they are non-personalized. We do not use the IDFA and do not track.
+- Google Firebase: Analytics, Crashlytics and Remote Config.
+There is no authentication service, no other payment processor and no AI service in the app.
+
+5. Regional differences
+The app works the same way in all regions where it is available. The interface is in Turkish and English.
+
+6. Regulated industry or protected material
+The app is not in a regulated industry. Third-party assets are used under their licenses: Microsoft Rocketbox character models (MIT License), Unity FPS Sample arms (Unity Companion License) and open-licensed fonts (SIL Open Font License).
+
+7. In-app purchases
+- Consumable: 1,000 / 6,000 / 14,000 CP, the in-game currency, which can also be earned by playing.
+- Non-consumable: Starter Pack, Remove Ads (removes ads between chapters), five weapons (Mizrak, Lodos, Akrep, Firtina, Kraken) and one outfit set.
+There are no subscriptions, loot boxes or random paid rewards."""
 
 if __name__ == "__main__":
     {"durum": durum, "inceleme": inceleme, "metin": metin, "gorsel": gorsel, "yas": yas, "genel": genel, "derleme": derleme}[sys.argv[1]]()
