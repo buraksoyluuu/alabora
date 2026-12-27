@@ -174,6 +174,7 @@ namespace Alabora
                 default: return false;
             }
         }
+        const int DenizTurEnCok = 4; int denizTur; public int DenizTur { get { return denizTur; } }
         bool kaptanGitti; /// <summary>Hasar sinirli bolumde sinir asildi.</summary>
         public bool HasarAsti { get { return level != null && level.cfg.hasarSinir > 0 && player.health.Toplam > level.cfg.hasarSinir; } }
         public string HedefYazi()
@@ -413,7 +414,7 @@ namespace Alabora
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
             if (OzelKurali.Mu(index)) { ozel = new OzelMotor(this, index); ozel.SilahKur(); } kaptanGitti = buzDendi = false;
             egKilitT = 0f; egAkin = director.WaveIndex; world.EgimSuresi(player.donanim.egimSure); world.ResetState();
-            bool egmedi = yardim.Seri > 0 && egmeSayisi == 0; if (egmeBolum) { save.egmesiz = egmeSayisi > 0 ? 0 : Mathf.Min(9, save.egmesiz + 1); egmeBolum = false; } ornek.Reset(); ornekGerek = Yenilik.Acik(Yeni.EgmeOrnegi) && !Sonsuz && ozel == null && buzVurusu == null && EgmeOrnegi.Gerek(save.egmesiz, egmedi); if (save.egmesiz >= 2) egmedi = true; levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0 && !egmedi || ozel != null;   // hic egmeden kaybedene ders yeniden verilir
+            bool egmedi = yardim.Seri > 0 && egmeSayisi == 0; if (egmeBolum) { save.egmesiz = egmeSayisi > 0 ? 0 : Mathf.Min(9, save.egmesiz + 1); egmeBolum = false; } denizTur = 0; ornek.Reset(); ornekGerek = Yenilik.Acik(Yeni.EgmeOrnegi) && !Sonsuz && ozel == null && buzVurusu == null && EgmeOrnegi.Gerek(save.egmesiz, egmedi); if (save.egmesiz >= 2) egmedi = true; levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0 && !egmedi || ozel != null;   // hic egmeden kaybedene ders yeniden verilir
             miknatisDendi = false; miknatisT = 0f;
             string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
             if (index == 0) msg = "Sol parmak yürür, sağ parmak bakar. ATEŞ'e basılı tut, DÜRBÜN yakınlaştırır";
@@ -722,6 +723,8 @@ namespace Alabora
             if (level.cfg.hedef != Hedef.Temizle && HedefTamam()) { ui.hud.Refresh(); if (!SonCekim()) Win(); return; }
             if (director.Cleared && level.cfg.hedef != Hedef.Fitil && level.cfg.hedef != Hedef.Borda)
             {
+                // Denize dokme gorevi sayi dolmadan bitmez: az sayida taze asker gelir. Hic egmeyen oyuncu takilmasin diye dort turla sinirli
+                if (level.cfg.hedef == Hedef.DenizeDok && !Sonsuz && denizTur < DenizTurEnCok && bolumDenize < level.cfg.hedefSayi) { denizTur++; int ek = Mathf.Clamp(level.cfg.hedefSayi - bolumDenize, 2, 4); director.Takviye(EnemyKind.Asker, ek); ui.hud.Message("Görev bitmedi: " + (level.cfg.hedefSayi - bolumDenize) + " düşmanı daha denize dök", 3.5f); ui.hud.Refresh(); return; }
                 if (SonCekim()) { ui.hud.Refresh(); return; }
                 if (level.cfg.iskele)
                 {

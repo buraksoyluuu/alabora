@@ -880,3 +880,4 @@ SÜRE ~ TIME
 SÜRE {0} sn ~ TIME {0} s
 ÇAPA x{0} ~ ÇAPA x{0}
 ŞİMŞEK x{0} ~ ŞİMŞEK x{0}
+Görev bitmedi: {0} düşmanı daha denize dök ~ Not done yet: dump {0} more in the sea

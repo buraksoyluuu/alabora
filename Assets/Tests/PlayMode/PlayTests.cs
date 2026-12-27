@@ -1047,6 +1047,15 @@ namespace Alabora.Tests
             }
         }
 
+        /// <summary>Denize dok gorevi: hepsi silahla vurulursa takviye gelir, sonunda bolum yine de biter.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Gorev_DenizeDok_SayiDolmadanBitmez_AmaTakilmaz()
+        {
+            yield return Boot(false, 3f); g.save.unlocked = 5; g.save.ultraTanit = true; ScriptedInput inp = new ScriptedInput(); g.input = inp; g.Play(1); yield return null; float son = Time.realtimeSinceStartup + 400f;
+            while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup < son) { g.player.health.Reset(); Temizle(); yield return null; }
+            Assert.AreEqual(ScreenId.Win, g.flow.Current, "bolum bitmeli"); Assert.IsTrue(g.DenizTur > 0 || g.bolumDenize >= g.level.cfg.hedefSayi, "sayi dolmadan takviyesiz bitti");
+        }
+
         // ---------- ULTRA silahlar ----------
 
         Enemy YakinDusman(float en = 45f) { Enemy e = null; foreach (Enemy q in g.enemies) { if (!q.Alive || q.cfg.yuvada || q.transform.position.y < -0.5f) continue; float d = (q.transform.position - g.player.transform.position).magnitude; if (Physics.Linecast(g.player.EyePos, q.Center, Layers.LevelMask)) d += 15f; if (d < en && d > 1.5f) { en = d; e = q; } } return e; }
