@@ -317,7 +317,7 @@ namespace Alabora
     }
 
     /// <summary>Usta zorlugu: gizli yardim yok, dusman sert, hizli ve isabetli; can gec dolar.</summary>
-    public static class UstaKurali { public const float Hasar = 2.1f, Uyari = 0.68f, Aralik = 0.52f, CanGecikme = 9f, IsabetEk = 0.16f; }
+    public static class UstaKurali { public const float Hasar = 2.3f, Uyari = 0.66f, Aralik = 0.5f, CanGecikme = 9f, IsabetEk = 0.18f, Can = 1.2f; }
 
     /// <summary>Can cubugu: %45'e kadar yesil, %25'e kadar turuncu, altinda kirmizi ve ekran kenari kanlanir.</summary>
     public static class CanGosterge

@@ -316,6 +316,16 @@ namespace Alabora.Tests
             g.player.Place(new Vector3(g.level.halfW - 1.6f, 0.05f, 0f), 72f, g.level.halfW, g.level.halfL, true); g.player.pitch = 26f; yield return WaitReal(0.3f); g.OnSplash(new Vector3(g.level.halfW + 9f, g.cfg.feel.seaLevel, 3f)); yield return WaitReal(0.42f); Time.timeScale = 0f; yield return Capture("yeni_sicrama.png", Sizes[0], null); Time.timeScale = 1f;
         }
 
+        /// <summary>Guvertenin altina kacan oyuncu bulundugu yere geri konur; varil ve sandik ustune binse de bolum kilitlenmez.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Y_GuverteAltinaDusen_GeriDoner()
+        {
+            yield return Boot(false, 1f); ScriptedInput f = new ScriptedInput(); g.input = f; g.save.unlocked = 18; g.Play(17); yield return Bekle(() => !g.Isiniyor, 60f); g.director.EnCokCanli = 0;
+            CharacterController c = g.player.GetComponent<CharacterController>(); foreach (float y in new[] { -0.6f, -4f, -900f }) { c.enabled = false; g.player.transform.position = new Vector3(-4.3f, y, -0.8f); c.enabled = true; yield return WaitReal(0.4f); Assert.Greater(g.player.transform.position.y, -0.2f); Assert.Less(g.player.transform.position.y, 0.6f); Assert.Less(Mathf.Abs(g.player.transform.position.x + 4.3f), 3.2f); }
+            int n = 0; float dip = 0f; foreach (Barrel b in g.level.barrels) for (int i = 0; i < 6; i++) { Rigidbody r = b.GetComponent<Rigidbody>(); r.position = g.player.transform.position + Quaternion.Euler(0f, i * 60f, 0f) * new Vector3(0f, i % 2 == 0 ? 1.4f : 0.6f, 0.35f); r.linearVelocity = Vector3.down * 9f; f.crouch = i % 2 == 1; for (int k = 0; k < 6; k++) { yield return null; dip = Mathf.Min(dip, g.player.transform.position.y); } n++; } Debug.Log("[OLCUM] bastirma " + n + " en alcak " + dip);
+            yield return WaitReal(0.5f); Assert.Greater(g.player.transform.position.y, -0.2f);
+        }
+
         /// <summary>Uc mekanin acilis ucusu: kamera duvarin icinden gecmesin, yazi okunsun.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator Y_BolumAcilisi_UcMekan()

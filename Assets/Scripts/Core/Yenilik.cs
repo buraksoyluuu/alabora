@@ -100,9 +100,9 @@ namespace Alabora
     /// </summary>
     public static class AkilliZorluk
     {
-        public const int EnCok = 6;
+        public const int EnCok = 8;
         /// <summary>can: bitirirken kalan oran, hasar: alinan toplam / en cok can.</summary>
-        public static int Kazandi(int k, float hasarOrani, bool ilkDeneme) { return Mathf.Clamp(k + (!ilkDeneme ? 0 : hasarOrani < 0.35f ? 2 : hasarOrani < 0.9f ? 1 : 0), 0, EnCok); }
+        public static int Kazandi(int k, float hasarOrani, bool ilkDeneme) { return Mathf.Clamp(k + (!ilkDeneme ? 0 : hasarOrani < 0.2f ? 2 : hasarOrani < 0.45f ? 1 : hasarOrani > 0.9f ? -1 : 0), 0, EnCok); }
         public static int Kaybetti(int k) { return Mathf.Clamp(k - 2, 0, EnCok); }
         public static float Hasar(int k) { return 1f + 0.10f * k; }
         public static float Can(int k) { return 1f + 0.05f * k; }

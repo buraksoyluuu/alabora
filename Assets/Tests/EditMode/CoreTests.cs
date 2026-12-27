@@ -814,8 +814,8 @@ namespace Alabora.Tests
         [Test]
         public void AkilliZorluk_KazananSertlesir_KaybedenHizlaRahatlar()
         {
-            int k = 0; for (int i = 0; i < 10; i++) k = AkilliZorluk.Kazandi(k, 0.1f, true); Assert.AreEqual(AkilliZorluk.EnCok, k); Assert.AreEqual(k, AkilliZorluk.Kazandi(k, 0.1f, false)); Assert.AreEqual(4, k = AkilliZorluk.Kaybetti(k)); Assert.AreEqual(0, AkilliZorluk.Kaybetti(1)); Assert.AreEqual(2, AkilliZorluk.Kazandi(2, 1.4f, true), "zor kazanan sertlesmez");
-            Assert.AreEqual(1f, AkilliZorluk.Hasar(0)); Assert.Less(AkilliZorluk.Hasar(6), UstaKurali.Hasar); Assert.Greater(AkilliZorluk.Uyari(6), UstaKurali.Uyari); Assert.AreEqual(0f, NisanKurali.Aci(0, 3f, 60f, 5f)); Assert.Greater(NisanKurali.Aci(2, 3f, 60f, 5f), NisanKurali.Aci(1, 3f, 60f, 5f)); Assert.Less(NisanKurali.Surtunme(2), NisanKurali.Surtunme(1));
+            int k = 0; for (int i = 0; i < 10; i++) k = AkilliZorluk.Kazandi(k, 0.1f, true); Assert.AreEqual(AkilliZorluk.EnCok, k); Assert.AreEqual(k, AkilliZorluk.Kazandi(k, 0.1f, false)); Assert.AreEqual(AkilliZorluk.EnCok - 2, AkilliZorluk.Kaybetti(k)); Assert.AreEqual(0, AkilliZorluk.Kaybetti(1)); Assert.AreEqual(2, AkilliZorluk.Kazandi(2, 0.6f, true)); Assert.AreEqual(1, AkilliZorluk.Kazandi(2, 1.4f, true), "zor kazanan rahatlar");
+            Assert.AreEqual(1f, AkilliZorluk.Hasar(0)); Assert.Less(AkilliZorluk.Hasar(AkilliZorluk.EnCok), UstaKurali.Hasar); Assert.Greater(AkilliZorluk.Uyari(AkilliZorluk.EnCok), UstaKurali.Uyari); Assert.AreEqual(0f, NisanKurali.Aci(0, 3f, 60f, 5f)); Assert.Greater(NisanKurali.Aci(2, 3f, 60f, 5f), NisanKurali.Aci(1, 3f, 60f, 5f)); Assert.Less(NisanKurali.Surtunme(2), NisanKurali.Surtunme(1));
         }
 
         [Test]

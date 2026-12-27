@@ -75,6 +75,12 @@ namespace Alabora
             flash.SetActive(false);
         }
 
+        /// <summary>Kayan bir cisim oyuncuyu guvertenin icine bastirirsa altina duser ve bolum bitmezdi (18. bolum takilmasi): bulundugu yere geri konur.</summary>
+        void GuverteyeDon()
+        {
+            Vector3 p = transform.position; float lx = halfW - pc.edgeMargin, lz = halfL - pc.edgeMargin; p = new Vector3(Mathf.Clamp(p.x, -lx, lx), 0f, Mathf.Clamp(p.z, -lz, lz)); UnityEngine.AI.NavMeshHit h; if (UnityEngine.AI.NavMesh.SamplePosition(p, out h, 3f, UnityEngine.AI.NavMesh.AllAreas)) p = h.position;
+            p.y = 0.08f; cc.enabled = false; transform.position = p; cc.enabled = true; vy = -1f; hizi = Vector3.zero; Havada = false; Debug.LogWarning("[Alabora] Oyuncu guverteye geri alindi");
+        }
         /// <summary>Kosu surerken yeni mekana gecis: yalniz yer ve bakis degisir.</summary>
         public void Tasi(Vector3 pos) { cc.enabled = false; transform.SetPositionAndRotation(pos, Quaternion.identity); cc.enabled = true; yaw = pitch = vy = 0f; hizi = Vector3.zero; Havada = false; UpdateCamera(0f); }
         public void Place(Vector3 pos, float startYaw, float levelHalfW, float levelHalfL, bool shotgun)
@@ -130,7 +136,7 @@ namespace Alabora
             float lx = halfW - pc.edgeMargin, lz = halfL - pc.edgeMargin;
             float tx = Mathf.Clamp(p.x + delta.x, -lx, lx), tz = Mathf.Clamp(p.z + delta.z, -lz, lz);
             delta.x = tx - p.x; delta.z = tz - p.z;
-            cc.Move(delta);
+            cc.Move(delta); if (transform.position.y < -0.3f) GuverteyeDon();
 
             // Silah
             WeaponModel w = Weapon;

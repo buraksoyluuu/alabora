@@ -265,7 +265,7 @@ namespace Alabora
         public float CanKat(EnemyKind k)
         {
             if (k == EnemyKind.Kaptan) return Sonsuz ? KariyerKurali.BossCan(Akin) : 1.4f * yardim.Hasar * level.cfg.kaptanK;
-            return Sonsuz ? KariyerKurali.Can(Akin) : level.cfg.canK * AkilliZorluk.Can(Sertlik);
+            return Sonsuz ? KariyerKurali.Can(Akin) : level.cfg.canK * (Usta ? UstaKurali.Can : AkilliZorluk.Can(Sertlik));
         }
         public float UyariK { get { return Sonsuz ? KariyerKurali.Uyari(Akin) : (Usta ? UstaKurali.Uyari : yardim.Uyari * AkilliZorluk.Uyari(Sertlik)) * (level != null ? level.cfg.uyariK : 1f); } }
         public void ZorlukDegis() { save.usta = !save.usta; save.Store(store); ui.Show(flow.Current); }
