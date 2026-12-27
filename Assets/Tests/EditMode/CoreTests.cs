@@ -851,5 +851,46 @@ namespace Alabora.Tests
         {
 ReklamKurali r = new ReklamKurali(); r.Kazandi(); r.Kazandi(); Assert.IsFalse(r.Goster(3, false, 999f)); Assert.IsFalse(r.Goster(5, true, 999f), "reklamsiz alan gormez"); Assert.IsTrue(r.Goster(5, false, 999f)); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 9999f), "tek kazanma yetmez"); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 1100f), "3 dakika dolmadi"); Assert.IsTrue(r.Goster(5, false, 1180f));
         }
+
+        [Test]
+        public void Telsiz_HerOyuncuda_GundeBir_SaatUygun_Tekrarsiz_IngilizcesiTam()
+        {
+            string yol = "Assets/Resources/Dil/en.txt"; if (!System.IO.File.Exists(yol)) yol = "../../" + yol; Yenilik.HepsiAcik(); System.Random z = new System.Random(5); System.DateTime simdi = new System.DateTime(2027, 1, 6, 22, 40, 0);
+            Dil.Yukle(System.IO.File.ReadAllText(yol)); Dil.Sec(2, false); Dil.Eksik.Clear();
+            for (int k = 0; k < 3000; k++)
+            {
+                SaveData s = SaveData.Load(new MemoryStore(), 18); int bugun = 300 + z.Next(60); s.iler.Hazirla(bugun); s.unlocked = z.Next(1, 19); if (s.unlocked == 18 && z.Next(2) == 0) s.yildiz[17] = 2; s.env.cp = z.Next(9000); s.enIyiAkin = z.Next(3) == 0 ? 0 : z.Next(40);
+                for (int i = 0; i < s.iler.silahOlum.Length; i++) s.iler.silahOlum[i] = z.Next(3) == 0 ? z.Next(900) : 0; for (int i = 4; i < 7; i++) s.env.silah[i] = z.Next(2) == 0; s.iler.Ekle((Sayac)z.Next(10), z.Next(400));
+                if (z.Next(2) == 0) s.telsiz.Kaybetti(z.Next(18), (float)z.NextDouble()); for (int i = z.Next(12); i > 0; i--) s.telsiz.Oynadi(z.Next(24)); s.telsiz.sessiz = z.Next(8);
+                BildirimPlani.Mesaj[] m = BildirimPlani.Kur(s, simdi, bugun, 18); Assert.AreEqual(s.telsiz.sessiz >= 4 ? 4 : 12, m.Length); System.Collections.Generic.HashSet<string> gorulen = new System.Collections.Generic.HashSet<string>(); System.DateTime once = simdi.Date;
+                foreach (BildirimPlani.Mesaj x in m)
+                {
+                    Assert.IsTrue(x.zaman.Date > once, "gunde bir"); once = x.zaman.Date; Assert.IsTrue(x.zaman.Hour >= 10 && x.zaman.Hour <= 20, "gece mesaji " + x.zaman); Assert.IsTrue(gorulen.Add(x.metin), "tekrar: " + x.metin);
+                    Assert.IsTrue(x.metin.Length <= 90 && x.baslik.Length <= 24, x.baslik + " / " + x.metin); Assert.IsFalse(x.kod.IndexOf(';') >= 0 || x.kod.IndexOf('|') >= 0); Dil.Cevir(x.baslik); Dil.Cevir(x.metin);
+                }
+            }
+            Assert.AreEqual(0, Dil.Eksik.Count, string.Join(" | ", Dil.Eksik)); Dil.Sec(1, false); Dil.Yukle(null);
+        }
+
+        [Test]
+        public void Telsiz_DurumaGoreSecer_SessizdeSeyrelir_KayitTutar_KapatilincaEskiPlan()
+        {
+            Yenilik.HepsiAcik(); System.DateTime simdi = new System.DateTime(2027, 1, 6, 12, 0, 0); SaveData s = SaveData.Load(new MemoryStore(), 18); s.iler.Hazirla(370); s.unlocked = 8; s.telsiz.Kaybetti(7, 0.86f); s.env.cp = 2380; s.iler.silahOlum[2] = 241;
+            System.Func<string> hepsi = () => string.Join("\n", System.Array.ConvertAll(BildirimPlani.Kur(s, simdi, 370, 18), x => x.metin)); string t = hepsi(); Assert.IsTrue(t.Contains("8. bölümde %86 tamamdı"), t); Assert.IsTrue(t.Contains("GÖLGE için 120 CP kaldı"), t); Assert.IsTrue(t.Contains("TÜFEK ile 9 düşman daha: ALTIN USTA"), t); Assert.AreEqual(1, BildirimPlani.Kur(s, simdi, 370, 18)[0].zaman.Subtract(simdi.Date).Days);
+            s.telsiz.Kazandi(7); Assert.IsFalse(hepsi().Contains("%86"), "gecilen bolum hatirlatilmaz"); s.telsiz.Kaybetti(2, 0.9f); Assert.IsFalse(hepsi().Contains("%90"), "bitmis bolumun tekrari hatirlatilmaz");
+            TelsizKayit k = s.telsiz; Assert.AreEqual(19, k.Saat()); for (int i = 0; i < 6; i++) { k.Oynadi(13); k.Oynadi(14); } Assert.AreEqual(13, k.Saat()); TelsizKayit gece = new TelsizKayit(); for (int i = 0; i < 6; i++) { gece.Oynadi(23); gece.Oynadi(22); } Assert.AreEqual(20, gece.Saat());
+            Assert.AreEqual(0, k.Geldi(100, false, 0)); Assert.AreEqual(0, BildirimPlani.Giden(k, 100, 23)); Assert.AreEqual(4, BildirimPlani.Giden(k, 104, 15)); Assert.AreEqual(3, BildirimPlani.Giden(k, 104, 9)); Assert.AreEqual(0, k.Geldi(104, false, 4)); Assert.AreEqual(4, k.sessiz); Assert.AreEqual(BildirimPlani.Seyrek, BildirimPlani.Takvim(k));
+            k.acan = "silah.7.104"; MemoryStore m = new MemoryStore(); s.Store(m); TelsizKayit o = SaveData.Load(m, 18).telsiz; Assert.AreEqual(4, o.sessiz); Assert.AreEqual(13, o.Saat()); Assert.AreEqual(104, o.son); Assert.AreEqual(2, o.kayipBolum); Assert.AreEqual("silah.7.104", o.acan);
+            Assert.AreEqual(TelsizKayit.DonusCp, k.Geldi(118, true, 2)); Assert.AreEqual(0, k.sessiz); Assert.AreEqual(BildirimPlani.Gunler, BildirimPlani.Takvim(k)); Assert.AreEqual(0, k.Geldi(118, false, 0), "odul bir kez"); Assert.AreEqual(0, k.Geldi(90, false, 0), "saat geri alinirsa odul yok");
+            SaveData eski = SaveData.Parse("unlocked=5", 18); Assert.AreEqual(-1, eski.telsiz.son); Yenilik.Ayarla(Yeni.Telsiz, false); Assert.AreEqual(6, BildirimPlani.Kur(s, simdi, 370, 18).Length); Yenilik.HepsiAcik();
+        }
+
+        [Test]
+        public void Telsiz_OdulMesaji_GonderildigiGunDeDogru()
+        {
+            Yenilik.HepsiAcik(); int bugun = 370; SaveData s = SaveData.Load(new MemoryStore(), 18); s.iler.Hazirla(bugun); for (int i = 0; i < 3; i++) { s.iler.gunSay[i] = 99999; } Assert.IsTrue(s.iler.BekleyenGorev > 0);
+            foreach (BildirimPlani.Mesaj x in BildirimPlani.Kur(s, new System.DateTime(2027, 1, 6), bugun, 18)) Assert.IsFalse(x.metin.Contains("ödül almanı"), "gunluk odul ertesi gun silinir, soz verilmez");
+            s.iler.haftaSay[0] = 99999; int hafta = s.iler.hafta; foreach (BildirimPlani.Mesaj x in BildirimPlani.Kur(s, new System.DateTime(2027, 1, 6), bugun, 18)) if (x.metin.Contains("ödül almanı")) { int d = int.Parse(x.kod.Split('.')[1]); Assert.AreEqual(hafta, (int)Mathf.Floor((bugun + d + 3) / 7f)); }
+        }
 }
 }

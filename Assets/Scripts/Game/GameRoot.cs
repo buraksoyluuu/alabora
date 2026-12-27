@@ -886,7 +886,7 @@ namespace Alabora
         void Win()
         {
             if (Ozel) { OzelKazan(); return; }
-            wins++; SertlikAyarla(true); yardim.Kazandi(); egmeBolum = !Sonsuz && !Ozel; BolumOlay("chapter_win"); int eskiY = save.YildizAl(levelIndex); bool ilkKaptan = level.cfg.KaptanVar && levelIndex >= Techizat.Biten(save); kazanilan = !Sonsuz && levelIndex >= Techizat.Biten(save) ? levelIndex : -1;
+            wins++; SertlikAyarla(true); yardim.Kazandi(); egmeBolum = !Sonsuz && !Ozel; BolumOlay("chapter_win"); save.telsiz.Kazandi(levelIndex); int eskiY = save.YildizAl(levelIndex); bool ilkKaptan = level.cfg.KaptanVar && levelIndex >= Techizat.Biten(save); kazanilan = !Sonsuz && levelIndex >= Techizat.Biten(save) ? levelIndex : -1;
             save.CompleteLevel(levelIndex, cfg.levels.Length);
             sonToplam = Mathf.Max(1, director.Killed); sonYildiz = Yildiz.Hesap(player.health.Toplam, bolumDenize, sonToplam); puan.Toplam += sonYildiz * 500; rekorOldu = save.RekorMu(levelIndex, puan.Toplam); save.YildizVer(levelIndex, sonYildiz);
             CpVer(CpKurali.Bolum(eskiY, sonYildiz) + (ilkKaptan ? CpKurali.Kaptan * 2 : 0) + huner.Cp); XpVer(puan.Toplam); Say(Sayac.Bolum); Say(Sayac.Yildiz, Mathf.Max(0, sonYildiz - eskiY)); Gorevler.GiysiKontrol(save); player.denemeSilah = -1; if (!BotMode) { gelir.kural.Kazandi(); gelir.BildirimKur(); }
@@ -905,7 +905,7 @@ namespace Alabora
 
         void Lose()
         {
-            losses++; if (!canlandi) player.denemeSilah = -1; egmeBolum = !Sonsuz && !Ozel; BolumOlay("chapter_lose"); if (Sonsuz) KariyerKaydet(); else { SertlikAyarla(false); yardim.Kaybetti(); }
+            losses++; if (!canlandi) player.denemeSilah = -1; egmeBolum = !Sonsuz && !Ozel; BolumOlay("chapter_lose"); if (Sonsuz) KariyerKaydet(); else { SertlikAyarla(false); yardim.Kaybetti(); if (!Ozel && !BotMode) { save.telsiz.Kaybetti(levelIndex, Mathf.Max(0f, Ilerleme)); gelir.BildirimKur(); save.Store(store); } }
             audioHub.Play(Sfx.Lose, 0.9f);
             Haptic(2);
             flow.Go(ScreenId.Lose);
@@ -916,7 +916,8 @@ namespace Alabora
         public void ForceLose() { if (flow.Current == ScreenId.Game) Lose(); }
 
         // Arama gelince / uygulama arka plana gecince oyun duraklar
-        void OnApplicationPause(bool paused) { if (paused && !BotMode) PauseGame(); }
+        void OnApplicationPause(bool paused) { if (BotMode || gelir == null) return; if (paused) { PauseGame(); arkada = true; } else if (arkada) { arkada = false; gelir.Geldi(); } }
+        bool arkada;
         void OnApplicationFocus(bool focus) { if (!focus && !BotMode && !Application.isEditor) PauseGame(); }
 
         void OnDestroy()

@@ -49,7 +49,7 @@ namespace Alabora
         public bool OzelGec(int mod, int n) { if (n <= ozel[mod]) return false; ozel[mod] = n; return true; }
         public int[] guc = new int[Techizat.GucSayisi];   // secilen gelistirmeler
         public bool autoFire = false;    // hedefe gelince silah kendi ateslesin mi
-        public Envanter env = new Envanter(); public Ilerleme iler = new Ilerleme(); public string isim = "ASKER"; public int dogum, dil; public bool omuz, bildirim, bildirimSoruldu, denendi; public string dugmeler = "";
+        public Envanter env = new Envanter(); public Ilerleme iler = new Ilerleme(); public TelsizKayit telsiz = new TelsizKayit(); public string isim = "ASKER"; public int dogum, dil; public bool omuz, bildirim, bildirimSoruldu, denendi; public string dugmeler = "";
         /// <summary>Son level atlamasindan beri gosterilmemis leveller; ekran okuyup sifirlar.</summary>
         public int yeniLevel;
         /// <summary>Nisan yardimi (0 kapali, 1 hafif, 2 guclu); akilli zorluk acik mi ve o anki sertlik.</summary>
@@ -68,7 +68,7 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";ozel=" + string.Join(",", ozel) + ";ozelm=" + ozelMod.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";isim=" + Ad(isim) + ";dil=" + dil.ToString(ci) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + ";dug=" + dugmeler + ";yeni=" + nisanY.ToString(ci) + (akilli ? "1" : "0") + sertlik.ToString(ci) + ";yefs=" + string.Concat(yildizEfsane) + ";ogr=" + (efsane ? "1" : "0") + Mathf.Clamp(egmesiz, 0, 9).ToString(ci) + Mathf.Clamp(Mathf.RoundToInt(nisanPay * 100f), 0, 100).ToString(ci);
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";ozel=" + string.Join(",", ozel) + ";ozelm=" + ozelMod.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";tel=" + telsiz.Yaz() + ";isim=" + Ad(isim) + ";dil=" + dil.ToString(ci) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + ";dug=" + dugmeler + ";yeni=" + nisanY.ToString(ci) + (akilli ? "1" : "0") + sertlik.ToString(ci) + ";yefs=" + string.Concat(yildizEfsane) + ";ogr=" + (efsane ? "1" : "0") + Mathf.Clamp(egmesiz, 0, 9).ToString(ci) + Mathf.Clamp(Mathf.RoundToInt(nisanPay * 100f), 0, 100).ToString(ci);
         }
 
         public static SaveData Parse(string s, int levelCount)
@@ -105,6 +105,7 @@ namespace Alabora
                     case "guc": for (int k3 = 0; k3 < v.Length && k3 < d.guc.Length; k3++) d.guc[k3] = Mathf.Clamp(v[k3] - '0', 0, Techizat.EnCok); break;
                     case "env": d.env = Envanter.Oku(v); yeniKayit = true; break;
                     case "iler": d.iler = Ilerleme.Oku(v); break;
+                    case "tel": d.telsiz = TelsizKayit.Oku(v); break;
                     case "isim": d.isim = Ad(v); break;
                     case "dil": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.dil = Mathf.Clamp(iv, 0, 2); break;
                     case "dogum": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.dogum = iv; break;

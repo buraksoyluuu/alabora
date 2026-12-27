@@ -40,7 +40,7 @@ namespace Alabora.Tests
     {
         public string Fiyat(string kod) { Cephane.Urun u = Cephane.UrunBul(kod); return "₺" + Mathf.RoundToInt(u.dolar * 45f - 0.01f) + ",99"; } public void Al(string kod, System.Action<AlimSonuc> b) { GameRoot.I.gelir.Alindi(kod, "test-" + kod); b(AlimSonuc.Tamam); } public void GeriYukle(System.Action<bool> b) { b(true); }
     }
-    class SahteBildirim : Bildirim.ISaglayici { public int mesaj; public void Kur(BildirimPlani.Mesaj[] m) { mesaj = m.Length; } public void Izin(System.Action<bool> b) { b(true); } public string Acan { get { return null; } } }
+    class SahteBildirim : Bildirim.ISaglayici { public int mesaj; public BildirimPlani.Mesaj[] son; public string acan; public void Kur(BildirimPlani.Mesaj[] m) { mesaj = m.Length; son = m; } public void Izin(System.Action<bool> b) { b(true); } public string Acan { get { return acan; } } }
 
     /// <summary>Gercek Unity fizigi, NavMesh ve arayuz uzerinde calisan testler.</summary>
     public class PlayTests
@@ -251,6 +251,18 @@ namespace Alabora.Tests
         [UnityTest, Timeout(900000)] public IEnumerator En_OzelOyun2() { yield return EnDene(B_OzelOyun_BatanFitilBorda()); }
         [UnityTest, Timeout(900000)] public IEnumerator En_Kuzey() { yield return EnDene(A_KuzeyHikaye()); }
         [UnityTest, Timeout(900000)] public IEnumerator En_Oynanis() { yield return EnDene(B_YeniOynanis_KancaBotBombaOmuzDron()); }
+        /// <summary>Mesajlar gercek oyun akisinda oyuncuya gore yenilenir; geri donen odulunu bir kez alir.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Telsiz_KayipMesajiYazar_DonenOyuncuyaOdul()
+        {
+            SahteBildirim bl = new SahteBildirim(); Bildirim.P = bl; yield return Boot(false, 1f); Assert.AreEqual(0, bl.mesaj, "izin yokken mesaj kurulmaz"); Assert.AreEqual(GameRoot.Bugun, g.save.telsiz.son);
+            g.save.bildirim = true; g.gelir.BildirimKur(); Assert.AreEqual(12, bl.mesaj);
+            g.StartLevel(0); yield return WaitReal(1f); g.ForceLose(); yield return null; Assert.AreEqual(0, g.save.telsiz.kayipBolum); g.save.telsiz.Kaybetti(0, 0.8f); g.gelir.BildirimKur(); StringAssert.Contains("%80", bl.son[0].metin);
+            int cp = g.save.env.cp; g.save.telsiz.son = GameRoot.Bugun - 15; g.save.telsiz.sessiz = 5; bl.acan = "donus.14.1"; g.gelir.Geldi(); yield return null;
+            Assert.AreEqual(cp + TelsizKayit.DonusCp, g.save.env.cp); Assert.AreEqual(0, g.save.telsiz.sessiz); Assert.AreEqual(12, bl.mesaj); g.gelir.Geldi(); Assert.AreEqual(cp + TelsizKayit.DonusCp, g.save.env.cp, "odul bir kez"); Assert.AreEqual(1, Olcum.Gorulen.FindAll(x => x == "comeback").Count);
+            SaveData d = SaveData.Load(store, g.cfg.levels.Length); Assert.AreEqual(GameRoot.Bugun, d.telsiz.son); Assert.AreEqual(cp + TelsizKayit.DonusCp, d.env.cp); yield return WaitReal(0.3f); yield return Capture("telsiz_donus.png", Sizes[0], null);
+        }
+
         [UnityTest, Timeout(900000)] public IEnumerator En_GeriBildirim() { yield return EnDene(B_GeriBildirim_092()); }
         [UnityTest, Timeout(900000)] public IEnumerator En_Duyuru() { yield return EnDene(A_Duyuru()); }
 
@@ -796,7 +808,7 @@ namespace Alabora.Tests
             Bul("MAĞAZA").onClick.Invoke(); yield return Shot(ScreenId.Cephanelik, "_magaza"); g.gelir.SatinAl("silah_firtina", null); Assert.IsTrue(e.silah[9]); g.gelir.Alindi("cp_1000", "ayni"); int c1 = e.cp; g.gelir.Alindi("cp_1000", "ayni"); Assert.AreEqual(c1, e.cp, "ayni islem iki kez verilmez"); g.gelir.SatinAl("set_komando", null); g.ToMenu();
             g.save.isim = "YAĞMUR"; g.save.kariyer = 90000; g.OpenProfil(); yield return WaitReal(0.3f); yield return Shot(ScreenId.Profil); g.ToMenu(); yield return Shot(ScreenId.MainMenu, "_yeni"); g.OpenSettings(); g.OpenDugmeler(); yield return Shot(ScreenId.Dugmeler); g.ui.DugmeTasi(5, new Vector2(-40f, 30f)); yield return Capture("dugme_tasi.png", pt, null); Bul("KAYDET").onClick.Invoke(); Assert.IsTrue(g.save.dugmeler.Length > 0); g.Back(); Assert.AreEqual(ScreenId.MainMenu, g.flow.Current);
             g.Play(4); yield return null; int tr = g.save.Rutbe; g.puan.Toplam = 60000; g.ForceWin(); yield return null; g.ui.KartlariBitir(); yield return Capture("kazan_terfi.png", pt, null); int k = e.cp, bc = g.bolumCp; Assert.Greater(bc, 0); g.CpKatla(); Assert.AreEqual(k + bc, e.cp); int od = rk.odullu; g.CpKatla(); Assert.AreEqual(od, rk.odullu, "x2 bir kez");
-            Bul("ÖDÜLÜNÜ SEÇ").onClick.Invoke(); yield return null; if (g.ui.SoruAcik) { yield return Capture("soru_telsiz.png", pt, null); g.ui.SoruCevap(true); yield return null; Assert.IsTrue(g.save.bildirim); Assert.Greater(bl.mesaj, 0); Assert.IsTrue(bl.mesaj <= 6); }
+            Bul("ÖDÜLÜNÜ SEÇ").onClick.Invoke(); yield return null; if (g.ui.SoruAcik) { yield return Capture("soru_telsiz.png", pt, null); g.ui.SoruCevap(true); yield return null; Assert.IsTrue(g.save.bildirim); Assert.Greater(bl.mesaj, 0); Assert.IsTrue(bl.mesaj <= 12); }
             if (g.flow.Current == ScreenId.Gelistir) g.Back(); g.ToMenu(); g.Play(3); yield return null; Assert.AreEqual(3, g.levelIndex); g.ForceLose(); yield return null; yield return Capture("kaybet_reklam.png", pt, null); Assert.IsTrue(g.CanlanVar); g.Canlan(); yield return null; Assert.AreEqual(ScreenId.Game, g.flow.Current); Assert.IsFalse(g.player.health.Dead); g.ForceLose(); Assert.IsFalse(g.CanlanVar, "bolumde bir kez"); g.ToMenu();
             Gelir.SurumZorla = "0.7.0"; g.gelir.UzakGeldi(new Dictionary<string, string> { { "min_supported_version", "0.8.0" } }); yield return Capture("guncelleme.png", pt, null); Assert.IsTrue(g.gelir.GuncellemeSart); Gelir.SurumZorla = "0.8.0"; g.ui.Guncelle(); Assert.IsFalse(g.gelir.GuncellemeSart); YerlesimBitti();
         }

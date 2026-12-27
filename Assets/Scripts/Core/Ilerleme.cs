@@ -164,29 +164,4 @@ namespace Alabora
         public bool Zorunlu(string surum) { return Eski(surum, enAzSurum); }
         public bool Onerilen(string surum) { return Eski(surum, onerilenSurum); }
     }
-
-    /// <summary>Yerel bildirim plani: gunde en cok bir, 1,2,4,6,9 ve 14. gunler, sonra susar.</summary>
-    public static class BildirimPlani
-    {
-        public static readonly int[] Gunler = { 1, 2, 4, 6, 9, 14 }; public const int Saat = 19;
-        public struct Mesaj { public DateTime zaman; public string baslik, metin, kod; }
-        /// <summary>Metin oyuncunun gercek durumuna gore; hicbiri gercek acil durum uyarisina benzemez.</summary>
-        public static Mesaj[] Kur(SaveData s, DateTime simdi, string[] bolumAd)
-        {
-            Mesaj[] r = new Mesaj[Gunler.Length]; int b = Mathf.Clamp(s.unlocked, 1, bolumAd.Length); string bolum = b + ". bölüm";
-            bool bitti = Techizat.Biten(s) >= Techizat.Tablo.Length; int bek = s.iler.Bekleyen;
-            string[] t =
-            {
-                bitti ? "Kaptan güverteye döndü. Kariyerde " + Mathf.Max(1, s.enIyiAkin) + ". akında kaldın. Onu geçebilir misin?" : b == bolumAd.Length ? "Kaptan güvertede. Son seferinde kazandı. Bu gece de mi?" : bolum + " bıraktığın yerde. Adamları seni bekliyor.",
-                bek > 0 ? bek + " ödül sandıkta bekliyor. Almadan savaşa girme." : "Yeni üç görev geldi. İlki kısa sürer.",
-                "Deniz sakin değil. Gemiyi yatır, güverteyi temizle.",
-                s.env.cp >= 400 ? s.env.cp + " CP duruyor. Atölyede silahına bir parça tak." : "Bir haftalık sandık için üç görev kaldı.",
-                "Telsiz sessiz. Güvertede kimse kalmadı sanıyorlar.",
-                "Son mesaj bu, asker. Dönmek istersen gemi yerinde."
-            };
-            string[] bas = { "ALABORA", "Görev listesi", "Dalga yükseliyor", "Atölye", "Güverte boş", "Son telsiz" };
-            for (int i = 0; i < r.Length; i++) r[i] = new Mesaj { zaman = simdi.Date.AddDays(Gunler[i]).AddHours(Saat).AddMinutes(12), baslik = bas[i], metin = t[i], kod = "gun" + Gunler[i] };
-            return r;
-        }
-    }
 }

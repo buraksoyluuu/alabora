@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Alabora
 {
     /// <summary>Ayri ayri kapatilabilen ozellikler. Sorun cikaran, surum beklemeden uzaktan ayarla gizlenir (features_off).</summary>
-    public enum Yeni { VurusHissi, SonDusman, NisanYardimi, ZaferSirasi, Ustalik, AzKaldi, AkilliZorluk, AkinKarti, Huner, MermiIzi, KirikSandik, BuyukSicrama, BolumAcilisi, EgmeOrnegi, OtoNisan, Efsane }
+    public enum Yeni { VurusHissi, SonDusman, NisanYardimi, ZaferSirasi, Ustalik, AzKaldi, AkilliZorluk, AkinKarti, Huner, MermiIzi, KirikSandik, BuyukSicrama, BolumAcilisi, EgmeOrnegi, OtoNisan, Efsane, Telsiz }
     public static class Yenilik
     {
         static readonly bool[] kapali = new bool[Enum.GetValues(typeof(Yeni)).Length];
