@@ -609,6 +609,7 @@ namespace Alabora
 
         public void OnEnemyDead(Enemy e, bool fell, bool corpse, Vector3 pos)
         {
+            player.ultra.Oldu(e, fell);
             enemies.Remove(e); if (e.kind == EnemyKind.Kaptan) kaptanGitti = true; if (e == boss) { boss = null; ui.hud.Buyuk(BossAd + (fell ? " DENİZDE!" : " DÜŞTÜ"), 2.4f); if (SpeedMul <= 1.01f) agirT = 1.2f; }
             if (e == komutan) { komutan = null; KomutanDustu(); Say(Sayac.Komutan); }
             if (e.kind == EnemyKind.Kaptan) { Say(Sayac.Kaptan); Say(Sayac.KaptanSeviye, Sonsuz ? KariyerKurali.BossSeviye(Akin) : 1); CpVer(Sonsuz ? CpKurali.Kaptan / 3 * Mathf.Min(6, KariyerKurali.BossSeviye(Akin)) : 0); }
@@ -655,6 +656,10 @@ namespace Alabora
             Haptic(0);
         }
 
+        public void AgirCekim(float sn) { if (SpeedMul <= 1.01f) agirT = Mathf.Max(agirT, sn); }
+        /// <summary>Ilk ultra: dolu gelir, ne oldugu bir kez yazar.</summary>
+        public void UltraTanit(int no) { ultraTanitT = 3.2f; ultraTanitNo = no; } float ultraTanitT; int ultraTanitNo;
+        void UltraTanitTick(float dt) { if (ultraTanitT <= 0f || flow.Current != ScreenId.Game) return; ultraTanitT -= dt; if (ultraTanitT > 0f) return; SilahTanim t = Cephane.Silahlar[ultraTanitNo]; ui.hud.OdulKarti("ULTRA SİLAH", t.ad, "Dolunca ULTRA düğmesine bas", "silah_" + t.no); ui.hud.Message("ULTRA'ya bas: " + t.not, 5f); }
         public void HitStop(float k = 1f)
         {
             if (SpeedMul <= 1.01f) hitStop = cfg.feel.hitStopSeconds * k;
@@ -680,9 +685,10 @@ namespace Alabora
             IsitTick();
             float udt = Time.unscaledDeltaTime;
             if (hitStop > 0f) hitStop -= udt;
-            if (agirT > 0f) agirT -= udt;
+            if (agirT > 0f) agirT -= udt; UltraTanitTick(udt);
             ApplyTime();
             bool inGame = flow.Current == ScreenId.Game;
+            if (!inGame && player != null && player.ultra != null && player.ultra.Acik) player.ultra.Durdu();
             bool yag = !GercekDunya.Acik || GercekDunya.I.Yagiyor, adada = GercekDunya.Acik && GercekDunya.I.AdaDa;
             audioHub.Loop(Sfx.Rain, Buzda ? 0.05f : !yag ? 0f : (inGame ? 0.24f : 0.12f)); audioHub.Loop(Sfx.Sea, (inGame ? 0.5f : 0.35f) * (adada ? 0.6f : 1f)); audioHub.Loop(Sfx.Orman, adada ? (yag ? 0.15f : 0.42f) : 0f);
             if (!inGame && level == null && Gercek.Var) MenuManzara(udt);

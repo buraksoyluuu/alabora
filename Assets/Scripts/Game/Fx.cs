@@ -244,6 +244,24 @@ namespace Alabora
             for (int i = 0; i < (Kalite.Hafif ? 2 : 5); i++) { Vector3 d = Random.insideUnitSphere; d.y = 0.25f; Item q = Kume(p + d * 0.8f + up * 0.3f, SuPus, "fx_duman", 1.2f, 0.9f, Random.Range(1f, 1.7f), 1.6f, 1.4f); q.vel = d * 3.2f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * 12f; }
         }
 
+        // ---- ULTRA silahlar ----
+
+        /// <summary>Suyun carptigi yer: kabaran su ve pus.</summary>
+        public void SuCarpti(Vector3 p, Vector3 n, float k)
+        {
+            if (!real) return; float b = Random.Range(0.55f, 0.95f) * k; Item q = Kume(p, SuTam, "fx_su", b, b, Random.Range(0.28f, 0.45f), 2.6f, 2f); q.vel = n * 1.6f + Random.insideUnitSphere * 1.3f + Vector3.up * 1.2f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * 70f;
+            if (Kalite.Hafif && Random.value < 0.5f) return; q = Kume(p + n * 0.2f, SuPus, "fx_duman", b * 0.9f, b * 0.9f, Random.Range(0.4f, 0.7f), 2.2f, 1.6f); q.vel = n * 1.2f + Random.insideUnitSphere; q.roll = Random.Range(0f, 360f);
+        }
+        public void SuDamla(Vector3 p, Vector3 yon) { if (!real) return; float b = Random.Range(0.10f, 0.26f); Item q = Kume(p, SuTam, "fx_su", b, b, 0.4f, 0.5f, 0.4f); q.vel = yon * 5f + Random.insideUnitSphere * 1.6f; q.gravity = true; q.roll = Random.Range(0f, 360f); }
+        public void NamluDumani(Vector3 p, Vector3 yon) { if (!real) return; float b = Random.Range(0.10f, 0.2f); Item q = Kume(p + yon * 0.1f, DumanGri, "fx_duman", b, b, Random.Range(0.35f, 0.7f), 1.5f, 1.6f); q.vel = yon * Random.Range(1f, 3f) + Vector3.up * 0.7f + Random.insideUnitSphere * 0.3f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * 40f; }
+        /// <summary>Ray topunun agzi: plazma alevi, kivilcim, basinc halkasi.</summary>
+        public void RayNamlu(Vector3 p, Vector3 yon)
+        {
+            if (!real) return; Item f = Quad(p, new Color(0.70f, 0.90f, 1f, 1f), "isilti", true, 2.6f, 2.6f, 0.10f); f.buyume = 9f; for (int i = 0; i < 4; i++) { Item q = Kume(p + yon * (0.25f + 0.4f * i), i < 2 ? AlevTam : AlevKoyu, "fx_alev", 0.45f + 0.18f * i, 0.45f + 0.18f * i, Random.Range(0.16f, 0.30f), 3.4f, 1f); q.vel = yon * (3f + 2f * i); q.roll = Random.Range(0f, 360f); }
+            for (int i = 0; i < 5; i++) NamluDumani(p, yon); for (int i = 0; i < 10; i++) { Item q = Quad(p, new Color(0.75f, 0.92f, 1f, 1f), "isilti", true, 0.06f, 0.06f, Random.Range(0.2f, 0.45f)); q.vel = (yon + Random.insideUnitSphere * 0.55f) * Random.Range(5f, 13f); q.gravity = true; }
+            if (GercekDunya.Acik) { GercekDunya.I.alev = 26f; GercekDunya.I.alevYer = p; }
+        }
+
         // ---- Iz, kiymik, tahta ----
 
         readonly Queue<Item> izler = new Queue<Item>(); static readonly Color IzKoyu = new Color(0.035f, 0.033f, 0.03f, 0.92f), Ahsap = new Color(0.33f, 0.25f, 0.16f), AhsapKoyu = new Color(0.21f, 0.155f, 0.10f); const int EnCokIz = 40;

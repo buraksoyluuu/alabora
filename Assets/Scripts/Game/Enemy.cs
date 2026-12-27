@@ -134,6 +134,26 @@ namespace Alabora
         }
         /// <summary>Agir mermi geriye iter; botu tutan yerinden oynamaz.</summary>
         public void It(Vector3 hiz) { if (Alive && !cfg.yuvada && st != St.Tirman) { IpKaldir(); Knock(0.45f, hiz); } }
+        float islakT;
+        /// <summary>Su jeti: ayagi yerden kesilir ve kayar. Miknatisli bot islaninca soner; patron yalniz yavaslar.</summary>
+        public void SuVur(Vector3 hiz, float hasar)
+        {
+            if (!Alive) return; kaynak = Kaynak.Silah; SonKafa = false; IpKaldir(); if (cfg.yuvada) { hp -= hasar * 5f; g.ui.hud.HedefCan(hp / hpMax); if (hp <= 0f) Die(false); return; } if (st == St.Tirman) { if (cfg.footHitsNeeded == 0) TirmanDus(); return; }
+            if (tutunuyor) Dusur(); hp -= hasar; if (kind == EnemyKind.Kaptan) { yavas = Mathf.Max(yavas, 0.5f); hp -= hasar * 0.4f; g.ui.hud.HedefCan(hp / hpMax); if (hp <= 0f) Die(false); return; }
+            if (cfg.footHitsNeeded > footHits) { islakT += 0.09f; yavas = Mathf.Max(yavas, 0.6f); if (islakT < 0.7f) { if (hp <= 0f) hp = 1f; return; } footHits = cfg.footHitsNeeded; rig.BotDurum(0, cfg.footHitsNeeded); g.audioHub.Play(Sfx.Block, 0.6f); }
+            if (hp <= 0f) hp = 1f; if (cfg.frontShield && !kalkanKirik) hiz *= 0.8f; knock = Mathf.Max(knock, 0.6f); if (st == St.Slide) { Vector3 v = rb.linearVelocity; float y = v.y; v.y = 0f; v = Vector3.MoveTowards(v, hiz, 3.2f); v.y = y; rb.linearVelocity = v; } else if (st == St.Walk || st == St.Windup) EnterSlide(hiz * 0.6f + Vector3.up * 1.2f);
+        }
+        /// <summary>Zipkin saplandi: halat denize ceker. Patron yerinde kalir, yaralanir.</summary>
+        public void Cek(Vector3 hiz, float hasar)
+        {
+            if (!Alive) return; SonKafa = false; if (st == St.Tirman && cfg.footHitsNeeded == 0) { kaynak = Kaynak.Silah; TirmanDus(); return; } if (kind != EnemyKind.Kaptan && cfg.footHitsNeeded > footHits) { footHits = cfg.footHitsNeeded; rig.BotDurum(0, cfg.footHitsNeeded); } if (tutunuyor) Dusur();
+            Savrul(hiz, hasar, Kaynak.Silah); if (Alive && st == St.Slide && kind != EnemyKind.Kaptan) { rb.linearVelocity = hiz; knock = Mathf.Max(knock, 1.4f); }
+        }
+        /// <summary>Elektromanyetik mermi: kalkani ve siperi tanimaz. Oldurduyse true.</summary>
+        public bool RayVur(Vector3 yer, Vector3 yon, float hasar)
+        {
+            if (!Alive) return false; kaynak = Kaynak.Silah; SonKafa = false; IpKaldir(); if (cfg.frontShield && !kalkanKirik) { kalkanKirik = true; rig.ShieldBroken(true); } rig.Flinch(transform.InverseTransformDirection(yon), 1f); yavas = 1f; hp -= hasar; g.ui.hud.HedefCan(hp / hpMax); if (hp > 0f) return false; Die(false); return true;
+        }
         public void Sendelet(float k) { yavas = Mathf.Max(yavas, 0.35f * k); if (st == St.Windup && k > 1f) windup += 0.12f; }
         public const float KaymaSiniri = 15f, DisSiniri = 4f;
         public bool Sliding { get { return st == St.Slide; } }

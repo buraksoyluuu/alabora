@@ -161,7 +161,7 @@ namespace UnityEngine
         public static Vector3 gravity { get; set; }
         public static bool Raycast(Vector3 o, Vector3 d, out RaycastHit hit, float max, int mask) { hit = default(RaycastHit); return false; }
         public static void IgnoreLayerCollision(int a, int b, bool ignore) { }
-        public static void IgnoreCollision(Collider a, Collider b) { } public static int RaycastNonAlloc(Vector3 o, Vector3 d, RaycastHit[] h, float m, int k) { return 0; } public static bool SphereCast(Vector3 o, float r, Vector3 d, out RaycastHit h, float m, int k) { h = default(RaycastHit); return false; }
+        public static void IgnoreCollision(Collider a, Collider b) { } public static int RaycastNonAlloc(Vector3 o, Vector3 d, RaycastHit[] h, float m, int k) { return 0; } public static int SphereCastNonAlloc(Vector3 o, float r, Vector3 d, RaycastHit[] h, float m, int k) { return 0; } public static bool SphereCast(Vector3 o, float r, Vector3 d, out RaycastHit h, float m, int k) { h = default(RaycastHit); return false; }
         public static bool Raycast(Vector3 o, Vector3 d, float m, int mask) { return false; }
         public static bool CheckBox(Vector3 c, Vector3 half, Quaternion q, int mask) { return false; }
         public static bool Linecast(Vector3 a, Vector3 b, int mask) { return false; }
@@ -237,7 +237,7 @@ namespace UnityEngine
     public class Texture : Object { public TextureWrapMode wrapMode { get; set; } }
     public class TextAsset : Object { public byte[] bytes { get { return null; } } public string text { get { return null; } } }
     public enum SpriteMeshType { FullRect }
-    public class Sprite : Object { public static Sprite Create(Texture2D t, Rect r, Vector2 p, float ppu, uint e, SpriteMeshType m) { return null; } public static Sprite Create(Texture2D t, Rect r, Vector2 p, float ppu, uint e, SpriteMeshType m, Vector4 b) { return null; } }
+    public class Sprite : Object { public Texture2D texture { get { return null; } } public static Sprite Create(Texture2D t, Rect r, Vector2 p, float ppu, uint e, SpriteMeshType m) { return null; } public static Sprite Create(Texture2D t, Rect r, Vector2 p, float ppu, uint e, SpriteMeshType m, Vector4 b) { return null; } }
     public class Texture2D : Texture { public int width { get { return 0; } } public int height { get { return 0; } } public static Texture2D whiteTexture { get { return null; } } public Texture2D(int w, int h, TextureFormat f, bool mip) { } public void ReadPixels(Rect r, int x, int y) { } public void Apply() { } public void Apply(bool a, bool b) { } public void SetPixels32(Color32[] c) { } public Color32[] GetPixels32() { return null; } }
     public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D t) { return null; } }
     public class Camera : Behaviour
@@ -278,7 +278,7 @@ namespace UnityEngine
 
     public enum TouchPhase { Began, Moved, Stationary, Ended, Canceled }
     public struct Touch { public int fingerId { get; set; } public Vector2 position { get; set; } public TouchPhase phase { get; set; } }
-    public enum KeyCode { G, E, V, C, LeftControl, F, None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
+    public enum KeyCode { R, G, E, V, C, LeftControl, F, None, Space, Q, LeftArrow, RightArrow, UpArrow, DownArrow, Escape }
 
     public static class Input
     {
@@ -330,6 +330,7 @@ namespace UnityEngine
     public struct UIVertex { public Vector3 position; public Color color; public Vector4 uv0, uv1, uv2, uv3; public static UIVertex simpleVert; }
     public enum RenderMode { ScreenSpaceOverlay, ScreenSpaceCamera, WorldSpace }
     public class MaterialPropertyBlock { public void SetFloat(int n, float v) { } }
+    public static class Graphics { public static void Blit(Texture a, RenderTexture b) { } }
     public class CanvasGroup : Behaviour { public float alpha; public bool interactable, blocksRaycasts; }
     public class Canvas : Behaviour
     {
@@ -416,7 +417,7 @@ namespace UnityEngine.UI
     public class VertexHelper { public void Clear() { } public void AddVert(UIVertex v) { } public void AddTriangle(int a, int b, int c) { } }
     public class Shadow : MonoBehaviour { public Color effectColor { get; set; } public Vector2 effectDistance { get; set; } }
     public class Image : Graphic { public enum Type { Simple, Sliced, Tiled, Filled } public Sprite sprite { get; set; } public Type type { get; set; } public float pixelsPerUnitMultiplier { get; set; } public bool preserveAspect { get; set; } }
-    public class RawImage : Graphic { public Texture texture { get; set; } }
+    public class RawImage : Graphic { public Texture texture { get; set; } public Rect uvRect { get; set; } }
     public class Text : Graphic
     { public float preferredWidth { get { return 100f; } }
         public Font font { get; set; } public virtual string text { get; set; } public int fontSize { get; set; } public TextAnchor alignment { get; set; }

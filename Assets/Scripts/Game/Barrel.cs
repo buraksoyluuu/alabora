@@ -22,6 +22,8 @@ namespace Alabora
             else { go = Prims.Make(PrimitiveType.Cube, "Sandik", parent, pos, new Vector3(1f, 0.84f, 1f), Pal.Barrel, true); Prims.Shadows(go, true, true); }
             Barrel b = Bagla(go); b.sandik = true; b.saglam = SandikCan; b.bombali = bombali; return b;
         }
+        /// <summary>Su jeti iter; yanan fitili de sondurmez, yalniz yerinden oynatir.</summary>
+        public void SuVur(Vector3 hiz) { if (rb == null || rb.isKinematic) return; Vector3 v = rb.linearVelocity; float y = v.y; v.y = 0f; v = Vector3.MoveTowards(v, hiz, 1.6f); v.y = y; rb.linearVelocity = v; }
         public void Kir(bool odul)
         {
             GameRoot g = GameRoot.I; if (!sandik || !gameObject.activeSelf) return; sandik = false; gameObject.SetActive(false); g.fx.TahtaDagit(transform.position, transform.rotation); g.audioHub.Play(Sfx.Tahta, 0.9f); if (!odul || g.player.health.Dead) return;

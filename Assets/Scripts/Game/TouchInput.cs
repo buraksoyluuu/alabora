@@ -17,7 +17,7 @@ namespace Alabora
     /// </summary>
     public class TouchInput : MonoBehaviour, IGameInput
     {
-        public RectTransform tiltButton, fireButton, aimButton, jumpButton, crouchButton, dronButton, bombButton;
+        public RectTransform tiltButton, fireButton, aimButton, jumpButton, crouchButton, dronButton, bombButton, ultraButton;
         public readonly List<RectTransform> blockers = new List<RectTransform>();
         public SaveData save;
         public GameConfig cfg;
@@ -28,7 +28,7 @@ namespace Alabora
         Vector2 fireLast, aimBtnLast; bool durbun; int ekranW;
         Vector2 joyOrigin, joyPos, aimLast, tiltOrigin, tiltPos, look;
         Vector3 gravity = new Vector3(0f, -1f, 0f);
-        bool swap, keyTilt, zipla, comel, dron;
+        bool swap, keyTilt, zipla, comel, dron, ultraB;
         Vector2 keyDrag;
 
         public float PtScale { get { return Mathf.Max(0.1f, Screen.height / 390f); } }
@@ -96,13 +96,14 @@ namespace Alabora
         public bool ConsumeSwap() { bool s = swap; swap = false; return s; }
         public void PressSwap() { swap = true; }
         public bool ConsumeDron() { bool d = dron; dron = false; return d; }
+        public bool ConsumeUltra() { bool u = ultraB; ultraB = false; return u; }
         public bool ConsumeJump() { bool z = zipla; zipla = false; return z; }
         public bool Crouch { get { return comel; } }
         public void AyagaKalk() { comel = false; }
 
         public void ResetTouches()
         {
-            joyId = aimId = tiltId = fireId = aimBtnId = bombaId = g1 = g2 = None; gez = Vector2.zero; yaklas = 1f; durbun = comel = zipla = dron = false; basili.Clear();
+            joyId = aimId = tiltId = fireId = aimBtnId = bombaId = g1 = g2 = None; gez = Vector2.zero; yaklas = 1f; durbun = comel = zipla = dron = ultraB = false; basili.Clear();
             look = Vector2.zero; swap = false; keyTilt = false;
         }
 
@@ -143,7 +144,7 @@ namespace Alabora
             }
             if (Input.GetKeyDown(KeyCode.Q)) swap = true;
             if (Input.GetKeyDown(KeyCode.F)) durbun = !durbun;
-            if (Input.GetKeyDown(KeyCode.E)) dron = true;
+            if (Input.GetKeyDown(KeyCode.E)) dron = true; if (Input.GetKeyDown(KeyCode.R)) ultraB = true;
             if (Input.GetKeyDown(KeyCode.V)) zipla = true; if (Input.GetKeyDown(KeyCode.C)) comel = !comel;
         }
 
@@ -173,7 +174,7 @@ namespace Alabora
                 if (id == joyId) joyId = None; if (id == aimId) aimId = None; if (id == tiltId) tiltId = None; if (id == fireId) fireId = None; if (id == aimBtnId) aimBtnId = None; if (id == bombaId) bombaId = None;
                 if (Over(bombButton, p)) { if (bombaId == None) { bombaId = id; aimBtnLast = p; } return; }
                 if (Over(fireButton, p)) { if (fireId == None) { fireId = id; fireLast = p; } return; }
-                if (Over(dronButton, p)) { dron = true; return; }
+                if (Over(dronButton, p)) { dron = true; return; } if (Over(ultraButton, p)) { ultraB = true; return; }
                 if (Over(jumpButton, p)) { zipla = true; comel = false; return; }
                 if (Over(crouchButton, p)) { comel = !comel; return; }
                 if (Over(aimButton, p)) { durbun = !durbun; if (aimBtnId == None) { aimBtnId = id; aimBtnLast = p; } return; }

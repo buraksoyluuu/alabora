@@ -719,7 +719,7 @@ namespace Alabora.Tests
         {
             GameConfig c = new GameConfig(); Donanim d = Donanim.Hesapla(12, new int[Techizat.GucSayisi], true); Envanter e = new SaveData().env; for (int i = 0; i < e.silah.Length; i++) e.silah[i] = true; float[] g = new float[Cephane.Silahlar.Length];
             for (int i = 0; i < g.Length; i++) { WeaponCfg w = e.Kur(c, Cephane.Silahlar[i].yuva, d, i).cfg; float bosalt = w.magazine / w.shotsPerSecond; g[i] = w.damage * w.pellets * w.magazine / (bosalt + w.reloadSeconds) * (Cephane.Silahlar[i].patlar ? 1.5f : 1f); }   // patlama ortalama 1,5 hedefe isabet sayilir; asil olcu oyun ici testte
-            for (int i = 0; i < g.Length; i++) { SilahTanim t = Cephane.Silahlar[i]; if (t.yol != Edinme.Para) continue; float cp = 0f; for (int k = 0; k < g.Length; k++) if (Cephane.Silahlar[k].yuva == t.yuva && Cephane.Silahlar[k].yol != Edinme.Para) cp = Mathf.Max(cp, g[k]); System.Console.WriteLine(t.ad + " " + g[i] + " / " + cp); if (t.ustun) Assert.Greater(g[i], cp * 1.08f, t.ad + " ustun satiliyor ama degil"); else Assert.Less(Mathf.Abs(g[i] / cp - 1f), 0.20f, t.ad + " esit satiliyor ama degil"); }
+            for (int i = 0; i < g.Length; i++) { SilahTanim t = Cephane.Silahlar[i]; if (t.yol != Edinme.Para || t.Ultra) continue; float cp = 0f; for (int k = 0; k < g.Length; k++) if (Cephane.Silahlar[k].yuva == t.yuva && Cephane.Silahlar[k].yol != Edinme.Para) cp = Mathf.Max(cp, g[k]); System.Console.WriteLine(t.ad + " " + g[i] + " / " + cp); if (t.ustun) Assert.Greater(g[i], cp * 1.08f, t.ad + " ustun satiliyor ama degil"); else Assert.Less(Mathf.Abs(g[i] / cp - 1f), 0.20f, t.ad + " esit satiliyor ama degil"); }
         }
 
         [Test]
@@ -891,6 +891,23 @@ ReklamKurali r = new ReklamKurali(); r.Kazandi(); r.Kazandi(); Assert.IsFalse(r.
             Yenilik.HepsiAcik(); int bugun = 370; SaveData s = SaveData.Load(new MemoryStore(), 18); s.iler.Hazirla(bugun); for (int i = 0; i < 3; i++) { s.iler.gunSay[i] = 99999; } Assert.IsTrue(s.iler.BekleyenGorev > 0);
             foreach (BildirimPlani.Mesaj x in BildirimPlani.Kur(s, new System.DateTime(2027, 1, 6), bugun, 18)) Assert.IsFalse(x.metin.Contains("ödül almanı"), "gunluk odul ertesi gun silinir, soz verilmez");
             s.iler.haftaSay[0] = 99999; int hafta = s.iler.hafta; foreach (BildirimPlani.Mesaj x in BildirimPlani.Kur(s, new System.DateTime(2027, 1, 6), bugun, 18)) if (x.metin.Contains("ödül almanı")) { int d = int.Parse(x.kod.Split('.')[1]); Assert.AreEqual(hafta, (int)Mathf.Floor((bugun + d + 3) / 7f)); }
+        }
+
+        [Test]
+        public void Ultra_DolarBirKezAcilir_SureBiter_PatronuBitirmez()
+        {
+            UltraModel m = new UltraModel(); m.Reset(UltraKurali.Baslangic); Assert.IsFalse(m.Ac()); int n = 0; while (!m.Hazir) { m.Ekle(UltraKurali.Dolum(EnemyKind.Asker, false)); n++; } Assert.IsTrue(n >= 6 && n <= 12, "dolum icin dusman: " + n); Assert.IsTrue(m.Doldu); Assert.IsTrue(m.Ac()); Assert.IsTrue(m.Acik); Assert.AreEqual(1f, m.Oran, 0.001f); Assert.IsFalse(m.Ac());
+            m.Ekle(1f); Assert.AreEqual(UltraKurali.AcikPay, m.Sarj, 0.001f, "elde iken yavas dolar"); bool bitti = false; for (int i = 0; i < 90; i++) { m.Tick(0.1f); bitti |= m.Bitti; } Assert.IsTrue(bitti); Assert.IsFalse(m.Acik); Assert.IsFalse(m.Hazir); Assert.Greater(UltraKurali.Dolum(EnemyKind.Asker, true), UltraKurali.Dolum(EnemyKind.Asker, false)); Assert.AreEqual(220f, UltraKurali.KaptanHasar(4000f, 1000f), 0.01f); Assert.AreEqual(50f, UltraKurali.KaptanHasar(50f, 1000f), 0.01f);
+            Assert.Greater(UltraKurali.SuYonu(Vector3.forward, 2f, 5f, 19f).x, 1f); Assert.Less(UltraKurali.SuYonu(Vector3.forward, -2f, 5f, 19f).x, -1f); Assert.Greater(UltraKurali.CekisYonu(1f).x, 5f);
+        }
+
+        [Test]
+        public void Ultra_KayitVeUrunler_PoseidonHerkeste_PaketUcunuVerir()
+        {
+            Envanter e = new Envanter(); Assert.IsTrue(e.silah[Cephane.Poseidon]); Assert.AreEqual(Cephane.Poseidon, e.secili[4]); Envanter eski = Envanter.Oku("100|111100000000|0000000000|1|0,1,2,3|-1|19|0,6,11,15|0|"); Assert.AreEqual(100, eski.cp); Assert.IsTrue(eski.silah[Cephane.Poseidon], "eski kayit"); Assert.AreEqual(Cephane.Poseidon, eski.secili[4]);
+            e.cp = 8999; Assert.IsFalse(e.SilahAl(Cephane.Kasirga)); e.cp = 9000; Assert.IsTrue(e.SilahAl(Cephane.Kasirga)); Assert.AreEqual(Cephane.Kasirga, e.secili[4]); Assert.AreEqual(2, e.secili[2], "ana silah degismez"); Envanter y = Envanter.Oku(e.Yaz()); Assert.AreEqual(Cephane.Kasirga, y.secili[4]); Assert.IsFalse(y.silah[Cephane.Capa]);
+            Envanter p = new Envanter(); Assert.IsTrue(p.UrunVer("ultra_paket", "x")); Assert.IsTrue(p.silah[Cephane.Kasirga] && p.silah[Cephane.Capa] && p.silah[Cephane.Simsek]); Assert.IsFalse(p.UrunVer("ultra_paket", "y")); for (int s = 12; s < 16; s++) for (int t = 0; t < 5; t++) Assert.IsFalse(Cephane.Uyar(s, (EklentiTur)t));
+            Assert.IsFalse(Donanim.Hesapla(5, new int[Techizat.GucSayisi], true).ultra); Assert.IsTrue(Donanim.Hesapla(6, new int[Techizat.GucSayisi], true).ultra); SaveData d = new SaveData(); d.ultraTanit = true; MemoryStore ms = new MemoryStore(); d.Store(ms); Assert.IsTrue(SaveData.Load(ms, 18).ultraTanit); float tek = Cephane.UrunBul("silah_capa").dolar * 3f; Assert.Less(Cephane.UrunBul("ultra_paket").dolar, tek);
         }
 }
 }

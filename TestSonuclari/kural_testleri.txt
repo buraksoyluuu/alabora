@@ -71,4 +71,6 @@ GECTI   ReklamKurali_IlkUcBolumdeYok_SikGosterilmez
 GECTI   Telsiz_HerOyuncuda_GundeBir_SaatUygun_Tekrarsiz_IngilizcesiTam
 GECTI   Telsiz_DurumaGoreSecer_SessizdeSeyrelir_KayitTutar_KapatilincaEskiPlan
 GECTI   Telsiz_OdulMesaji_GonderildigiGunDeDogru
-Kural testleri: 73 gecti, 0 kaldi
+GECTI   Ultra_DolarBirKezAcilir_SureBiter_PatronuBitirmez
+GECTI   Ultra_KayitVeUrunler_PoseidonHerkeste_PaketUcunuVerir
+Kural testleri: 75 gecti, 0 kaldi

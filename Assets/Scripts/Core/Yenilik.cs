@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Alabora
 {
     /// <summary>Ayri ayri kapatilabilen ozellikler. Sorun cikaran, surum beklemeden uzaktan ayarla gizlenir (features_off).</summary>
-    public enum Yeni { VurusHissi, SonDusman, NisanYardimi, ZaferSirasi, Ustalik, AzKaldi, AkilliZorluk, AkinKarti, Huner, MermiIzi, KirikSandik, BuyukSicrama, BolumAcilisi, EgmeOrnegi, OtoNisan, Efsane, Telsiz }
+    public enum Yeni { VurusHissi, SonDusman, NisanYardimi, ZaferSirasi, Ustalik, AzKaldi, AkilliZorluk, AkinKarti, Huner, MermiIzi, KirikSandik, BuyukSicrama, BolumAcilisi, EgmeOrnegi, OtoNisan, Efsane, Telsiz, Ultra }
     public static class Yenilik
     {
         static readonly bool[] kapali = new bool[Enum.GetValues(typeof(Yeni)).Length];
@@ -28,6 +28,7 @@ namespace Alabora
             H(1.5f, 0.25f, 0.14f, 1.00f, 0), H(4.2f, 0.7f, 0.55f, 1.00f, 1), H(0.62f, 0.22f, 0.12f, 1.00f, -1), H(0.36f, 0.24f, 0.09f, 1.00f, -1),
             H(0.45f, 0.14f, 0.07f, 1.00f, -1), H(5.0f, 0.9f, 0.70f, 0.90f, 1), H(0.27f, 0.30f, 0.08f, 1.22f, -1), H(3.4f, 0.5f, 0.42f, 1.08f, 1),
             H(4.8f, 1.0f, 0.65f, 0.84f, 1), H(0.80f, 0.42f, 0.18f, 0.88f, -1), H(4.4f, 0.4f, 0.60f, 1.00f, 1), H(3.8f, 0.6f, 0.45f, 1.20f, 1),
+            H(0.30f, 0.16f, 0.16f, 1.00f, 0), H(0.55f, 0.50f, 0.26f, 1.00f, 0), H(6.0f, 0.8f, 0.95f, 1.00f, 2), H(7.5f, 1.0f, 1.35f, 1.00f, 2),
         };
         public static SilahHissi Al(int no) { return tablo[Mathf.Clamp(no, 0, tablo.Length - 1)]; }
     }

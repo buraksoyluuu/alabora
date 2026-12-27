@@ -27,7 +27,7 @@ namespace Alabora
 
         public RectTransform TiltRect { get { return tiltImg.rectTransform; } }
         /// <summary>Ham dokunusla okunan dugmeler (Unity Button degil).</summary>
-        public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform, ziplaImg.rectTransform, comelImg.rectTransform, dronImg.rectTransform, bombaImg.rectTransform }; } }
+        public RectTransform[] HamDugmeler { get { return new[] { tiltImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform, ziplaImg.rectTransform, comelImg.rectTransform, dronImg.rectTransform, bombaImg.rectTransform, ultraImg.rectTransform }; } }
         bool bakDendi;
         Image hedefZemin, hedefDolgu; float hedefT, hedefOran;
         Text puanText;
@@ -44,7 +44,7 @@ namespace Alabora
             odulT -= udt; float t = 3.6f - odulT, a = Mathf.Clamp01(t / 0.7f), c = Mathf.Cos((1f - a) * (1f - a) * Mathf.PI * 1f); bool on = c >= 0f;
             odulOn.SetActive(on); odulArka.SetActive(!on); float kap = Mathf.Clamp01(odulT / 0.25f); odulKart.localScale = new Vector3(Mathf.Max(0.02f, Mathf.Abs(c)) * kap, kap * (1f + 0.12f * Mathf.Sin(Mathf.PI * a)), 1f);
         }
-        Levha ziplaImg, comelImg; Text swapYazi;
+        Levha ultraImg; Image ultraIkon; Text ultraYazi; int ultraNo = -1; bool ultraElde; Levha ziplaImg, comelImg; Text swapYazi;
         Levha atesImg, durbunImg, mermiImg, dronImg; Text dronYazi;
 
         public void Build(GameRoot root, Canvas cv, Transform canvasRoot)
@@ -116,6 +116,9 @@ namespace Alabora
             // DRON: solda, EG'in ustunde; durbunun onune gelmez. Cizgi dolunca hazir.
             dronImg = Ham(p, "DRON", Ik.Dron, Vector2.zero, 70f, 24, new Color(0.36f, 0.50f, 0.30f), out dronIkon); dronYazi = dronImg.GetComponentInChildren<Text>(); UIKit.Stretch(dronYazi.rectTransform); dronYazi.text = ""; dronIkon.rectTransform.anchoredPosition = Vector2.zero; g.touch.dronButton = dronImg.rectTransform;
 
+            // ULTRA: dolan gosterge, icinde silahin kendisi. Elde iken kalan sureyi sayar
+            ultraImg = Ham(p, "ULTRA", Ik.Silah, Vector2.zero, 74f, 0, UltraRenk, out ultraIkon); ultraYazi = ultraImg.GetComponentInChildren<Text>(); ultraYazi.fontSize = ultraYazi.resizeTextMaxSize = 15; g.touch.ultraButton = ultraImg.rectTransform;
+
             swapBtn = UIKit.Btn(p, "", new Vector2(1f, 0f), new Vector2(-160f, 88f), new Vector2(124f, 46f), g.touch.PressSwap, 18); swapYazi = swapBtn.GetComponentInChildren<Text>(); swapYazi.alignment = TextAnchor.MiddleLeft; swapYazi.rectTransform.offsetMin = new Vector2(38f, 3f); swapBtn.targetGraphic.color = Pal.UiDim; UIKit.Ikon(swapBtn.transform, Ik.Degis, new Vector2(0f, 0.5f), new Vector2(11f, 0f), 20f, Pal.UiVurgu);
             g.touch.blockers.Add((RectTransform)swapBtn.transform);
             // Mermi: silahin ustune binmesin diye dugmenin yukarisinda; dokununca doldurur
@@ -147,11 +150,19 @@ namespace Alabora
         /// <summary>Dugmeleri oyuncunun kaydettigi yere koyar.</summary>
         public void DuzenUygula()
         {
-            RectTransform[] r = Dugmeler; for (int i = 0; i < r.Length; i++) DugmeDuzeni.Koy(r[i], i, g.save.dugmeler); Olcekle(tiltImg, 0.36f, 0.13f, 0.20f); Olcekle(atesImg, 0.36f, 0.13f, 0.20f); foreach (Levha l in new[] { ziplaImg, comelImg, durbunImg, bombaImg, dronImg }) l.transform.GetChild(0).GetComponent<RectTransform>().sizeDelta = Vector2.one * (l.rectTransform.sizeDelta.x * 0.46f);
+            RectTransform[] r = Dugmeler; for (int i = 0; i < r.Length; i++) DugmeDuzeni.Koy(r[i], i, g.save.dugmeler); Olcekle(tiltImg, 0.36f, 0.13f, 0.20f); Olcekle(atesImg, 0.36f, 0.13f, 0.20f); Olcekle(ultraImg, 0.80f, 0.09f, 0.27f); foreach (Levha l in new[] { ziplaImg, comelImg, durbunImg, bombaImg, dronImg }) l.transform.GetChild(0).GetComponent<RectTransform>().sizeDelta = Vector2.one * (l.rectTransform.sizeDelta.x * 0.46f);
         }
         static void Olcekle(Levha l, float simge, float ust, float alt) { float b = l.rectTransform.sizeDelta.x; RectTransform s = (RectTransform)l.transform.GetChild(0), y = (RectTransform)l.transform.GetChild(1); s.sizeDelta = Vector2.one * (b * simge); s.anchoredPosition = new Vector2(0f, b * ust); y.sizeDelta = new Vector2(b * 0.8f, b * 0.34f); y.anchoredPosition = new Vector2(0f, -b * alt); }
-        public RectTransform[] Dugmeler { get { return new[] { tiltImg.rectTransform, ziplaImg.rectTransform, comelImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform, bombaImg.rectTransform, dronImg.rectTransform, (RectTransform)swapBtn.transform, mermiImg.rectTransform }; } }
+        public RectTransform[] Dugmeler { get { return new[] { tiltImg.rectTransform, ziplaImg.rectTransform, comelImg.rectTransform, atesImg.rectTransform, durbunImg.rectTransform, bombaImg.rectTransform, dronImg.rectTransform, (RectTransform)swapBtn.transform, mermiImg.rectTransform, ultraImg.rectTransform }; } }
 
+        static readonly Color UltraRenk = new Color(0.62f, 0.13f, 0.07f);
+        void UltraCiz(PlayerController pl, float udt)
+        {
+            UltraSilah u = pl.ultra; bool v = u != null && u.Var; Ac(ultraImg, v); if (!v) { ultraElde = false; return; }
+            if (ultraNo != u.No) { ultraNo = u.No; Texture2D t = Resources.Load<Texture2D>("Arayuz/silah_" + u.No); if (t != null) { ultraIkon.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect); ultraIkon.preserveAspect = true; } }
+            bool hz = u.m.Hazir, ac = u.m.Acik; ultraImg.Duzey(u.m.Oran); ultraImg.Basili(ac); ultraImg.Renk(hz ? new Color(0.95f, 0.42f, 0.08f) : ac ? new Color(0.90f, 0.20f, 0.08f) : UltraRenk); string s = ac ? Mathf.CeilToInt(u.m.Kalan).ToString() : hz ? "ULTRA" : ""; if (DilMetin.HamMetin(ultraYazi) != s) ultraYazi.text = s;
+            ultraIkon.color = hz || ac ? Color.white : new Color(0.62f, 0.62f, 0.62f, 0.85f); float k = hz ? 1f + 0.07f * Mathf.Sin(Time.unscaledTime * 6f) : 1f; ultraImg.rectTransform.localScale = new Vector3(k, k, 1f); ultraElde = ac;
+        }
         static readonly Color Soguk = new Color(0.30f, 0.46f, 0.54f), CanYesil = new Color(0.42f, 0.56f, 0.24f), CanTurun = new Color(0.80f, 0.42f, 0.10f), CanKan = new Color(0.78f, 0.13f, 0.08f); Text ammoAlt;
         static Text Sert(Text t) { UIKit.Vur(t); t.color = Pal.UiYazi; return t; }
         /// <summary>Yuvarlak celik gosterge: simge ustte, varsa yazi altta.</summary>
@@ -300,7 +311,7 @@ namespace Alabora
             }
             kucukAra -= udt; hedefT -= udt; bool hc = hedefT > 0f; if (hedefZemin.gameObject.activeSelf != hc) hedefZemin.gameObject.SetActive(hc);
             if (hc) hedefDolgu.rectTransform.anchorMax = new Vector2(hedefOran, 1f);
-            Ogret(udt); Oklar(pl); ElOgret(pl, udt); DalgaTick(pl, udt); SahisCiz(); ozel.Tick(pl, udt); OdulTick(udt); DronGoster();
+            Ogret(udt); Oklar(pl); ElOgret(pl, udt); DalgaTick(pl, udt); SahisCiz(); ozel.Tick(pl, udt); OdulTick(udt); UltraCiz(pl, udt); DronGoster();
             float oran = pl.health.Ratio, kan = CanGosterge.Kan(oran); int kd = CanGosterge.Kademe(oran);
             // Tehlike: kalp sesiyle ayni anda kenarlar kanar ve can cubugu atar
             if (kan > 0f)
@@ -336,7 +347,7 @@ namespace Alabora
                 swapYazi.text = pl.durumlar[pl.donanim.Sonraki(pl.current)].tanim.ad; ammoText.text = w.Ammo + " / " + w.cfg.magazine; ammoAlt.text = pl.Durum.tanim.ad + (w.Reloading ? ": DOLUYOR" : (w.Ammo < w.cfg.magazine ? ": DOLDUR" : ""));
                 bool az = !w.Reloading && w.Ammo * 4 <= w.cfg.magazine; mermiImg.Renk(az ? Pal.UiKan : Pal.UiDim); mermiImg.Isik(az ? 1f : 0f); ammoText.rectTransform.offsetMin = new Vector2(az ? 22f : 14f, 17f);
             }
-            if (swapBtn.gameObject.activeSelf != pl.hasShotgun) swapBtn.gameObject.SetActive(pl.hasShotgun);
+            bool sv = pl.hasShotgun && !ultraElde; if (swapBtn.gameObject.activeSelf != sv) swapBtn.gameObject.SetActive(sv); Ac(mermiImg, !ultraElde);
 
             string hy = g.director != null && g.level != null ? g.HedefYazi() : ""; if (DilMetin.HamMetin(enemyText) != hy) { enemyText.text = hy; bool gv = hy != ""; gorevZemin.gameObject.SetActive(gv); if (gv) { gorevZemin.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(enemyText.preferredWidth + 44f, 100f, 216f), 29f); gorevZemin.SetVerticesDirty(); } } duyuru.Tick(udt);
             string py = g.puan.Toplam.ToString() + (g.puan.Carpan > 1 ? "  x" + g.puan.Carpan : ""); if (puanText.text != py) puanText.text = py;

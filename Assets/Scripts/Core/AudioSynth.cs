@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama, Vizilti, Hafif, Odul, SarjorCik, SarjorTak, Kurma, Kalp, Kart, Kanca, Dron, Susturuculu, Agir, Bombaatar, Pim, DronBirak, KafaVurus, Indirme, SonVurus, Can, Tahta }
+    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama, Vizilti, Hafif, Odul, SarjorCik, SarjorTak, Kurma, Kalp, Kart, Kanca, Dron, Susturuculu, Agir, Bombaatar, Pim, DronBirak, KafaVurus, Indirme, SonVurus, Can, Tahta, SuJeti, DonerMotor, DonerAtis, ZipkinAt, RaySarj, RayAtis, UltraHazir }
 
     /// <summary>Butun sesler kodla uretilir, dis dosya yok.</summary>
     public static class AudioSynth
@@ -11,7 +11,7 @@ namespace Alabora
         public const int Rate = 22050;
         public static readonly int Count = Enum.GetValues(typeof(Sfx)).Length;
 
-        public static bool IsLoop(Sfx s) { return s == Sfx.Creak || s == Sfx.Heli || s == Sfx.Rain || s == Sfx.Sea || s == Sfx.Orman; }
+        public static bool IsLoop(Sfx s) { return s == Sfx.Creak || s == Sfx.Heli || s == Sfx.Rain || s == Sfx.Sea || s == Sfx.Orman || s == Sfx.SuJeti || s == Sfx.DonerMotor || s == Sfx.DonerAtis; }
 
         public static float[] Make(Sfx s)
         {
@@ -30,6 +30,7 @@ namespace Alabora
                 case Sfx.Bombaatar: return Shot(r, 0.30f, 120f, 14f, 0.9f);
                 case Sfx.Pim: return Mekanik(r, 0.22f, new[] { 0.01f, 0.09f }, 3200f, 0.5f, false);
                 case Sfx.DronBirak: return Mekanik(r, 0.3f, new[] { 0.01f, 0.05f }, 900f, 0.7f, true);
+                case Sfx.SuJeti: return SuJeti(r); case Sfx.DonerMotor: return DonerMotor(r); case Sfx.DonerAtis: return DonerAtis(r); case Sfx.ZipkinAt: return ZipkinAt(r); case Sfx.RaySarj: return RaySarj(); case Sfx.RayAtis: return RayAtis(r); case Sfx.UltraHazir: return UltraHazir(r);
                 case Sfx.KafaVurus: return KafaVurus(r);
                 case Sfx.Indirme: return Tone(0.13f, 190f, 62f, 20f, 0.95f, r, 0.22f);
                 case Sfx.SonVurus: return SonVurus(r);
@@ -187,6 +188,35 @@ namespace Alabora
                 d[i] = Mathf.Clamp(v / (1f + Mathf.Abs(v)) * 1.4f * Mathf.Min(1f, (n - i) / 1200f), -1f, 1f);
             }
             return d;
+        }
+
+        /// <summary>Donguyu ek yeri duyulmadan kapatir: sonu basla karistirilir.</summary>
+        static float[] Dongu(float[] h, int ek) { int n = h.Length - ek; float[] d = new float[n]; for (int i = 0; i < n; i++) { float k = i < ek ? i / (float)ek : 1f; d[i] = Mathf.Clamp(i < ek ? h[i] * Mathf.Sqrt(k) + h[n + i] * Mathf.Sqrt(1f - k) : h[i], -1f, 1f); } return d; }
+        /// <summary>Basincli su: genis hisirti, alttan gurleyen pompa.</summary>
+        static float[] SuJeti(System.Random r)
+        {
+            int n = (int)(1.7f * Rate); float[] d = new float[n]; float a = 0f, b = 0f, c = 0f; for (int i = 0; i < n; i++) { float t = i / (float)Rate, x = N(r); a += (x - a) * 0.52f; b += (x - b) * 0.16f; c += (x - c) * 0.02f; float g = 1f + 0.16f * Mathf.Sin(6.2832f * 13f * t) + 0.10f * Mathf.Sin(6.2832f * 31f * t); d[i] = Mathf.Clamp(((a - b) * 0.75f + b * 0.95f) * g + c * 3.0f + 0.10f * Mathf.Sin(6.2832f * 62f * t), -1f, 1f) * 0.85f; } return Dongu(d, Rate / 5);
+        }
+        static float[] DonerMotor(System.Random r) { int n = Rate; float[] d = new float[n]; float l = 0f; for (int i = 0; i < n; i++) { float t = i / (float)Rate; l += (N(r) - l) * 0.2f; d[i] = 0.26f * Mathf.Sin(6.2832f * 210f * t) + 0.18f * Mathf.Sin(6.2832f * 420f * t) + 0.10f * Mathf.Sin(6.2832f * 840f * t) * (1f + Mathf.Sin(6.2832f * 24f * t)) + l * 0.22f; } return d; }
+        /// <summary>Saniyede 44 patlama: ayri ayri secilmeyen, yirtan ses.</summary>
+        static float[] DonerAtis(System.Random r)
+        {
+            int n = Rate; float[] d = new float[n]; int per = Rate / 44; float l = 0f, k = 0f; for (int i = 0; i < n; i++) { float t = (i % per) / (float)Rate, x = N(r); l += (x - l) * 0.5f; k += (x - k) * 0.05f; float v = l * Mathf.Exp(-t * 95f) * 2.3f + Mathf.Sin(6.2832f * 88f * i / Rate) * 0.55f + k * 2.2f; d[i] = Mathf.Clamp(v / (1f + Mathf.Abs(v)) * 1.25f, -1f, 1f); } return d;
+        }
+        static float[] ZipkinAt(System.Random r)
+        {
+            int n = (int)(0.8f * Rate); float[] d = new float[n]; float l = 0f, b = 0f, ph = 0f; for (int i = 0; i < n; i++) { float t = i / (float)Rate, x = N(r); l += (x - l) * 0.35f; b += (x - b) * 0.04f; ph += 6.2832f * (44f + 120f * Mathf.Exp(-t * 20f)) / Rate; float v = l * Mathf.Exp(-t * 26f) * 2.4f + Mathf.Sin(ph) * Mathf.Exp(-t * 9f) * 1.6f + b * Mathf.Exp(-t * 5f) * 2.4f + (t > 0.05f ? 0.5f * l * Mathf.Exp(-(t - 0.05f) * 6f) * (0.5f + 0.5f * Mathf.Sin(6.2832f * 46f * t)) : 0f); d[i] = Mathf.Clamp(v / (1f + Mathf.Abs(v)) * 1.4f, -1f, 1f) * Mathf.Min(1f, (n - i) / 900f); } return d;
+        }
+        static float[] RaySarj() { int n = (int)(0.4f * Rate); float[] d = new float[n]; float ph = 0f; for (int i = 0; i < n; i++) { float u = i / (float)n; ph += 6.2832f * Mathf.Lerp(180f, 1900f, u * u) / Rate; d[i] = (Mathf.Sin(ph) * 0.4f + Mathf.Sin(ph * 2.01f) * 0.2f) * u * Mathf.Min(1f, (1f - u) * 12f); } return d; }
+        /// <summary>Ray topu: once keskin elektrik catirtisi, ardindan derin gok gurultusu.</summary>
+        static float[] RayAtis(System.Random r)
+        {
+            int n = (int)(1.5f * Rate); float[] d = new float[n]; float l = 0f, b = 0f, ph = 0f, el = 0f; for (int i = 0; i < n; i++) { float t = i / (float)Rate, x = N(r); if (r.NextDouble() < 0.02) el = x; el *= 0.985f; l += (x - l) * 0.6f; b += (x - b) * 0.03f; ph += 6.2832f * (32f + 150f * Mathf.Exp(-t * 16f)) / Rate; float v = l * Mathf.Exp(-t * 42f) * 3f + Mathf.Sin(ph) * Mathf.Exp(-t * 4.5f) * 2f + b * Mathf.Exp(-t * 2.8f) * 5f + el * Mathf.Exp(-t * 6f) * 0.8f + 0.25f * Mathf.Sin(6.2832f * (2600f - 1500f * Mathf.Min(1f, t * 4f)) * t) * Mathf.Exp(-t * 14f); d[i] = Mathf.Clamp(v / (1f + Mathf.Abs(v)) * 1.45f, -1f, 1f) * Mathf.Min(1f, (n - i) / 1500f); } return d;
+        }
+        /// <summary>Dolan ultra: agir metal kilit sesi, yukselen motor.</summary>
+        static float[] UltraHazir(System.Random r)
+        {
+            int n = (int)(0.7f * Rate); float[] d = new float[n]; float l = 0f, ph = 0f; for (int i = 0; i < n; i++) { float t = i / (float)Rate; l += (N(r) - l) * 0.4f; ph += 6.2832f * Mathf.Lerp(70f, 230f, Mathf.Clamp01(t * 2.4f)) / Rate; float v = l * (Mathf.Exp(-t * 60f) + (t > 0.13f ? Mathf.Exp(-(t - 0.13f) * 48f) : 0f)) * 1.5f + (Mathf.Sin(ph) + 0.5f * Mathf.Sin(ph * 2f) + 0.3f * Mathf.Sin(ph * 3f)) * 0.42f * Mathf.Min(1f, t * 7f) * Mathf.Exp(-t * 3.2f) + 0.22f * Mathf.Sin(6.2832f * 1240f * t) * Mathf.Exp(-t * 16f); d[i] = Mathf.Clamp(v, -1f, 1f) * Mathf.Min(1f, (n - i) / 700f); } return d;
         }
 
         /// <summary>Kafa vurusu: kisa catirti ustune ince metal cinlamasi.</summary>

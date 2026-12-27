@@ -49,7 +49,7 @@ namespace Alabora
         public bool OzelGec(int mod, int n) { if (n <= ozel[mod]) return false; ozel[mod] = n; return true; }
         public int[] guc = new int[Techizat.GucSayisi];   // secilen gelistirmeler
         public bool autoFire = false;    // hedefe gelince silah kendi ateslesin mi
-        public Envanter env = new Envanter(); public Ilerleme iler = new Ilerleme(); public TelsizKayit telsiz = new TelsizKayit(); public string isim = "ASKER"; public int dogum, dil; public bool omuz, bildirim, bildirimSoruldu, denendi; public string dugmeler = "";
+        public Envanter env = new Envanter(); public Ilerleme iler = new Ilerleme(); public TelsizKayit telsiz = new TelsizKayit(); public string isim = "ASKER"; public int dogum, dil; public bool omuz, bildirim, bildirimSoruldu, denendi, ultraTanit; public string dugmeler = "";
         /// <summary>Son level atlamasindan beri gosterilmemis leveller; ekran okuyup sifirlar.</summary>
         public int yeniLevel;
         /// <summary>Nisan yardimi (0 kapali, 1 hafif, 2 guclu); akilli zorluk acik mi ve o anki sertlik.</summary>
@@ -68,7 +68,7 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";ozel=" + string.Join(",", ozel) + ";ozelm=" + ozelMod.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";tel=" + telsiz.Yaz() + ";isim=" + Ad(isim) + ";dil=" + dil.ToString(ci) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + ";dug=" + dugmeler + ";yeni=" + nisanY.ToString(ci) + (akilli ? "1" : "0") + sertlik.ToString(ci) + ";yefs=" + string.Concat(yildizEfsane) + ";ogr=" + (efsane ? "1" : "0") + Mathf.Clamp(egmesiz, 0, 9).ToString(ci) + Mathf.Clamp(Mathf.RoundToInt(nisanPay * 100f), 0, 100).ToString(ci);
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";ozel=" + string.Join(",", ozel) + ";ozelm=" + ozelMod.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";tel=" + telsiz.Yaz() + ";isim=" + Ad(isim) + ";dil=" + dil.ToString(ci) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + (ultraTanit ? "1" : "0") + ";dug=" + dugmeler + ";yeni=" + nisanY.ToString(ci) + (akilli ? "1" : "0") + sertlik.ToString(ci) + ";yefs=" + string.Concat(yildizEfsane) + ";ogr=" + (efsane ? "1" : "0") + Mathf.Clamp(egmesiz, 0, 9).ToString(ci) + Mathf.Clamp(Mathf.RoundToInt(nisanPay * 100f), 0, 100).ToString(ci);
         }
 
         public static SaveData Parse(string s, int levelCount)
@@ -109,7 +109,7 @@ namespace Alabora
                     case "isim": d.isim = Ad(v); break;
                     case "dil": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.dil = Mathf.Clamp(iv, 0, 2); break;
                     case "dogum": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.dogum = iv; break;
-                    case "ek": d.omuz = v.Length > 0 && v[0] == '1'; d.bildirim = v.Length > 1 && v[1] == '1'; d.bildirimSoruldu = v.Length > 2 && v[2] == '1'; d.denendi = v.Length > 3 && v[3] == '1'; break;
+                    case "ek": d.omuz = v.Length > 0 && v[0] == '1'; d.bildirim = v.Length > 1 && v[1] == '1'; d.bildirimSoruldu = v.Length > 2 && v[2] == '1'; d.denendi = v.Length > 3 && v[3] == '1'; d.ultraTanit = v.Length > 4 && v[4] == '1'; break;
                     case "dug": d.dugmeler = v; break;
                     case "yeni": if (v.Length > 2) { d.nisanY = Mathf.Clamp(v[0] - '0', 0, 2); d.akilli = v[1] == '1'; d.sertlik = Mathf.Clamp(v[2] - '0', 0, AkilliZorluk.EnCok); } break;
                     case "shake": d.shake = v == "1"; break;

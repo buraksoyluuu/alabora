@@ -27,6 +27,12 @@ namespace Alabora
         public bool ConsumeSwap() { return false; }
         public bool ConsumeJump() { return false; }
         public bool ConsumeDron() { return false; }
+        float ultraBek; public bool ConsumeUltra() { bool u = ultraBek < 0f; if (u) ultraBek = 0f; return u; }
+        /// <summary>Insan gibi: dolunca hemen degil, onunde en az iki dusman (ya da patron) varken basar.</summary>
+        void UltraTick(PlayerController p, Enemy t, float dt)
+        {
+            if (!Kisi.ates || p.ultra == null || !p.ultra.m.Hazir || t == null) { ultraBek = 0f; return; } int n = 0; for (int i = 0; i < g.enemies.Count; i++) { Vector3 v = g.enemies[i].transform.position - p.transform.position; if (g.enemies[i].Alive && v.magnitude < 17f && Vector3.Angle(Quaternion.Euler(0f, p.yaw, 0f) * Vector3.forward, v) < 60f) n++; } if (n < 2 && t.kind != EnemyKind.Kaptan) return; ultraBek += dt; if (ultraBek > 0.4f + Kisi.tepki * 2f) ultraBek = -1f;
+        }
         public bool Crouch { get { return false; } }
         float bombaT, bombaBek = 6f; public bool BombaTut { get { return bombaT > 0f; } } public bool BombaIptal { get { return false; } }
 
@@ -94,6 +100,8 @@ namespace Alabora
                     drag = new Vector2(Vector3.Dot(dir, q * Vector3.right), Vector3.Dot(dir, q * Vector3.forward)) * g.cfg.tilt.maxAngle;
                 }
             }
+
+            UltraTick(p, target, dt);
 
             // Bomba: menzildeki kalabaliga, arada bir
             bombaBek -= dt; if (bombaT > 0f) bombaT -= dt; else if (Kisi.ates && target != null && fark <= 0f && bombaBek <= 0f && p.bomba > 0 && !tiltHeld)

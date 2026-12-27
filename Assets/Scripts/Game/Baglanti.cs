@@ -73,8 +73,12 @@ namespace Alabora
         /// <summary>0.x test surumlerinde, testci ve magaza inceleyicisi her urunu bedava dener. 1.0'da kendiliginden kapanir.</summary>
         public static bool TestSurumu(string surum) { return surum != null && surum.StartsWith("0."); }
         public string Fiyat(Cephane.Urun u) { if (Magaza.P == null) return ""; if (!GercekSatis && TestSurumu(Application.version)) return TestBedava; string s = Magaza.P.Fiyat(u.kod); if (string.IsNullOrEmpty(s)) return ""; Dil.Aynen.Add(s); return s; }
+        /// <summary>Oyuncuda zaten var: satin alinmis, CP ile alinmis ya da paketin tamami toplanmis.</summary>
+        public bool Sahip(Cephane.Urun u) { if (u.tukenir) return false; Envanter e = g.save.env; if (e.Var(u.kod) || u.silah >= 0 && e.silah[u.silah]) return true; if (u.silahlar.Length == 0) return false; foreach (int s in u.silahlar) if (!e.silah[s]) return false; return true; }
+        /// <summary>Paketten bir silahi olan icin kalanlari tek tek almak daha ucuzdur: paket satilmaz.</summary>
+        public bool PaketPahali(Cephane.Urun u) { if (u.silahlar.Length == 0 || Sahip(u)) return false; foreach (int s in u.silahlar) if (g.save.env.silah[s]) return true; return false; }
         /// <summary>Urun bu oyuncuya gosterilsin mi: bolum kosulu ve tek seferlik urunler.</summary>
-        public bool Goster(Cephane.Urun u) { SaveData s = g.save; if (!uzak.teklif && u.kod == "baslangic") return false; if (!u.tukenir && s.env.Var(u.kod)) return false; return Techizat.Biten(s) >= u.acilanBolum; }
+        public bool Goster(Cephane.Urun u) { SaveData s = g.save; if (!uzak.teklif && u.kod == "baslangic") return false; if (Sahip(u) || PaketPahali(u)) return false; return Techizat.Biten(s) >= u.acilanBolum; }
         public void SatinAl(string kod, Action<AlimSonuc> bitti)
         {
             Cephane.Urun u = Cephane.UrunBul(kod); if (u == null || mesgul) return; if (Magaza.P == null || Fiyat(u) == "") { g.ui.Bilgi("Mağaza şu an kapalı. İnternetini kontrol edip yeniden dene"); return; }
