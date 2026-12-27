@@ -1066,7 +1066,7 @@ namespace Alabora.Tests
                     {
                         sonra += 1f / UIManager.GosteriHiz; float fv = g.cam.fieldOfView; g.cam.targetTexture = rt; g.cam.Render(); Graphics.Blit(rt, kucuk); RenderTexture eski = RenderTexture.active; RenderTexture.active = kucuk; int x = kare % UIManager.GosteriSutun, y = kare / UIManager.GosteriSutun; atlas.ReadPixels(new Rect(0f, 0f, gen, yuk), x * gen, atlas.height - (y + 1) * yuk); RenderTexture.active = eski; g.cam.targetTexture = null; kare++;
                     }
-                    if (foto < 3 && t > 1.1f + foto * 1.6f) { yield return Capture("ultra_" + no + "_" + foto + ".png", pt, null); foto++; File.AppendAllText(Path.Combine(OutDir, "ultra_bilgi.txt"), no + " " + g.player.ultra.Bilgi + " cam " + g.cam.transform.position + "\n"); }
+                    if (foto < 3 && t > 1.1f + foto * 1.6f) { yield return Capture("ultra_" + no + "_" + foto + ".png", pt, null); foto++; }
                     yield return null;
                 }
                 atlas.Apply(); File.WriteAllBytes(Path.Combine(OutDir, "gosteri_" + no + ".png"), atlas.EncodeToPNG()); inp.fire = false; int ol = g.director.Killed - o0, dn = g.bolumDenize - d0; sb.Append(Cephane.Silahlar[no].kod + ";" + ol + ";" + dn + "\n"); File.WriteAllText(Path.Combine(OutDir, "ultra.csv"), sb.ToString()); yield return null;

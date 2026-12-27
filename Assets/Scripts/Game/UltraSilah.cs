@@ -9,7 +9,7 @@ namespace Alabora
         readonly GameRoot g; readonly PlayerController p; public readonly UltraModel m = new UltraModel(); public int No { get; private set; } = Cephane.Poseidon;
         /// <summary>Bu bolumde ultra kullanilabilir mi.</summary>
         public bool Var { get; private set; } public bool Acik { get { return m.Acik; } }
-        int onceki = 2, vurus; float don, isi, sarj, tik, suyol, basT, zipkinT; bool atesli, dendi; readonly Serit su, sis, ip, isin; float isinT; Vector3 isinA, isinB; readonly Transform ucan; Transform hedefT; Vector3 ucA, ucB, sonYon = Vector3.forward; float ucT = -1f, ipT; Enemy tutulan; float tutX;
+        int onceki = 2, vurus; float don, isi, sarj, tik, suyol, basT, zipkinT; bool atesli, dendi; readonly Serit su, sis, ip, isin; float isinT; Vector3 isinA, isinB; readonly Transform ucan; Transform hedefT; Vector3 ucA, ucB, sonYon = Vector3.forward; float ucT = -1f, ipT; Enemy tutulan; float tutX, damlaT, puskT;
         public static bool BotKapali;
 
         public UltraSilah(GameRoot root, PlayerController pl)
@@ -110,20 +110,20 @@ namespace Alabora
             if (m.Acik && No == Cephane.Poseidon && atesli)
             {
                 Vector3 a = p.UltraNamlu; float R = 19f * suyol; RaycastHit h; Vector3 y = sonYon; if (Physics.Raycast(a, y, out h, R, Layers.LevelMask)) R = h.distance; su.Kay += dt * 5.5f; sis.Kay += dt * 3.2f;
-                su.Yay(cam, a, y, R, 0.055f, 0.42f, 0.9f); sis.Yay(cam, a, y, R, 0.09f, 1.15f, 1.0f); if (Random.value < dt * 40f) g.fx.SuDamla(a + y * Random.Range(2f, R), y);
+                float k = R / 19f; su.Yay(cam, a, y, R, 0.10f, 0.10f + 1.35f * k, 0.9f); sis.Yay(cam, a, y, R, 0.16f, 0.16f + 3.0f * k, 1.0f);
+                damlaT += dt * 34f; while (damlaT > 1f) { damlaT -= 1f; g.fx.SuDamla(a + y * Random.Range(0.4f, R * 0.7f), y, 0.4f + k); } puskT -= dt; if (puskT <= 0f) { puskT = 0.055f; g.fx.SuPuskur(a + y * (R * 0.92f) + Vector3.down * (0.8f * k * k), y, 0.8f + 1.1f * k); }
             }
             else { su.Gizle(); sis.Gizle(); }
             if (ucT >= 0f)
             {
                 ucT += dt * 75f / Mathf.Max(1f, (ucB - ucA).magnitude); bool vardi = ucT >= 1f; if (vardi && tutulan != null && tutulan.Alive) ucB = tutulan.Center; Vector3 uc = Vector3.Lerp(ucA, ucB, ucT); Vector3 y = (ucB - ucA).normalized; ucan.gameObject.SetActive(true); ucan.position = uc; if (!vardi && y.sqrMagnitude > 0.5f) ucan.rotation = Quaternion.LookRotation(y); ipT -= dt;
                 // Halat once topa, saplaninca kupesteden denize gerilir
-                Vector3 kok = vardi && tutulan != null ? new Vector3(tutX * (g.level.halfW + 0.6f), -1.6f, ucB.z) : p.UltraNamlu; ip.Duz(cam, kok, uc, 0.04f, 0.04f, vardi ? 0.06f : 0.25f, 14f); if (ipT <= 0f || g.level == null) { ucT = -1f; ucan.gameObject.SetActive(false); ip.Gizle(); }
+                Vector3 kok = vardi && tutulan != null ? new Vector3(tutX * (g.level.halfW + 0.6f), -1.6f, ucB.z) : p.UltraNamlu; ip.Duz(cam, kok, uc, 0.03f + 0.004f * (kok - cam).magnitude, 0.03f + 0.004f * (uc - cam).magnitude, vardi ? 0.06f : 0.25f, 14f); if (ipT <= 0f || g.level == null) { ucT = -1f; ucan.gameObject.SetActive(false); ip.Gizle(); }
             }
-            if (isinT > 0f) { isinT -= dt; float k = Mathf.Clamp01(isinT / 0.5f); isin.Kay += dt * 2f; isin.Duz(cam, isinA, isinB, 0.05f + 0.10f * k, 0.05f + 0.34f * k * k, 0f, 6f, k); if (isinT <= 0f) isin.Gizle(); }
+            if (isinT > 0f) { isinT -= dt; float k = Mathf.Clamp01(isinT / 0.5f); isin.Kay += dt * 2f; isin.Duz(cam, isinA, isinB, 0.04f + 0.09f * k, (0.15f + 0.028f * (isinB - isinA).magnitude) * (0.25f + 0.75f * k * k), 0f, 6f, k); if (isinT <= 0f) isin.Gizle(); }
         }
         /// <summary>Oyun durunca surekli sesler susar.</summary>
         public void Durdu() { if (g.audioHub != null) { g.audioHub.Loop(Sfx.SuJeti, 0f); g.audioHub.Loop(Sfx.DonerMotor, 0f); g.audioHub.Loop(Sfx.DonerAtis, 0f); } }
-        public string Bilgi { get { return "su: " + su.Bilgi + " | isin: " + isin.Bilgi + " | ip: " + ip.Bilgi + " suyol " + suyol; } }
         public float Isi { get { return isi; } }
     }
 
@@ -137,7 +137,6 @@ namespace Alabora
             for (int i = 0; i < n; i++) { int a = i * 2, k = i * 6; t[k] = a; t[k + 1] = a + 2; t[k + 2] = a + 1; t[k + 3] = a + 1; t[k + 4] = a + 2; t[k + 5] = a + 3; }
             m.vertices = v; m.uv = u; m.colors = c; m.triangles = t; go.AddComponent<MeshFilter>().sharedMesh = m; Gercek.Ciz(go, Gercek.Isilti(doku, ek)); go.SetActive(false);
         }
-        public string Bilgi { get { MeshRenderer r = go.GetComponent<MeshRenderer>(); return go.activeInHierarchy + " gorunur " + r.isVisible + " mat " + (r.sharedMaterial != null ? r.sharedMaterial.shader.name : "yok") + " v0 " + v[0] + " vn " + v[v.Length - 1] + " c " + c[n] + " sinir " + m.bounds; } }
         public void Gizle() { if (go.activeSelf) go.SetActive(false); }
         void Ciz(Vector3 cam, System.Func<float, Vector3> yer, float w0, float w1, float uzun, float sik, float alfa, bool agizSon)
         {

@@ -252,7 +252,12 @@ namespace Alabora
             if (!real) return; float b = Random.Range(0.55f, 0.95f) * k; Item q = Kume(p, SuTam, "fx_su", b, b, Random.Range(0.28f, 0.45f), 2.6f, 2f); q.vel = n * 1.6f + Random.insideUnitSphere * 1.3f + Vector3.up * 1.2f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * 70f;
             if (Kalite.Hafif && Random.value < 0.5f) return; q = Kume(p + n * 0.2f, SuPus, "fx_duman", b * 0.9f, b * 0.9f, Random.Range(0.4f, 0.7f), 2.2f, 1.6f); q.vel = n * 1.2f + Random.insideUnitSphere; q.roll = Random.Range(0f, 360f);
         }
-        public void SuDamla(Vector3 p, Vector3 yon) { if (!real) return; float b = Random.Range(0.10f, 0.26f); Item q = Kume(p, SuTam, "fx_su", b, b, 0.4f, 0.5f, 0.4f); q.vel = yon * 5f + Random.insideUnitSphere * 1.6f; q.gravity = true; q.roll = Random.Range(0f, 360f); }
+        /// <summary>Huzmenin ucu: dagilan su ve genis pus. Birinci sahista huzme uzaga gittigi icin asil govdeyi bu verir.</summary>
+        public void SuPuskur(Vector3 p, Vector3 yon, float k)
+        {
+            if (!real) return; for (int i = 0; i < (Kalite.Hafif ? 1 : 2); i++) { float b = Random.Range(0.8f, 1.4f) * k; Item q = Kume(p + Random.insideUnitSphere * 0.35f * k, i == 0 ? SuTam : SuPus, i == 0 ? "fx_su" : "fx_duman", b, b, Random.Range(0.35f, 0.65f), 2.8f, 1.8f); q.vel = yon * 4f + Random.insideUnitSphere * 2.2f + Vector3.up * 0.8f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * 60f; }
+        }
+        public void SuDamla(Vector3 p, Vector3 yon, float k = 1f) { if (!real) return; float b = Random.Range(0.10f, 0.26f) * k; Item q = Kume(p, SuTam, "fx_su", b, b, 0.4f, 0.5f, 0.4f); q.vel = yon * 5f + Random.insideUnitSphere * 1.6f; q.gravity = true; q.roll = Random.Range(0f, 360f); }
         public void NamluDumani(Vector3 p, Vector3 yon) { if (!real) return; float b = Random.Range(0.10f, 0.2f); Item q = Kume(p + yon * 0.1f, DumanGri, "fx_duman", b, b, Random.Range(0.35f, 0.7f), 1.5f, 1.6f); q.vel = yon * Random.Range(1f, 3f) + Vector3.up * 0.7f + Random.insideUnitSphere * 0.3f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * 40f; }
         /// <summary>Isinin gectigi yolda kalan iyonlasmis duman.</summary>
         public void RayIzi(Vector3 a, Vector3 b) { if (!real) return; float l = (b - a).magnitude; int n = Mathf.Min(Kalite.Hafif ? 8 : 16, (int)(l * 0.9f)); for (int i = 1; i <= n; i++) { Item q = Kume(Vector3.Lerp(a, b, i / (float)n) + Random.insideUnitSphere * 0.08f, new Color(0.62f, 0.74f, 0.84f, 0.5f), "fx_duman", 0.22f, 0.22f, Random.Range(0.5f, 0.95f), 0.9f, 1f); q.vel = Random.insideUnitSphere * 0.35f + Vector3.up * 0.2f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * 50f; } }
