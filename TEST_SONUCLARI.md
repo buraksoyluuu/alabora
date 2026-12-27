@@ -1,5 +1,14 @@
 # Test sonuçları
 
+## 0.9.9 / iOS 1.0.2 (2026-12-27)
+- 0.9.8 bağımsız puanı (5 ajan, görüntü ve kurallarla, oynamadan; kıyas CoD Mobile): heyecan 7,4; eğlence 7,4; ödül 7,4; derinlik 7,0; memnuniyet 6,7; görsellik 6,4; hissiyat 6,2. Ortalama 6,9 (0.8.0: 6,6).
+- Kural testleri 70/70, Unity oynanış testlerinin hepsi geçti.
+- Bölüm başına en çok üç denemede bütün zayıf tipler 12/12 bölümü geçiyor.
+- İlk denemede (iki ölçüm toplamı, 24 bölüm): kötü nişancı 17 -> 20. Eğmeyi keşfetmeyen 17 -> 18: örnek yatış galibiyeti ölçülebilir artırmıyor, amacı öğretmek (bot öğrenemez).
+- USTA ve EFSANE (16 bölüm): Usta bot 12 ve 9, 16 yaş 10 ve 7.
+- Yeni kapatma adları: EgmeOrnegi, OtoNisan, Efsane.
+- iOS sürüm adı App Store'daki 1.0'dan büyük olmalı (beta.yml ios_surum); yoksa TestFlight'ta görünmez.
+
 ## 0.9.8 (2026-12-27)
 - 0.9.7 mağazaya gitmedi: sanal telefonda bot 18. bölümde takıldı. Neden bulundu: oyuncu güvertenin altına düşüyor, bölüm bitmiyordu. Oyuncu artık bulunduğu yere geri konur (Y_GuverteAltinaDusen_GeriDoner). 18. bölüm ayrıca 40 kez oynandı: 39 galibiyet, takılma yok.
 - 0.9.7'nin zayıf telefon çizimi bu sürümde. Sanal telefonda (yazılımla çizim) deniz 203 -> 127 ms, güverte 173 -> 104 ms, sahne 239 -> 119 ms.
