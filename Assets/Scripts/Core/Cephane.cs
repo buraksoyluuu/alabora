@@ -112,8 +112,8 @@ namespace Alabora
             new GiysiTanim { no = 22, tur = GiysiTur.Kaplama, ad = "ÇÖL TOZU", not = "Mat kum boya", kod = "kap_col", yol = Edinme.Cp, fiyat = 900, renk = new Color(3.4f, 2.6f, 1.5f), desen = 1 },
             new GiysiTanim { no = 23, tur = GiysiTur.Kaplama, ad = "KAN GÖLÜ", not = "2.000 düşmanı denize dökene", kod = "kap_kan", yol = Edinme.Basari, renk = new Color(3.2f, 0.45f, 0.35f), desen = 2 },
             new GiysiTanim { no = 24, tur = GiysiTur.Kaplama, ad = "KUTUP BEYAZI", not = "18. bölümde Amiral'i yenene", kod = "kap_kutup", yol = Edinme.Basari, renk = new Color(4.6f, 4.9f, 5.3f), desen = 1 },
-            new GiysiTanim { no = 25, tur = GiysiTur.Kaplama, ad = "ALTIN", not = "Bu silahla 250 düşman indirene", kod = "kap_altin", yol = Edinme.Basari, renk = new Color(1.0f, 0.52f, 0.10f) },
-            new GiysiTanim { no = 26, tur = GiysiTur.Kaplama, ad = "KARA ELMAS", not = "Bu silahla 800 düşman indirene", kod = "kap_elmas", yol = Edinme.Basari, renk = new Color(0.13f, 0.15f, 0.20f) },
+            new GiysiTanim { no = 25, tur = GiysiTur.Kaplama, ad = "ALTIN", not = "Bu silahla 250 düşman indirene", kod = "kap_altin", yol = Edinme.Basari, renk = new Color(1.0f, 0.38f, 0.055f) },
+            new GiysiTanim { no = 26, tur = GiysiTur.Kaplama, ad = "KARA ELMAS", not = "Bu silahla 800 düşman indirene", kod = "kap_elmas", yol = Edinme.Basari, renk = new Color(0.045f, 0.050f, 0.068f) },
         };
         public static readonly string[] GiysiAd = { "KAMUFLAJ", "KASK", "YELEK", "ELDİVEN", "SİLAH KAPLAMASI" };
         public static int Ilk(GiysiTur t) { for (int i = 0; i < Giysiler.Length; i++) if (Giysiler[i].tur == t) return i; return 0; }
