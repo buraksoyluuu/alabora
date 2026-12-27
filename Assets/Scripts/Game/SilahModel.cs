@@ -50,7 +50,9 @@ namespace Alabora
         public static Material Kapla(string anahtar, string doku, float guc, int kaplama)
         {
             GiysiTanim k = Cephane.Giysiler[kaplama]; Material m = Gercek.Malzeme(anahtar + "_" + kaplama, "Canli", "_Renk", doku + "_renk", "_Normal", "duz_normal", "_Puruz", doku + "_puruz");
-            m.SetColor("_Boya", new Color(guc, guc, guc)); Desen(m, k, 2.2f, 0.035f, 0.9f); if (kaplama == UstalikKurali.Altin || kaplama == UstalikKurali.Elmas) { m.SetTexture("_Desen", Texture2D.whiteTexture); m.SetColor("_DesenRenk", k.renk * 0.05f); m.SetVector("_DesenAyar", new Vector4(0.96f, 1f, 0.40f, 0f)); } bool usta = kaplama == UstalikKurali.Altin || kaplama == UstalikKurali.Elmas; m.SetVector("_Ayar", new Vector4(usta ? 0.5f : 1f, usta ? 0.14f : 0.09f, 1f, 1f)); return m;
+            m.SetColor("_Boya", new Color(guc, guc, guc)); Desen(m, k, 2.2f, 0.035f, 0.9f); bool usta = kaplama == UstalikKurali.Altin || kaplama == UstalikKurali.Elmas;
+            if (usta) { m.SetColor("_Boya", new Color(guc, guc, guc, 0f)); m.SetTexture("_Desen", Texture2D.whiteTexture); m.SetColor("_DesenRenk", k.renk); m.SetVector("_DesenAyar", new Vector4(0.96f, 1f, 0.55f, 0f)); }   // boya saydamligi 0: metal
+            m.SetVector("_Ayar", new Vector4(usta ? 0.55f : 1f, 0.09f, 1f, 1f)); return m;
         }
         public static void Desen(Material m, GiysiTanim k, float sik, float taban, float guc)
         {
