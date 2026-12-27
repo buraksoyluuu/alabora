@@ -38,7 +38,7 @@ namespace Alabora
         public void TekSilahAl(int no) { ultra.Kapat(); zorSilah = no; DurumKur(); hasShotgun = false; current = no >= 0 ? Cephane.Silahlar[no].yuva : Main; gun.Reset(current); Gorunum(); }
         public void DurumKur()
         {
-            for (int i = 0; i < 5; i++) { int z = GameRoot.BotSilah >= 0 && Cephane.Silahlar[GameRoot.BotSilah].yuva == i ? GameRoot.BotSilah : denemeSilah >= 0 && Cephane.Silahlar[denemeSilah].yuva == i ? denemeSilah : -1; if (zorSilah >= 0 && Cephane.Silahlar[zorSilah].yuva == i) z = zorSilah; durumlar[i] = g.save.env.Kur(g.cfg, i, donanim, z); weapons[i] = new WeaponModel(durumlar[i].cfg); if (durumlar[i].tanim.no > 3) donanim.silah[i] = true; }
+            for (int i = 0; i < 5; i++) { int z = GameRoot.BotSilah >= 0 && Cephane.Silahlar[GameRoot.BotSilah].yuva == i ? GameRoot.BotSilah : denemeSilah >= 0 && Cephane.Silahlar[denemeSilah].yuva == i ? denemeSilah : -1; if (zorSilah >= 0 && Cephane.Silahlar[zorSilah].yuva == i) z = zorSilah; durumlar[i] = g.save.env.Kur(g.cfg, i, donanim, z); weapons[i] = new WeaponModel(durumlar[i].cfg); if (i < 4 && durumlar[i].tanim.no > 3) donanim.silah[i] = true; }
             hasShotgun = donanim.Adet > 1; gun.Kur(durumlar, g.save.env); if (govde != null) govde.Giydir(g.save.env);
         }
 

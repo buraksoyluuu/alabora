@@ -110,7 +110,7 @@ namespace Alabora
             for (int i = 0; i < 3; i++) { int k = i; sekmeB[i] = UIKit.Btn(p, sa[i], Top, new Vector2((i - 1) * 130f - 28f, -14f), new Vector2(122f, 46f), Click(() => { sekme = k; eklentiTur = -1; CepDoldur(); }), 23); }
             RectTransform v = UIKit.Rect("Vitrin", p); UIKit.Stretch(v); vitrinKok = v.gameObject;
             for (int i = 0; i < 5; i++) { int k = i; solB[i] = UIKit.Btn(v, "", C, new Vector2(-264f, 104f - i * 52f), new Vector2(108f, 47f), Click(() => SolBas(k)), 17); }
-            Levha z = Levha.Koy("Zemin", v, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.55f), 14f); UIKit.Place(z.rectTransform, C, new Vector2(-46f, 26f), new Vector2(316f, 204f)); vitrinCep = Vitrin.Kur(g, v, C, new Vector2(-46f, 26f), new Vector2(312f, 200f), 80f); if (vitrinCep != null) { vitrinCep.kadraj = 2; vitrinCep.resim.transform.SetSiblingIndex(0); } z.transform.SetSiblingIndex(0);
+            Levha z = cepZemin = Levha.Koy("Zemin", v, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.55f), 14f); UIKit.Place(z.rectTransform, C, new Vector2(-46f, 26f), new Vector2(316f, 204f)); vitrinCep = Vitrin.Kur(g, v, C, new Vector2(-46f, 26f), new Vector2(312f, 200f), 80f); if (vitrinCep != null) { vitrinCep.kadraj = 2; vitrinCep.resim.transform.SetSiblingIndex(0); } z.transform.SetSiblingIndex(0);
             urunAd = Baslik(v, "", 28, C, new Vector2(-46f, 112f), new Vector2(296f, 26f), TextAnchor.MiddleLeft); urunNot = UIKit.LabelAt(v, "", 15, C, new Vector2(-122f, 66f), new Vector2(144f, 64f), TextAnchor.UpperLeft); urunNot.color = Pal.UiVurgu;
             RectTransform o = UIKit.Rect("Olculer", v); UIKit.Stretch(o); olcuKok = o.gameObject; for (int i = 0; i < 5; i++) { float x = -174f + i * 64f; olcuY[i] = Baslik(o, "", 12, C, new Vector2(x, -52f), new Vector2(62f, 14f)); olcuY[i].color = Pal.UiSoluk; olcu[i] = Levha.Koy("Olcu", o, LevhaTur.Cubuk, Pal.UiVurgu, 3f); UIKit.Place(olcu[i].rectTransform, C, new Vector2(x, -65f), new Vector2(56f, 9f)); }
             RectTransform e = UIKit.Rect("Eklentiler", v); UIKit.Stretch(e); ekKok = e.gameObject; for (int i = 0; i < 5; i++) { int k = i; ekB[i] = UIKit.Btn(e, "", C, new Vector2(-174f + i * 64f, -104f), new Vector2(60f, 48f), Click(() => { eklentiTur = eklentiTur == k ? -1 : k; eklentiSec = -1; CepDoldur(); }), 13); }
@@ -137,6 +137,12 @@ namespace Alabora
         bool GiysiVar(int no) { return g.save.env.giysi[no] && (Cephane.Giysiler[no].tur != GiysiTur.Kaplama || UstalikKurali.Acik(no, g.save.iler.silahOlum[bakilan])); }
 
         static bool UltraVar { get { return Gercek.Var && Yenilik.Acik(Yeni.Ultra); } }
+        Levha cepZemin;
+        /// <summary>ULTRA sekmesinde parca dugmeleri yoktur: silah o yeri de kaplar.</summary>
+        void VitrinBoyu(bool buyuk)
+        {
+            Vector2 y = new Vector2(-46f, buyuk ? -2f : 26f), b = new Vector2(316f, buyuk ? 260f : 204f); UIKit.Place(cepZemin.rectTransform, C, y, b); cepZemin.SetVerticesDirty(); if (vitrinCep != null) UIKit.Place(vitrinCep.resim.rectTransform, C, y, new Vector2(312f, buyuk ? 256f : 200f)); olcuKok.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, buyuk ? -56f : 0f);
+        }
         void SolBas(int k) { if (sekme == 0) { if (k > 3 && !UltraVar) return; yuva = k; bakilan = g.save.env.secili[k]; eklentiTur = -1; } else { giysiTur = k; giysiSec = k < 4 ? g.save.env.giyili[k] : g.save.env.kaplama[bakilan]; int s = TurGiysileri().IndexOf(giysiSec); sagSayfa = s >= 5 ? 1 : 0; } CepDoldur(); }
         void SagBas(int k)
         {
@@ -172,7 +178,7 @@ namespace Alabora
         void CepDoldur()
         {
             CpYaz(); Envanter e = g.save.env; for (int i = 0; i < 3; i++) Sec(sekmeB[i], sekme == i); vitrinKok.SetActive(sekme < 2); magazaKok.SetActive(sekme == 2); if (sekme == 2) { MagazaDoldur(); return; }
-            bool sil = sekme == 0, ult = sil && yuva == UltraKurali.Yuva; if (sil) foreach (Image ki in kilitB) ki.gameObject.SetActive(false); olcuKok.SetActive(sil); ekKok.SetActive(sil && !ult); if (ult) eklentiTur = -1; List<int> l; string s = ""; bool etkin = true, deneV = false;
+            bool sil = sekme == 0, ult = sil && yuva == UltraKurali.Yuva; if (sil) foreach (Image ki in kilitB) ki.gameObject.SetActive(false); olcuKok.SetActive(sil); ekKok.SetActive(sil && !ult); if (ult) eklentiTur = -1; VitrinBoyu(ult); List<int> l; string s = ""; bool etkin = true, deneV = false;
             if (sil)
             {
                 if (Cephane.Silahlar[bakilan].yuva != yuva) bakilan = e.secili[yuva]; for (int i = 0; i < 5; i++) { solB[i].gameObject.SetActive(i < 4 || UltraVar); solB[i].GetComponentInChildren<Text>().text = YuvaAd[i]; Sec(solB[i], i == yuva); }
@@ -241,11 +247,11 @@ namespace Alabora
         void MagazaDoldur()
         {
             bool et; for (int i = 0; i < 5; i++) { Cephane.Urun q = Cephane.UrunBul(listeUrun[i]); listeFiyat[i].text = UrunFiyat(q, out et); listeB[i].interactable = et; listeFiyat[i].color = et ? Pal.UiVurgu : Pal.UiSoluk; }
-            Cephane.Urun u = Cephane.UrunBul(vitrinUrun[vSec]); for (int i = 0; i < 10; i++) Sec(seritB[i], i == vSec); vAd.text = u.ad; bool sil = u.silah >= 0, paket = u.silahlar.Length > 0; SilahTanim t = sil ? Cephane.Silahlar[u.silah] : null; vNot.text = sil ? t.not : u.not;
+            Cephane.Urun u = Cephane.UrunBul(vitrinUrun[vSec]); for (int i = 0; i < 10; i++) { Sec(seritB[i], i == vSec); if (i != vSec) seritB[i].targetGraphic.color = new Color(0.10f, 0.12f, 0.14f); } vAd.text = u.ad; bool sil = u.silah >= 0, paket = u.silahlar.Length > 0; SilahTanim t = sil ? Cephane.Silahlar[u.silah] : null; vNot.text = sil ? t.not : u.not;
             vDurum.text = paket ? "ÜÇ ULTRA BİR ARADA" : !sil ? "GÖRÜNÜŞ" : t.Ultra ? "ULTRA" : t.ustun ? "DAHA GÜÇLÜ" : "EŞİT GÜÇTE"; vAlY.text = UrunFiyat(u, out et); vAl.interactable = et; Levha al = (Levha)vAl.targetGraphic; al.color = et ? Pal.UiButton : Pal.UiDim; al.Isik(et ? 1f : 0f);
             vDene.gameObject.SetActive(sil && !g.save.env.silah[u.silah] && g.gelir.OdulluVar && g.gelir.Goster(u) && g.player.denemeSilah != u.silah);
             Texture2D film = sil ? Resources.Load<Texture2D>("Arayuz/gosteri_" + u.silah) : null; gosteri.gameObject.SetActive(film != null); if (film != null) { gosteri.texture = film; GosteriCiz(); } gosteriAd = film != null ? film.name : "";
-            FotoKoy(vitrinFoto[0], paket ? "silah_" + u.silahlar[0] : sil ? "silah_" + u.silah : "kahraman", paket ? new Vector2(-104f, 34f) : new Vector2(0f, 10f), paket ? new Vector2(236f, 100f) : new Vector2(390f, 128f), film == null); FotoKoy(vitrinFoto[1], paket ? "silah_" + u.silahlar[1] : "", new Vector2(92f, 12f), new Vector2(236f, 92f), paket); FotoKoy(vitrinFoto[2], paket ? "silah_" + u.silahlar[2] : "", new Vector2(-70f, -24f), new Vector2(236f, 92f), paket);
+            FotoKoy(vitrinFoto[0], paket ? "silah_" + u.silahlar[0] : sil ? "silah_" + u.silah : "kahraman", paket ? new Vector2(98f, 40f) : new Vector2(0f, 10f), paket ? new Vector2(212f, 92f) : new Vector2(390f, 128f), film == null); FotoKoy(vitrinFoto[1], paket ? "silah_" + u.silahlar[1] : "", new Vector2(-94f, 18f), new Vector2(212f, 92f), paket); FotoKoy(vitrinFoto[2], paket ? "silah_" + u.silahlar[2] : "", new Vector2(62f, -18f), new Vector2(212f, 92f), paket);
         }
         void GosteriCiz() { int k = (int)(gosteriT * GosteriHiz) % GosteriKare, x = k % GosteriSutun, y = k / GosteriSutun, sat = GosteriKare / GosteriSutun; gosteri.uvRect = new Rect(x / (float)GosteriSutun, 1f - (y + 1f) / sat, 1f / GosteriSutun, 1f / sat); }
         void MagazaTick(float udt) { if (gosteriAd == "" || sekme != 2 || g.flow.Current != ScreenId.Cephanelik) return; gosteriT += udt; GosteriCiz(); }
