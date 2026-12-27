@@ -82,7 +82,7 @@ namespace Alabora
     /// <summary>Bir bolumde gecerli donanim: acik silahlar ve secilen gelistirmelerin sayisal etkisi.</summary>
     public class Donanim
     {
-        public readonly bool[] silah = new bool[4];   // 0 tabanca, 1 pompali, 2 tufek, 3 hafif makineli
+        public bool ultra; public readonly bool[] silah = new bool[4];   // 0 tabanca, 1 pompali, 2 tufek, 3 hafif makineli
         public float can, egimSure, sarjor = 1f, dolum = 1f, patlamaAlan, patlamaHasar = 1f, enerjiIade, tufekHasar, dron;
         public bool delici, krampon, termal;
 
@@ -93,7 +93,7 @@ namespace Alabora
             d.can = (Techizat.Var(Odul.Yelek, biten) ? 25f : 0f) + (Techizat.Var(Odul.TermalYelek, biten) ? 20f : 0f) + 20f * guc[(int)Guc.Zirh];
             d.egimSure = guc[(int)Guc.Denge]; d.sarjor = 1f + 0.3f * guc[(int)Guc.Sarjor]; d.dolum = Mathf.Pow(0.75f, guc[(int)Guc.Eldiven]);
             d.patlamaAlan = guc[(int)Guc.Barut]; d.patlamaHasar = 1f + 0.3f * guc[(int)Guc.Barut]; d.enerjiIade = 0.25f * guc[(int)Guc.Akinti]; d.dron = guc[(int)Guc.Dron];
-            d.krampon = Techizat.Var(Odul.Krampon, biten); d.termal = Techizat.Var(Odul.TermalYelek, biten); d.delici = Techizat.Var(Odul.DeliciMermi, biten); d.tufekHasar = Techizat.Var(Odul.KaptanTufegi, biten) ? 7f : 0f; return d;
+            d.krampon = Techizat.Var(Odul.Krampon, biten); d.termal = Techizat.Var(Odul.TermalYelek, biten); d.delici = Techizat.Var(Odul.DeliciMermi, biten); d.ultra = anaTufek && biten >= UltraKurali.AcilanBolum; d.tufekHasar = Techizat.Var(Odul.KaptanTufegi, biten) ? 7f : 0f; return d;
         }
 
         /// <summary>Botlar icin: hak edilen kartlari sirayla secilmis sayar.</summary>

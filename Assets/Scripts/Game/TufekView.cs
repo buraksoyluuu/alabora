@@ -19,6 +19,8 @@ namespace Alabora
         public virtual float Fov { get { return 0f; } }
         /// <summary>Oyuncunun taktigi silah, eklenti ve kaplamalar.</summary>
         public virtual void Kur(SilahDurum[] d, Envanter e) { }
+        /// <summary>Yuvadaki silahin gorunen modeli (yoksa null).</summary>
+        public virtual SilahModel Model(int yuva) { return null; }
         /// <summary>Tam ekran durbun payi (0-1): Mizrak ve 4x durbunde silah gizlenir, durbun halkasi cizilir.</summary>
         public virtual float TamDurbun { get { return 0f; } }
     }
@@ -26,13 +28,13 @@ namespace Alabora
     /// <summary>Gercekci kollar ve tufek: hazir hareketler + nisan alma gecisi + geri tepme.</summary>
     public class TufekView : SilahView
     {
-        readonly Transform cam, kok; readonly Oynatici o; readonly SilahModel[] silahlar = new SilahModel[4]; SilahDurum[] durum;   // 0 tabanca, 1 pompali, 2 tufek, 3 hafif
+        readonly Transform cam, kok; readonly Oynatici o; readonly SilahModel[] silahlar = new SilahModel[5]; SilahDurum[] durum; public override SilahModel Model(int i) { return silahlar[i]; }    // 0 tabanca, 1 pompali, 2 tufek, 3 hafif
         readonly GameObject[] alev = new GameObject[4];
         readonly List<Material> mats = new List<Material>(); Material kolM; readonly int nSilah, nSarjor; Vector3 sarjorBag; Quaternion sarjorBagQ;
         float nisan, yakin, tep, salin, yuru, alevT, kalk = 1f, birak; bool pompa, dolar; int silah; Vector2 gec;
         const float NormalFov = 46f, KolFov = 38.5f; float nisanFov = 24f;
         // Silaha gore: nisanda kol gorus acisi, goze yukseltme, ileri/geri, namlu ucu
-        static readonly float[] KolNisan = { 38.5f, 30f, 25f, 30f }, Yukari = { 0.060f, 0.052f, 0.037f, 0.052f }, Ileri = { 0.12f, 0f, -0.03f, -0.05f }, Namlu = { 0.17f, 0.62f, 0.62f, 0.52f };
+        static readonly float[] KolNisan = { 38.5f, 30f, 25f, 30f, 30f }, Yukari = { 0.060f, 0.052f, 0.037f, 0.052f, 0.05f }, Ileri = { 0.12f, 0f, -0.03f, -0.05f, 0f }, Namlu = { 0.17f, 0.62f, 0.62f, 0.52f, 0.62f };
         const int SolKemik = 25;   // iskelette ilk 25 kemik sol kol
 
         public TufekView(Transform camera)
@@ -75,10 +77,10 @@ namespace Alabora
         }
         public override void Kur(SilahDurum[] d, Envanter e)
         {
-            durum = d; for (int i = 0; i < 4; i++) { if (silahlar[i] != null) silahlar[i].Sil(); silahlar[i] = new SilahModel(o.kemik[nSilah], d[i].tanim.no, d[i].eklenti, d[i].kaplama, "el_", true); if (silahlar[i].sarjor != null) silahlar[i].sarjor.SetParent(kok, false); }
+            durum = d; for (int i = 0; i < 5; i++) { if (silahlar[i] != null) silahlar[i].Sil(); silahlar[i] = new SilahModel(o.kemik[nSilah], d[i].tanim.no, d[i].eklenti, d[i].kaplama, "el_", true); if (silahlar[i].sarjor != null) silahlar[i].sarjor.SetParent(kok, false); }
             GiysiTanim ka = Cephane.Giysiler[e.giyili[0]], el = Cephane.Giysiler[e.giyili[3]]; Material y = kolM, l = Gercek.Malzeme("eldiven" + el.no, "Canli", "_Renk", "kol_renk", "_Normal", "kol_normal", "_Puruz", "kol_puruz"); l.SetColor("_Boya", el.renk); SilahModel.Desen(l, el, 4f, 0.03f, 0.85f);
             if (ka.desen >= 0) { y = Gercek.Malzeme("yen" + ka.no, "Canli", "_Renk", "kol_renk", "_Normal", "kol_normal", "_Puruz", "kol_puruz"); y.SetColor("_Boya", kolM.GetColor("_Boya")); SilahModel.Desen(y, ka, 4f, 0.012f, 0.9f); }
-            if (kolR != null) kolR.sharedMaterials = new[] { y, l }; mats.Clear(); mats.Add(y); mats.Add(l); for (int i = 0; i < 4; i++) foreach (Material m in silahlar[i].mats) if (!mats.Contains(m)) mats.Add(m); Swap(silah);
+            if (kolR != null) kolR.sharedMaterials = new[] { y, l }; mats.Clear(); mats.Add(y); mats.Add(l); for (int i = 0; i < 5; i++) foreach (Material m in silahlar[i].mats) if (!mats.Contains(m)) mats.Add(m); Swap(silah);
         }
 
         // Kollar kendi gorus acisiyla cizilir; namlu ucunun ekrandaki yeri buna gore bulunur
@@ -98,7 +100,7 @@ namespace Alabora
         public override float Fov { get { return Mathf.Lerp(NormalFov, nisanFov, yakin); } }
         public override float TamDurbun { get { return silahlar[silah] != null && (silahlar[silah].tamDurbun || durum[silah].Var(1)) && !dolar ? Mathf.InverseLerp(0.80f, 0.97f, nisan) : 0f; } }
         /// <summary>Ilk cizim takilmasin: bolum acilirken butun silahlar bir kez cizilir.</summary>
-        public void HepsiniGoster(bool v) { for (int k = 0; k < 4; k++) if (silahlar[k] != null) silahlar[k].kok.gameObject.SetActive(v || k == silah); }
+        public void HepsiniGoster(bool v) { for (int k = 0; k < 5; k++) if (silahlar[k] != null) silahlar[k].kok.gameObject.SetActive(v || k == silah); }
         public override void SetVisible(bool v) { kok.gameObject.SetActive(v); if (!v) for (int i = 0; i < 4; i++) alev[i].SetActive(false); }
 
         public override void Reset(int weapon)
@@ -107,7 +109,7 @@ namespace Alabora
         }
         public override void Swap(int i)
         {
-            silah = i; pompa = i == 1; kalk = 0f; for (int k = 0; k < 4; k++) if (silahlar[k] != null) { silahlar[k].kok.gameObject.SetActive(k == i); if (silahlar[k].sarjor != null) silahlar[k].sarjor.gameObject.SetActive(k == i); }
+            silah = i; pompa = i == 1; kalk = 0f; for (int k = 0; k < 5; k++) if (silahlar[k] != null) { silahlar[k].kok.gameObject.SetActive(k == i); if (silahlar[k].sarjor != null) silahlar[k].sarjor.gameObject.SetActive(k == i); }
             nisanFov = durum != null ? durum[i].cfg.gorus : 24f;
             if (kolR != null) kolR.sharedMesh = i == 0 ? tekKol : ikiKol;   // tabanca tek elle tutulur
         }

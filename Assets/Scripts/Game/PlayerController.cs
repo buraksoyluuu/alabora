@@ -31,14 +31,14 @@ namespace Alabora
 
         // ---------- Donanim ----------
 
-        public readonly SilahDurum[] durumlar = new SilahDurum[4]; public SilahDurum Durum { get { return durumlar[current]; } } readonly Tepki tepki = new Tepki();
+        public readonly SilahDurum[] durumlar = new SilahDurum[5]; public UltraSilah ultra; public SilahDurum Durum { get { return durumlar[current]; } } readonly Tepki tepki = new Tepki();
         /// <summary>Sahne disi: reklamla denenen silah (-1 yok). Yalniz siradaki bolumde gecerlidir.</summary>
         public int denemeSilah = -1; public int SilahNo { get { return durumlar[current] != null ? durumlar[current].tanim.no : 2; } } public int bomba; float hizK = 1f, bombaT; int zorSilah = -1; public bool NisanAcik { get { return nisanli; } }
         /// <summary>Ozel oyun: yalniz bu silah kullanilir (-1: takili ana silah).</summary>
-        public void TekSilahAl(int no) { zorSilah = no; DurumKur(); hasShotgun = false; current = no >= 0 ? Cephane.Silahlar[no].yuva : Main; gun.Reset(current); Gorunum(); }
+        public void TekSilahAl(int no) { ultra.Kapat(); zorSilah = no; DurumKur(); hasShotgun = false; current = no >= 0 ? Cephane.Silahlar[no].yuva : Main; gun.Reset(current); Gorunum(); }
         public void DurumKur()
         {
-            for (int i = 0; i < 4; i++) { int z = GameRoot.BotSilah >= 0 && Cephane.Silahlar[GameRoot.BotSilah].yuva == i ? GameRoot.BotSilah : denemeSilah >= 0 && Cephane.Silahlar[denemeSilah].yuva == i ? denemeSilah : -1; if (zorSilah >= 0 && Cephane.Silahlar[zorSilah].yuva == i) z = zorSilah; durumlar[i] = g.save.env.Kur(g.cfg, i, donanim, z); weapons[i] = new WeaponModel(durumlar[i].cfg); if (durumlar[i].tanim.no > 3) donanim.silah[i] = true; }
+            for (int i = 0; i < 5; i++) { int z = GameRoot.BotSilah >= 0 && Cephane.Silahlar[GameRoot.BotSilah].yuva == i ? GameRoot.BotSilah : denemeSilah >= 0 && Cephane.Silahlar[denemeSilah].yuva == i ? denemeSilah : -1; if (zorSilah >= 0 && Cephane.Silahlar[zorSilah].yuva == i) z = zorSilah; durumlar[i] = g.save.env.Kur(g.cfg, i, donanim, z); weapons[i] = new WeaponModel(durumlar[i].cfg); if (i < 4 && durumlar[i].tanim.no > 3) donanim.silah[i] = true; }
             hasShotgun = donanim.Adet > 1; gun.Kur(durumlar, g.save.env); if (govde != null) govde.Giydir(g.save.env);
         }
 
@@ -48,7 +48,7 @@ namespace Alabora
         /// <summary>Silah ve govde gorunsun mu (acilista ve dronda gizlenir).</summary>
         public void Goster(bool v) { gorunur = v; Gorunum(); }
         void Gorunum() { gun.SetVisible(gorunur && !Omuzda); if (govde != null) govde.Goster(gorunur && Omuzda || g.dronGorus.Acik && !health.Dead); }
-        bool Nisanlanir { get { return current != 1 || durumlar[1].tanim.no == Cephane.Cekic || durumlar[1].eklenti[0] >= 0; } }
+        bool Nisanlanir { get { return current == UltraKurali.Yuva ? false : current != 1 || durumlar[1].tanim.no == Cephane.Cekic || durumlar[1].eklenti[0] >= 0; } }
         public bool DurbunVar { get { return Nisanlanir; } } public float TamDurbun { get { return Omuzda ? 0f : gun.TamDurbun; } }
 
         /// <summary>Ana silah: gercekci gorunumde tufek, sade gorunumde tabanca.</summary>
@@ -66,13 +66,13 @@ namespace Alabora
             cc.center = new Vector3(0f, pc.height * 0.5f, 0f);
             cc.stepOffset = 0.3f; cc.slopeLimit = 45f;
             health = new HealthModel(pc);
-            weapons = new WeaponModel[root.cfg.weapons.Length];
-            for (int i = 0; i < weapons.Length; i++) { weapons[i] = new WeaponModel(root.cfg.weapons[i]); durumlar[i] = g.save.env.Kur(root.cfg, i, donanim); }
+            weapons = new WeaponModel[root.cfg.weapons.Length + 1];
+            for (int i = 0; i < weapons.Length; i++) { durumlar[i] = g.save.env.Kur(root.cfg, i, donanim); weapons[i] = new WeaponModel(i < root.cfg.weapons.Length ? root.cfg.weapons[i] : durumlar[i].cfg); }
 
             gun = Gercek.Var ? (SilahView)new TufekView(cam) : new GunView(cam);
             if (Gercek.Var) { govde = new OyuncuGovde(root.transform, "oyun_"); govde.Goster(false); }
             flash = Prims.Make(PrimitiveType.Cube, "NamluAtesi", cam, new Vector3(0.19f, -0.15f, 0.85f), Vector3.one * 0.12f, Pal.Warn, false, true);
-            flash.SetActive(false);
+            flash.SetActive(false); ultra = new UltraSilah(g, this);
         }
 
         /// <summary>Kayan bir cisim oyuncuyu guvertenin icine bastirirsa altina duser ve bolum bitmezdi (18. bolum takilmasi): bulundugu yere geri konur.</summary>
@@ -91,7 +91,7 @@ namespace Alabora
             cc.enabled = false;
             transform.SetPositionAndRotation(pos, Quaternion.identity);
             cc.enabled = true;
-            yaw = startYaw; pitch = 0f; vy = 0f; shake = 0f; kick = yanKick = 0f; current = GameRoot.BotSilah >= 0 ? Cephane.Silahlar[GameRoot.BotSilah].yuva : denemeSilah >= 0 ? Cephane.Silahlar[denemeSilah].yuva : Main; OnTarget = false;
+            yaw = startYaw; pitch = 0f; vy = 0f; shake = 0f; kick = yanKick = 0f; current = GameRoot.BotSilah >= 0 && !Cephane.Silahlar[GameRoot.BotSilah].Ultra ? Cephane.Silahlar[GameRoot.BotSilah].yuva : denemeSilah >= 0 && !Cephane.Silahlar[denemeSilah].Ultra ? Cephane.Silahlar[denemeSilah].yuva : Main; UltraKur(); OnTarget = false;
             toplamBakis = toplamYol = sonBakis = 0f; hizi = Vector3.zero;
             health.Reset();
             for (int i = 0; i < weapons.Length; i++) weapons[i].Reset();
@@ -141,7 +141,7 @@ namespace Alabora
             // Silah
             WeaponModel w = Weapon;
             w.Tick(dt); if (w.Adim > 0) g.audioHub.Play(w.Adim == 1 ? Sfx.SarjorCik : (w.Adim == 2 ? Sfx.SarjorTak : Sfx.Kurma), 0.9f);
-            if (inp.ConsumeSwap() && hasShotgun)
+            if (inp.ConsumeSwap() && hasShotgun && !ultra.Acik)
             {
                 current = donanim.Sonraki(current);
                 gun.Swap(current);
@@ -159,17 +159,31 @@ namespace Alabora
             OnTarget = FindTarget(o, cam.forward, w.cfg.range, out dir);
             if (sonAci < 20f && !g.dron.Acik && !g.world.tilt.Active) g.save.nisanPay = OtoNisan.Guncelle(g.save.nisanPay, sonAci < 3f, dt);
             hedefsiz = OnTarget ? 0f : hedefsiz + dt;
-            if (w.TazeleGerek(hedefsiz)) Yenile();
+            if (!ultra.Acik && w.TazeleGerek(hedefsiz)) Yenile();
             // Durbun her zaman aninda acilir: yatarken de, dusman dibindeyken de. Yatarken nisan salinir; tutamak azaltir.
             nisanli = (inp.Aim || (Oto && OnTarget && !g.world.tilt.Active)) && Nisanlanir;
             gun.Tick(w, Mathf.Clamp01(sp), g.save.shake, nisanli, dt);
             if (gun.Fov > 0f) g.cam.fieldOfView = Mathf.Lerp(gun.Fov, Mathf.Lerp(56f, gun.Fov, Mathf.InverseLerp(46f, 30f, gun.Fov)), omuzK); GovdeTick(m, Mathf.Clamp01(sp), inp, dt);
-            if ((inp.Fire || (Oto && OnTarget)) && w.CanFire && !g.dron.Acik && bombaT <= 0f) Shoot(w, o, dir);
+            bool bas = (inp.Fire || (Oto && OnTarget)) && bombaT <= 0f; if (!ultra.Tick(inp, dt, bas, o, dir, weapons[UltraKurali.Yuva]) && current != UltraKurali.Yuva && bas && w.CanFire && !g.dron.Acik) Shoot(Weapon, o, dir);
 
             if (flashT > 0f) { flashT -= Time.unscaledDeltaTime; if (flashT <= 0f) flash.SetActive(false); }
         }
 
         bool nisanli;
+
+        // ---------- ULTRA ----------
+
+        void UltraKur()
+        {
+            if (ultra == null) return; int no = durumlar[UltraKurali.Yuva].tanim.no; bool dene = denemeSilah >= 0 && Cephane.Silahlar[denemeSilah].Ultra, bot = GameRoot.BotMode, zor = GameRoot.BotSilah >= 0 && Cephane.Silahlar[GameRoot.BotSilah].Ultra;
+            bool var = Gercek.Var && (bot ? zor || donanim.ultra && !UltraSilah.BotKapali : dene || donanim.ultra || no != Cephane.Poseidon && g.save.env.silah[no]); bool ilk = var && !bot && !dene && !g.save.ultraTanit;
+            ultra.Kur(no, var, dene || ilk ? 1f : UltraKurali.Baslangic); if (!ultra.Var || !ilk) return; g.save.ultraTanit = true; g.Kaydet(); g.UltraTanit(no);
+        }
+        public void UltraTak(int i) { current = i; gun.Swap(i); Gorunum(); }
+        public void UltraAtes(WeaponModel w, Vector3 o, Vector3 d) { Shoot(w, o, d); }
+        public Vector3 UltraNamlu { get { return Omuzda && govde != null ? govde.Namlu : gun.Muzzle; } }
+        public SilahModel UltraModel_ { get { return current != UltraKurali.Yuva ? null : Omuzda && govde != null ? govde.Elde : gun.Model(UltraKurali.Yuva); } }
+        public void UltraTep(float tepme, float sars) { if (Omuzda && govde != null) govde.Geritep(); gun.Fire(); kick = tepme; shake = Mathf.Max(shake, sars); }
         void Boyla() { cc.height = Mathf.Lerp(1.05f, pc.height, boy); cc.center = new Vector3(0f, cc.height * 0.5f, 0f); }
 
         // ---------- El bombasi ----------
@@ -212,7 +226,7 @@ namespace Alabora
         /// <summary>Sarjoru elle ya da kendiliginden tazele.</summary>
         public void Yenile()
         {
-            WeaponModel w = Weapon; if (w.Reloading || w.Ammo >= w.cfg.magazine) return;
+            WeaponModel w = Weapon; if (ultra.Acik || w.Reloading || w.Ammo >= w.cfg.magazine) return;
             w.StartReload(); g.audioHub.Play(Sfx.Click, 0.4f);
         }
 
@@ -313,13 +327,13 @@ namespace Alabora
                         else if (r != HitKind.None) { any = true; oldu |= r == HitKind.Kill; g.ui.hud.HedefCan(e.hp / e.hpMax); kafa |= e.SonKafa && r == HitKind.Kill; g.fx.Kan_(h.point, d, h.distance, e.SonKafa || r == HitKind.Kill); if (r == HitKind.Hit) Etki(sd, e, d, h.distance); if (sekilen == null) { sekilen = e; sekYer = h.point; } }
                         if (r == HitKind.Blocked && sd.savur > 0f) Etki(sd, e, d, h.distance);
                     }
-                    else { g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f); BotParca bp = h.collider.GetComponent<BotParca>(); if (bp != null) { any = true; oldu |= bp.Vur(w.cfg.damage * kosuHasar * WeaponModel.MesafeCarpani(w.cfg, h.distance), h.point); } Barrel vr = h.collider.GetComponentInParent<Barrel>(); if (vr != null && vr != vurulan) { vurulan = vr; vr.Vur(w.cfg.damage * w.cfg.pellets); } else if (vr == null && bp == null) g.fx.MermiIzi(h.point, h.normal, sd.tanim.no); }
+                    else { g.fx.Burst(h.point, Pal.PlatformDark, 1, 2f); BotParca bp = h.collider.GetComponent<BotParca>(); if (bp != null) { any = true; oldu |= bp.Vur(w.cfg.damage * kosuHasar * WeaponModel.MesafeCarpani(w.cfg, h.distance), h.point); } Barrel vr = h.collider.GetComponentInParent<Barrel>(); if (vr != null && vr != vurulan) { vurulan = vr; vr.Vur(w.cfg.damage * w.cfg.pellets * (sd.tanim.Ultra ? 2f : 1f)); } else if (vr == null && bp == null) g.fx.MermiIzi(h.point, h.normal, sd.tanim.no); }
                 }
                 g.fx.Tracer(muzzle, end, Pal.Warn);
             }
             if (sekilen != null && g.guc.Sekme > 0f) Sek(sekilen, sekYer, w.cfg.damage * w.cfg.pellets * kosuHasar * g.guc.Sekme);
             bool his = Yenilik.Acik(Yeni.VurusHissi); SilahHissi sh = SilahHissi.Al(sd.tanim.no); float ses = current == 3 ? 0.75f : 0.9f;
-            if (his) g.audioHub.PlayPerde(AtisSesi(sd), ses, sh.perde * Random.Range(0.97f, 1.03f)); else g.audioHub.Play(AtisSesi(sd), ses); if (w.cfg.pellets == 1) tepki.At(w.cfg);
+            if (current == UltraKurali.Yuva) { } else if (his) g.audioHub.PlayPerde(AtisSesi(sd), ses, sh.perde * Random.Range(0.97f, 1.03f)); else g.audioHub.Play(AtisSesi(sd), ses); if (w.cfg.pellets == 1) tepki.At(w.cfg);
             if (any) g.ui.hud.Isabet(oldu, his && kafa);
             if (kafa) g.ui.hud.Basari("TAM İSABET");
             if (any)
@@ -340,7 +354,7 @@ namespace Alabora
 
         static Sfx AtisSesi(SilahDurum d)
         {
-            if (d.alevsiz) return Sfx.Susturuculu; switch (d.tanim.no) { case Cephane.Mizrak: case Cephane.Akrep: case Cephane.Cekic: return Sfx.Agir; case Cephane.Kraken: return Sfx.Bombaatar; case Cephane.Ari: return Sfx.Hafif; }
+            if (d.alevsiz) return Sfx.Susturuculu; switch (d.tanim.no) { case Cephane.Kasirga: return Sfx.Hafif; case Cephane.Mizrak: case Cephane.Akrep: case Cephane.Cekic: return Sfx.Agir; case Cephane.Kraken: return Sfx.Bombaatar; case Cephane.Ari: return Sfx.Hafif; }
             int y = d.tanim.yuva; return y == 1 ? Sfx.Shotgun : (y == 2 ? Sfx.Rifle : (y == 3 ? Sfx.Hafif : Sfx.Pistol));
         }
         /// <summary>Silahin kendine has etkisi: savurma, yakma, sendeletme.</summary>
@@ -370,6 +384,7 @@ namespace Alabora
 
         public void Damage(float amount)
         {
+            if (ultra != null && ultra.Acik) amount *= UltraKurali.Zirh;
             if (health.Dead || g.SonCekimde) return;
             health.Damage(amount); if (health.Dead && g.guc[KosuGucu.SonNefes] > 0 && !g.sonNefesBitti) { g.sonNefesBitti = true; health.Canlan(0.4f); g.ui.hud.Buyuk("SON NEFES", 1.4f); g.audioHub.Play(Sfx.Kalp, 1f); } if (g.ozel != null) g.ozel.Hasar(amount);
             shake = 1f;

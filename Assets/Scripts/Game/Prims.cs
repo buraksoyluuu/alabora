@@ -19,7 +19,7 @@ namespace Alabora
         bool Aim { get; }    // durbun acik
         bool ConsumeJump();
         bool Crouch { get; } // comelme acik
-        bool ConsumeDron();
+        bool ConsumeDron(); bool ConsumeUltra();
         bool BombaTut { get; }     // el bombasi dugmesi basili: yay gorunur, birakinca atilir
         bool BombaIptal { get; }
     }

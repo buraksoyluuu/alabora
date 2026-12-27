@@ -27,7 +27,7 @@ namespace Alabora.Tests
         public bool jump, crouch;
         public bool ConsumeJump() { bool j = jump; jump = false; return j; }
         public bool Crouch { get { return crouch; } }
-        public bool dron; public bool ConsumeDron() { bool d = dron; dron = false; return d; }
+        public bool ultra; public bool ConsumeUltra() { bool u = ultra; ultra = false; return u; } public bool dron; public bool ConsumeDron() { bool d = dron; dron = false; return d; }
         public bool bomba, bombaIptal; public bool BombaTut { get { return bomba; } } public bool BombaIptal { get { return bombaIptal; } }
     }
 
@@ -40,7 +40,7 @@ namespace Alabora.Tests
     {
         public string Fiyat(string kod) { Cephane.Urun u = Cephane.UrunBul(kod); return "₺" + Mathf.RoundToInt(u.dolar * 45f - 0.01f) + ",99"; } public void Al(string kod, System.Action<AlimSonuc> b) { GameRoot.I.gelir.Alindi(kod, "test-" + kod); b(AlimSonuc.Tamam); } public void GeriYukle(System.Action<bool> b) { b(true); }
     }
-    class SahteBildirim : Bildirim.ISaglayici { public int mesaj; public void Kur(BildirimPlani.Mesaj[] m) { mesaj = m.Length; } public void Izin(System.Action<bool> b) { b(true); } public string Acan { get { return null; } } }
+    class SahteBildirim : Bildirim.ISaglayici { public int mesaj; public BildirimPlani.Mesaj[] son; public string acan; public void Kur(BildirimPlani.Mesaj[] m) { mesaj = m.Length; son = m; } public void Izin(System.Action<bool> b) { b(true); } public string Acan { get { return acan; } } }
 
     /// <summary>Gercek Unity fizigi, NavMesh ve arayuz uzerinde calisan testler.</summary>
     public class PlayTests
@@ -68,7 +68,7 @@ namespace Alabora.Tests
         public IEnumerator TearDown()
         {
             if (g != null) Object.Destroy(g.gameObject);
-            Gelir.GercekSatis = false; GameRoot.DilTest = 0; GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null; GameRoot.BotSilah = -1; Reklam.P = null; Magaza.P = null; Bildirim.P = null; Gelir.SurumZorla = null;
+            Time.captureFramerate = 0; UltraSilah.BotKapali = false; Gelir.GercekSatis = false; GameRoot.DilTest = 0; GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null; GameRoot.BotSilah = -1; Reklam.P = null; Magaza.P = null; Bildirim.P = null; Gelir.SurumZorla = null;
             yield return null;
         }
 
@@ -251,6 +251,18 @@ namespace Alabora.Tests
         [UnityTest, Timeout(900000)] public IEnumerator En_OzelOyun2() { yield return EnDene(B_OzelOyun_BatanFitilBorda()); }
         [UnityTest, Timeout(900000)] public IEnumerator En_Kuzey() { yield return EnDene(A_KuzeyHikaye()); }
         [UnityTest, Timeout(900000)] public IEnumerator En_Oynanis() { yield return EnDene(B_YeniOynanis_KancaBotBombaOmuzDron()); }
+        /// <summary>Mesajlar gercek oyun akisinda oyuncuya gore yenilenir; geri donen odulunu bir kez alir.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Telsiz_KayipMesajiYazar_DonenOyuncuyaOdul()
+        {
+            SahteBildirim bl = new SahteBildirim(); Bildirim.P = bl; yield return Boot(false, 1f); Assert.AreEqual(0, bl.mesaj, "izin yokken mesaj kurulmaz"); Assert.AreEqual(GameRoot.Bugun, g.save.telsiz.son);
+            g.save.bildirim = true; g.gelir.BildirimKur(); Assert.AreEqual(12, bl.mesaj);
+            g.Play(0); yield return WaitReal(1f); g.ForceLose(); yield return null; Assert.AreEqual(0, g.save.telsiz.kayipBolum); g.save.telsiz.Kaybetti(0, 0.8f); g.gelir.BildirimKur(); Assert.IsTrue(bl.son[0].metin.Contains("%80"), bl.son[0].metin);
+            int cp = g.save.env.cp; g.save.telsiz.son = GameRoot.Bugun - 15; g.save.telsiz.sessiz = 5; bl.acan = "donus.14.1"; g.gelir.Geldi(); yield return null;
+            Assert.AreEqual(cp + TelsizKayit.DonusCp, g.save.env.cp); Assert.AreEqual(0, g.save.telsiz.sessiz); Assert.AreEqual(12, bl.mesaj); g.gelir.Geldi(); Assert.AreEqual(cp + TelsizKayit.DonusCp, g.save.env.cp, "odul bir kez"); Assert.AreEqual(1, Olcum.Gorulen.FindAll(x => x == "comeback").Count);
+            SaveData d = SaveData.Load(store, g.cfg.levels.Length); Assert.AreEqual(GameRoot.Bugun, d.telsiz.son); Assert.AreEqual(cp + TelsizKayit.DonusCp, d.env.cp); yield return WaitReal(0.3f); yield return Capture("telsiz_donus.png", Sizes[0], null);
+        }
+
         [UnityTest, Timeout(900000)] public IEnumerator En_GeriBildirim() { yield return EnDene(B_GeriBildirim_092()); }
         [UnityTest, Timeout(900000)] public IEnumerator En_Duyuru() { yield return EnDene(A_Duyuru()); }
 
@@ -555,6 +567,7 @@ namespace Alabora.Tests
             yield return Bekle(() => { g.player.health.Reset(); return !e[0].Tirmaniyor; }, 8f); Assert.IsTrue(e[0].Alive && !e[0].Sliding, "guverteye cikar"); Assert.Less(Mathf.Abs(e[0].transform.position.x), g.level.halfW - 0.3f);
         }
 
+        IEnumerator Bekle(System.Func<bool> ok, float sn, System.Action her) { yield return Bekle(() => { her(); return ok(); }, sn); }
         IEnumerator Bekle(System.Func<bool> ok, float sn) { float end = Time.realtimeSinceStartup + sn; while (!ok() && Time.realtimeSinceStartup < end) { if (g != null && g.player != null && g.player.health != null && !g.player.health.Dead) g.player.health.Reset(); yield return null; } }
 
         void Temizle()
@@ -796,7 +809,7 @@ namespace Alabora.Tests
             Bul("MAĞAZA").onClick.Invoke(); yield return Shot(ScreenId.Cephanelik, "_magaza"); g.gelir.SatinAl("silah_firtina", null); Assert.IsTrue(e.silah[9]); g.gelir.Alindi("cp_1000", "ayni"); int c1 = e.cp; g.gelir.Alindi("cp_1000", "ayni"); Assert.AreEqual(c1, e.cp, "ayni islem iki kez verilmez"); g.gelir.SatinAl("set_komando", null); g.ToMenu();
             g.save.isim = "YAĞMUR"; g.save.kariyer = 90000; g.OpenProfil(); yield return WaitReal(0.3f); yield return Shot(ScreenId.Profil); g.ToMenu(); yield return Shot(ScreenId.MainMenu, "_yeni"); g.OpenSettings(); g.OpenDugmeler(); yield return Shot(ScreenId.Dugmeler); g.ui.DugmeTasi(5, new Vector2(-40f, 30f)); yield return Capture("dugme_tasi.png", pt, null); Bul("KAYDET").onClick.Invoke(); Assert.IsTrue(g.save.dugmeler.Length > 0); g.Back(); Assert.AreEqual(ScreenId.MainMenu, g.flow.Current);
             g.Play(4); yield return null; int tr = g.save.Rutbe; g.puan.Toplam = 60000; g.ForceWin(); yield return null; g.ui.KartlariBitir(); yield return Capture("kazan_terfi.png", pt, null); int k = e.cp, bc = g.bolumCp; Assert.Greater(bc, 0); g.CpKatla(); Assert.AreEqual(k + bc, e.cp); int od = rk.odullu; g.CpKatla(); Assert.AreEqual(od, rk.odullu, "x2 bir kez");
-            Bul("ÖDÜLÜNÜ SEÇ").onClick.Invoke(); yield return null; if (g.ui.SoruAcik) { yield return Capture("soru_telsiz.png", pt, null); g.ui.SoruCevap(true); yield return null; Assert.IsTrue(g.save.bildirim); Assert.Greater(bl.mesaj, 0); Assert.IsTrue(bl.mesaj <= 6); }
+            Bul("ÖDÜLÜNÜ SEÇ").onClick.Invoke(); yield return null; if (g.ui.SoruAcik) { yield return Capture("soru_telsiz.png", pt, null); g.ui.SoruCevap(true); yield return null; Assert.IsTrue(g.save.bildirim); Assert.Greater(bl.mesaj, 0); Assert.IsTrue(bl.mesaj <= 12); }
             if (g.flow.Current == ScreenId.Gelistir) g.Back(); g.ToMenu(); g.Play(3); yield return null; Assert.AreEqual(3, g.levelIndex); g.ForceLose(); yield return null; yield return Capture("kaybet_reklam.png", pt, null); Assert.IsTrue(g.CanlanVar); g.Canlan(); yield return null; Assert.AreEqual(ScreenId.Game, g.flow.Current); Assert.IsFalse(g.player.health.Dead); g.ForceLose(); Assert.IsFalse(g.CanlanVar, "bolumde bir kez"); g.ToMenu();
             Gelir.SurumZorla = "0.7.0"; g.gelir.UzakGeldi(new Dictionary<string, string> { { "min_supported_version", "0.8.0" } }); yield return Capture("guncelleme.png", pt, null); Assert.IsTrue(g.gelir.GuncellemeSart); Gelir.SurumZorla = "0.8.0"; g.ui.Guncelle(); Assert.IsFalse(g.gelir.GuncellemeSart); YerlesimBitti();
         }
@@ -1019,19 +1032,76 @@ namespace Alabora.Tests
         {
             bool istendi = false; foreach (string ar in System.Environment.GetCommandLineArgs()) if (ar.Contains("Olcum_Silahlar")) istendi = true; if (!istendi) yield break;   // 25 dk surer: yalniz adiyla cagrilinca
             // Bolum suresi dalga araligina bagli oldugundan silahi ayirt etmez: kariyerde 10. akindan, hic egmeden, yalniz bu silahla dayanilan yer olculur
-            StringBuilder sb = new StringBuilder("silah;tur;oldurulen;hasar;saniye\n"); BotKisi kisi = new BotKisi("Silah olcumu", 0.3f, 170f, 1.1f, 0f, 0f, 0.7f);
+            StringBuilder sb = new StringBuilder("silah;tur;oldurulen;hasar;saniye;ultra;ultra_indirme;ultra_sn\n"); BotKisi kisi = new BotKisi("Silah olcumu", 0.3f, 170f, 1.1f, 0f, 0f, 0.7f);
+            bool yalnizUltra = false; foreach (string ar in System.Environment.GetCommandLineArgs()) if (ar.Contains("Olcum_SilahlarUltra")) yalnizUltra = true;
             for (int no = 0; no < Cephane.Silahlar.Length; no++)
             {
-                GameRoot.BotSilah = no; BotInput.Kisi = kisi; yield return Boot(true, 5f); GameRoot.BotSilah = no; g.cam.enabled = false; g.save.unlocked = 12; g.save.enIyiAkin = 11; g.save.basKademe = 2;
+                if (yalnizUltra && no != 2 && no < 12) continue; GameRoot.BotSilah = no; UltraSilah.BotKapali = no < 12; BotInput.Kisi = kisi; yield return Boot(true, 5f); GameRoot.BotSilah = no; g.cam.enabled = false; g.save.unlocked = 12; g.save.enIyiAkin = 11; g.save.basKademe = 2;
                 for (int run = 0; run < 5; run++)
                 {
                     // Olumsuz oyuncuyla sabit 150 sn: olum anindaki sans olcumu bozmasin
-                    g.SonsuzOyna(); yield return null; float hasar = 0f, son = g.player.health.Hp; while (g.flow.Current == ScreenId.Game && g.levelTime < 150f) { float h = g.player.health.Hp; if (h < son) hasar += son - h; if (h < 60f) g.player.health.Reset(); son = g.player.health.Hp; yield return null; }
-                    sb.Append(Cephane.Silahlar[no].kod).Append(';').Append(run + 1).Append(';').Append(g.director != null ? g.director.Killed : 0).Append(';').Append(Mathf.RoundToInt(hasar)).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append('\n'); if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); yield return null;
+                    g.SonsuzOyna(); yield return null; float hasar = 0f, son = g.player.health.Hp, uSn = 0f; int uSay = 0, uBas = 0, uOl = 0; bool uAcik = false; while (g.flow.Current == ScreenId.Game && g.levelTime < 150f) { float h = g.player.health.Hp; bool ua = g.player.ultra.Acik; if (ua != uAcik) { if (ua) { uSay++; uBas = g.director.Killed; } else uOl += g.director.Killed - uBas; uAcik = ua; } if (ua) uSn += Time.deltaTime; if (h < son) hasar += son - h; if (h < 60f) g.player.health.Reset(); son = g.player.health.Hp; yield return null; }
+                    sb.Append(Cephane.Silahlar[no].kod).Append(';').Append(run + 1).Append(';').Append(g.director != null ? g.director.Killed : 0).Append(';').Append(Mathf.RoundToInt(hasar)).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(';').Append(uSay).Append(';').Append(uOl).Append(';').Append(Mathf.RoundToInt(uSn)).Append('\n'); if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); yield return null;
                 }
                 File.WriteAllText(Path.Combine(OutDir, "silahlar.csv"), sb.ToString()); Object.Destroy(g.gameObject); g = null; yield return null;
             }
         }
+
+        /// <summary>Denize dok gorevi: hepsi silahla vurulursa takviye gelir, sonunda bolum yine de biter.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Gorev_DenizeDok_SayiDolmadanBitmez_AmaTakilmaz()
+        {
+            yield return Boot(false, 3f); g.save.unlocked = 5; g.save.ultraTanit = true; ScriptedInput inp = new ScriptedInput(); g.input = inp; g.Play(1); yield return null; float son = Time.realtimeSinceStartup + 400f;
+            while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup < son) { g.player.health.Reset(); Temizle(); yield return null; }
+            Assert.AreEqual(ScreenId.Win, g.flow.Current, "bolum bitmeli"); Assert.IsTrue(g.DenizTur > 0 || g.bolumDenize >= g.level.cfg.hedefSayi, "sayi dolmadan takviyesiz bitti");
+        }
+
+        // ---------- ULTRA silahlar ----------
+
+        Enemy YakinDusman(float en = 45f) { Enemy e = null; foreach (Enemy q in g.enemies) { if (!q.Alive || q.cfg.yuvada || q.transform.position.y < -0.5f) continue; float d = (q.transform.position - g.player.transform.position).magnitude; if (Physics.Linecast(g.player.EyePos, q.Center, Layers.LevelMask)) d += 15f; if (d < en && d > 1.5f) { en = d; e = q; } } return e; }
+        /// <summary>Oyuncu ortaya, dusmanlar onune: olcum ve gosteri her seferinde ayni sartta.</summary>
+        void Diz(bool sira)
+        {
+            float z = -g.level.halfL + 5f; g.player.Tasi(new Vector3(0f, 0.05f, z)); int n = 0; foreach (Barrel b in g.level.barrels) if (b.gameObject.activeSelf && Mathf.Abs(b.transform.position.x) < 2.6f && b.transform.position.z > z && b.transform.position.z < z + 16f) b.gameObject.SetActive(false);
+            foreach (Enemy e in g.enemies.ToArray()) { if (!e.Alive || e.cfg.yuvada || e.Sliding) continue; UnityEngine.AI.NavMeshAgent a = e.GetComponent<UnityEngine.AI.NavMeshAgent>(); if (a == null || !a.enabled) continue; Vector3 h = sira ? new Vector3(0.12f * (n % 2 * 2 - 1), 0f, z + 6f + n * 2f) : new Vector3((n % 3 - 1) * 2f, 0f, z + 7f + n / 3 * 3f + n % 3); UnityEngine.AI.NavMeshHit k; if (UnityEngine.AI.NavMesh.SamplePosition(h, out k, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) { a.Warp(k.position); n++; } }
+        }
+        void Nisanla(Enemy e, float hiz) { if (e == null) return; Vector3 d = Quaternion.Inverse(g.world.Rotation) * (e.Center - g.player.EyePos); d.Normalize(); float y = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, pt = -Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg, k = 1f - Mathf.Exp(-hiz * Time.deltaTime); g.player.yaw += Mathf.DeltaAngle(g.player.yaw, y) * k; g.player.pitch += (pt - g.player.pitch) * k; }
+        /// <summary>Dort ultra da gercek bolumde ates eder: dusman gercekten eksilir, sure biter, asil silah geri gelir. Magazadaki gosteri kareleri de burada cekilir.</summary>
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator U_UltraSilahlar_AtesEderVeBiter()
+        {
+            StringBuilder sb = new StringBuilder("silah;indirilen;denize\n"); int[] bolum = { 0, 6, 1, 13 }; Vector2 pt = Sizes[0];
+            for (int q = 0; q < 4; q++)
+            {
+                int no = 12 + q; yield return Boot(false, 1f); ScriptedInput inp = new ScriptedInput(); g.input = inp; g.save.unlocked = 18; g.save.ultraTanit = true; for (int i = 12; i < 16; i++) g.save.env.silah[i] = true; g.save.env.secili[4] = no; g.Play(bolum[q]); yield return Bekle(() => g.enemies.Count >= 6 && YakinDusman() != null, 45f, () => { g.player.health.Reset(); Nisanla(YakinDusman(), 6f); });
+                g.player.health.Reset(); Assert.IsTrue(g.player.ultra.Var); Assert.AreEqual(no, g.player.ultra.No); g.player.ultra.m.Sarj = 1f; if (q == 0) foreach (Vector2 b in Sizes) yield return Capture("ultra_hazir_" + (int)b.x + ".png", b, () => CheckLayout(ScreenId.Game)); Diz(q == 3); yield return Dayan(0.35f); int o0 = g.director.Killed, d0 = g.bolumDenize; Time.captureFramerate = 30; inp.ultra = true; yield return null; yield return null; Assert.IsTrue(g.player.ultra.Acik); Assert.AreEqual(4, g.player.current);
+                int gen = 320, yuk = 150, kare = 0, foto = 0; Texture2D atlas = new Texture2D(gen * UIManager.GosteriSutun, yuk * UIManager.GosteriKare / UIManager.GosteriSutun, TextureFormat.RGB24, false); RenderTexture rt = new RenderTexture(gen * 2, yuk * 2, 24), kucuk = new RenderTexture(gen, yuk, 0); float t0 = g.levelTime, sonra = 0.08f; inp.fire = true;
+                while (g.player.ultra.Acik && g.flow.Current == ScreenId.Game)
+                {
+                    g.player.health.Reset(); Nisanla(YakinDusman(), 7f); float t = g.levelTime - t0; if (kare < UIManager.GosteriKare && t >= sonra)
+                    {
+                        sonra += 1f / UIManager.GosteriHiz; float fv = g.cam.fieldOfView; g.cam.targetTexture = rt; g.cam.Render(); Graphics.Blit(rt, kucuk); RenderTexture eski = RenderTexture.active; RenderTexture.active = kucuk; int x = kare % UIManager.GosteriSutun, y = kare / UIManager.GosteriSutun; atlas.ReadPixels(new Rect(0f, 0f, gen, yuk), x * gen, atlas.height - (y + 1) * yuk); RenderTexture.active = eski; g.cam.targetTexture = null; kare++;
+                    }
+                    if (foto < 3 && t > 1.1f + foto * 1.6f) { yield return Capture("ultra_" + no + "_" + foto + ".png", pt, null); foto++; }
+                    yield return null;
+                }
+                Time.captureFramerate = 0; atlas.Apply(); File.WriteAllBytes(Path.Combine(OutDir, "gosteri_" + no + ".png"), atlas.EncodeToPNG()); inp.fire = false; int ol = g.director.Killed - o0, dn = g.bolumDenize - d0; sb.Append(Cephane.Silahlar[no].kod + ";" + ol + ";" + dn + "\n"); File.WriteAllText(Path.Combine(OutDir, "ultra.csv"), sb.ToString()); yield return null;
+                if (g.flow.Current == ScreenId.Game) { Assert.IsFalse(g.player.ultra.Acik); Assert.AreNotEqual(4, g.player.current); Assert.Less(g.player.ultra.m.Sarj, 1f); } Assert.Greater(ol, 1, Cephane.Silahlar[no].ad + " dusman indirmeli"); Object.Destroy(g.gameObject); g = null; yield return null;
+            }
+        }
+        /// <summary>Cephanelikteki ULTRA sekmesi ve yeni magaza: her urun, dort ekran boyu, tasma yok.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator U_UltraCephanelikVeMagaza()
+        {
+            Reklam.P = new SahteReklam(); Magaza.P = new SahteMagaza(); yield return Boot(false, 1f); Vector2 pt = Sizes[0]; g.save.unlocked = 5; g.save.env.cp = 3000; g.ToMenu(); g.OpenCephanelik(); yield return null; Bul("ULTRA").onClick.Invoke(); yield return WaitReal(0.3f); yield return Shot(ScreenId.Cephanelik, "_ultra");
+            for (int i = 13; i < 16; i++) { g.ui.SilahaBak(i); yield return WaitReal(0.2f); yield return Capture("ultra_cep_" + i + ".png", pt, () => CheckLayout(ScreenId.Cephanelik)); }
+            foreach (string kod in new[] { "ultra_paket", "silah_kasirga", "silah_capa", "silah_simsek", "silah_kraken", "silah_firtina", "silah_akrep", "silah_mizrak", "silah_lodos", "set_komando" }) { g.ui.VitrinSec(kod); yield return WaitReal(0.2f); yield return Capture("magaza_" + kod + ".png", pt, () => CheckLayout(ScreenId.Cephanelik)); }
+            g.ui.VitrinSec("silah_kasirga"); yield return Shot(ScreenId.Cephanelik, "_magaza2"); g.save.env.cp = 9000; Assert.IsTrue(g.save.env.SilahAl(13)); Assert.IsTrue(g.gelir.Sahip(Cephane.UrunBul("silah_kasirga"))); Assert.IsFalse(g.gelir.Goster(Cephane.UrunBul("ultra_paket")), "tek silahi olana pahali paket satilmaz"); g.gelir.SatinAl("silah_capa", null); Assert.IsTrue(g.save.env.silah[14]); Assert.AreEqual(14, g.save.env.secili[4]);
+            g.ui.VitrinSec("ultra_paket"); yield return Capture("magaza_paket_sahip.png", pt, null); g.ToMenu(); g.Play(0); yield return null; Assert.IsTrue(g.player.ultra.Var); Assert.AreEqual(14, g.player.ultra.No); Assert.IsTrue(g.player.ultra.m.Hazir, "ilk kez dolu gelir"); yield return WaitReal(0.5f);
+        }
+        [UnityTest, Timeout(1800000)] public IEnumerator En_Ultra() { yield return EnDene(U_UltraCephanelikVeMagaza()); }
+
+        [UnityTest, Timeout(3600000)] public IEnumerator Olcum_SilahlarUltra() { yield return Olcum_Silahlar(); }
 
         IEnumerator Shot(ScreenId id, string ek = "")
         {

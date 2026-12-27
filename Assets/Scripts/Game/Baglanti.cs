@@ -43,7 +43,7 @@ namespace Alabora
         public void Basla()
         {
             Olcum.Olay("session_open", ("level", Level.Hesap(g.save.kariyer)), ("chapter", g.save.unlocked)); Olcum.Oz("player_level", Level.Hesap(g.save.kariyer).ToString()); Olcum.Oz("chapter", g.save.unlocked.ToString());
-            if (Bildirim.P != null) { string a = Bildirim.P.Acan; if (!string.IsNullOrEmpty(a)) Olcum.Olay("push_open", ("key", a)); BildirimKur(); } YasBelli();
+            Geldi(); YasBelli();
         }
         public YasGrubu Yas_ { get { return Yas.Grup(g.save.dogum, DateTime.Now.Year); } }
         public void YasBelli() { YasGrubu y = Yas_; if (y == YasGrubu.Bilinmiyor) return; Olcum.Oz("age_band", y == YasGrubu.Onuc ? "u13" : y == YasGrubu.Genc ? "13_17" : "18"); if (Reklam.P != null) Reklam.P.Basla(y); }
@@ -73,8 +73,12 @@ namespace Alabora
         /// <summary>0.x test surumlerinde, testci ve magaza inceleyicisi her urunu bedava dener. 1.0'da kendiliginden kapanir.</summary>
         public static bool TestSurumu(string surum) { return surum != null && surum.StartsWith("0."); }
         public string Fiyat(Cephane.Urun u) { if (Magaza.P == null) return ""; if (!GercekSatis && TestSurumu(Application.version)) return TestBedava; string s = Magaza.P.Fiyat(u.kod); if (string.IsNullOrEmpty(s)) return ""; Dil.Aynen.Add(s); return s; }
+        /// <summary>Oyuncuda zaten var: satin alinmis, CP ile alinmis ya da paketin tamami toplanmis.</summary>
+        public bool Sahip(Cephane.Urun u) { if (u.tukenir) return false; Envanter e = g.save.env; if (e.Var(u.kod) || u.silah >= 0 && e.silah[u.silah]) return true; if (u.silahlar.Length == 0) return false; foreach (int s in u.silahlar) if (!e.silah[s]) return false; return true; }
+        /// <summary>Paketten bir silahi olan icin kalanlari tek tek almak daha ucuzdur: paket satilmaz.</summary>
+        public bool PaketPahali(Cephane.Urun u) { if (u.silahlar.Length == 0 || Sahip(u)) return false; foreach (int s in u.silahlar) if (g.save.env.silah[s]) return true; return false; }
         /// <summary>Urun bu oyuncuya gosterilsin mi: bolum kosulu ve tek seferlik urunler.</summary>
-        public bool Goster(Cephane.Urun u) { SaveData s = g.save; if (!uzak.teklif && u.kod == "baslangic") return false; if (!u.tukenir && s.env.Var(u.kod)) return false; return Techizat.Biten(s) >= u.acilanBolum; }
+        public bool Goster(Cephane.Urun u) { SaveData s = g.save; if (!uzak.teklif && u.kod == "baslangic") return false; if (Sahip(u) || PaketPahali(u)) return false; return Techizat.Biten(s) >= u.acilanBolum; }
         public void SatinAl(string kod, Action<AlimSonuc> bitti)
         {
             Cephane.Urun u = Cephane.UrunBul(kod); if (u == null || mesgul) return; if (Magaza.P == null || Fiyat(u) == "") { g.ui.Bilgi("Mağaza şu an kapalı. İnternetini kontrol edip yeniden dene"); return; }
@@ -86,7 +90,20 @@ namespace Alabora
 
         // ---------- Bildirim ----------
 
-        public void BildirimKur() { if (Bildirim.P == null) return; string[] ad = new string[g.cfg.levels.Length]; for (int i = 0; i < ad.Length; i++) ad[i] = g.cfg.levels[i].title; BildirimPlani.Mesaj[] ml = g.save.bildirim ? BildirimPlani.Kur(g.save, DateTime.Now, ad) : new BildirimPlani.Mesaj[0]; for (int i = 0; i < ml.Length; i++) { ml[i].baslik = Dil.Cevir(ml[i].baslik); ml[i].metin = Dil.Cevir(ml[i].metin); } Bildirim.P.Kur(ml); }
+        public void BildirimKur()
+        {
+            if (Bildirim.P == null) return; BildirimPlani.Mesaj[] ml = g.save.bildirim ? BildirimPlani.Kur(g.save, DateTime.Now, GameRoot.Bugun, g.cfg.levels.Length) : new BildirimPlani.Mesaj[0];
+            for (int i = 0; i < ml.Length; i++) { ml[i].baslik = Dil.Cevir(ml[i].baslik); ml[i].metin = Dil.Cevir(ml[i].metin); } Bildirim.P.Kur(ml);
+        }
+        /// <summary>Oyun acildi ya da one geldi: bildirimle mi gelindi, kac mesaj karsiliksiz kaldi, donus odulu var mi.</summary>
+        public void Geldi()
+        {
+            TelsizKayit t = g.save.telsiz; string a = Bildirim.P != null ? Bildirim.P.Acan : ""; bool dokundu = !string.IsNullOrEmpty(a) && a != t.acan; DateTime n = DateTime.Now;
+            int gecen = g.save.bildirim ? BildirimPlani.Giden(t, GameRoot.Bugun, n.Hour) : 0; if (dokundu) { t.acan = a; string[] p = a.Split('.'); Olcum.Olay("push_open", ("key", p[0]), ("day", p.Length > 1 ? p[1] : "")); }
+            if (gecen > 0) Olcum.Olay("push_return", ("sent", gecen), ("tapped", dokundu)); int cp = t.Geldi(GameRoot.Bugun, dokundu, gecen); t.Oynadi(n.Hour);
+            if (cp > 0) { g.save.env.cp += cp; Olcum.Olay("comeback", ("cp", cp)); g.ui.Bilgi("Güverteye hoş geldin. +" + cp + " CP"); g.ui.Yenile(); }
+            g.Kaydet(); BildirimKur();
+        }
         /// <summary>Izin, 3. bolumden sonra ve once oyunun kendi sorusuyla istenir.</summary>
         public bool BildirimSor { get { return Bildirim.P != null && !g.save.bildirimSoruldu && Techizat.Biten(g.save) >= 3; } }
         public void BildirimAc(bool ac) { g.save.bildirimSoruldu = true; if (!ac || Bildirim.P == null) { g.save.bildirim = false; g.Kaydet(); BildirimKur(); Olcum.Olay("push_choice", ("on", false)); return; } Bildirim.P.Izin(ok => { g.save.bildirim = ok; g.Kaydet(); BildirimKur(); Olcum.Olay("push_choice", ("on", ok)); g.ui.Yenile(); if (!ok) g.ui.Bilgi("Bildirim izni kapalı. Telefon ayarlarından açabilirsin"); }); }

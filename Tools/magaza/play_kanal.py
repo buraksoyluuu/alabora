@@ -17,7 +17,7 @@ enb = lambda l: max([int(c) for r in l for c in r.get("versionCodes", [])] or [0
 ic = max(K.get("internal", []), key=lambda r: enb([r])); kod = enb([ic])
 if kod <= enb(K.get("alpha", [])): print("sürüm alpha zaten güncel", kod); bak(s.delete(f"{B}/{e}"), "taslak sil"); sys.exit(0)
 yeni = {"name": ic.get("name"), "versionCodes": [str(kod)], "status": "completed", "releaseNotes": [
-    {"language": "tr-TR", "text": "Akınlar arasında güç kartı, her silaha özel his, silah ustalığı kaplamaları, mermi izleri, kırılan sandıklar. Zayıf telefonlarda kasma azaltıldı, 18. bölümdeki takılma düzeltildi."},
-    {"language": "en-US", "text": "Power cards between waves, unique weapon feel, weapon mastery skins, bullet marks and breakable crates. Less lag on weaker phones, chapter 18 stall fixed."}]}
+    {"language": "tr-TR", "text": "Dört yeni ULTRA silah: su topu POSEIDON, döner namlulu KASIRGA, zıpkın topu ÇAPA ve elektromanyetik ŞİMŞEK. Yeni mağaza, kişiye özel hatırlatmalar, düzelen denize dökme görevi."},
+    {"language": "en-US", "text": "Four new ULTRA weapons: POSEIDON water cannon, KASIRGA minigun, ÇAPA harpoon cannon and ŞİMŞEK railgun. New shop, personal reminders and a fixed overboard objective."}]}
 bak(s.put(f"{B}/{e}/tracks/alpha", json={"track": "alpha", "releases": [yeni]}), "alpha")
 bak(s.post(f"{B}/{e}:commit"), "kayıt"); print("sürüm alpha ilerletildi", kod)

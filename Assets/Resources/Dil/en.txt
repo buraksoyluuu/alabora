@@ -816,3 +816,68 @@ Can kendiliğinden dolmaz ~ Health does not regenerate
 Bir üstü: EFSANE ~ Next up: LEGEND
 EFSANE için {0}/{1} bölüm ~ {0}/{1} chapters to LEGEND
 {0}/{1} EFSANE ~ {0}/{1} LEGEND
+{0} ödül almanı bekliyor. ~ {0} rewards are ready to collect.
+Ödülün duruyor ~ Your reward is waiting
+Yeni hafta ~ New week
+Haftalık üç yeni görev geldi. Sonunda sandık var. ~ Three new weekly missions are in. A chest waits at the end.
+Az kalmıştı ~ So close
+{0}. bölümde %{1} tamamdı. Bitir şu işi. ~ Chapter {0} was {1}% done. Finish the job.
+Yeni silah ~ New weapon
+CP'n yetiyor: {0} cephanelikte seni bekliyor. ~ You have enough CP: {0} is waiting in the armory.
+{0} için {1} CP kaldı. ~ {1} CP to go for {0}.
+Ustalık ~ Mastery
+{0} ile {1} düşman daha: {2}. ~ {1} more kills with {0}: {2}.
+Son bölüm açık. Bitirmeden bırakma. ~ The final chapter is open. Do not leave it unfinished.
+{0}. bölüm açık. Gemi seni bekliyor. ~ Chapter {0} is open. The ship is waiting.
+Rekorun ~ Your record
+Kariyerde en iyin {0}. akın. Bir akın daha dayanabilir misin? ~ Your Career best is wave {0}. Can you hold one more?
+Sıradaki ödül ~ Next reward
+{0}, {1}. bölümün sonunda. ~ {0} at the end of chapter {1}.
+Taktik ~ Tactic
+Kalkanlıya mermi harcama. Gemiyi yatır, denize dök. ~ Do not waste bullets on shields. Tilt the ship, dump them in the sea.
+Dronu kaldır, saklananı işaretle, sonra ateş et. ~ Launch the drone, mark who is hiding, then fire.
+El bombasını basılı tut, düşeceği yeri gör. ~ Hold the grenade to see where it lands.
+Gemi hâlâ yüzüyor ~ The ship is still afloat
+Dönersen {0} CP senin. ~ Come back and {0} CP is yours.
+Son mesaj bu, asker. {0} CP ve gemi yerinde duruyor. ~ Last message, soldier. {0} CP and the ship are still here.
+Güverteye hoş geldin. +{0} CP ~ Welcome back on deck. +{0} CP
+Özel oyun ~ Custom Game
+Özel Oyun'da sıradaki bölüm açık. Her biri bir dakika. ~ Your next Custom Game stage is open. Each takes about a minute.
+Daha serti var ~ It gets harder
+Aynı gemi, daha sert düşman. USTA seviyesini dene. ~ Same ship, tougher enemies. Try MASTER difficulty.
+Kırmızı varile ateş et. Yanındakiler de gider. ~ Shoot the red barrel. Everyone near it goes too.
+POSEIDON ~ POSEIDON
+KASIRGA ~ KASIRGA
+ÇAPA ~ ÇAPA
+ŞİMŞEK ~ ŞİMŞEK
+Gemi su topu: önündeki herkesi denize süpürür ~ Ship water cannon: sweeps everyone ahead into the sea
+Altı namlu, saniyede 22 mermi, siper tanımaz ~ Six barrels, 22 rounds a second, chews through cover
+Zıpkın topu: saplar, halatla denize çeker ~ Harpoon cannon: spears them and hauls them overboard
+Elektromanyetik top: hattaki herkesi deler ~ Electromagnetic cannon: pierces everyone in line
+ULTRA: 9.000 CP ile de alınır ~ ULTRA: also available for 9,000 CP
+ULTRA: dolunca 8 saniye senin ~ ULTRA: yours for 8 seconds when charged
+ULTRA PAKETİ ~ ULTRA PACK
+KASIRGA, ÇAPA ve ŞİMŞEK birlikte ~ KASIRGA, ÇAPA and ŞİMŞEK together
+ULTRA\nPAKET ~ ULTRA\nPACK
+GİYİM\nSETİ ~ OUTFIT\nSET
+ÜÇ ULTRA BİR ARADA ~ THREE ULTRAS IN ONE
+GÖRÜNÜŞ ~ COSMETIC
+ULTRA ~ ULTRA
+ULTRA SİLAH ~ ULTRA WEAPON
+DAHA GÜÇLÜ ~ STRONGER
+EŞİT GÜÇTE ~ EQUAL POWER
+SATILIK ULTRA ~ ULTRA FOR SALE
+TEK TEK AL ~ BUY SINGLY
+Bölüm arası reklam biter ~ No ads between chapters
+Silah, eklenti ve giyim için ~ For weapons, parts and gear
+Düşman indirdikçe dolar. Dolunca ULTRA düğmesine bas, 8 saniye senin ~ Charges as you take enemies down. When full, press ULTRA: 8 seconds are yours
+{0}. bölümü bitirince senin olur ~ Yours when you finish chapter {0}
+CP ile ya da mağazadan alınır. Dolunca 8 saniye senin ~ Buy with CP or in the shop. Yours for 8 seconds when charged
+{0} HAZIR: ULTRA düğmesine bas ~ {0} READY: press ULTRA
+Dolunca ULTRA düğmesine bas ~ Press ULTRA when it is full
+ULTRA'ya bas: {0} ~ Press ULTRA: {0}
+SÜRE ~ TIME
+SÜRE {0} sn ~ TIME {0} s
+ÇAPA x{0} ~ ÇAPA x{0}
+ŞİMŞEK x{0} ~ ŞİMŞEK x{0}
+Görev bitmedi: {0} düşmanı daha denize dök ~ Not done yet: dump {0} more in the sea

@@ -174,6 +174,7 @@ namespace Alabora
                 default: return false;
             }
         }
+        const int DenizTurEnCok = 4; int denizTur; public int DenizTur { get { return denizTur; } }
         bool kaptanGitti; /// <summary>Hasar sinirli bolumde sinir asildi.</summary>
         public bool HasarAsti { get { return level != null && level.cfg.hasarSinir > 0 && player.health.Toplam > level.cfg.hasarSinir; } }
         public string HedefYazi()
@@ -413,7 +414,7 @@ namespace Alabora
             player.Place(level.playerStart, 0f, level.halfW, level.halfL, level.cfg.shotgun);
             if (OzelKurali.Mu(index)) { ozel = new OzelMotor(this, index); ozel.SilahKur(); } kaptanGitti = buzDendi = false;
             egKilitT = 0f; egAkin = director.WaveIndex; world.EgimSuresi(player.donanim.egimSure); world.ResetState();
-            bool egmedi = yardim.Seri > 0 && egmeSayisi == 0; if (egmeBolum) { save.egmesiz = egmeSayisi > 0 ? 0 : Mathf.Min(9, save.egmesiz + 1); egmeBolum = false; } ornek.Reset(); ornekGerek = Yenilik.Acik(Yeni.EgmeOrnegi) && !Sonsuz && ozel == null && buzVurusu == null && EgmeOrnegi.Gerek(save.egmesiz, egmedi); if (save.egmesiz >= 2) egmedi = true; levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0 && !egmedi || ozel != null;   // hic egmeden kaybedene ders yeniden verilir
+            bool egmedi = yardim.Seri > 0 && egmeSayisi == 0; if (egmeBolum) { save.egmesiz = egmeSayisi > 0 ? 0 : Mathf.Min(9, save.egmesiz + 1); egmeBolum = false; } denizTur = 0; ornek.Reset(); ornekGerek = Yenilik.Acik(Yeni.EgmeOrnegi) && !Sonsuz && ozel == null && buzVurusu == null && EgmeOrnegi.Gerek(save.egmesiz, egmedi); if (save.egmesiz >= 2) egmedi = true; levelTime = 0f; egmeSayisi = 0; bolumDenize = 0; Escaping = false; hitStop = 0f; zincir.Reset(); dersT = agirT = 0f; dersOldu = index != 0 && !egmedi || ozel != null;   // hic egmeden kaybedene ders yeniden verilir
             miknatisDendi = false; miknatisT = 0f;
             string msg = (index + 1) + ". Bölüm: " + level.cfg.title;
             if (index == 0) msg = "Sol parmak yürür, sağ parmak bakar. ATEŞ'e basılı tut, DÜRBÜN yakınlaştırır";
@@ -609,6 +610,7 @@ namespace Alabora
 
         public void OnEnemyDead(Enemy e, bool fell, bool corpse, Vector3 pos)
         {
+            player.ultra.Oldu(e, fell);
             enemies.Remove(e); if (e.kind == EnemyKind.Kaptan) kaptanGitti = true; if (e == boss) { boss = null; ui.hud.Buyuk(BossAd + (fell ? " DENİZDE!" : " DÜŞTÜ"), 2.4f); if (SpeedMul <= 1.01f) agirT = 1.2f; }
             if (e == komutan) { komutan = null; KomutanDustu(); Say(Sayac.Komutan); }
             if (e.kind == EnemyKind.Kaptan) { Say(Sayac.Kaptan); Say(Sayac.KaptanSeviye, Sonsuz ? KariyerKurali.BossSeviye(Akin) : 1); CpVer(Sonsuz ? CpKurali.Kaptan / 3 * Mathf.Min(6, KariyerKurali.BossSeviye(Akin)) : 0); }
@@ -655,6 +657,10 @@ namespace Alabora
             Haptic(0);
         }
 
+        public void AgirCekim(float sn) { if (SpeedMul <= 1.01f) agirT = Mathf.Max(agirT, sn); }
+        /// <summary>Ilk ultra: dolu gelir, ne oldugu bir kez yazar.</summary>
+        public void UltraTanit(int no) { ultraTanitT = 3.2f; ultraTanitNo = no; } float ultraTanitT; int ultraTanitNo;
+        void UltraTanitTick(float dt) { if (ultraTanitT <= 0f || flow.Current != ScreenId.Game) return; ultraTanitT -= dt; if (ultraTanitT > 0f) return; SilahTanim t = Cephane.Silahlar[ultraTanitNo]; ui.hud.OdulKarti("ULTRA SİLAH", t.ad, "Dolunca ULTRA düğmesine bas", "silah_" + t.no); ui.hud.Message("ULTRA'ya bas: " + t.not, 5f); }
         public void HitStop(float k = 1f)
         {
             if (SpeedMul <= 1.01f) hitStop = cfg.feel.hitStopSeconds * k;
@@ -680,9 +686,10 @@ namespace Alabora
             IsitTick();
             float udt = Time.unscaledDeltaTime;
             if (hitStop > 0f) hitStop -= udt;
-            if (agirT > 0f) agirT -= udt;
+            if (agirT > 0f) agirT -= udt; UltraTanitTick(udt);
             ApplyTime();
             bool inGame = flow.Current == ScreenId.Game;
+            if (!inGame && player != null && player.ultra != null && player.ultra.Acik) player.ultra.Durdu();
             bool yag = !GercekDunya.Acik || GercekDunya.I.Yagiyor, adada = GercekDunya.Acik && GercekDunya.I.AdaDa;
             audioHub.Loop(Sfx.Rain, Buzda ? 0.05f : !yag ? 0f : (inGame ? 0.24f : 0.12f)); audioHub.Loop(Sfx.Sea, (inGame ? 0.5f : 0.35f) * (adada ? 0.6f : 1f)); audioHub.Loop(Sfx.Orman, adada ? (yag ? 0.15f : 0.42f) : 0f);
             if (!inGame && level == null && Gercek.Var) MenuManzara(udt);
@@ -716,6 +723,8 @@ namespace Alabora
             if (level.cfg.hedef != Hedef.Temizle && HedefTamam()) { ui.hud.Refresh(); if (!SonCekim()) Win(); return; }
             if (director.Cleared && level.cfg.hedef != Hedef.Fitil && level.cfg.hedef != Hedef.Borda)
             {
+                // Denize dokme gorevi sayi dolmadan bitmez: az sayida taze asker gelir. Hic egmeyen oyuncu takilmasin diye dort turla sinirli
+                if (level.cfg.hedef == Hedef.DenizeDok && !Sonsuz && denizTur < DenizTurEnCok && bolumDenize < level.cfg.hedefSayi) { denizTur++; int ek = Mathf.Clamp(level.cfg.hedefSayi - bolumDenize, 2, 4); director.Takviye(EnemyKind.Asker, ek); ui.hud.Message("Görev bitmedi: " + (level.cfg.hedefSayi - bolumDenize) + " düşmanı daha denize dök", 3.5f); ui.hud.Refresh(); return; }
                 if (SonCekim()) { ui.hud.Refresh(); return; }
                 if (level.cfg.iskele)
                 {
@@ -886,7 +895,7 @@ namespace Alabora
         void Win()
         {
             if (Ozel) { OzelKazan(); return; }
-            wins++; SertlikAyarla(true); yardim.Kazandi(); egmeBolum = !Sonsuz && !Ozel; BolumOlay("chapter_win"); int eskiY = save.YildizAl(levelIndex); bool ilkKaptan = level.cfg.KaptanVar && levelIndex >= Techizat.Biten(save); kazanilan = !Sonsuz && levelIndex >= Techizat.Biten(save) ? levelIndex : -1;
+            wins++; SertlikAyarla(true); yardim.Kazandi(); egmeBolum = !Sonsuz && !Ozel; BolumOlay("chapter_win"); save.telsiz.Kazandi(levelIndex); int eskiY = save.YildizAl(levelIndex); bool ilkKaptan = level.cfg.KaptanVar && levelIndex >= Techizat.Biten(save); kazanilan = !Sonsuz && levelIndex >= Techizat.Biten(save) ? levelIndex : -1;
             save.CompleteLevel(levelIndex, cfg.levels.Length);
             sonToplam = Mathf.Max(1, director.Killed); sonYildiz = Yildiz.Hesap(player.health.Toplam, bolumDenize, sonToplam); puan.Toplam += sonYildiz * 500; rekorOldu = save.RekorMu(levelIndex, puan.Toplam); save.YildizVer(levelIndex, sonYildiz);
             CpVer(CpKurali.Bolum(eskiY, sonYildiz) + (ilkKaptan ? CpKurali.Kaptan * 2 : 0) + huner.Cp); XpVer(puan.Toplam); Say(Sayac.Bolum); Say(Sayac.Yildiz, Mathf.Max(0, sonYildiz - eskiY)); Gorevler.GiysiKontrol(save); player.denemeSilah = -1; if (!BotMode) { gelir.kural.Kazandi(); gelir.BildirimKur(); }
@@ -905,7 +914,7 @@ namespace Alabora
 
         void Lose()
         {
-            losses++; if (!canlandi) player.denemeSilah = -1; egmeBolum = !Sonsuz && !Ozel; BolumOlay("chapter_lose"); if (Sonsuz) KariyerKaydet(); else { SertlikAyarla(false); yardim.Kaybetti(); }
+            losses++; if (!canlandi) player.denemeSilah = -1; egmeBolum = !Sonsuz && !Ozel; BolumOlay("chapter_lose"); if (Sonsuz) KariyerKaydet(); else { SertlikAyarla(false); yardim.Kaybetti(); if (!Ozel && !BotMode) { save.telsiz.Kaybetti(levelIndex, Mathf.Max(0f, Ilerleme)); gelir.BildirimKur(); save.Store(store); } }
             audioHub.Play(Sfx.Lose, 0.9f);
             Haptic(2);
             flow.Go(ScreenId.Lose);
@@ -916,7 +925,8 @@ namespace Alabora
         public void ForceLose() { if (flow.Current == ScreenId.Game) Lose(); }
 
         // Arama gelince / uygulama arka plana gecince oyun duraklar
-        void OnApplicationPause(bool paused) { if (paused && !BotMode) PauseGame(); }
+        void OnApplicationPause(bool paused) { if (BotMode || gelir == null) return; if (paused) { PauseGame(); arkada = true; } else if (arkada) { arkada = false; gelir.Geldi(); } }
+        bool arkada;
         void OnApplicationFocus(bool focus) { if (!focus && !BotMode && !Application.isEditor) PauseGame(); }
 
         void OnDestroy()

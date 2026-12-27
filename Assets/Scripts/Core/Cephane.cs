@@ -15,6 +15,7 @@ namespace Alabora
         public WeaponCfg ayar;                   // null ise yuvanin asil silahi
         public float savur;                      // isabette geriye itme (m/sn); 0 itmez
         public bool deler, patlar, yakar, sessiz;
+        public bool Ultra { get { return yuva == UltraKurali.Yuva; } }
     }
 
     public enum EklentiTur { Nisangah, Dipcik, Tutamak, Namlu, Sarjor }
@@ -30,7 +31,7 @@ namespace Alabora
     /// <summary>Oyundaki butun silah, eklenti ve giyim listesi.</summary>
     public static class Cephane
     {
-        public const int Golge = 4, Cekic = 5, Ari = 6, Mizrak = 7, Lodos = 8, Firtina = 9, Kraken = 10, Akrep = 11;
+        public const int Golge = 4, Cekic = 5, Ari = 6, Mizrak = 7, Lodos = 8, Firtina = 9, Kraken = 10, Akrep = 11, Poseidon = 12, Kasirga = 13, Capa = 14, Simsek = 15;
 
         public static readonly SilahTanim[] Silahlar =
         {
@@ -54,6 +55,15 @@ namespace Alabora
                 ayar = new WeaponCfg { name = "Kraken", damage = 140f, shotsPerSecond = 1f, magazine = 5, reloadSeconds = 2.5f, range = 40f, kosu = 0.92f, tepki = 0f, kafa = 1f } },
             new SilahTanim { no = Akrep, yuva = 0, ad = "AKREP", not = "Ağır toplu tabanca: vurduğunu tutuşturur", kod = "akrep", yol = Edinme.Para, ustun = true, yakar = true,
                 ayar = new WeaponCfg { name = "Akrep", damage = 86f, shotsPerSecond = 2.5f, magazine = 6, reloadSeconds = 1.5f, range = 30f, kafa = 3f, gorus = 32f, hipSpread = 0.5f, tepki = 0.8f } },
+            // ULTRA yuvasi: surekli elde durmaz, dolunca 8 saniye kullanilir
+            new SilahTanim { no = Poseidon, yuva = 4, ad = "POSEIDON", not = "Gemi su topu: önündeki herkesi denize süpürür", kod = "poseidon", yol = Edinme.Oyun,
+                ayar = new WeaponCfg { name = "Poseidon", damage = 5f, shotsPerSecond = 12f, magazine = 999, reloadSeconds = 1f, range = 19f, gorus = 46f, tepki = 0f, kafa = 1f, kosu = 0.92f } },
+            new SilahTanim { no = Kasirga, yuva = 4, ad = "KASIRGA", not = "Altı namlu, saniyede 22 mermi, siper tanımaz", kod = "kasirga", yol = Edinme.Cp, fiyat = 9000,
+                ayar = new WeaponCfg { name = "Kasırga", damage = 42f, shotsPerSecond = 22f, magazine = 999, reloadSeconds = 1f, range = 44f, hipSpread = 1.25f, gorus = 46f, tepki = 0f, kafa = 1.5f, kosu = 0.86f } },
+            new SilahTanim { no = Capa, yuva = 4, ad = "ÇAPA", not = "Zıpkın topu: saplar, halatla denize çeker", kod = "capa", yol = Edinme.Para,
+                ayar = new WeaponCfg { name = "Çapa", damage = 110f, shotsPerSecond = 1.7f, magazine = 999, reloadSeconds = 1f, range = 36f, gorus = 46f, tepki = 0f, kafa = 1f, kosu = 0.9f } },
+            new SilahTanim { no = Simsek, yuva = 4, ad = "ŞİMŞEK", not = "Elektromanyetik top: hattaki herkesi deler", kod = "simsek", yol = Edinme.Para,
+                ayar = new WeaponCfg { name = "Şimşek", damage = 420f, shotsPerSecond = 0.8f, magazine = 999, reloadSeconds = 1f, range = 60f, gorus = 46f, tepki = 0f, kafa = 1f, kosu = 0.9f } },
         };
 
         public static readonly EklentiTanim[] Eklentiler =
@@ -74,7 +84,7 @@ namespace Alabora
         /// <summary>Bu eklenti bu yuvadaki silaha takilabilir mi.</summary>
         public static bool Uyar(int silah, EklentiTur t)
         {
-            int y = Silahlar[silah].yuva; if (silah == Akrep) return t == EklentiTur.Nisangah; if (silah == Kraken) return t == EklentiTur.Nisangah || t == EklentiTur.Dipcik || t == EklentiTur.Tutamak;
+            int y = Silahlar[silah].yuva; if (y == UltraKurali.Yuva) return false; if (silah == Akrep) return t == EklentiTur.Nisangah; if (silah == Kraken) return t == EklentiTur.Nisangah || t == EklentiTur.Dipcik || t == EklentiTur.Tutamak;
             if (silah == Mizrak && t == EklentiTur.Nisangah || silah == Golge && t == EklentiTur.Namlu || silah == Firtina && t == EklentiTur.Sarjor) return false;   // kendi parcasi sabit
             if (y == 0) return t == EklentiTur.Nisangah || t == EklentiTur.Namlu || t == EklentiTur.Sarjor;
             return y != 1 || t != EklentiTur.Sarjor;
@@ -121,7 +131,7 @@ namespace Alabora
         // ---------- Gercek para urunleri ----------
 
         /// <summary>Magaza urunleri. Rastgele kutu yok: her urunun icinde ne oldugu yazar.</summary>
-        public class Urun { public string kod, ad, not; public float dolar; public bool tukenir; public int cp; public int silah = -1; public int[] giysi = new int[0]; public bool reklamsiz; public int acilanBolum; }
+        public class Urun { public string kod, ad, not; public float dolar; public bool tukenir; public int cp; public int silah = -1; public int[] silahlar = new int[0]; public int[] giysi = new int[0]; public bool reklamsiz; public int acilanBolum; }
         public static readonly Urun[] Urunler =
         {
             new Urun { kod = "baslangic", ad = "BAŞLANGIÇ PAKETİ", not = "2.000 CP, 4x dürbün, Pas kaplama", dolar = 1.99f, cp = 2000, giysi = new[] { 20 }, acilanBolum = 3 },
@@ -134,6 +144,10 @@ namespace Alabora
             new Urun { kod = "silah_akrep", ad = "AKREP", not = "CP silahlarından daha güçlü", dolar = 3.99f, silah = Akrep, acilanBolum = 3 },
             new Urun { kod = "silah_firtina", ad = "FIRTINA", not = "CP silahlarından daha güçlü", dolar = 4.99f, silah = Firtina, acilanBolum = 3 },
             new Urun { kod = "silah_kraken", ad = "KRAKEN", not = "CP silahlarından daha güçlü", dolar = 4.99f, silah = Kraken, acilanBolum = 3 },
+            new Urun { kod = "silah_kasirga", ad = "KASIRGA", not = "ULTRA: 9.000 CP ile de alınır", dolar = 5.99f, silah = Kasirga, acilanBolum = 3 },
+            new Urun { kod = "silah_capa", ad = "ÇAPA", not = "ULTRA: dolunca 8 saniye senin", dolar = 5.99f, silah = Capa, acilanBolum = 3 },
+            new Urun { kod = "silah_simsek", ad = "ŞİMŞEK", not = "ULTRA: dolunca 8 saniye senin", dolar = 5.99f, silah = Simsek, acilanBolum = 3 },
+            new Urun { kod = "ultra_paket", ad = "ULTRA PAKETİ", not = "KASIRGA, ÇAPA ve ŞİMŞEK birlikte", dolar = 12.99f, silahlar = new[] { Kasirga, Capa, Simsek }, acilanBolum = 3 },
             new Urun { kod = "set_komando", ad = "FIRTINA KOMANDOSU", not = "Kamuflaj, çelik maske, ağır zırh, eldiven", dolar = 2.99f, giysi = new[] { 5, 9, 13, 18 }, acilanBolum = 12 },
         };
         public static Urun UrunBul(string kod) { for (int i = 0; i < Urunler.Length; i++) if (Urunler[i].kod == kod) return Urunler[i]; return null; }
@@ -147,7 +161,7 @@ namespace Alabora
         public int cp;
         public bool[] silah = new bool[Cephane.Silahlar.Length], eklenti = new bool[Cephane.Eklentiler.Length], giysi = new bool[Cephane.Giysiler.Length];
         /// <summary>Her yuvada secili silah (0 tabanca, 1 pompali, 2 tufek, 3 hafif).</summary>
-        public int[] secili = { 0, 1, 2, 3 };
+        public int[] secili = { 0, 1, 2, 3, Cephane.Poseidon };
         /// <summary>Silah basina 5 yuvaya takili eklenti; -1 bos.</summary>
         public int[] takili = new int[Cephane.Silahlar.Length * 5];
         public int[] kaplama = new int[Cephane.Silahlar.Length];   // Giysiler numarasi
@@ -156,7 +170,7 @@ namespace Alabora
 
         public Envanter()
         {
-            for (int i = 0; i < 4; i++) silah[i] = true; for (int i = 0; i < takili.Length; i++) takili[i] = -1; for (int i = 0; i < kaplama.Length; i++) kaplama[i] = Cephane.Ilk(GiysiTur.Kaplama);
+            for (int i = 0; i < 4; i++) silah[i] = true; silah[Cephane.Poseidon] = true; for (int i = 0; i < takili.Length; i++) takili[i] = -1; for (int i = 0; i < kaplama.Length; i++) kaplama[i] = Cephane.Ilk(GiysiTur.Kaplama);
             for (int i = 0; i < 4; i++) giyili[i] = Cephane.Ilk((GiysiTur)i); for (int i = 0; i < giysi.Length; i++) giysi[i] = Cephane.Giysiler[i].yol == Edinme.Oyun;
         }
 
@@ -180,7 +194,7 @@ namespace Alabora
         {
             Cephane.Urun u = Cephane.UrunBul(kod); if (u == null) return false; string k = u.tukenir ? kod + ":" + (islemNo ?? "") : kod;
             k = k.Replace(';', '_').Replace(',', '_').Replace('=', '_').Replace('|', '_'); if (islem.Contains(k)) return false; islem.Add(k); while (islem.Count > 60) { int i = islem.FindIndex(x => x.IndexOf(':') > 0); if (i < 0) break; islem.RemoveAt(i); }
-            cp += u.cp; if (u.reklamsiz) reklamsiz = true; if (u.silah >= 0) { silah[u.silah] = true; Kullan(u.silah); } foreach (int g in u.giysi) { giysi[g] = true; if (Cephane.Giysiler[g].tur != GiysiTur.Kaplama) Giy(g); }
+            cp += u.cp; if (u.reklamsiz) reklamsiz = true; if (u.silah >= 0) { silah[u.silah] = true; Kullan(u.silah); } foreach (int x in u.silahlar) { silah[x] = true; Kullan(x); } foreach (int g in u.giysi) { giysi[g] = true; if (Cephane.Giysiler[g].tur != GiysiTur.Kaplama) Giy(g); }
             if (kod == "baslangic") eklenti[1] = true; return true;
         }
         public bool Var(string urun) { return islem.Contains(urun); }
@@ -194,6 +208,7 @@ namespace Alabora
         {
             Envanter e = new Envanter(); string[] p = (s ?? "").Split('|'); if (p.Length < 10) return e; int v; if (int.TryParse(p[0], out v)) e.cp = Mathf.Max(0, v);
             Bit(p[1], e.silah); Bit(p[2], e.eklenti); Bit(p[3], e.giysi); Sayi(p[4], e.secili, 0, i => Cephane.Silahlar.Length); Sayi(p[5], e.takili, -1, i => Cephane.Eklentiler.Length); Sayi(p[6], e.kaplama, 0, i => Cephane.Giysiler.Length); Sayi(p[7], e.giyili, 0, i => Cephane.Giysiler.Length);
+            if (!e.silah[e.secili[4]] || Cephane.Silahlar[e.secili[4]].yuva != 4) e.secili[4] = Cephane.Poseidon;
             for (int i = 0; i < 4; i++) { if (!e.silah[e.secili[i]] || Cephane.Silahlar[e.secili[i]].yuva != i) e.secili[i] = i; if (!e.giysi[e.giyili[i]] || Cephane.Giysiler[e.giyili[i]].tur != (GiysiTur)i) e.giyili[i] = Cephane.Ilk((GiysiTur)i); }
             for (int i = 0; i < e.kaplama.Length; i++) if (!e.giysi[e.kaplama[i]] || Cephane.Giysiler[e.kaplama[i]].tur != GiysiTur.Kaplama) e.kaplama[i] = Cephane.Ilk(GiysiTur.Kaplama);
             e.reklamsiz = p[8] == "1"; foreach (string k in p[9].Split(',')) if (k.Length > 0) e.islem.Add(k); return e;

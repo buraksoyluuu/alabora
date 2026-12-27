@@ -20,9 +20,10 @@ namespace Alabora
             Y(0.098f, 0.065f, 0.066f, 0.436f, 0.014f, 0.30f, -0.057f, -0.192f, 0.142f, -10f, 0.139f), Y(0.0965f, 0.06f, 0.066f, 0.806f, 0.040f, 0.36f, -0.115f, -0.066f, 0.134f, -6f, 0.139f),
             Y(0.1f, 0.06f, 0.066f, 0.592f, 0.022f, 0.34f, -0.105f, 0f, 0f, 0f, 0.103f), Y(0.1115f, 0.02f, 0.066f, 0.675f, 0.017f, 0.30f, -0.075f, -0.12f, 0.115f, 0f, 0.139f),
             Y(0.1255f, 0.034f, 0.072f, 0.492f, 0.022f, 0.36f, -0.105f, 0f, 0f, 0f, 0.150f), Y(0.0905f, 0.02f, 0.066f, 0.2305f, 0f, 0f, -9f, 0f, 0f, 0f, 0.097f),
+            Y(0.12f, 0.02f, 0.066f, 0.625f, 0f, 0.33f, -9f, 0f, 0f, 0f, 0f), Y(0.12f, 0.02f, 0.066f, 0.685f, 0f, 0.215f, -9f, 0f, 0f, 0f, 0f), Y(0.12f, 0.02f, 0.066f, 0.56f, 0f, 0.265f, -9f, 0f, 0f, 0f, 0f), Y(0.12f, 0.02f, 0.066f, 0.72f, 0f, 0.30f, -9f, 0f, 0f, 0f, 0f),
         };
-        static readonly string[] govde = { "tabanca", "pompali", "tufek", "hafif", "golge", "cekic", "ari", "mizrak", "lodos", "firtina", "kraken", "akrep" };
-        static readonly float[] parlak = { 1.35f, 1.2f, 1.25f, 1.3f, 1.5f, 1.5f, 1.5f, 1.6f, 1.6f, 1.6f, 1.6f, 1.5f };
+        static readonly string[] govde = { "tabanca", "pompali", "tufek", "hafif", "golge", "cekic", "ari", "mizrak", "lodos", "firtina", "kraken", "akrep", "poseidon", "kasirga", "capa", "simsek" };
+        static readonly float[] parlak = { 1.35f, 1.2f, 1.25f, 1.3f, 1.5f, 1.5f, 1.5f, 1.6f, 1.6f, 1.6f, 1.6f, 1.5f, 1.7f, 1.7f, 1.7f, 1.7f };
         const float Nisangah = 0.0435f;   // eklenti nisangahlarinin ray ustundeki yuksekligi
 
         public readonly Transform kok; public readonly List<Material> mats = new List<Material>(); public Transform sarjor; public readonly int no;
@@ -35,6 +36,14 @@ namespace Alabora
             bool dip = eklenti[1] >= 0, nis = eklenti[0] >= 0; string a = govde[no];
             Mesh ag = Gercek.Ag(a); if (dip || nis && no == 2) ag = Kes(a, dip ? y.kes : -9f, nis && no == 2);
             GameObject go = new GameObject(a); go.transform.SetParent(kok, false); go.AddComponent<MeshFilter>().sharedMesh = ag; Gercek.Ciz(go, m);
+            if (Cephane.Silahlar[no].Ultra)
+            {
+                string ek = no == Cephane.Kasirga ? "kasirga_namlu" : no == Cephane.Capa ? "capa_zipkin" : null; m.SetColor(KorNo, Color.black); korM = m;
+                if (ek != null)
+                {
+                    Material n = Kapla(onek + ek, a, parlak[no], kaplama); mats.Add(n); donen = new GameObject(ek).transform; donen.SetParent(kok, false); donen.localPosition = new Vector3(0f, 0.066f, 0f); GameObject g = Gercek.Koy(ek, donen, n); g.transform.localPosition = new Vector3(0f, -0.066f, 0f); n.SetColor(KorNo, Color.black); if (no == Cephane.Kasirga) korM = n;
+                }
+            }
             Transform mag = kok; if (no == 2 && !sarjorAyri) Gercek.Koy("sarjor", kok, m); else if (no == 2) { sarjor = Gercek.Koy("sarjor", ust, m).transform; mag = sarjor; }
             namlu = new Vector3(0f, y.namluY, y.namluZ); goz = new Vector3(0f, y.gozY, 0.06f); gozVar = y.gozVar; tamDurbun = no == Cephane.Mizrak;
             Material p = null; for (int i = 0; i < 5; i++) if (eklenti[i] >= 0 && p == null) { p = Kapla(onek + "parca", "parca", 1.5f, kaplama); mats.Add(p); }
@@ -43,6 +52,14 @@ namespace Alabora
             if (eklenti[2] >= 0) Koy(eklenti[2], kok, p, new Vector3(0f, y.elY, y.elZ), 0f);
             if (eklenti[3] >= 0) { Koy(eklenti[3], kok, p, namlu, 0f); namlu.z += eklenti[3] == 6 ? 0.158f : 0.054f; }
             if (eklenti[4] >= 0) Koy(eklenti[4], mag, p, new Vector3(0f, y.sarjorY, y.sarjorZ), y.sarjorAci);
+        }
+        const string KorNo = "_Kor"; Transform donen; Material korM; float korDeger = -1f;
+        public void Don(float derece) { if (donen != null && no == Cephane.Kasirga && derece != 0f) donen.localRotation *= Quaternion.Euler(0f, 0f, derece); }
+        public void MermiGoster(bool v) { if (donen != null && no == Cephane.Capa && donen.gameObject.activeSelf != v) donen.gameObject.SetActive(v); }
+        /// <summary>0-1: isinan namlu ya da parlayan bobin gostergesi.</summary>
+        public void Kor(float k)
+        {
+            if (korM == null || Mathf.Abs(korDeger - k) < 0.01f) return; korDeger = k; Color c = no == Cephane.Kasirga ? new Color(0.62f, 0.085f, 0.012f) * (k * k) : no == Cephane.Simsek ? new Color(0.75f, 1.55f, 2.2f) * k : new Color(1.1f, 0.12f, 0.06f) * k; c.a = no == Cephane.Kasirga ? 2f : 1f; korM.SetColor(KorNo, c);
         }
         static void Koy(int e, Transform ust, Material m, Vector3 p, float aci) { Transform t = Gercek.Koy(Cephane.Eklentiler[e].kod, ust, m).transform; t.localPosition = p; t.localRotation = Quaternion.Euler(aci, 0f, 0f); }
 

@@ -68,4 +68,9 @@ GECTI   OtoNisan_IsabetsizdeGuclenir_IyideCekilir_KapaliyaDokunmaz
 GECTI   EgmeOrnegi_UcKezYatar_DusmanYigilmadanYatmaz
 GECTI   Efsane_AltiUstaBolumuyleAcilir_KendiYildiziVar_Kaydolur
 GECTI   ReklamKurali_IlkUcBolumdeYok_SikGosterilmez
-Kural testleri: 70 gecti, 0 kaldi
+GECTI   Telsiz_HerOyuncuda_GundeBir_SaatUygun_Tekrarsiz_IngilizcesiTam
+GECTI   Telsiz_DurumaGoreSecer_SessizdeSeyrelir_KayitTutar_KapatilincaEskiPlan
+GECTI   Telsiz_OdulMesaji_GonderildigiGunDeDogru
+GECTI   Ultra_DolarBirKezAcilir_SureBiter_PatronuBitirmez
+GECTI   Ultra_KayitVeUrunler_PoseidonHerkeste_PaketUcunuVerir
+Kural testleri: 75 gecti, 0 kaldi
