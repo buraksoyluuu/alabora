@@ -25,6 +25,9 @@ on:
       ios_run_id:
         description: "Dolu ise Unity adimi atlanir, o calistirmanin Xcode projesi yuklenir"
         default: ""
+      ios_surum:
+        description: "iOS surum adi (bossa projedeki). TestFlight'ta 1.0'dan buyuk olmali"
+        default: ""
       mac_runner:
         description: "macOS runner etiketi (bossa macos-latest)"
         default: ""
@@ -326,6 +329,7 @@ jobs:
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}
           APPLE_DIST_CERT: ${{ secrets.APPLE_DIST_CERT }}
+          IOS_SURUM: ${{ inputs.ios_surum }}
           FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "180"
           FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "6"
       - uses: actions/upload-artifact@v5

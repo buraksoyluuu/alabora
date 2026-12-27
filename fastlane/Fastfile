@@ -134,6 +134,13 @@ body = { data: { type: "betaTesters",
     UI.message("Kamera kodu kapatildi: #{eski != yeni}")
     File.write(on_islem, yeni)
     sh("plutil", "-replace", "NSCameraUsageDescription", "-string", "ALABORA kamerayi kullanmaz.", File.join(kok, "Info.plist"))
+    # TestFlight en yuksek surum adini gosterir: App Store'daki 1.0'dan kucuk ad testcide gorunmez.
+    ad = ENV["IOS_SURUM"].to_s.strip
+    unless ad.empty?
+      UI.user_error!("IOS_SURUM gecersiz") unless ad =~ /\A\d+\.\d+(\.\d+)?\z/
+      sh("plutil", "-replace", "CFBundleShortVersionString", "-string", ad, File.join(kok, "Info.plist"))
+      sh("plutil", "-extract", "CFBundleShortVersionString", "raw", File.join(kok, "Info.plist"))
+    end
     increment_build_number(xcodeproj: project, build_number: build)
     team = ENV.fetch("APPLE_TEAM_ID")
     keychain = File.expand_path("~/Library/Keychains/fastlane_tmp_keychain-db")
