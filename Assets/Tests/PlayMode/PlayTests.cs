@@ -1097,7 +1097,7 @@ namespace Alabora.Tests
             for (int i = 13; i < 16; i++) { g.ui.SilahaBak(i); yield return WaitReal(0.2f); yield return Capture("ultra_cep_" + i + ".png", pt, () => CheckLayout(ScreenId.Cephanelik)); }
             foreach (string kod in new[] { "ultra_paket", "silah_kasirga", "silah_capa", "silah_simsek", "silah_kraken", "silah_firtina", "silah_akrep", "silah_mizrak", "silah_lodos", "set_komando" }) { g.ui.VitrinSec(kod); yield return WaitReal(0.2f); yield return Capture("magaza_" + kod + ".png", pt, () => CheckLayout(ScreenId.Cephanelik)); }
             g.ui.VitrinSec("silah_kasirga"); yield return Shot(ScreenId.Cephanelik, "_magaza2"); g.save.env.cp = 9000; Assert.IsTrue(g.save.env.SilahAl(13)); Assert.IsTrue(g.gelir.Sahip(Cephane.UrunBul("silah_kasirga"))); Assert.IsFalse(g.gelir.Goster(Cephane.UrunBul("ultra_paket")), "tek silahi olana pahali paket satilmaz"); g.gelir.SatinAl("silah_capa", null); Assert.IsTrue(g.save.env.silah[14]); Assert.AreEqual(14, g.save.env.secili[4]);
-            g.ui.VitrinSec("ultra_paket"); yield return Capture("magaza_paket_sahip.png", pt, null); g.ToMenu(); g.Play(0); yield return null; Assert.IsTrue(g.player.ultra.Var); Assert.AreEqual(14, g.player.ultra.No); Assert.IsTrue(g.player.ultra.m.Hazir, "ilk kez dolu gelir"); yield return WaitReal(0.5f);
+            g.ui.VitrinSec("ultra_paket"); yield return Capture("magaza_paket_sahip.png", pt, null); g.ToMenu(); g.Play(0); yield return null; Assert.IsTrue(g.player.ultra.Var); Assert.AreEqual(14, g.player.ultra.No); Assert.IsTrue(g.player.ultra.m.Hazir, "ilk kez dolu gelir"); yield return WaitReal(0.5f); YerlesimBitti();
         }
         [UnityTest, Timeout(1800000)] public IEnumerator En_Ultra() { yield return EnDene(U_UltraCephanelikVeMagaza()); }
 
