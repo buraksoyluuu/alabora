@@ -179,4 +179,4 @@ Ads (Google AdMob) are non-personalized on iOS, we do not use the IDFA and do no
 On first launch the game asks for a birth year only to choose ad settings; the year stays on the device."""
 
 if __name__ == "__main__":
-    {"durum": durum, "metin": metin, "gorsel": gorsel, "yas": yas, "genel": genel, "derleme": derleme}[sys.argv[1]]()
+    {"durum": durum, "inceleme": inceleme, "metin": metin, "gorsel": gorsel, "yas": yas, "genel": genel, "derleme": derleme}[sys.argv[1]]()
