@@ -459,7 +459,7 @@ ADAYA DÖNDÜN ~ BACK ON THE ISLAND
 KAPTAN  SEVİYE {0} ~ CAPTAIN  LEVEL {0}
 {0} GELDİ ~ {0} IS HERE
 KOMUTAN GELDİ ~ COMMANDER ON DECK
-Altın ışıklı komutanı indir: ödül onda ~ Take down the commander with the gold light: he has the reward
+Altın ışıklı komutanı indir: ödül onda ~ Gold light: drop the commander, get the reward
 NİŞANCI KULEDE ~ SNIPER IN THE TOWER
 Mıknatıslı eğimde kaymaz! Önce ayağındaki mavi ışığı vur ~ Magnet troops don't slide! Shoot the blue light on their boots first
 Halatla tırmanıyorlar, vur düşsün ~ They are climbing ropes, shoot them down
