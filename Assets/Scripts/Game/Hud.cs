@@ -239,6 +239,10 @@ namespace Alabora
             lastAmmo = lastWeapon = lastRemain = lastHp = lastAngle = -1;
         }
 
+        float ornekT;
+        /// <summary>Gemi ornek olarak yatarken: EG dugmesi parlar, ne oldugu yazar.</summary>
+        public void EgmeGoster() { ornekT = 0.3f; duyuru.Kal(DuyuruTur.Haber, "EĞ BÖYLE ÇALIŞIR", "Basılı tut, sen yatır"); }
+
         /// <summary>Egmeyi denemeyen oyuncuya dugme nabiz gibi atar ve yazi cikar; bir kez egince susar.</summary>
         void Ogret(float udt)
         {
@@ -251,9 +255,10 @@ namespace Alabora
             string b1 = bas ? "EĞ'E BASILI TUT" : (yatir ? (sensor ? "ŞİMDİ TELEFONU YATIR" : "PARMAĞINI KAYDIR") : ""), b2 = bas ? "Platform yatar, düşman denize kayar" : (yatir ? "Sağa, sola ya da ileri" : "");
             if (ders.text != b1) { ders.text = b1; dersAlt.text = b2; dersZemin.gameObject.SetActive(b1 != ""); }
             if (bas) { goster = true; duyuru.IpucuSil(); }
+            if (ornekT > 0f) { ornekT -= udt; goster = true; }
             nabiz = goster ? nabiz + udt : 0f;
             float k = goster ? 1f + (bas ? 0.2f : 0.09f) * Mathf.Sin(nabiz * 7f) : 1f; tiltImg.rectTransform.localScale = new Vector3(k, k, 1f);
-            if (goster && !bas && duyuru.Bos) Message("EĞ'ye basılı tut: gemi yatar, düşman denize kayar", 1f);
+            if (goster && !bas && ornekT <= 0f && duyuru.Bos) Message("EĞ'ye basılı tut: gemi yatar, düşman denize kayar", 1f);
         }
 
         /// <summary>Gorus disindaki en yakin uc dusmanin yonu, nisanin cevresinde turuncu yay.</summary>

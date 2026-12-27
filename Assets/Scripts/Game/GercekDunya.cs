@@ -113,7 +113,7 @@ namespace Alabora
             Gercek.Koy("ada_guverte", ada, Gercek.Malzeme("ada_guverte", "Guverte", "_Renk", "ada_guverte_renk", "_Puruz", "ada_guverte_puruz", "_Isik", "ada_guverte_isik", "_Desen", "desen", "_Dalga", "dalga"));
             // Kiyi ve orman ufukla birlikte yatar
             adaKiyi = new GameObject("Kiyi").transform; adaKiyi.SetParent(gokDeniz, false);
-            Gercek.Koy("ada_kiyi", adaKiyi, Gercek.Malzeme("ada_kiyi", "Kiyi", "_Renk", "ada_kiyi_renk")); Gercek.Koy("ada_kartlar", adaKiyi, Gercek.Malzeme("ada_kart", "Kart", "_Renk", "ada_kart"));
+            Gercek.Koy("ada_kiyi", adaKiyi, Gercek.Malzeme("ada_kiyi", "Kiyi", "_Renk", "ada_kiyi_renk", "_Ayrinti", "kaya_ayrinti")); Gercek.Koy("ada_kartlar", adaKiyi, Gercek.Malzeme("ada_kart", "Kart", "_Renk", "ada_kart"));
         }
 
         /// <summary>true: gezilen mekanlar bellekte kalir (yalniz emulator denemesi; orada doku acmak dakikalar surer).</summary>

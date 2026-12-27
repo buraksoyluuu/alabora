@@ -178,7 +178,7 @@ namespace UnityEngine
     public enum SkinQuality { Auto = 0, Bone1 = 1, Bone2 = 2, Bone4 = 4 }
     public struct BoneWeight { public int boneIndex0 { get; set; } public int boneIndex1 { get; set; } public int boneIndex2 { get; set; } public int boneIndex3 { get; set; } public float weight0 { get; set; } public float weight1 { get; set; } public float weight2 { get; set; } public float weight3 { get; set; } }
     public class SkinnedMeshRenderer : Renderer { public Material[] sharedMaterials { get; set; } public Mesh sharedMesh { get; set; } public Transform[] bones { get; set; } public Transform rootBone { get; set; } public Bounds localBounds { get; set; } public SkinQuality quality { get; set; } }
-    public class MeshRenderer : Renderer { }
+    public class MeshRenderer : Renderer { public void SetPropertyBlock(MaterialPropertyBlock b) { } }
     public class MeshFilter : Component { public Mesh sharedMesh { get; set; } public Mesh mesh { get; set; } }
 
     public sealed class Mesh : Object
@@ -306,7 +306,7 @@ namespace UnityEngine
         public static bool runInBackground;
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceived; public static bool isMobilePlatform { get; } public static void Quit(int code) { }
-        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.9.8"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
+        public static SystemLanguage systemLanguage { get; } public static string version { get { return "0.9.9"; } } public static RuntimePlatform platform { get; } public static void OpenURL(string u) { } public static int targetFrameRate { get; set; } public static bool isEditor { get; } public static bool isBatchMode { get; }
     }
     public enum AnisotropicFiltering { Disable, Enable, ForceEnable }
     public static class QualitySettings
@@ -329,6 +329,7 @@ namespace UnityEngine
     [Flags] public enum AdditionalCanvasShaderChannels { None = 0, TexCoord1 = 1, TexCoord2 = 2, TexCoord3 = 4 }
     public struct UIVertex { public Vector3 position; public Color color; public Vector4 uv0, uv1, uv2, uv3; public static UIVertex simpleVert; }
     public enum RenderMode { ScreenSpaceOverlay, ScreenSpaceCamera, WorldSpace }
+    public class MaterialPropertyBlock { public void SetFloat(int n, float v) { } }
     public class CanvasGroup : Behaviour { public float alpha; public bool interactable, blocksRaycasts; }
     public class Canvas : Behaviour
     {

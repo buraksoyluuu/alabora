@@ -66,7 +66,7 @@ namespace Alabora
             ApplySafeArea();
         }
 
-        Button zorBtn, devamBtn, kariyerBtn, bolumBtn; Text devamAlt, devamOdul, kariyerAlt, kariyerRekor, bolumAlt, menuAlt; Levha kariyerDolgu, devamFoto; static readonly Color UstaRenk = new Color(1f, 0.32f, 0.2f);
+        Button zorBtn, devamBtn, kariyerBtn, bolumBtn; Text devamAlt, devamOdul, kariyerAlt, kariyerRekor, bolumAlt, menuAlt; Levha kariyerDolgu, devamFoto; static readonly Color UstaRenk = new Color(1f, 0.32f, 0.2f), EfsaneRenk = new Color(0.50f, 0.82f, 1f); Text efsaneNot; Color ZorRenk { get { return !g.save.usta ? YildizDolu : g.save.efsane ? EfsaneRenk : UstaRenk; } } string ZorAd { get { return !g.save.usta ? "NORMAL" : g.save.efsane ? "EFSANE" : "USTA"; } }
         Image ortu;
         /// <summary>Bolum acilirken birkac kare: ilk cizimler bunun altinda yapilir.</summary>
         public void Ortu(bool v) { if (ortu == null) return; ortu.gameObject.SetActive(v); if (v) ortu.transform.SetAsLastSibling(); }
@@ -266,7 +266,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
             bool ac = g.save.unlocked > 6; int k = g.save.kariyer, ru = g.save.Rutbe; kariyerBtn.interactable = ac; kariyerBtn.targetGraphic.color = ac ? Pal.UiKan : Pal.UiDim;
             kariyerAlt.text = ac ? "RÜTBE: " + KariyerKurali.Rutbeler[ru] : "6. BÖLÜMÜ BİTİRİNCE AÇILIR"; kariyerDolgu.Doluluk(ac ? KariyerKurali.Yol(k) : 0f);
             int rk = g.save.rekor[GameConfig.SonsuzNo]; kariyerRekor.text = !ac ? "KOLAYDAN USTAYA\nBİTMEYEN AKINLAR" : (rk > 0 ? "REKOR " + KariyerKurali.Sayi(rk) + (g.save.enIyiAkin > 0 ? "\nEN İYİ AKIN " + g.save.enIyiAkin : "") : "KOLAYDAN USTAYA\nDAYANABİLDİĞİN KADAR");
-            KademeDoldur(ac); GunDoldur(); bolumAlt.text = g.save.ToplamYildiz + "/" + g.cfg.levels.Length * 3 + (g.save.usta ? " USTA" : ""); bool oa = OzelKurali.Acik(g.save, 0); ozelBtn.targetGraphic.color = oa ? Pal.UiButton : Pal.UiDim; int ot = 0; foreach (int q in g.save.ozel) ot += q; ozelAlt.text = !oa ? "3. BÖLÜMDEN SONRA AÇILIR" : ot > 0 ? ot + " BÖLÜM GEÇTİN" : "8 MOD, BİTMEYEN BÖLÜMLER";
+            KademeDoldur(ac); GunDoldur(); bolumAlt.text = g.save.ToplamYildiz + "/" + g.cfg.levels.Length * 3 + (g.save.usta ? " " + ZorAd : ""); bool oa = OzelKurali.Acik(g.save, 0); ozelBtn.targetGraphic.color = oa ? Pal.UiButton : Pal.UiDim; int ot = 0; foreach (int q in g.save.ozel) ot += q; ozelAlt.text = !oa ? "3. BÖLÜMDEN SONRA AÇILIR" : ot > 0 ? ot + " BÖLÜM GEÇTİN" : "8 MOD, BİTMEYEN BÖLÜMLER";
         }
         static string Gorev(LevelCfg l)
         {
@@ -282,7 +282,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
                 int k = i; Button kb = UIKit.Btn(p, KisimAd[i], C, new Vector2(-262f, 86f - i * 88f), new Vector2(150f, 80f), Click(() => { kisim = k; KisimGoster(); }), 25); Levha kl = (Levha)kb.targetGraphic; kl.tur = LevhaTur.Foto; kl.kesik = 12f; kl.karartma = 0.42f; kl.Foto(new[] { "bolum_0", "bolum_6", "kuzey" }[i]);
                 Text kt = kb.GetComponentInChildren<Text>(); kt.alignment = TextAnchor.LowerLeft; kt.rectTransform.offsetMin = new Vector2(12f, 28f); kisimAlt[i] = AltYazi(kb.transform, "", 14, new Vector2(12f, 9f), new Vector2(126f, 16f)); kisimAlt[i].color = Pal.UiVurgu; kisimB[i] = kb;
             }
-            zorBtn = UIKit.Btn(p, "", C, new Vector2(0f, -164f), new Vector2(230f, 44f), Click(g.ZorlukDegis), 20);
+            zorBtn = UIKit.Btn(p, "", C, new Vector2(0f, -164f), new Vector2(230f, 44f), Click(g.ZorlukDegis), 20); efsaneNot = UIKit.Vur(UIKit.LabelAt(p, "", 16, C, new Vector2(238f, -164f), new Vector2(230f, 22f), TextAnchor.MiddleLeft)); efsaneNot.color = Pal.UiSoluk;
             toplamYildiz = Baslik(p, "", 24, new Vector2(1f, 1f), new Vector2(-18f, -20f), new Vector2(130f, 30f), TextAnchor.MiddleRight); toplamYildiz.color = YildizDolu;
             int n = g.cfg.levels.Length;
             for (int i = 0; i < n; i++)
@@ -401,11 +401,11 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
                     bool open = g.save.IsUnlocked(i);
                     levelButtons[i].interactable = open;
                     Levha lv = (Levha)levelButtons[i].targetGraphic; lv.acik = open; lv.SetVerticesDirty(); kilitler[i].gameObject.SetActive(!open);
-                    int yi = g.save.YildizAl(i); for (int k = 0; k < 3; k++) { bolumYildiz[i][k].color = k < yi ? (g.save.usta ? UstaRenk : YildizDolu) : YildizBos; bolumYildiz[i][k].gameObject.SetActive(open); }
+                    int yi = g.save.YildizAl(i); for (int k = 0; k < 3; k++) { bolumYildiz[i][k].color = k < yi ? ZorRenk : YildizBos; bolumYildiz[i][k].gameObject.SetActive(open); }
                     levelLabels[i].text = open ? Metin.Buyuk(g.cfg.levels[i].title) : "KİLİTLİ"; levelLabels[i].color = open ? Pal.UiYazi : Pal.UiSoluk;
                 }
             }
-            if (id == ScreenId.LevelSelect) { zorBtn.GetComponentInChildren<Text>().text = g.save.usta ? "ZORLUK: USTA" : "ZORLUK: NORMAL"; zorBtn.targetGraphic.color = g.save.usta ? Pal.UiKan : Pal.UiDim; }
+            if (id == ScreenId.LevelSelect) { zorBtn.GetComponentInChildren<Text>().text = "ZORLUK: " + ZorAd; zorBtn.targetGraphic.color = !g.save.usta ? Pal.UiDim : g.save.efsane ? Pal.UiButton : Pal.UiKan; efsaneNot.text = !g.save.usta || !Yenilik.Acik(Yeni.Efsane) ? "" : g.save.efsane ? "Can kendiliğinden dolmaz" : g.save.EfsaneAcik ? "Bir üstü: EFSANE" : "EFSANE için " + g.save.UstaBiten + "/" + EfsaneKurali.Gerek + " bölüm"; }
             if (id == ScreenId.Oyna) OynaDoldur(); else if (id == ScreenId.Ozel) OzelDoldur(); else if (id == ScreenId.Gorev) GorevDoldur(); else if (id == ScreenId.Cephanelik) CepDoldur(); else if (id == ScreenId.Profil) ProfilDoldur(); else if (id == ScreenId.Dugmeler) { duzen = g.save.dugmeler; secD = -1; DuzenCiz(); } else if (id == ScreenId.Win || id == ScreenId.Lose) SonucDoldur(id == ScreenId.Win);
             if (id == ScreenId.LevelSelect) { toplamYildiz.text = g.save.ToplamYildiz + " / " + g.cfg.levels.Length * 3; kisim = g.SonBolum / 6; KisimGoster(); }
             else if (id == ScreenId.Settings) RefreshSettings();

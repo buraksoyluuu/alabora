@@ -826,6 +826,27 @@ namespace Alabora.Tests
         }
 
         [Test]
+        public void OtoNisan_IsabetsizdeGuclenir_IyideCekilir_KapaliyaDokunmaz()
+        {
+            float p = 0.5f; for (int i = 0; i < 900; i++) p = OtoNisan.Guncelle(p, false, 0.1f); Assert.Less(p, OtoNisan.Kotu); Assert.AreEqual(1f, OtoNisan.Ek(p)); Assert.AreEqual(0.7f, OtoNisan.Hasar(p), 0.001f); Assert.AreEqual(1.25f, OtoNisan.Uyari(p), 0.001f); Assert.AreEqual(3f * 1.9f, OtoNisan.Aci(3f, 1, p), 0.001f); Assert.AreEqual(3f, OtoNisan.Aci(3f, 0, p)); Assert.AreEqual(0.6f, OtoNisan.Surtunme(0.85f, 1, p), 0.001f); Assert.AreEqual(1f, OtoNisan.Surtunme(1f, 0, p));
+            for (int i = 0; i < 900; i++) p = OtoNisan.Guncelle(p, true, 0.1f); Assert.AreEqual(0f, OtoNisan.Ek(p)); Assert.AreEqual(3f, OtoNisan.Aci(3f, 1, p));
+        }
+
+        [Test]
+        public void EgmeOrnegi_UcKezYatar_DusmanYigilmadanYatmaz()
+        {
+            Assert.IsFalse(EgmeOrnegi.Gerek(1, false)); Assert.IsTrue(EgmeOrnegi.Gerek(2, false)); Assert.IsTrue(EgmeOrnegi.Gerek(0, true)); EgmeOrnegi o = new EgmeOrnegi(); o.Reset(); bool b; float en = 0f; for (int i = 0; i < 600; i++) Assert.AreEqual(0f, o.Tick(0.1f, 0, out b)); Assert.AreEqual(0, o.Sayi);
+            for (int i = 0; i < 3000; i++) { float a = o.Tick(0.1f, -1, out b); Assert.IsTrue(a <= 0f); en = Mathf.Min(en, a); } Assert.AreEqual(EgmeOrnegi.EnCok, o.Sayi); Assert.AreEqual(-EgmeOrnegi.Aci, en, 0.01f); Assert.IsFalse(o.Yatiyor);
+        }
+
+        [Test]
+        public void Efsane_AltiUstaBolumuyleAcilir_KendiYildiziVar_Kaydolur()
+        {
+            SaveData s = SaveData.Load(new MemoryStore(), 18); s.ZorlukDegis(); Assert.IsTrue(s.usta); Assert.IsFalse(s.efsane); s.ZorlukDegis(); Assert.IsFalse(s.usta, "kilitliyken normale doner"); s.usta = true; for (int i = 0; i < EfsaneKurali.Gerek; i++) s.YildizVer(i, 2); Assert.IsTrue(s.EfsaneAcik); s.ZorlukDegis(); Assert.IsTrue(s.efsane && s.usta); Assert.AreEqual(0, s.YildizAl(0)); s.YildizVer(0, 3); s.egmesiz = 4; s.nisanPay = 0.33f;
+            MemoryStore m = new MemoryStore(); s.Store(m); SaveData o = SaveData.Load(m, 18); Assert.IsTrue(o.efsane && o.usta); Assert.AreEqual(3, o.YildizAl(0)); Assert.AreEqual(4, o.egmesiz); Assert.AreEqual(0.33f, o.nisanPay, 0.006f); o.ZorlukDegis(); Assert.IsFalse(o.usta || o.efsane); Assert.Greater(EfsaneKurali.Hasar, UstaKurali.Hasar);
+        }
+
+        [Test]
         public void ReklamKurali_IlkUcBolumdeYok_SikGosterilmez()
         {
 ReklamKurali r = new ReklamKurali(); r.Kazandi(); r.Kazandi(); Assert.IsFalse(r.Goster(3, false, 999f)); Assert.IsFalse(r.Goster(5, true, 999f), "reklamsiz alan gormez"); Assert.IsTrue(r.Goster(5, false, 999f)); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 9999f), "tek kazanma yetmez"); r.Kazandi(); Assert.IsFalse(r.Goster(5, false, 1100f), "3 dakika dolmadi"); Assert.IsTrue(r.Goster(5, false, 1180f));

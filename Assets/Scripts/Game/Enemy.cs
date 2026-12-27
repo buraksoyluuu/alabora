@@ -342,7 +342,7 @@ namespace Alabora
                 if (d > Menzil * 1.15f) return;
                 // Sipere giren, yana kosan, comelen ya da ziplayan oyuncuyu iskalar; mermi yanindan vizildar
                 Vector3 m = rig.Muzzle(transform, cfg.height), yanY = d > 0.1f ? Vector3.Cross(Vector3.up, (p.transform.position - transform.position).normalized) : Vector3.right;
-                float yan = Mathf.Abs(Vector3.Dot(p.Hizi, yanY)) / g.cfg.player.speed; bool isabet = HasLos(p) && Random.value < (AtisKurali.Sans(d, yan, p.Comelik, p.Havada) + (g.Usta ? UstaKurali.IsabetEk : 0f)) * p.Durum.sessiz;
+                float yan = Mathf.Abs(Vector3.Dot(p.Hizi, yanY)) / g.cfg.player.speed; bool isabet = HasLos(p) && Random.value < (AtisKurali.Sans(d, yan, p.Comelik, p.Havada) + (g.Usta ? (g.Efsane ? EfsaneKurali.IsabetEk : UstaKurali.IsabetEk) : 0f)) * p.Durum.sessiz;
                 g.audioHub.PlayUzak(Sfx.Rifle, d);
                 if (!isabet) { Vector3 h = p.EyePos + yanY * (Random.value < 0.5f ? 1f : -1f) * Random.Range(0.45f, 1.1f) + Vector3.up * Random.Range(-0.5f, 0.35f); g.fx.DusmanAtisi(m, h + (h - m).normalized * 6f); g.audioHub.Play(Sfx.Vizilti, 0.45f); return; }
                 g.fx.DusmanAtisi(m, p.EyePos);

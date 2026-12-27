@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Alabora
 {
     /// <summary>Ayri ayri kapatilabilen ozellikler. Sorun cikaran, surum beklemeden uzaktan ayarla gizlenir (features_off).</summary>
-    public enum Yeni { VurusHissi, SonDusman, NisanYardimi, ZaferSirasi, Ustalik, AzKaldi, AkilliZorluk, AkinKarti, Huner, MermiIzi, KirikSandik, BuyukSicrama, BolumAcilisi }
+    public enum Yeni { VurusHissi, SonDusman, NisanYardimi, ZaferSirasi, Ustalik, AzKaldi, AkilliZorluk, AkinKarti, Huner, MermiIzi, KirikSandik, BuyukSicrama, BolumAcilisi, EgmeOrnegi, OtoNisan, Efsane }
     public static class Yenilik
     {
         static readonly bool[] kapali = new bool[Enum.GetValues(typeof(Yeni)).Length];
@@ -45,6 +45,42 @@ namespace Alabora
         }
     }
 
+    /// <summary>
+    /// Nisani hedefte tutamayan oyuncuya yardim kendiliginden guclenir, tutmaya baslayinca geri cekilir.
+    /// Olcu: dusman nisanin yakinindayken nisanin 3 derece icinde kaldigi sure payi.
+    /// </summary>
+    public static class OtoNisan
+    {
+        public const float Iyi = 0.45f, Kotu = 0.20f, Sure = 30f, EnCok = 0.9f;
+        public static float Guncelle(float ort, bool ustunde, float dt) { return Mathf.Lerp(ort, ustunde ? 1f : 0f, 1f - Mathf.Exp(-dt / Sure)); }
+        /// <summary>0 yardim yok, 1 tam ek yardim.</summary>
+        public static float Ek(float ort) { return Mathf.Clamp01((Iyi - ort) / (Iyi - Kotu)); }
+        /// <summary>Nisan tutturamayan oyuncu catismada uzun kalir: dusman hasari biraz azalir, uyarisi uzar (Akilli zorluk acikken).</summary>
+        public static float Hasar(float ort) { return 1f - 0.30f * Ek(ort); }
+        public static float Uyari(float ort) { return 1f + 0.25f * Ek(ort); }
+        public static float Aci(float aci, int duzey, float ort) { return duzey <= 0 ? aci : Mathf.Max(aci, aci * (1f + EnCok * Ek(ort) * (duzey == 1 ? 1f : 0.25f))); }
+        public static float Surtunme(float s, int duzey, float ort) { return duzey <= 0 ? s : Mathf.Min(s, Mathf.Lerp(s, 0.6f, Ek(ort))); }
+    }
+
+    /// <summary>
+    /// Egmeyi hic kullanmayan oyuncuya gemi kendisi birkac kez yatip nasil oldugunu gosterir. Bir kez egince biter.
+    /// </summary>
+    public class EgmeOrnegi
+    {
+        public const float Ilk = 16f, Ara = 20f, Sure = 2.8f, Aci = 15f; public const int EnCok = 3;
+        float bekle = Ilk, t = -1f, yon; public int Sayi { get; private set; } public bool Yatiyor { get { return t >= 0f; } }
+        public void Reset() { bekle = Ilk; t = -1f; Sayi = 0; }
+        /// <summary>Gereken: iki kez egmeden bolum bitirmis ya da bu bolumu egmeden kaybetmis olmak.</summary>
+        public static bool Gerek(int egmesiz, bool egmedenKaybetti) { return egmesiz >= 2 || egmedenKaybetti; }
+        /// <summary>taraf: dusmanin yigildigi kenar (-1, 1), 0 uygun degil. Donen deger geminin yatisi (derece).</summary>
+        public float Tick(float dt, int taraf, out bool basladi)
+        {
+            basladi = false;
+            if (t >= 0f) { t += dt; if (t >= Sure) { t = -1f; bekle = Ara; return 0f; } float u = t / Sure; return yon * Aci * Mathf.Clamp01(u / 0.25f) * Mathf.Clamp01((1f - u) / 0.25f); }
+            if (Sayi >= EnCok) return 0f; bekle -= dt; if (bekle > 0f || taraf == 0) return 0f; t = 0f; yon = taraf; Sayi++; basladi = true; return 0f;
+        }
+    }
+
     // ---------- Akin arasi guc karti ----------
 
     public enum KosuGucu { SekenMermi, AgirOmurga, KafaAvcisi, BarutluUc, HizliTetik, GenisSarjor, HafifBot, ZirhDelen, SonNefes, DenizKurdu, BombaKemeri }
@@ -56,7 +92,7 @@ namespace Alabora
         public static readonly string[] Ad_ = { "SEKEN MERMİ", "AĞIR OMURGA", "KAFA AVCISI", "BARUTLU UÇ", "HIZLI TETİK", "BOL MERMİ", "HAFİF BOT", "ZIRH DELEN", "SON NEFES", "DENİZ KURDU", "BOMBA KEMERİ" };
         public static readonly string[] Not_ = { "Vurduğun mermi yakındaki düşmana seker", "Gemi yatınca düşman %35 hızlı kayar", "Kafadan indirince 8 can gelir", "Her dört düşmandan biri patlayarak düşer", "Silahlar %20 hızlı ateş eder", "Şarjörlere %35 fazla mermi", "%12 hızlı koşarsın", "Bütün silahlarda %20 fazla hasar", "Öldüğünde bir kez %40 canla kalkarsın", "Denize döktüğün her düşman 5 can verir", "Hemen 2 el bombası, sonra her akında 1" };
         /// <summary>Kart resmi: odul fotograflarindan.</summary>
-        public static readonly string[] Foto = { "odul_mermi", "guc_0", "odul_tabanca", "guc_3", "guc_4", "guc_1", "odul_krampon", "odul_tufek", "guc_2", "guc_5", "odul_gelistirme" };
+        public static readonly string[] Foto = { "odul_mermi", "guc_0", "odul_tabanca", "guc_3", "guc_4", "guc_1", "odul_bot", "odul_tufek", "guc_2", "guc_5", "odul_bomba" };
         public int this[KosuGucu k] { get { return sahip[(int)k]; } }
         public void Reset() { Array.Clear(sahip, 0, sahip.Length); }
 

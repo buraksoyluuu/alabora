@@ -21,7 +21,7 @@ namespace Alabora
         public Duyuru(Transform p)
         {
             Vector2 ust = new Vector2(0.5f, 1f), orta = new Vector2(0.5f, 0.5f);
-            levha = Levha.Koy("Duyuru", p, LevhaTur.Plaka, Celik, 11f); kok = levha.rectTransform; UIKit.Place(kok, ust, new Vector2(0f, -39f), new Vector2(300f, 44f)); kok.pivot = new Vector2(0.5f, 1f);
+            levha = Levha.Koy("Duyuru", p, LevhaTur.Plaka, Celik, 11f); kok = levha.rectTransform; UIKit.Place(kok, ust, new Vector2(0f, -45f), new Vector2(300f, 44f)); kok.pivot = new Vector2(0.5f, 1f);
             sol = Serit("SeritSol", new Vector2(0f, 0.5f), 1f); sag = Serit("SeritSag", new Vector2(1f, 0.5f), -1f);
             ana = UIKit.Vur(UIKit.LabelAt(kok, "", 30, orta, Vector2.zero, new Vector2(280f, 36f))); alt = UIKit.Vur(UIKit.LabelAt(kok, "", 17, orta, Vector2.zero, new Vector2(280f, 20f))); levha.gameObject.SetActive(false);
             for (int i = 0; i < satir.Length; i++)
@@ -38,7 +38,7 @@ namespace Alabora
         {
             if (tur == DuyuruTur.Tehlike) a = Oklu(a); Kayit k = new Kayit { tur = tur, ana = a, sure = sure };
             // Haberin hemen ardindan gelen ipucu onun alt satiri olur
-            if (tur == DuyuruTur.Ipucu && simdi != null && simdi.tur != DuyuruTur.Ipucu && simdi.yas < 0.05f && simdi.alt == null) { simdi.alt = a; simdi.sure = Mathf.Max(simdi.sure, Mathf.Min(sure, 3.5f)); Ciz(simdi.tur, simdi.ana, simdi.alt); return; }
+            if (tur == DuyuruTur.Ipucu && simdi != null && simdi.tur != DuyuruTur.Ipucu && simdi.yas < 0.05f && simdi.alt == null) { simdi.alt = a; simdi.sure = Mathf.Max(simdi.sure, Mathf.Min(sure, 3.5f)); if (kalT <= 0f) Ciz(simdi.tur, simdi.ana, simdi.alt); return; }
             if (simdi == null || tur >= simdi.tur) { if (simdi != null && simdi.tur < tur && simdi.sure - simdi.yas > 1.2f) Bekle(simdi); Goster(k); return; }
             Bekle(k);
         }
@@ -70,7 +70,7 @@ namespace Alabora
         public void Tick(float udt)
         {
             nabiz += udt; float yas; DuyuruTur t;
-            if (kalT > 0f) { kalT -= udt; kalYas += udt; yas = kalYas; t = kalTur; if (kalT <= 0f) { if (simdi != null) Ciz(simdi.tur, simdi.ana, simdi.alt); else levha.gameObject.SetActive(false); } }
+            if (kalT > 0f) { kalT -= Mathf.Min(udt, 0.05f); kalYas += udt; yas = kalYas; t = kalTur; if (kalT <= 0f) { if (simdi != null) Ciz(simdi.tur, simdi.ana, simdi.alt); else levha.gameObject.SetActive(false); } }
             else if (simdi != null)
             {
                 simdi.yas += udt; if (simdi.yas > simdi.sure) { simdi = null; levha.gameObject.SetActive(false); if (sira.Count > 0) { Kayit k = sira[0]; for (int i = 1; i < sira.Count; i++) if (sira[i].tur > k.tur) k = sira[i]; sira.Remove(k); k.sure = Mathf.Min(k.sure, 3f); Goster(k); } }
@@ -81,7 +81,7 @@ namespace Alabora
             {
                 // Tehlike levhasi vurarak oturur ve atar; haber yukaridan iner; ipucu sessizdir
                 float g = Mathf.Clamp01(yas / 0.13f), k = t == DuyuruTur.Tehlike ? Mathf.Lerp(1.38f, 1f, g * g) + (g >= 1f ? 0.022f * Mathf.Sin(nabiz * 13f) : 0f) : 1f; kok.localScale = new Vector3(k, k, 1f);
-                float y = t != DuyuruTur.Haber ? 0f : Mathf.Lerp(26f, 0f, 1f - (1f - g) * (1f - g)); kok.anchoredPosition = new Vector2(0f, -39f + y); if (t == DuyuruTur.Tehlike) levha.Renk(Color.Lerp(Kirmizi, new Color(0.86f, 0.17f, 0.06f), 0.5f + 0.5f * Mathf.Sin(nabiz * 13f)));
+                float y = t != DuyuruTur.Haber ? 0f : Mathf.Lerp(26f, 0f, 1f - (1f - g) * (1f - g)); kok.anchoredPosition = new Vector2(0f, -45f + y); if (t == DuyuruTur.Tehlike) levha.Renk(Color.Lerp(Kirmizi, new Color(0.86f, 0.17f, 0.06f), 0.5f + 0.5f * Mathf.Sin(nabiz * 13f)));
             }
             for (int i = 0; i < satir.Length; i++)
             {

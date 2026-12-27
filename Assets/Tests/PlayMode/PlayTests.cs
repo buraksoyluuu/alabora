@@ -296,6 +296,39 @@ namespace Alabora.Tests
             BotInput.Kisi = BotKisi.Olagan;
         }
 
+        /// <summary>Zayif tipler (bolum basina en cok uc deneme) ve ustalar uc zorlukta.</summary>
+        [UnityTest, Explicit, Timeout(5400000)]
+        public IEnumerator Olcum_ZayifVeUsta()
+        {
+            StringBuilder sb = new StringBuilder("tip;kosul;ilk_deneme;uc_denemede;bolum;nisan_payi;ornek\n");
+            foreach (int kk in new[] { 6, 6, 5, 0 }) for (int acik = 0; acik < 2; acik++)
+            {
+                BotInput.Kisi = BotKisi.Hepsi[kk]; yield return Boot(true, 5f); g.cam.enabled = false; Yenilik.Ayarla(Yeni.OtoNisan, acik == 1); Yenilik.Ayarla(Yeni.EgmeOrnegi, acik == 1); int ilk = 0, uc = 0, orn = 0;
+                for (int lv = 0; lv < 12; lv++) for (int t = 0; t < 3; t++) { g.save.unlocked = 13; g.Play(lv); yield return Oyna1(); orn += g.OrnekSayi; bool w = g.flow.Current == ScreenId.Win; Birak(); yield return null; if (w) { uc++; if (t == 0) ilk++; break; } }
+                sb.Append(BotInput.Kisi.ad).Append(acik == 1 ? ";yeni;" : ";eski;").Append(ilk).Append(';').Append(uc).Append(";12;").Append(g.save.nisanPay.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)).Append(';').Append(orn).Append('\n'); File.WriteAllText(Path.Combine(OutDir, "zayif_usta.csv"), sb.ToString());
+            }
+            sb.Append("tip;zorluk;galibiyet;bolum;ort_hasar;ort_sure\n");
+            foreach (int kk in new[] { 3, 2 }) for (int z = 1; z < 3; z++)
+            {
+                BotInput.Kisi = BotKisi.Hepsi[kk]; yield return Boot(true, 5f); g.cam.enabled = false; g.save.usta = true; g.save.efsane = z == 2; int w = 0; float h = 0f, sure = 0f; int[] bl = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
+                foreach (int lv in bl) { g.save.unlocked = 18; g.Play(lv); yield return Oyna1(); if (g.flow.Current == ScreenId.Win) w++; h += g.player.health.Toplam; sure += g.levelTime; Birak(); yield return null; }
+                sb.Append(BotInput.Kisi.ad).Append(z == 2 ? ";EFSANE;" : ";USTA;").Append(w).Append(';').Append(bl.Length).Append(';').Append(Mathf.RoundToInt(h / bl.Length)).Append(';').Append(Mathf.RoundToInt(sure / bl.Length)).Append('\n'); File.WriteAllText(Path.Combine(OutDir, "zayif_usta.csv"), sb.ToString());
+            }
+            BotInput.Kisi = BotKisi.Olagan;
+        }
+        IEnumerator Oyna1() { float s0 = Time.realtimeSinceStartup; while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup - s0 < 90f) yield return null; }
+        void Birak() { if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); }
+
+        /// <summary>Hic egmeyen oyuncuya gemi kendisi yatip gosterir; oyuncu egince susar.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Y_EgmeOrnegi_GosterirSonraSusar()
+        {
+            yield return Boot(false, 1f); ScriptedInput f = new ScriptedInput(); g.input = f; g.save.unlocked = 18; g.save.egmesiz = 3; g.Play(4); yield return Bekle(() => !g.Isiniyor, 60f); g.player.Place(new Vector3(0f, 0.05f, -9f), 0f, g.level.halfW, g.level.halfL, true); Time.timeScale = 1f;
+            yield return Bekle(() => { g.player.health.Reset(); return g.OrnekSayi == 1; }, 90f); Assert.AreEqual(1, g.OrnekSayi, "gemi ornek olarak yatmadi"); yield return Dayan(1.2f); Assert.Greater(Mathf.Abs(g.world.zorla), 12f); yield return Capture("yeni_ornek.png", Sizes[0], null); Assert.AreEqual(0, g.egmeSayisi); yield return Dayan(2.2f); Assert.AreEqual(0f, g.world.zorla, 0.01f);
+            f.tilt = true; f.drag = new Vector2(12f, 0f); yield return Dayan(1f); f.tilt = false; Assert.Greater(g.egmeSayisi, 0); int n = g.OrnekSayi; yield return Dayan(24f); Assert.AreEqual(n, g.OrnekSayi, "egen oyuncuya bir daha gosterilmez");
+            g.PauseGame(); g.ToMenu(); yield return null; g.save.usta = true; for (int i = 0; i < 6; i++) g.save.YildizVer(i, 2); g.ZorlukDegis(); g.OpenOyna(); g.OpenLevelSelect(); yield return null; yield return Capture("yeni_efsane.png", Sizes[0], () => CheckLayout(ScreenId.LevelSelect)); g.Play(3); yield return null; Assert.IsTrue(g.Efsane); Assert.AreEqual(EfsaneKurali.Hasar * g.level.cfg.hasarK, g.HasarK, 0.001f);
+        }
+
         // ---------- 0.9.8 yenilikleri ----------
 
         void HepsiniDusur() { foreach (Enemy e in g.enemies.ToArray()) if (e.Alive) for (int i = 0; i < 40 && e.Alive; i++) e.TakeHit(e.Center + Vector3.up * 0.5f, -e.transform.forward * -1f, 900f, 1000 + i, 1f); }
@@ -332,7 +365,15 @@ namespace Alabora.Tests
             Barrel s = null; foreach (Barrel b in g.level.barrels) if (b.sandik) s = b; Assert.IsNotNull(s, "sandik yok"); Vector3 p = g.player.transform.position + new Vector3(0.7f, 0f, 2.6f); s.transform.position = new Vector3(p.x, 0.43f, p.z); s.GetComponent<Rigidbody>().position = s.transform.position; g.player.yaw = 14f; g.player.pitch = 14f; yield return WaitReal(0.3f); yield return Capture("yeni_sandik.png", Sizes[0], null);
             int bomba = g.player.bomba; float hp = g.player.health.Hp = 40f; s.Vur(20f); Assert.IsTrue(s.gameObject.activeSelf); s.Vur(60f); Assert.IsFalse(s.gameObject.activeSelf); Assert.IsTrue(g.player.bomba > bomba || g.player.health.Hp > hp, "sandik odul vermedi"); yield return WaitReal(0.12f); Time.timeScale = 0f; yield return Capture("yeni_sandik_kirik.png", Sizes[0], null); Time.timeScale = 1f;
             RaycastHit h; int iz = 0; for (int i = -2; i <= 2; i++) for (int j = 0; j < 2; j++) if (Physics.Raycast(g.player.EyePos, Quaternion.Euler(16f + j * 5f, i * 4f, 0f) * Vector3.forward, out h, 60f, Layers.LevelMask)) { g.fx.MermiIzi(h.point, h.normal, 2); iz++; } Assert.Greater(iz, 3); g.player.yaw = 0f; g.player.pitch = 16f; yield return WaitReal(0.5f); yield return Capture("yeni_iz.png", Sizes[0], null); g.player.yaw = 28f; g.player.pitch = 4f; yield return null; yield return null; for (int i = 0; i < 9; i++) if (Physics.Raycast(g.player.EyePos, Quaternion.Euler(1f + i / 3 * 4f, 20f + i % 3 * 6f, 0f) * Vector3.forward, out h, 60f, Layers.LevelMask)) g.fx.MermiIzi(h.point, h.normal, i % 2 == 0 ? 2 : 1); yield return WaitReal(0.5f); yield return Capture("yeni_iz_duvar.png", Sizes[0], null);
-            g.player.Place(new Vector3(g.level.halfW - 1.6f, 0.05f, 0f), 72f, g.level.halfW, g.level.halfL, true); g.player.pitch = 26f; yield return WaitReal(0.3f); g.OnSplash(new Vector3(g.level.halfW + 9f, g.cfg.feel.seaLevel, 3f)); yield return WaitReal(0.42f); Time.timeScale = 0f; yield return Capture("yeni_sicrama.png", Sizes[0], null); Time.timeScale = 1f;
+            g.player.Place(new Vector3(g.level.halfW - 1.6f, 0.05f, 0f), 72f, g.level.halfW, g.level.halfL, true); g.player.pitch = 26f; yield return WaitReal(0.3f); g.OnSplash(new Vector3(g.level.halfW + 9f, g.cfg.feel.seaLevel, 3f)); yield return WaitReal(0.6f); Time.timeScale = 0f; yield return Capture("yeni_sicrama.png", Sizes[0], null); Time.timeScale = 1f;
+        }
+
+        /// <summary>Patlamanin dort ani ve uc mesafede goruntusu.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Y_Patlama_Goruntusu()
+        {
+            yield return Boot(false, 1f); g.input = new ScriptedInput(); g.save.unlocked = 18; g.Play(7); yield return Bekle(() => !g.Isiniyor, 60f); g.director.EnCokCanli = 0; foreach (Enemy e in g.enemies.ToArray()) e.gameObject.SetActive(false); g.player.yaw = 0f; g.player.pitch = 4f; yield return null; yield return null; Vector3 p = g.player.transform.position + new Vector3(0.5f, 0.2f, 9f);
+            g.fx.Patla(p); float t = 0f; int k = 0; float[] an = { 0.10f, 0.28f, 0.6f, 1.2f }; Time.timeScale = 0.12f; while (k < an.Length) { yield return null; t += Time.deltaTime; if (t >= an[k]) { Time.timeScale = 0f; yield return Capture("yeni_patlama_" + k + ".png", Sizes[0], null); Time.timeScale = 0.12f; k++; } } Time.timeScale = 1f;
         }
 
         /// <summary>Guvertenin altina kacan oyuncu bulundugu yere geri konur; varil ve sandik ustune binse de bolum kilitlenmez.</summary>

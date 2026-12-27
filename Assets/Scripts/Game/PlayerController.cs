@@ -86,7 +86,7 @@ namespace Alabora
         public void Place(Vector3 pos, float startYaw, float levelHalfW, float levelHalfL, bool shotgun)
         {
             halfW = levelHalfW; halfL = levelHalfL; donanim = g.Donanimim(shotgun); Comelik = Havada = false; boy = 1f; Boyla();
-            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can + g.save.env.CanEk + 20f * g.ekBomba + (g.Sonsuz ? KariyerKurali.RutbeCan * g.save.Rutbe : 0f); kosuHasar = 1f; dengeSayisi = 0; if (g.Usta) kc.regenDelay = UstaKurali.CanGecikme; else if (donanim.termal) kc.regenDelay = Mathf.Max(1f, kc.regenDelay - 1.2f); health = new HealthModel(kc);
+            PlayerCfg kc = pc.Kopya(); kc.hp += donanim.can + g.save.env.CanEk + 20f * g.ekBomba + (g.Sonsuz ? KariyerKurali.RutbeCan * g.save.Rutbe : 0f); kosuHasar = 1f; dengeSayisi = 0; if (g.Usta) kc.regenDelay = g.Efsane ? EfsaneKurali.CanGecikme : UstaKurali.CanGecikme; else if (donanim.termal) kc.regenDelay = Mathf.Max(1f, kc.regenDelay - 1.2f); health = new HealthModel(kc);
             zorSilah = -1; DurumKur(); hizK = g.save.env.HizK; bomba = BombaHak; bombaT = 0f; tepki.Reset(); omuzK = g.save.omuz && govde != null && !GameRoot.BotMode ? 1f : 0f; omuzYer = Vector3.zero;
             cc.enabled = false;
             transform.SetPositionAndRotation(pos, Quaternion.identity);
@@ -112,7 +112,7 @@ namespace Alabora
             if (!GameRoot.BotMode)
             {
                 if (nisanli) look *= Mathf.Lerp(0.45f, 0.9f, Mathf.InverseLerp(20f, 40f, w0.cfg.gorus));
-                if (sonAci < 4f) look *= Yenilik.Acik(Yeni.NisanYardimi) ? NisanKurali.Surtunme(g.save.nisanY) : 0.85f;
+                if (sonAci < 4f) look *= Yenilik.Acik(Yeni.NisanYardimi) ? (Yenilik.Acik(Yeni.OtoNisan) && !g.Usta ? OtoNisan.Surtunme(NisanKurali.Surtunme(g.save.nisanY), g.save.nisanY, g.save.nisanPay) : NisanKurali.Surtunme(g.save.nisanY)) : 0.85f;
                 else if (look.sqrMagnitude < 1e-4f && inp.Move.sqrMagnitude > 0.1f && !g.world.tilt.Active && Mathf.Abs(pitch) > 6f) pitch = Mathf.MoveTowards(pitch, 0f, 28f * dt);
             }
             yaw = Mathf.Repeat(yaw + look.x, 360f);
@@ -157,6 +157,7 @@ namespace Alabora
             UpdateCamera(dt);
             Vector3 o = Goz, dir;
             OnTarget = FindTarget(o, cam.forward, w.cfg.range, out dir);
+            if (sonAci < 20f && !g.dron.Acik && !g.world.tilt.Active) g.save.nisanPay = OtoNisan.Guncelle(g.save.nisanPay, sonAci < 3f, dt);
             hedefsiz = OnTarget ? 0f : hedefsiz + dt;
             if (w.TazeleGerek(hedefsiz)) Yenile();
             // Durbun her zaman aninda acilir: yatarken de, dusman dibindeyken de. Yatarken nisan salinir; tutamak azaltir.
@@ -252,7 +253,7 @@ namespace Alabora
             dir = f; sonAci = 90f;
             RaycastHit h;
             if (Physics.Raycast(o, f, out h, range, Layers.ShotMask) && (h.collider.GetComponent<Enemy>() != null || IpSahibi(h.collider) != null || g.ozel != null && h.collider.GetComponent<BotParca>() != null)) { sonAci = 0f; return true; }
-            float best = g.cfg.feel.aimAssistDegrees; if (Yenilik.Acik(Yeni.NisanYardimi) && !GameRoot.BotMode) best = NisanKurali.Aci(g.save.nisanY, best, nisanli ? Weapon.cfg.gorus : 99f, Weapon.cfg.shotsPerSecond);
+            float best = g.cfg.feel.aimAssistDegrees; if (Yenilik.Acik(Yeni.NisanYardimi) && !GameRoot.BotMode) best = NisanKurali.Aci(g.save.nisanY, best, nisanli ? Weapon.cfg.gorus : 99f, Weapon.cfg.shotsPerSecond); if (Yenilik.Acik(Yeni.OtoNisan) && !g.Usta) best = OtoNisan.Aci(best, g.save.nisanY, g.save.nisanPay);
             bool found = false;
             for (int i = 0; i < g.enemies.Count; i++)
             {
