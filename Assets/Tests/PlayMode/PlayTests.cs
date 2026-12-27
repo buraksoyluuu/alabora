@@ -1033,9 +1033,10 @@ namespace Alabora.Tests
             bool istendi = false; foreach (string ar in System.Environment.GetCommandLineArgs()) if (ar.Contains("Olcum_Silahlar")) istendi = true; if (!istendi) yield break;   // 25 dk surer: yalniz adiyla cagrilinca
             // Bolum suresi dalga araligina bagli oldugundan silahi ayirt etmez: kariyerde 10. akindan, hic egmeden, yalniz bu silahla dayanilan yer olculur
             StringBuilder sb = new StringBuilder("silah;tur;oldurulen;hasar;saniye\n"); BotKisi kisi = new BotKisi("Silah olcumu", 0.3f, 170f, 1.1f, 0f, 0f, 0.7f);
+            bool yalnizUltra = false; foreach (string ar in System.Environment.GetCommandLineArgs()) if (ar.Contains("Olcum_SilahlarUltra")) yalnizUltra = true;
             for (int no = 0; no < Cephane.Silahlar.Length; no++)
             {
-                GameRoot.BotSilah = no; BotInput.Kisi = kisi; yield return Boot(true, 5f); GameRoot.BotSilah = no; g.cam.enabled = false; g.save.unlocked = 12; g.save.enIyiAkin = 11; g.save.basKademe = 2;
+                if (yalnizUltra && no != 2 && no < 12) continue; GameRoot.BotSilah = no; BotInput.Kisi = kisi; yield return Boot(true, 5f); GameRoot.BotSilah = no; g.cam.enabled = false; g.save.unlocked = 12; g.save.enIyiAkin = 11; g.save.basKademe = 2;
                 for (int run = 0; run < 5; run++)
                 {
                     // Olumsuz oyuncuyla sabit 150 sn: olum anindaki sans olcumu bozmasin
@@ -1063,9 +1064,9 @@ namespace Alabora.Tests
             StringBuilder sb = new StringBuilder("silah;indirilen;denize\n"); int[] bolum = { 0, 6, 1, 13 }; Vector2 pt = Sizes[0];
             for (int q = 0; q < 4; q++)
             {
-                int no = 12 + q; yield return Boot(false, 1f); ScriptedInput inp = new ScriptedInput(); g.input = inp; g.save.unlocked = 18; g.save.ultraTanit = true; for (int i = 12; i < 16; i++) g.save.env.silah[i] = true; g.save.env.secili[4] = no; g.Play(bolum[q]); yield return Bekle(() => g.enemies.Count >= 4 && YakinDusman() != null, 60f, () => { g.player.health.Reset(); Nisanla(YakinDusman(), 6f); });
+                int no = 12 + q; yield return Boot(false, 1f); ScriptedInput inp = new ScriptedInput(); g.input = inp; g.save.unlocked = 18; g.save.ultraTanit = true; for (int i = 12; i < 16; i++) g.save.env.silah[i] = true; g.save.env.secili[4] = no; g.Play(bolum[q]); yield return Bekle(() => g.enemies.Count >= 6 && YakinDusman() != null, 45f, () => { g.player.health.Reset(); Nisanla(YakinDusman(), 6f); });
                 g.player.health.Reset(); Assert.IsTrue(g.player.ultra.Var); Assert.AreEqual(no, g.player.ultra.No); g.player.ultra.m.Sarj = 1f; if (q == 0) foreach (Vector2 b in Sizes) yield return Capture("ultra_hazir_" + (int)b.x + ".png", b, () => CheckLayout(ScreenId.Game)); Diz(q == 3); yield return Dayan(0.35f); int o0 = g.director.Killed, d0 = g.bolumDenize; inp.ultra = true; yield return null; yield return null; Assert.IsTrue(g.player.ultra.Acik); Assert.AreEqual(4, g.player.current);
-                int gen = 320, yuk = 150, kare = 0, foto = 0; Texture2D atlas = new Texture2D(gen * UIManager.GosteriSutun, yuk * UIManager.GosteriKare / UIManager.GosteriSutun, TextureFormat.RGB24, false); RenderTexture rt = new RenderTexture(gen * 2, yuk * 2, 24), kucuk = new RenderTexture(gen, yuk, 0); float t0 = g.levelTime, sonra = 0.7f; inp.fire = true;
+                int gen = 320, yuk = 150, kare = 0, foto = 0; Texture2D atlas = new Texture2D(gen * UIManager.GosteriSutun, yuk * UIManager.GosteriKare / UIManager.GosteriSutun, TextureFormat.RGB24, false); RenderTexture rt = new RenderTexture(gen * 2, yuk * 2, 24), kucuk = new RenderTexture(gen, yuk, 0); float t0 = g.levelTime, sonra = 0.08f; inp.fire = true;
                 while (g.player.ultra.Acik && g.flow.Current == ScreenId.Game)
                 {
                     g.player.health.Reset(); Nisanla(YakinDusman(), 7f); float t = g.levelTime - t0; if (kare < UIManager.GosteriKare && t >= sonra)
@@ -1090,6 +1091,8 @@ namespace Alabora.Tests
             g.ui.VitrinSec("ultra_paket"); yield return Capture("magaza_paket_sahip.png", pt, null); g.ToMenu(); g.Play(0); yield return null; Assert.IsTrue(g.player.ultra.Var); Assert.AreEqual(14, g.player.ultra.No); Assert.IsTrue(g.player.ultra.m.Hazir, "ilk kez dolu gelir"); yield return WaitReal(0.5f);
         }
         [UnityTest, Timeout(1800000)] public IEnumerator En_Ultra() { yield return EnDene(U_UltraCephanelikVeMagaza()); }
+
+        [UnityTest, Timeout(3600000)] public IEnumerator Olcum_SilahlarUltra() { yield return Olcum_Silahlar(); }
 
         IEnumerator Shot(ScreenId id, string ek = "")
         {

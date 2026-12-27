@@ -15,7 +15,7 @@ namespace Alabora
         public UltraSilah(GameRoot root, PlayerController pl)
         {
             g = root; p = pl; if (!Gercek.Var) return; Transform k = root.transform;
-            sis = new Serit(k, "su_sis", 18, new Color(0.80f, 0.88f, 0.93f, 0.42f)); su = new Serit(k, "su_huzme", 18, new Color(0.93f, 0.97f, 1f, 0.95f)); ip = new Serit(k, "ip", 12, new Color(0.62f, 0.52f, 0.36f, 1f)); isin = new Serit(k, "isin", 10, new Color(0.72f, 0.90f, 1f, 1f), true);
+            sis = new Serit(k, "su_sis", 18, new Color(0.84f, 0.91f, 0.95f, 0.60f)); su = new Serit(k, "su_huzme", 18, new Color(1f, 1f, 1f, 1f)); ip = new Serit(k, "ip", 12, new Color(0.62f, 0.52f, 0.36f, 1f)); isin = new Serit(k, "isin", 10, new Color(0.72f, 0.90f, 1f, 1f), true);
             ucan = new GameObject("UcanZipkin").transform; ucan.SetParent(k, false); Gercek.Koy("capa_zipkin", ucan, SilahModel.Kapla("ucan_capa", "capa", 1.6f, Cephane.Ilk(GiysiTur.Kaplama))).transform.localPosition = new Vector3(0f, -0.066f, -0.6f); ucan.localScale = Vector3.one * 1.7f; ucan.gameObject.SetActive(false);
         }
         public void Kur(int no, bool var, float bas) { Birak(false); No = no; Var = var && Yenilik.Acik(Yeni.Ultra); m.Reset(Var ? bas : 0f); dendi = false; Sustur(); }
@@ -110,7 +110,7 @@ namespace Alabora
             if (m.Acik && No == Cephane.Poseidon && atesli)
             {
                 Vector3 a = p.UltraNamlu; float R = 19f * suyol; RaycastHit h; Vector3 y = sonYon; if (Physics.Raycast(a, y, out h, R, Layers.LevelMask)) R = h.distance; su.Kay += dt * 5.5f; sis.Kay += dt * 3.2f;
-                float k = R / 19f; su.Yay(cam, a, y, R, 0.10f, 0.10f + 1.35f * k, 0.9f); sis.Yay(cam, a, y, R, 0.16f, 0.16f + 3.0f * k, 1.0f);
+                float k = R / 19f; su.Yay(cam, a, y, R, 0.15f, 0.15f + 1.9f * k, 0.9f); sis.Yay(cam, a, y, R, 0.24f, 0.24f + 3.6f * k, 1.0f);
                 damlaT += dt * 34f; while (damlaT > 1f) { damlaT -= 1f; g.fx.SuDamla(a + y * Random.Range(0.4f, R * 0.7f), y, 0.4f + k); } puskT -= dt; if (puskT <= 0f) { puskT = 0.055f; g.fx.SuPuskur(a + y * (R * 0.92f) + Vector3.down * (0.8f * k * k), y, 0.8f + 1.1f * k); }
             }
             else { su.Gizle(); sis.Gizle(); }
