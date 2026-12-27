@@ -23,6 +23,10 @@ PRODUCTS = {
     "silah_akrep": (True, "3.99", [("AKREP", "Tutuşturan ağır toplu tabanca"), ("AKREP revolver", "Heavy revolver that burns")]),
     "silah_firtina": (True, "4.99", [("FIRTINA", "75 mermili makineli tüfek"), ("FIRTINA machine gun", "75-round machine gun")]),
     "silah_kraken": (True, "4.99", [("KRAKEN", "Patlayan mermi atan bombaatar"), ("KRAKEN launcher", "Fires exploding rounds")]),
+    "silah_kasirga": (True, "5.99", [("KASIRGA", "ULTRA: altı namlulu döner makineli"), ("KASIRGA minigun", "ULTRA: six-barrel rotary gun")]),
+    "silah_capa": (True, "5.99", [("ÇAPA", "ULTRA: düşmanı denize çeken zıpkın topu"), ("ÇAPA harpoon", "ULTRA: hauls enemies overboard")]),
+    "silah_simsek": (True, "5.99", [("ŞİMŞEK", "ULTRA: herkesi delen elektromanyetik top"), ("ŞİMŞEK railgun", "ULTRA: pierces everyone in line")]),
+    "ultra_paket": (True, "12.99", [("ULTRA PAKETİ", "KASIRGA, ÇAPA ve ŞİMŞEK birlikte"), ("ULTRA PACK", "KASIRGA, ÇAPA and ŞİMŞEK together")]),
     "set_komando": (True, "2.99", [("Fırtına Komandosu", "Kamuflaj, maske, ağır zırh, eldiven"), ("Storm Commando", "Camo, mask, heavy armor, gloves")]),
 }
 REVIEW_NOTE = "Main menu > CEPHANELIK (Armory) > MAGAZA (Shop). Some items appear after chapter 3 or 12. No loot boxes."
