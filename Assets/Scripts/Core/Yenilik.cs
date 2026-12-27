@@ -89,7 +89,7 @@ namespace Alabora
         public static readonly string[] Ad_ = { "SEKEN MERMİ", "AĞIR OMURGA", "KAFA AVCISI", "BARUTLU UÇ", "HIZLI TETİK", "BOL MERMİ", "HAFİF BOT", "ZIRH DELEN", "SON NEFES", "DENİZ KURDU", "BOMBA KEMERİ" };
         public static readonly string[] Not_ = { "Vurduğun mermi yakındaki düşmana seker", "Gemi yatınca düşman %35 hızlı kayar", "Kafadan indirince 8 can gelir", "Her dört düşmandan biri patlayarak düşer", "Silahlar %20 hızlı ateş eder", "Şarjörlere %35 fazla mermi", "%12 hızlı koşarsın", "Bütün silahlarda %20 fazla hasar", "Öldüğünde bir kez %40 canla kalkarsın", "Denize döktüğün her düşman 5 can verir", "Hemen 2 el bombası, sonra her akında 1" };
         /// <summary>Kart resmi: odul fotograflarindan.</summary>
-        public static readonly string[] Foto = { "odul_mermi", "guc_0", "odul_tabanca", "guc_3", "guc_4", "guc_1", "odul_krampon", "odul_tufek", "guc_2", "guc_5", "odul_gelistirme" };
+        public static readonly string[] Foto = { "odul_mermi", "guc_0", "odul_tabanca", "guc_3", "guc_4", "guc_1", "odul_bot", "odul_tufek", "guc_2", "guc_5", "odul_bomba" };
         public int this[KosuGucu k] { get { return sahip[(int)k]; } }
         public void Reset() { Array.Clear(sahip, 0, sahip.Length); }
 

@@ -233,8 +233,8 @@ namespace Alabora
         void AtesVeDuman(Vector3 p)
         {
             bool az = Kalite.Hafif;
-            for (int i = 0; i < (az ? 5 : 9); i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y); float b = Random.Range(1.5f, 2.3f); Item q = Kume(p + d * 0.9f + Vector3.up * 0.3f, i % 3 == 0 ? DumanAlt : i % 3 == 1 ? DumanKara : DumanGri, "fx_duman", b, b, Random.Range(1.5f, 2.7f), 1.5f, 1.6f); q.vel = d * 4.2f + Vector3.up * 2.4f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * Random.Range(8f, 26f); }
-            Item a = Kume(p + Vector3.up * 1.1f, AlevTam, "fx_alev", 2.6f, 2.6f, 0.55f, 4.6f, 0f); a.vel = Vector3.up * 1.2f; a.roll = Random.Range(-18f, 18f);
+            for (int i = 0; i < (az ? 5 : 9); i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y); float b = Random.Range(1.5f, 2.3f); Item q = Kume(p + d * 0.9f + Vector3.up * 0.3f, i % 3 == 0 ? DumanAlt : i % 3 == 1 ? DumanKara : DumanGri, "fx_duman", b, b, Random.Range(1.5f, 2.7f), 1.5f, 1.6f); q.vel = d * 3.8f + Vector3.up * 1.7f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * Random.Range(8f, 26f); }
+            Item a = Kume(p + Vector3.up * 1.1f, AlevTam, "fx_alev", 2.6f, 2.6f, 0.68f, 4.2f, 0f); a.vel = Vector3.up * 1.2f; a.roll = Random.Range(-18f, 18f);
             for (int i = 0; i < (az ? 3 : 6); i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) * 0.9f; float b = Random.Range(1.2f, 2f); Item q = Kume(p + d * 0.9f + Vector3.up * 0.5f, i % 2 == 0 ? AlevTam : AlevKoyu, "fx_alev", b, b, Random.Range(0.38f, 0.75f), 2.8f, 2f); q.vel = d * 5f + Vector3.up * 1.6f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * Random.Range(20f, 60f); }
         }
         void SuSutunu(Vector3 p, Vector3 up, float power)
