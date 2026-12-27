@@ -36,7 +36,8 @@ Shader "Alabora/Canli"
                 float3 v = _WorldSpaceCameraPos - i.p; float d = length(v); v /= max(d, 1e-3);
                 float3 n = normalize(i.n); float nv = saturate(dot(n, v)), yari = n.y * 0.5 + 0.5;
                 float3 gok = lerp(float3(0.055, 0.046, 0.038) * _AlYer.rgb, float3(0.24, 0.285, 0.32) * _AlGok.rgb, yari) + _AlSis.a * 0.5;
-                float3 c = alb * (gok + IsiklarHafif(i.p, n, 1)) + gok * (yari * (_Ayar.y + 0.35 * (1 - saturate(_Ayar.x)) + 0.45 * Fres(nv)));
+                float met = 1 - saturate(_Boya.a);   // cilali metal: yansima kendi renginde
+                float3 isl = IsiklarHafif(i.p, n, 1), c = alb * (1 - 0.6 * met) * (gok + isl) + lerp(gok * (yari * (_Ayar.y + 0.35 * (1 - saturate(_Ayar.x)) + 0.45 * Fres(nv))), (gok * (0.8 + 1.6 * yari) + isl * 0.5 * nv) * _DesenRenk.rgb, met);
                 return CikIsi(Sisle(c, d), 1, _Isi * (0.35 + 0.65 * nv * nv));
             #else
                 float3 dok = Ac(T2(_Renk, i.uv).rgb), pz = T2(_Puruz, i.uv).rgb, alb = dok * _Boya.rgb;
@@ -48,7 +49,8 @@ Shader "Alabora/Canli"
                 Isiklar(i.p, n, v, max(r, 0.2), 1, 1, dif, sp);
                 float3 gok = lerp(float3(0.055, 0.046, 0.038) * _AlYer.rgb, float3(0.24, 0.285, 0.32) * _AlGok.rgb, n.y * 0.5 + 0.5) + _AlSis.a * 0.5;
                 float f = _Ayar.y + (1 - r) * 0.55 * Fres(dot(n, v));
-                float3 c = alb * (gok * ao + dif * (0.4 + 0.6 * ao)) + (Ortam(reflect(-v, n), max(r, 0.25)) * ao + sp) * f;
+                float met = 1 - saturate(_Boya.a);   // cilali metal: yansima kendi renginde
+                float3 c = alb * (1 - 0.6 * met) * (gok * ao + dif * (0.4 + 0.6 * ao)) + (Ortam(reflect(-v, n), max(r, 0.25)) * ao + sp) * lerp(f.xxx, _DesenRenk.rgb * (0.85 + 0.4 * Fres(dot(n, v))), met);
                 float nv = saturate(dot(normalize(i.n), v)); return CikIsi(Sisle(c, d), 1, _Isi * (0.35 + 0.65 * nv * nv));
             #endif
             }

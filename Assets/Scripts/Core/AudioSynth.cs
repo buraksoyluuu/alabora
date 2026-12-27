@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Alabora
 {
-    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama, Vizilti, Hafif, Odul, SarjorCik, SarjorTak, Kurma, Kalp, Kart, Kanca, Dron, Susturuculu, Agir, Bombaatar, Pim, DronBirak }
+    public enum Sfx { Pistol, Shotgun, Hit, Block, Fall, Splash, Creak, Warn, Reload, Swap, Click, Hurt, Win, Lose, Heli, Rain, Thunder, Rifle, Step, Sea, Orman, Dalga, Patlama, Vizilti, Hafif, Odul, SarjorCik, SarjorTak, Kurma, Kalp, Kart, Kanca, Dron, Susturuculu, Agir, Bombaatar, Pim, DronBirak, KafaVurus, Indirme, SonVurus, Can, Tahta }
 
     /// <summary>Butun sesler kodla uretilir, dis dosya yok.</summary>
     public static class AudioSynth
@@ -30,6 +30,11 @@ namespace Alabora
                 case Sfx.Bombaatar: return Shot(r, 0.30f, 120f, 14f, 0.9f);
                 case Sfx.Pim: return Mekanik(r, 0.22f, new[] { 0.01f, 0.09f }, 3200f, 0.5f, false);
                 case Sfx.DronBirak: return Mekanik(r, 0.3f, new[] { 0.01f, 0.05f }, 900f, 0.7f, true);
+                case Sfx.KafaVurus: return KafaVurus(r);
+                case Sfx.Indirme: return Tone(0.13f, 190f, 62f, 20f, 0.95f, r, 0.22f);
+                case Sfx.SonVurus: return SonVurus(r);
+                case Sfx.Can: return Can(0.55f, 880f);
+                case Sfx.Tahta: return Tahta(r);
                 case Sfx.Shotgun: return Shot(r, 0.42f, 260f, 9f, 1f);
                 case Sfx.Hit: return Tone(0.07f, 1400f, 700f, 40f, 0.6f, r, 0.3f);
                 case Sfx.Block: return Tone(0.12f, 2600f, 2400f, 30f, 0.5f, r, 0.1f);
@@ -182,6 +187,27 @@ namespace Alabora
                 d[i] = Mathf.Clamp(v / (1f + Mathf.Abs(v)) * 1.4f * Mathf.Min(1f, (n - i) / 1200f), -1f, 1f);
             }
             return d;
+        }
+
+        /// <summary>Kafa vurusu: kisa catirti ustune ince metal cinlamasi.</summary>
+        static float[] KafaVurus(System.Random r)
+        {
+            int n = (int)(0.26f * Rate); float[] d = new float[n]; for (int i = 0; i < n; i++) { float t = i / (float)Rate; d[i] = 0.42f * (float)(r.NextDouble() * 2 - 1) * Mathf.Exp(-t * 130f) + 0.27f * Mathf.Sin(6.2832f * 3150f * t) * Mathf.Exp(-t * 19f) + 0.14f * Mathf.Sin(6.2832f * 4870f * t) * Mathf.Exp(-t * 27f) + 0.15f * Mathf.Sin(6.2832f * 150f * t) * Mathf.Exp(-t * 34f); } return d;
+        }
+        /// <summary>Son dusman: uzun, derin gumleme.</summary>
+        static float[] SonVurus(System.Random r)
+        {
+            int n = (int)(1.5f * Rate); float[] d = new float[n]; float faz = 0f, lp = 0f; for (int i = 0; i < n; i++) { float t = i / (float)Rate; faz += 6.2832f * (34f + 62f * Mathf.Exp(-t * 7f)) / Rate; lp += 0.05f * ((float)(r.NextDouble() * 2 - 1) - lp); d[i] = Mathf.Clamp(0.85f * Mathf.Sin(faz) * Mathf.Exp(-t * 2.6f) + 1.5f * lp * Mathf.Exp(-t * 4f), -1f, 1f) * Mathf.Min(1f, t * 300f); } return d;
+        }
+        /// <summary>Tek can sesi: zafer ekraninda perdesi yukselerek calar.</summary>
+        static float[] Can(float len, float f)
+        {
+            int n = (int)(len * Rate); float[] d = new float[n]; for (int i = 0; i < n; i++) { float t = i / (float)Rate; d[i] = (0.40f * Mathf.Sin(6.2832f * f * t) * Mathf.Exp(-t * 7f) + 0.22f * Mathf.Sin(6.2832f * f * 2.76f * t) * Mathf.Exp(-t * 15f) + 0.12f * Mathf.Sin(6.2832f * f * 5.4f * t) * Mathf.Exp(-t * 30f)) * Mathf.Min(1f, t * 400f); } return d;
+        }
+        /// <summary>Sandik kirilir: ardisik tahta catirtilari.</summary>
+        static float[] Tahta(System.Random r)
+        {
+            int n = (int)(0.5f * Rate); float[] d = new float[n]; float lp = 0f; float[] a = { 0f, 0.035f, 0.08f, 0.15f, 0.24f }; for (int i = 0; i < n; i++) { float t = i / (float)Rate, v = 0f; for (int k = 0; k < a.Length; k++) if (t >= a[k]) { float u = t - a[k]; v += (1f - 0.16f * k) * Mathf.Exp(-u * 55f) * (0.6f * (float)(r.NextDouble() * 2 - 1) + 0.5f * Mathf.Sin(6.2832f * (420f + 170f * k) * u)); } lp += 0.45f * (v - lp); d[i] = Mathf.Clamp(lp, -1f, 1f); } return d;
         }
 
         static float[] Tone(float len, float f0, float f1, float decay, float gain, System.Random r, float noise)

@@ -8,6 +8,25 @@ namespace Alabora
         Rigidbody rb; public bool patlar; int isabet; float fitil = -1f; Transform kor;
         /// <summary>Fitil modu: geri sayan gorev varili. Sure biterse gemi hasar alir.</summary>
         public bool gorev; public float sayac, tutus; bool indi; Transform gorevKor;
+        /// <summary>Kirilan sandik: varil gibi kayar, vurulunca dagilir ve icinden bomba ya da can cikar.</summary>
+        public bool sandik; float saglam; bool bombali; const float SandikCan = 60f;
+        public static Barrel Sandik(Transform parent, Vector3 pos, bool bombali)
+        {
+            GameObject go;
+            if (Gercek.Var)
+            {
+                go = new GameObject("Sandik"); go.transform.SetParent(parent, false); go.transform.localPosition = pos; BoxCollider bc = go.AddComponent<BoxCollider>(); bc.size = new Vector3(1f, 0.84f, 1f);
+                Gercek.Koy("sandik", go.transform, Gercek.Malzeme("sandik", "Canli", "_Renk", "sandik_renk", "_Normal", "duz_normal", "_Puruz", "sandik_puruz"));
+                GameObject s = Gercek.Dortgen("Golge", go.transform, "leke", false, new Color(0f, 0f, 0f, 0.62f)); s.transform.localPosition = new Vector3(0f, -0.405f, 0f); s.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); s.transform.localScale = new Vector3(1.75f, 1.75f, 1f);
+            }
+            else { go = Prims.Make(PrimitiveType.Cube, "Sandik", parent, pos, new Vector3(1f, 0.84f, 1f), Pal.Barrel, true); Prims.Shadows(go, true, true); }
+            Barrel b = Bagla(go); b.sandik = true; b.saglam = SandikCan; b.bombali = bombali; return b;
+        }
+        public void Kir(bool odul)
+        {
+            GameRoot g = GameRoot.I; if (!sandik || !gameObject.activeSelf) return; sandik = false; gameObject.SetActive(false); g.fx.TahtaDagit(transform.position, transform.rotation); g.audioHub.Play(Sfx.Tahta, 0.9f); if (!odul || g.player.health.Dead) return;
+            if (bombali) { g.player.bomba++; g.ui.hud.Basari("+1 BOMBA"); } else { g.player.health.Heal(20f); g.ui.hud.Basari("+20 CAN"); } g.audioHub.Play(bombali ? Sfx.SarjorTak : Sfx.Kart, 0.8f);
+        }
         static PhysicsMaterial slick;
 
         public static PhysicsMaterial Slick
@@ -67,8 +86,9 @@ namespace Alabora
         }
 
         /// <summary>Kirmizi varil: ilk isabette tutusur, ikincide ya da fitil bitince patlar. Patlama cevredekileri savurur.</summary>
-        public void Vur()
+        public void Vur(float hasar = 20f)
         {
+            if (sandik) { saglam -= hasar; if (saglam <= 0f) Kir(true); else GameRoot.I.fx.Kiymik(transform.position, 4); return; }
             if (!patlar || !gameObject.activeSelf) return;
             if (++isabet >= 2) { Patla(); return; }
             if (fitil < 0f) { fitil = 1.4f; if (Gercek.Var) { kor = Gercek.Dortgen("Kor", transform, "isilti", true, new Color(1f, 0.5f, 0.15f, 1f)).transform; kor.localPosition = Vector3.up * 0.75f; kor.localScale = Vector3.one * 1.6f; kor.gameObject.AddComponent<Parilti>(); } }

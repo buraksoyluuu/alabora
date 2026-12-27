@@ -1,5 +1,17 @@
 # Test sonuçları
 
+## 0.9.8 (2026-12-27)
+- 0.9.7 mağazaya gitmedi: sanal telefonda bot 18. bölümde takıldı. Neden bulundu: oyuncu güvertenin altına düşüyor, bölüm bitmiyordu. Oyuncu artık bulunduğu yere geri konur (Y_GuverteAltinaDusen_GeriDoner). 18. bölüm ayrıca 40 kez oynandı: 39 galibiyet, takılma yok.
+- 0.9.7'nin zayıf telefon çizimi bu sürümde. Sanal telefonda (yazılımla çizim) deniz 203 -> 127 ms, güverte 173 -> 104 ms, sahne 239 -> 119 ms.
+- 13 yenilik, her biri `features_off` uzak ayarıyla kapatılabilir: VurusHissi, SonDusman, NisanYardimi, ZaferSirasi, Ustalik, AzKaldi, AkilliZorluk, AkinKarti, Huner, MermiIzi, KirikSandik, BuyukSicrama, BolumAcilisi.
+- Kural testleri 67/67. Unity oynanış testleri 42/43 (tek hata: İngilizce kart başlığı), düzeltmeden sonra o test de geçti.
+- Oyuncu tipleri, 1-12. bölüm (tek deneme, zorluk oyuncuya göre artarken): acemi 10/12, heyecanlı 11/12, 16 yaş 10/12, yetişkin 11/12, Usta 12/12, kötü nişancı 7/12, eğmeyi keşfetmeyen 5/12, hiç ateş etmeyen 5/12. İlk denemede acemi 8/12'ydi; akıllı zorluk yumuşatıldı.
+- KUZEY (6 bölüm x 2): acemi 7, heyecanlı 10, 16 yaş 11, Usta 10, yetişkin 7. Sonra 9. ve 15. bölüm yumuşatıldı: acemi 5/6 ve 4/6.
+- USTA zorluk sertleşti: Usta bot 15/15, 16 yaş 11/15.
+- Kariyer, acemi bot 8'er koşu: yeniliklerle ortalama 10,3. akın, yeniliklersiz 7,6.
+- Özel oyun botu: 112 tur, takılma yok.
+- Ölçülmedi: gerçek telefonda kare hızı, eğim hissi, titreşim, ses; gerçek mağaza satın alması.
+
 ## 0.9.6 (2026-12-26)
 - 0.9.5 mağazaya gitmedi. İlk denemede sanal telefonda bot 18. bölümde takıldı; ikincide bot bütün bölümleri bitirdi ama oyunun ilk açılışı öne gelmedi.
 - 18. bölüm Unity'de 37 kez oynandı: 36 galibiyet, takılma yok. Takılmanın kesin nedeni yinelenemedi; kenar dışında kalan askerin bölümü kilitleyebildiği bulundu ve düzeltildi (A_KenardaTakilan_BolumuKilitlemez).

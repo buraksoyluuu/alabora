@@ -46,6 +46,8 @@ namespace Alabora
         public Envanter env = new Envanter(); public Ilerleme iler = new Ilerleme(); public string isim = "ASKER"; public int dogum, dil; public bool omuz, bildirim, bildirimSoruldu, denendi; public string dugmeler = "";
         /// <summary>Son level atlamasindan beri gosterilmemis leveller; ekran okuyup sifirlar.</summary>
         public int yeniLevel;
+        /// <summary>Nisan yardimi (0 kapali, 1 hafif, 2 guclu); akilli zorluk acik mi ve o anki sertlik.</summary>
+        public int nisanY = 1, sertlik; public bool akilli = true;
         /// <summary>Puan rutbeyi ve leveli birlikte buyutur; her level CP verir.</summary>
         public void XpEkle(int xp) { int a = Level.Hesap(kariyer); kariyer = (int)Math.Min(int.MaxValue / 2, (long)kariyer + Mathf.Max(0, xp)); int b = Level.Hesap(kariyer); for (int l = a + 1; l <= b; l++) env.cp += Level.Cp(l); if (b > a) yeniLevel = b; Gorevler.GiysiKontrol(this); }
         static string Ad(string s) { System.Text.StringBuilder b = new System.Text.StringBuilder(); foreach (char c in s ?? "") if (b.Length < 14 && (char.IsLetterOrDigit(c) || c == ' ' || c == '_' || c == '-')) b.Append(c); string r = b.ToString().Trim(); return r.Length == 0 ? "ASKER" : r; }
@@ -60,7 +62,7 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";ozel=" + string.Join(",", ozel) + ";ozelm=" + ozelMod.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";isim=" + Ad(isim) + ";dil=" + dil.ToString(ci) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + ";dug=" + dugmeler;
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";ozel=" + string.Join(",", ozel) + ";ozelm=" + ozelMod.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";isim=" + Ad(isim) + ";dil=" + dil.ToString(ci) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + ";dug=" + dugmeler + ";yeni=" + nisanY.ToString(ci) + (akilli ? "1" : "0") + sertlik.ToString(ci);
         }
 
         public static SaveData Parse(string s, int levelCount)
@@ -100,6 +102,7 @@ namespace Alabora
                     case "dogum": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) d.dogum = iv; break;
                     case "ek": d.omuz = v.Length > 0 && v[0] == '1'; d.bildirim = v.Length > 1 && v[1] == '1'; d.bildirimSoruldu = v.Length > 2 && v[2] == '1'; d.denendi = v.Length > 3 && v[3] == '1'; break;
                     case "dug": d.dugmeler = v; break;
+                    case "yeni": if (v.Length > 2) { d.nisanY = Mathf.Clamp(v[0] - '0', 0, 2); d.akilli = v[1] == '1'; d.sertlik = Mathf.Clamp(v[2] - '0', 0, AkilliZorluk.EnCok); } break;
                     case "shake": d.shake = v == "1"; break;
                 }
             }
@@ -107,10 +110,17 @@ namespace Alabora
             if (eski && d.unlocked == 6) d.unlocked = 7;   // ada gelmeden once son bolume ulasmis oyuncu adaya gecebilsin
             if (d.unlocked == 12 && levelCount > 12 && (d.yildiz[11] > 0 || d.yildizUsta[11] > 0)) d.unlocked = 13;   // Kaptan'i yenmis oyuncu KUZEY'e gecebilsin
             d.unlocked = Mathf.Clamp(d.unlocked, 1, Mathf.Max(1, levelCount));
-            if (!yeniKayit) d.Eskiden();
+            if (!yeniKayit) d.Eskiden(); d.UstalikKontrol();
             d.sensitivity = Mathf.Clamp(d.sensitivity, 0.3f, 2f);
             d.volume = Mathf.Clamp01(d.volume);
             return d;
+        }
+
+        /// <summary>Ustalik kaplamalari silah basina acilir: hak edilmeyen silahta takili kalmaz.</summary>
+        public void UstalikKontrol()
+        {
+            for (int i = 0; i < iler.silahOlum.Length; i++) { int k = UstalikKurali.Kademe(iler.silahOlum[i]); if (k >= 2) env.giysi[UstalikKurali.Altin] = true; if (k >= 3) env.giysi[UstalikKurali.Elmas] = true; }
+            for (int i = 0; i < env.kaplama.Length; i++) if (!UstalikKurali.Acik(env.kaplama[i], iler.silahOlum[i])) env.kaplama[i] = Cephane.Ilk(GiysiTur.Kaplama);
         }
 
         /// <summary>0.7 ve oncesinden gelen oyuncu: kazandigi yildiz ve leveller CP olarak bir kez odenir.</summary>

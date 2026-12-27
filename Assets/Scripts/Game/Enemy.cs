@@ -190,8 +190,11 @@ namespace Alabora
             return e;
         }
 
+        /// <summary>Denize duserken vuruldu: ek puan.</summary>
+        public bool HavadaVuruldu;
         public void Spawn(Vector3 pos, Vector3 lookAt)
         {
+            HavadaVuruldu = false;
             Vector3 f = lookAt - pos; f.y = 0f;
             transform.SetPositionAndRotation(pos, f.sqrMagnitude > 0.01f ? Quaternion.LookRotation(f) : Quaternion.identity);
             hpMax = cfg.hp * g.CanKat(kind); hp = hpMax; footHits = 0; lastFootShot = -1;
@@ -516,7 +519,7 @@ namespace Alabora
         {
             if (st != St.Slide || g == null) return;
             Vector3 s = g.world.SlideVector();
-            rb.AddForce(s * 9.81f * (g.cfg.tilt.slideBoost - 1f), ForceMode.Acceleration);
+            rb.AddForce(s * 9.81f * (g.cfg.tilt.slideBoost * g.guc.Kayma - 1f), ForceMode.Acceleration);
             // Sandiga dayanip kalan dusman yandan siyrilip kaymaya devam eder
             Vector3 v = rb.linearVelocity; v.y = 0f; RaycastHit h;
             sikisT = s.magnitude > 0.12f && v.magnitude < 1.2f ? sikisT + Time.fixedDeltaTime : Mathf.Max(0f, sikisT - Time.fixedDeltaTime * 0.5f);
@@ -588,7 +591,7 @@ namespace Alabora
             if (st == St.Tirman && cfg.footHitsNeeded == 0) { TirmanDus(); return HitKind.Hit; }
             if (tutunuyor && shotId > 0) { Dusur(); return HitKind.Hit; }
             // Havada dusen asker orada olup asili kalmaz: denize kadar duser, puani denizden gelir
-            if (st == St.Slide && (cfg.yuvada && transform.position.y > 0.5f || EnemyRules.KenariGecti(transform.position.x, transform.position.z, g.level.halfW, g.level.halfL))) { rig.Flinch(transform.InverseTransformDirection(dir), 0.8f); return HitKind.Hit; }
+            if (st == St.Slide && (cfg.yuvada && transform.position.y > 0.5f || EnemyRules.KenariGecti(transform.position.x, transform.position.z, g.level.halfW, g.level.halfL))) { HavadaVuruldu = true; rig.Flinch(transform.InverseTransformDirection(dir), 0.8f); return HitKind.Hit; }
             if (cfg.footHitsNeeded > 0 && st != St.Slide && shotId != lastFootShot &&
                 EnemyRules.IsFootHit(cfg, point.y - transform.position.y))
             {

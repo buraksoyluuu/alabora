@@ -52,8 +52,8 @@ namespace Alabora
         /// <summary>Kazandin ekrani: siradaki bolumun gorevi hemen gorunur.</summary>
         void OzelSonuc()
         {
-            int n = g.OzelNo; LevelCfg s = g.cfg.Bolum(OzelKurali.No(g.OzelModNo, n + 1)); winBaslik.text = OzelKurali.Ad[g.OzelModNo] + "  " + n; nextBtn.gameObject.SetActive(true); nextBtn.GetComponentInChildren<Text>().text = "BÖLÜM " + (n + 1); winKart.Goster(false); Doldur(winSiradaki, -1, "", ""); for (int k = 0; k < 3; k++) winYildiz[k].color = k < g.sonYildiz ? YildizDolu : YildizBos;
-            winInfo.text = "Puan " + KariyerKurali.Sayi(g.puan.Toplam) + "   ·   " + Mathf.RoundToInt(g.levelTime) + " sn" + (g.ozel != null && g.ozel.enSeri >= 3 ? "   ·   en uzun seri " + g.ozel.enSeri : "") + "\nSıradaki: " + OzelKurali.HedefAd(s) + (OzelKurali.YeniKural(n + 1) ? ", yeni kural " + OzelKurali.KuralAd(n + 1) : ""); g.cfg.Bolum(g.levelIndex);
+            int n = g.OzelNo; LevelCfg s = g.cfg.Bolum(OzelKurali.No(g.OzelModNo, n + 1)); winBaslik.text = OzelKurali.Ad[g.OzelModNo] + "  " + n; nextBtn.gameObject.SetActive(true); nextBtn.GetComponentInChildren<Text>().text = "BÖLÜM " + (n + 1); winKart.Goster(false); YolDoldur();
+            ZaferBasla(pn => "Puan " + KariyerKurali.Sayi(pn) + "   ·   " + Mathf.RoundToInt(g.levelTime) + " sn" + (g.ozel != null && g.ozel.enSeri >= 3 ? "   ·   en uzun seri " + g.ozel.enSeri : "") + "\nSıradaki: " + OzelKurali.HedefAd(s) + (OzelKurali.YeniKural(n + 1) ? ", yeni kural " + OzelKurali.KuralAd(n + 1) : "")); g.cfg.Bolum(g.levelIndex);
         }
 
         string OzelIpucu()

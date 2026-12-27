@@ -6,7 +6,7 @@ namespace Alabora
     public class AudioHub : MonoBehaviour
     {
         AudioClip[] clips;
-        AudioSource oneShot, uzak;
+        AudioSource oneShot, uzak; readonly AudioSource[] perdeli = new AudioSource[4]; int perdeSira;
         AudioSource[] loops;
 
         public void Init()
@@ -17,6 +17,7 @@ namespace Alabora
             oneShot.playOnAwake = false;
             oneShot.spatialBlend = 0f;
             uzak = gameObject.AddComponent<AudioSource>(); uzak.playOnAwake = false; uzak.spatialBlend = 0f; uzak.pitch = 0.62f;
+            for (int i = 0; i < perdeli.Length; i++) { perdeli[i] = gameObject.AddComponent<AudioSource>(); perdeli[i].playOnAwake = false; perdeli[i].spatialBlend = 0f; }
             for (int i = 0; i < AudioSynth.Count; i++)
             {
                 Sfx s = (Sfx)i;
@@ -37,6 +38,12 @@ namespace Alabora
         {
             if (clips == null) return;
             oneShot.PlayOneShot(clips[(int)s], volume);
+        }
+
+        /// <summary>Perdesi degisen ses: seri ateste ayni ses ust uste binip makine gibi duyulmaz.</summary>
+        public void PlayPerde(Sfx s, float volume, float perde)
+        {
+            if (clips == null) return; AudioSource a = perdeli[perdeSira = (perdeSira + 1) % perdeli.Length]; a.pitch = Mathf.Clamp(perde, 0.4f, 2.5f); a.PlayOneShot(clips[(int)s], volume);
         }
 
         /// <summary>Dusman silahi: bogul ve uzakliga gore kisik; oyuncunun kendi atisiyla karismaz.</summary>

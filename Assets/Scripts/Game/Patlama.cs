@@ -19,7 +19,7 @@ namespace Alabora
             }
             if (n > 1) g.ui.hud.Basari("PATLAMA x" + n); if (g.ozel != null) g.ozel.PatlamaOldu(p, R, hasar);
             if (od < R * 0.7f && k != Kaynak.Dron) g.player.Damage(Mathf.Lerp(30f, 10f, od / (R * 0.7f)) * g.HasarK, p);
-            for (int i = 0; i < g.level.barrels.Count; i++) { Barrel b = g.level.barrels[i]; if (b != kendisi && b.patlar && b.gameObject.activeSelf && (b.transform.position - p).magnitude < R) b.Tutustur(); }
+            for (int i = 0; i < g.level.barrels.Count; i++) { Barrel b = g.level.barrels[i]; if (b != kendisi && b.sandik && b.gameObject.activeSelf && (b.transform.position - p).magnitude < R) { b.Kir(true); continue; } if (b != kendisi && b.patlar && b.gameObject.activeSelf && (b.transform.position - p).magnitude < R) b.Tutustur(); }
             return n;
         }
     }

@@ -221,7 +221,7 @@ namespace Alabora
 
         public HealthModel(PlayerCfg cfg) { c = cfg; Hp = cfg.hp; SinceDamage = 999f; }
         public bool Dead { get { return Hp <= 0f; } }
-        public float Ratio { get { return Mathf.Clamp01(Hp / c.hp); } }
+        public float Ratio { get { return Mathf.Clamp01(Hp / c.hp); } } public float EnCok { get { return c.hp; } }
         public void Reset() { Hp = c.hp; SinceDamage = 999f; Toplam = 0f; }
 
         public void Damage(float d)
@@ -317,7 +317,7 @@ namespace Alabora
     }
 
     /// <summary>Usta zorlugu: gizli yardim yok, dusman sert, hizli ve isabetli; can gec dolar.</summary>
-    public static class UstaKurali { public const float Hasar = 1.7f, Uyari = 0.72f, Aralik = 0.6f, CanGecikme = 8f, IsabetEk = 0.12f; }
+    public static class UstaKurali { public const float Hasar = 2.3f, Uyari = 0.66f, Aralik = 0.5f, CanGecikme = 9f, IsabetEk = 0.18f, Can = 1.2f; }
 
     /// <summary>Can cubugu: %45'e kadar yesil, %25'e kadar turuncu, altinda kirmizi ve ekran kenari kanlanir.</summary>
     public static class CanGosterge
@@ -447,6 +447,8 @@ namespace Alabora
         readonly List<EnemyKind> queue = new List<EnemyKind>();
         int wave = -1;
         float timer;
+        /// <summary>Kart secilirken yeni akin baslamaz.</summary>
+        public Func<int, bool> Beklet; public bool SonAsker { get { return wave >= lv.waves.Length - 1 && queue.Count == 0 && Alive == 1; } } public int Kuyruk { get { return queue.Count; } }
         public int Alive, Killed, Spawned;
         public int Total;
         /// <summary>Kaptan'in cagirdigi destek: siranin basina girer.</summary>
@@ -489,7 +491,7 @@ namespace Alabora
         {
             if (queue.Count == 0)
             {
-                if (Alive == 0 && wave < lv.waves.Length - 1) NextWave();
+                if (Alive == 0 && wave < lv.waves.Length - 1 && (Beklet == null || !Beklet(wave + 1))) NextWave();
                 return;
             }
             timer -= dt;

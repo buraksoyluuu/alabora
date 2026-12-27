@@ -762,7 +762,7 @@ namespace Alabora.Tests
             for (int i = 0; i < c.GetLength(0); i++) Assert.AreEqual(c[i, 1], Dil.Cevir(c[i, 0]));
             Assert.AreEqual(0, Dil.Eksik.Count, string.Join(" | ", Dil.Eksik)); Dil.Cevir("Bu metin yok"); Assert.AreEqual(1, Dil.Eksik.Count);
             // Kural tablolarindaki butun adlar ve aciklamalar cevrilmis olmali
-            Dil.Eksik.Clear(); GameConfig g = ScriptableObject.CreateInstance<GameConfig>(); foreach (LevelCfg l in g.levels) { Dil.Cevir(l.title); Dil.Cevir(Metin.Buyuk(l.title)); } foreach (string r in KariyerKurali.Rutbeler) Dil.Cevir(r);
+            Dil.Eksik.Clear(); GameConfig g = ScriptableObject.CreateInstance<GameConfig>(); foreach (LevelCfg l in g.levels) { Dil.Cevir(l.title); Dil.Cevir(Metin.Buyuk(l.title)); } foreach (string r in KariyerKurali.Rutbeler) Dil.Cevir(r); foreach (string[] l in new[] { KosuGucleri.Ad_, KosuGucleri.Not_, UstalikKurali.Ad, NisanKurali.Ad }) foreach (string q in l) Dil.Cevir(q); for (int o = 0; o < 10; o++) Dil.Cevir("%" + o * 10 + "   " + AzKaldi.Yazi(o * 0.1f)); foreach (string q in new[] { "GÜCÜNÜ SEÇ", "HAVADA VURDUN", "ÜÇÜ BİRDEN", "GÜVERTEYİ SÜPÜRDÜN", "DENİZE UÇURDUN", "DALGAYLA BİRLİKTE", "M4: ALTIN USTA", "137 / 250 DÜŞMAN", "3 bölüm kaldı", "ALTIN USTA için 37", "SEKEN MERMİ x2  ·  ZIRH DELEN", "+200 CP kazandın" }) Dil.Cevir(q);
             Assert.AreEqual(0, Dil.Eksik.Count, string.Join(" | ", Dil.Eksik)); Dil.Sec(1, false); Assert.IsFalse(Dil.En);
             SaveData s = new SaveData(); s.dil = 2; MemoryStore m = new MemoryStore(); s.Store(m); Assert.AreEqual(2, SaveData.Load(m, 18).dil); Dil.Yukle(null);
         }
@@ -779,6 +779,50 @@ namespace Alabora.Tests
             k = new KaliteKurali(); k.Olc(30f); k.Olc(30f); Assert.IsTrue(k.Olc(29.9f)); Assert.AreEqual(0, k.kademe); Assert.IsTrue(k.kilit); Assert.IsFalse(k.otuz);
             // En zayif telefon: sona iner, duzenli 30
             k = new KaliteKurali { kademe = 3 }; Assert.IsTrue(k.Olc(24f)); Assert.AreEqual(4, k.kademe); Assert.IsTrue(k.Olc(31.5f)); Assert.IsTrue(k.otuz); Assert.AreEqual(4, k.kademe);
+        }
+
+        [Test]
+        public void Yenilik_UzaktanKapanir_BosListeHepsiniAcar()
+        {
+            foreach (Yeni y in System.Enum.GetValues(typeof(Yeni))) Assert.IsTrue(Yenilik.Acik(y)); Yenilik.Kapat("akinkarti, MermiIzi,yok"); Assert.IsFalse(Yenilik.Acik(Yeni.AkinKarti)); Assert.IsFalse(Yenilik.Acik(Yeni.MermiIzi)); Assert.IsTrue(Yenilik.Acik(Yeni.Huner)); Yenilik.Kapat(""); Assert.IsTrue(Yenilik.Acik(Yeni.AkinKarti));
+        }
+
+        [Test]
+        public void KosuGucu_UcFarkliKart_IkiKezdenFazlaAlinmaz_ZamaniDogru()
+        {
+            Assert.AreEqual(KosuGucleri.Adet, KosuGucleri.Ad_.Length); Assert.AreEqual(KosuGucleri.Adet, KosuGucleri.Not_.Length); Assert.AreEqual(KosuGucleri.Adet, KosuGucleri.Foto.Length); KosuGucleri k = new KosuGucleri(); System.Random r = new System.Random(4); int tur = 0;
+            while (true) { KosuGucu[] c = k.Kartlar(r); if (c.Length == 0) break; for (int i = 0; i < c.Length; i++) for (int j = i + 1; j < c.Length; j++) Assert.AreNotEqual(c[i], c[j]); k.Al(c[r.Next(c.Length)]); Assert.Less(++tur, 40); }
+            Assert.AreEqual(KosuGucleri.Adet * 2 - 1, k.Secilen); Assert.AreEqual(1, k[KosuGucu.SonNefes]); Assert.AreEqual(1.4f, k.Hasar, 0.001f); Assert.AreEqual(2, k.PatlamaHer); k.Reset(); Assert.AreEqual(0, k.Secilen); Assert.AreEqual(1f, k.Kayma); Assert.AreEqual(0, k.PatlamaHer);
+            Assert.IsTrue(KosuGucleri.Zamani(true, 99, 1)); Assert.IsFalse(KosuGucleri.Zamani(true, 99, 2)); Assert.IsTrue(KosuGucleri.Zamani(true, 99, 3)); Assert.IsFalse(KosuGucleri.Zamani(false, 2, 1), "ilk uc bolum sade"); Assert.IsTrue(KosuGucleri.Zamani(false, 3, 1)); Assert.IsFalse(KosuGucleri.Zamani(false, 3, 2));
+        }
+
+        [Test]
+        public void KartSecilirken_YeniAkinGelmez()
+        {
+            GameConfig c = ScriptableObject.CreateInstance<GameConfig>(); WaveDirector d = new WaveDirector(c.levels[4], 12); bool kapali = true; int soru = -1; d.Beklet = w => { soru = w; return kapali; };
+            for (int i = 0; i < 4000 && d.WaveIndex == 0; i++) { d.Tick(0.1f, k => true); while (d.Alive > 0) d.OnDead(); if (soru >= 0) break; } Assert.AreEqual(1, soru); for (int i = 0; i < 50; i++) d.Tick(0.1f, k => true); Assert.AreEqual(0, d.WaveIndex); kapali = false; d.Tick(0.1f, k => true); Assert.AreEqual(1, d.WaveIndex);
+        }
+
+        [Test]
+        public void Ustalik_SilahBasina_HakEdilmeyenKaplamaTakilmaz()
+        {
+            Assert.AreEqual(0, UstalikKurali.Kademe(59)); Assert.AreEqual(1, UstalikKurali.Kademe(60)); Assert.AreEqual(2, UstalikKurali.Kademe(250)); Assert.AreEqual(3, UstalikKurali.Kademe(800)); Assert.AreEqual(1f, UstalikKurali.Yol(9999)); Assert.AreEqual(0.5f, UstalikKurali.Yol(30), 0.001f); Assert.AreEqual(UstalikKurali.Altin, Cephane.Giysiler[UstalikKurali.Altin].no); Assert.AreEqual(UstalikKurali.Elmas, Cephane.Giysiler[UstalikKurali.Elmas].no);
+            SaveData s = new SaveData(); s.iler.silahOlum[2] = 260; s.UstalikKontrol(); Assert.IsTrue(s.env.giysi[UstalikKurali.Altin]); Assert.IsFalse(s.env.giysi[UstalikKurali.Elmas]); s.env.kaplama[2] = UstalikKurali.Altin; s.env.kaplama[1] = UstalikKurali.Altin; s.UstalikKontrol(); Assert.AreEqual(UstalikKurali.Altin, s.env.kaplama[2]); Assert.AreNotEqual(UstalikKurali.Altin, s.env.kaplama[1]);
+            MemoryStore m = new MemoryStore(); s.nisanY = 2; s.akilli = false; s.sertlik = 3; s.Store(m); SaveData o = SaveData.Load(m, 18); Assert.AreEqual(2, o.nisanY); Assert.IsFalse(o.akilli); Assert.AreEqual(3, o.sertlik); Assert.AreEqual(UstalikKurali.Altin, o.env.kaplama[2]);
+        }
+
+        [Test]
+        public void AkilliZorluk_KazananSertlesir_KaybedenHizlaRahatlar()
+        {
+            int k = 0; for (int i = 0; i < 10; i++) k = AkilliZorluk.Kazandi(k, 0.1f, true); Assert.AreEqual(AkilliZorluk.EnCok, k); Assert.AreEqual(k, AkilliZorluk.Kazandi(k, 0.1f, false)); Assert.AreEqual(AkilliZorluk.EnCok - 2, AkilliZorluk.Kaybetti(k)); Assert.AreEqual(0, AkilliZorluk.Kaybetti(1)); Assert.AreEqual(2, AkilliZorluk.Kazandi(2, 0.6f, true)); Assert.AreEqual(1, AkilliZorluk.Kazandi(2, 1.4f, true), "zor kazanan rahatlar");
+            Assert.AreEqual(1f, AkilliZorluk.Hasar(0)); Assert.Less(AkilliZorluk.Hasar(AkilliZorluk.EnCok), UstaKurali.Hasar); Assert.Greater(AkilliZorluk.Uyari(AkilliZorluk.EnCok), UstaKurali.Uyari); Assert.AreEqual(0f, NisanKurali.Aci(0, 3f, 60f, 5f)); Assert.Greater(NisanKurali.Aci(2, 3f, 60f, 5f), NisanKurali.Aci(1, 3f, 60f, 5f)); Assert.Less(NisanKurali.Surtunme(2), NisanKurali.Surtunme(1));
+        }
+
+        [Test]
+        public void Huner_TekEgimdeUcVeBes_CpSiniri()
+        {
+            Huner h = new Huner(); int p; Assert.IsNull(h.Dustu(1, true, false, false, false, out p)); Assert.IsNull(h.Dustu(1, true, false, false, false, out p)); Assert.AreEqual("ÜÇÜ BİRDEN", h.Dustu(1, true, false, false, false, out p)); Assert.AreEqual(300, p); h.Dustu(1, true, false, false, false, out p); Assert.AreEqual("GÜVERTEYİ SÜPÜRDÜN", h.Dustu(1, true, false, false, false, out p));
+            Assert.IsNull(h.Dustu(2, true, false, false, false, out p), "yeni egimde bastan"); Assert.AreEqual("HAVADA VURDUN", h.Dustu(3, false, false, false, true, out p)); Assert.AreEqual("DENİZE UÇURDUN", h.Dustu(3, false, false, true, false, out p)); for (int i = 0; i < 30; i++) h.Dustu(9 + i, true, true, false, false, out p); Assert.AreEqual(Huner.CpEnCok, h.Cp);
         }
 
         [Test]

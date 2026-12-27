@@ -54,7 +54,7 @@ namespace Alabora.Tests
             if (GameRoot.I != null) Object.Destroy(GameRoot.I.gameObject);
             yield return null;
             GameRoot.BotMode = bot;
-            GameRoot.SpeedMul = speed; GameRoot.AcilisKapali = true; Gelir.GercekSatis = true; if (GameRoot.DilTest == 0) GameRoot.DilTest = 1;
+            GameRoot.SpeedMul = speed; GameRoot.AcilisKapali = true; GameRoot.KartKapali = !bot; Yenilik.HepsiAcik(); Gelir.GercekSatis = true; if (GameRoot.DilTest == 0) GameRoot.DilTest = 1;
             store = new MemoryStore();
             GameRoot.StoreOverride = store;
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;   // yazilimla cizen sunucuda cok yavas
@@ -276,6 +276,88 @@ namespace Alabora.Tests
                 Kalite.HafifYap(false); Time.timeScale = 1f; g.PauseGame(); g.ToMenu(); yield return null; Assert.AreNotEqual(ScreenId.Game, g.flow.Current);
             }
         }
+
+        /// <summary>Yeniliklerin kariyer dengesine etkisi: ayni acemi, her kosulda sekiz kosu.</summary>
+        [UnityTest, Explicit, Timeout(3600000)]
+        public IEnumerator Olcum_KariyerDenge()
+        {
+            StringBuilder sb = new StringBuilder("kosul;tur;akin;sure;hasar\n"); string[] ad = { "hepsi", "sandiksiz", "kartsiz", "ikisi_de_yok" };
+            for (int k = 0; k < 4; k++)
+            {
+                BotInput.Kisi = BotKisi.Hepsi[0]; yield return Boot(true, 5f); g.cam.enabled = false; g.save.unlocked = 13; Yenilik.Ayarla(Yeni.KirikSandik, k == 0 || k == 2); Yenilik.Ayarla(Yeni.AkinKarti, k < 2);
+                for (int t = 0; t < 8; t++) { g.Play(GameConfig.SonsuzNo); float s0 = Time.realtimeSinceStartup; while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup - s0 < 90f) yield return null; sb.Append(ad[k]).Append(';').Append(t).Append(';').Append(g.Akin + 1).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(';').Append(Mathf.RoundToInt(g.player.health.Toplam)).Append('\n'); if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); yield return null; File.WriteAllText(Path.Combine(OutDir, "kariyer_denge.csv"), sb.ToString()); }
+            }
+            sb = new StringBuilder("tip;bolum;kazanma;hasar\n");
+            for (int p = 0; p < 3; p++) foreach (int b in new[] { 8, 14 })
+            {
+                BotInput.Kisi = BotKisi.Hepsi[p]; yield return Boot(true, 5f); g.cam.enabled = false; g.save.akilli = false; int w = 0; float h = 0f; for (int t = 0; t < 6; t++) { g.save.unlocked = 18; g.yardim.Kazandi(); g.Play(b); float s0 = Time.realtimeSinceStartup; while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup - s0 < 90f) yield return null; if (g.flow.Current == ScreenId.Win) w++; h += g.player.health.Toplam; if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); yield return null; }
+                sb.Append(BotInput.Kisi.ad).Append(';').Append(b + 1).Append(';').Append(w).Append("/6;").Append(Mathf.RoundToInt(h / 6f)).Append('\n'); File.WriteAllText(Path.Combine(OutDir, "zor_bolumler.csv"), sb.ToString());
+            }
+            BotInput.Kisi = BotKisi.Olagan;
+        }
+
+        // ---------- 0.9.8 yenilikleri ----------
+
+        void HepsiniDusur() { foreach (Enemy e in g.enemies.ToArray()) if (e.Alive) for (int i = 0; i < 40 && e.Alive; i++) e.TakeHit(e.Center + Vector3.up * 0.5f, -e.transform.forward * -1f, 900f, 1000 + i, 1f); }
+
+        /// <summary>Akin bitince oyun durur, uc kart gelir; secince guc islenir ve yeni akin baslar.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Y_AkinKarti_DurdururSecinceSurer()
+        {
+            yield return Boot(false, 1f); GameRoot.KartKapali = false; g.save.unlocked = 18; g.Play(4); yield return Bekle(() => !g.Isiniyor, 60f); float son = Time.realtimeSinceStartup + 120f;
+            while (!g.GucAcik && Time.realtimeSinceStartup < son) { g.player.health.Reset(); HepsiniDusur(); yield return null; }
+            Assert.IsTrue(g.GucAcik, "kart gelmedi"); Assert.AreEqual(0, g.director.WaveIndex); yield return null; Assert.AreEqual(0f, Time.timeScale); yield return WaitReal(1.6f); yield return Capture("yeni_kart.png", Sizes[0], null); float hp = g.player.health.Hp;
+            g.PauseGame(); yield return null; Assert.AreEqual(ScreenId.Pause, g.flow.Current); g.Resume(); yield return null; Assert.IsTrue(g.GucAcik); Assert.IsTrue(g.ui.GucGorunur, "duraklatip donunce kart yerinde");
+            g.ui.GucBas(1); yield return WaitReal(0.45f); yield return Capture("yeni_kart_secim.png", Sizes[0], null); yield return Bekle(() => !g.GucAcik, 10f); Assert.IsFalse(g.GucAcik); Assert.AreEqual(1, g.guc.Secilen); Assert.AreEqual(hp, g.player.health.Hp, 0.01f); yield return Bekle(() => g.director.WaveIndex == 1, 20f); Assert.AreEqual(1, g.director.WaveIndex); Assert.Greater(Time.timeScale, 0.2f);
+            foreach (KosuGucu k in System.Enum.GetValues(typeof(KosuGucu))) { g.guc.Al(k); g.player.GucAl(k); } yield return Bekle(() => { g.player.health.Reset(); return g.enemies.Count > 2; }, 60f); HepsiniDusur(); yield return null; yield return null;
+            g.player.health.Reset(); g.sonNefesBitti = false; g.player.Damage(9999f); Assert.IsFalse(g.player.health.Dead, "son nefes"); g.player.Damage(9999f); Assert.IsTrue(g.player.health.Dead, "ikinci kez kalkmaz");
+        }
+
+        /// <summary>Son dusman agir cekimde duser, o sirada oyuncu vurulmaz; zafer ekrani sirayla acilir. Kaybedince ne kadar kaldigi yazar.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Y_SonDusman_ZaferSirasi_AzKaldi()
+        {
+            yield return Boot(false, 1f); g.save.unlocked = 5; g.save.iler.silahOlum[2] = 248; g.Play(4); yield return Bekle(() => !g.Isiniyor, 60f); float son = Time.realtimeSinceStartup + 240f; bool cekim = false;
+            while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup < son) { if (g.SonCekimde) { if (!cekim) { cekim = true; float h = g.player.health.Hp; g.player.Damage(50f); Assert.AreEqual(h, g.player.health.Hp); yield return null; Assert.Less(Time.timeScale, 0.35f); yield return Capture("yeni_son_dusman.png", Sizes[0], null); } } else { g.player.health.Reset(); HepsiniDusur(); } yield return null; }
+            Assert.IsTrue(cekim, "agir cekim olmadi"); Assert.AreEqual(ScreenId.Win, g.flow.Current); Assert.IsTrue(g.save.env.giysi[UstalikKurali.Altin], "ustalik kaplamasi acilmadi"); yield return WaitReal(0.8f); yield return Capture("yeni_zafer_ara.png", Sizes[0], null); g.ui.KartlariBitir(); yield return null; yield return Capture("yeni_zafer.png", Sizes[0], null);
+            g.Play(6); yield return Bekle(() => !g.Isiniyor && g.enemies.Count > 0, 60f); HepsiniDusur(); yield return WaitReal(0.5f); g.ForceLose(); yield return WaitReal(1.3f); yield return Capture("yeni_kayip.png", Sizes[0], null); g.ToMenu(); yield return null; g.OpenSettings(); yield return null; yield return Capture("yeni_ayarlar.png", Sizes[0], null); g.Back(); yield return null;
+            g.save.iler.silahOlum[2] = 900; g.save.UstalikKontrol(); g.save.env.kaplama[2] = UstalikKurali.Altin; g.OpenCephanelik(); yield return null; g.ui.KaplamaBak(UstalikKurali.Altin); yield return WaitReal(0.4f); yield return Capture("yeni_altin.png", Sizes[0], null); g.ui.KaplamaBak(UstalikKurali.Elmas); yield return WaitReal(0.4f); yield return Capture("yeni_elmas.png", Sizes[0], null);
+        }
+
+        /// <summary>Kirilan sandik, duvardaki mermi izi ve denize dusenin su sutunu.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Y_Sandik_MermiIzi_Sicrama()
+        {
+            yield return Boot(false, 1f); ScriptedInput f = new ScriptedInput(); g.input = f; g.save.unlocked = 18; g.Play(7); yield return Bekle(() => !g.Isiniyor, 60f); g.director.EnCokCanli = 0; foreach (Enemy e in g.enemies.ToArray()) e.gameObject.SetActive(false);
+            Barrel s = null; foreach (Barrel b in g.level.barrels) if (b.sandik) s = b; Assert.IsNotNull(s, "sandik yok"); Vector3 p = g.player.transform.position + new Vector3(0.7f, 0f, 2.6f); s.transform.position = new Vector3(p.x, 0.43f, p.z); s.GetComponent<Rigidbody>().position = s.transform.position; g.player.yaw = 14f; g.player.pitch = 14f; yield return WaitReal(0.3f); yield return Capture("yeni_sandik.png", Sizes[0], null);
+            int bomba = g.player.bomba; float hp = g.player.health.Hp = 40f; s.Vur(20f); Assert.IsTrue(s.gameObject.activeSelf); s.Vur(60f); Assert.IsFalse(s.gameObject.activeSelf); Assert.IsTrue(g.player.bomba > bomba || g.player.health.Hp > hp, "sandik odul vermedi"); yield return WaitReal(0.12f); Time.timeScale = 0f; yield return Capture("yeni_sandik_kirik.png", Sizes[0], null); Time.timeScale = 1f;
+            RaycastHit h; int iz = 0; for (int i = -2; i <= 2; i++) for (int j = 0; j < 2; j++) if (Physics.Raycast(g.player.EyePos, Quaternion.Euler(16f + j * 5f, i * 4f, 0f) * Vector3.forward, out h, 60f, Layers.LevelMask)) { g.fx.MermiIzi(h.point, h.normal, 2); iz++; } Assert.Greater(iz, 3); g.player.yaw = 0f; g.player.pitch = 16f; yield return WaitReal(0.5f); yield return Capture("yeni_iz.png", Sizes[0], null); g.player.yaw = 28f; g.player.pitch = 4f; yield return null; yield return null; for (int i = 0; i < 9; i++) if (Physics.Raycast(g.player.EyePos, Quaternion.Euler(1f + i / 3 * 4f, 20f + i % 3 * 6f, 0f) * Vector3.forward, out h, 60f, Layers.LevelMask)) g.fx.MermiIzi(h.point, h.normal, i % 2 == 0 ? 2 : 1); yield return WaitReal(0.5f); yield return Capture("yeni_iz_duvar.png", Sizes[0], null);
+            g.player.Place(new Vector3(g.level.halfW - 1.6f, 0.05f, 0f), 72f, g.level.halfW, g.level.halfL, true); g.player.pitch = 26f; yield return WaitReal(0.3f); g.OnSplash(new Vector3(g.level.halfW + 9f, g.cfg.feel.seaLevel, 3f)); yield return WaitReal(0.42f); Time.timeScale = 0f; yield return Capture("yeni_sicrama.png", Sizes[0], null); Time.timeScale = 1f;
+        }
+
+        /// <summary>Guvertenin altina kacan oyuncu bulundugu yere geri konur; varil ve sandik ustune binse de bolum kilitlenmez.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Y_GuverteAltinaDusen_GeriDoner()
+        {
+            yield return Boot(false, 1f); ScriptedInput f = new ScriptedInput(); g.input = f; g.save.unlocked = 18; g.Play(17); yield return Bekle(() => !g.Isiniyor, 60f); g.director.EnCokCanli = 0;
+            CharacterController c = g.player.GetComponent<CharacterController>(); foreach (float y in new[] { -0.6f, -4f, -900f }) { c.enabled = false; g.player.transform.position = new Vector3(-4.3f, y, -0.8f); c.enabled = true; yield return WaitReal(0.4f); Assert.Greater(g.player.transform.position.y, -0.2f); Assert.Less(g.player.transform.position.y, 0.6f); Assert.Less(Mathf.Abs(g.player.transform.position.x + 4.3f), 3.2f); }
+            int n = 0; float dip = 0f; foreach (Barrel b in g.level.barrels) for (int i = 0; i < 6; i++) { Rigidbody r = b.GetComponent<Rigidbody>(); r.position = g.player.transform.position + Quaternion.Euler(0f, i * 60f, 0f) * new Vector3(0f, i % 2 == 0 ? 1.4f : 0.6f, 0.35f); r.linearVelocity = Vector3.down * 9f; f.crouch = i % 2 == 1; for (int k = 0; k < 6; k++) { yield return null; dip = Mathf.Min(dip, g.player.transform.position.y); } n++; } Debug.Log("[OLCUM] bastirma " + n + " en alcak " + dip);
+            yield return WaitReal(0.5f); Assert.Greater(g.player.transform.position.y, -0.2f);
+        }
+
+        /// <summary>Uc mekanin acilis ucusu: kamera duvarin icinden gecmesin, yazi okunsun.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Y_BolumAcilisi_UcMekan()
+        {
+            yield return Boot(false, 1f); g.save.unlocked = 18; int[] b = { 1, 6, 12 };
+            for (int i = 0; i < b.Length; i++)
+            {
+                GameRoot.AcilisKapali = false; g.Play(b[i]); yield return Bekle(() => !g.Isiniyor, 90f); Assert.IsTrue(g.Acilis); float[] an = { 0.12f, 0.40f, 0.62f, 0.85f };
+                for (int k = 0; k < an.Length; k++) { g.AcilisAn(an[k]); yield return null; g.AcilisAn(an[k]); yield return null; yield return Capture("yeni_acilis_" + b[i] + "_" + k + ".png", Sizes[0], null); } g.AcilisAn(0.999f); yield return Bekle(() => !g.Acilis, 30f); Assert.Less(g.cam.transform.position.y, 3f); GameRoot.AcilisKapali = true; g.PauseGame(); g.ToMenu(); yield return null;
+            }
+        }
+        [UnityTest, Timeout(900000)] public IEnumerator En_Yenilikler() { yield return EnDene(Y_AkinKarti_DurdururSecinceSurer()); }
+        [UnityTest, Timeout(900000)] public IEnumerator En_Yenilikler2() { yield return EnDene(Y_SonDusman_ZaferSirasi_AzKaldi()); }
 
         [UnityTest, Explicit, Timeout(3000000)] public IEnumerator M_Magaza_Tr() { yield return MagazaCek(1); }
         [UnityTest, Explicit, Timeout(3000000)] public IEnumerator M_Magaza_En() { yield return MagazaCek(2); }
