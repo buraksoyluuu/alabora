@@ -1,0 +1,583 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="63" result="Failed(Child)" total="63" passed="55" failed="2" inconclusive="0" skipped="6" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-27 19:31:43Z" end-time="2026-12-27 21:34:51Z" duration="7388.5704033">
+  <test-suite type="TestSuite" id="1070" name="ALABORA" fullname="ALABORA" runstate="Runnable" testcasecount="63" result="Failed" site="Child" start-time="2026-12-27 19:31:43Z" end-time="2026-12-27 21:34:51Z" duration="7388.570403" total="63" passed="55" failed="2" inconclusive="0" skipped="6" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1065" name="Alabora.Tests.PlayMode.dll" fullname="/github/workspace/Library/ScriptAssemblies/Alabora.Tests.PlayMode.dll" runstate="Runnable" testcasecount="63" result="Failed" site="Child" start-time="2026-12-27 19:31:43Z" end-time="2026-12-27 21:34:51Z" duration="7388.561160" total="63" passed="55" failed="2" inconclusive="0" skipped="6" asserts="0">
+      <properties>
+        <property name="_PID" value="98" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1066" name="Alabora" fullname="Alabora" runstate="Runnable" testcasecount="63" result="Failed" site="Child" start-time="2026-12-27 19:31:43Z" end-time="2026-12-27 21:34:51Z" duration="7388.560429" total="63" passed="55" failed="2" inconclusive="0" skipped="6" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1067" name="Tests" fullname="Alabora.Tests" runstate="Runnable" testcasecount="63" result="Failed" site="Child" start-time="2026-12-27 19:31:43Z" end-time="2026-12-27 21:34:51Z" duration="7388.559907" total="63" passed="55" failed="2" inconclusive="0" skipped="6" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestFixture" id="1001" name="PlayTests" fullname="Alabora.Tests.PlayTests" classname="Alabora.Tests.PlayTests" runstate="Runnable" testcasecount="63" result="Failed" site="Child" start-time="2026-12-27 19:31:43Z" end-time="2026-12-27 21:34:51Z" duration="7388.557770" total="63" passed="55" failed="2" inconclusive="0" skipped="6" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1038" name="A_Ada_NisanciVarilDalgaKaptanIskele" fullname="Alabora.Tests.PlayTests.A_Ada_NisanciVarilDalgaKaptanIskele" methodname="A_Ada_NisanciVarilDalgaKaptanIskele" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1742432940" result="Passed" start-time="2026-12-27 19:31:43Z" end-time="2026-12-27 19:33:09Z" duration="86.257965" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1052" name="A_Duyuru" fullname="Alabora.Tests.PlayTests.A_Duyuru" methodname="A_Duyuru" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1991623479" result="Failed" start-time="2026-12-27 19:33:09Z" end-time="2026-12-27 19:33:33Z" duration="24.302492" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  ust uste: 843 Game/yazi 'ULTRA SİLAH' / yazi 'POSEIDON'
+ust uste: 693 Game/Dugme '20 / 20' / yazi 'ULTRA SİLAH'
+ust uste: 693 Game/Dugme '20 / 20' / yazi 'POSEIDON'
+ust uste: 693 Game/Dugme '20 / 20' / yazi 'Dolunca ULTRA düğmesine bas'
+ust uste: 693 Game/yazi 'ULTRA SİLAH' / yazi 'POSEIDON'
+ust uste: 866 Game/yazi 'ULTRA SİLAH' / yazi 'POSEIDON'
+  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[at Alabora.Tests.PlayTests.YerlesimBitti () [0x0001e] in /github/workspace/Assets/Tests/PlayMode/PlayTests.cs:1212
+at Alabora.Tests.PlayTests+<A_Duyuru>d__75.MoveNext () [0x007a3] in /github/workspace/Assets/Tests/PlayMode/PlayTests.cs:935
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0004e] in ./Library/PackageCache/com.unity.test-framework@112c9c642f3c/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1045" name="A_Ekranlar_TasmaVeUstUsteBinmeYok_GoruntuAlinir" fullname="Alabora.Tests.PlayTests.A_Ekranlar_TasmaVeUstUsteBinmeYok_GoruntuAlinir" methodname="A_Ekranlar_TasmaVeUstUsteBinmeYok_GoruntuAlinir" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1614774144" result="Passed" start-time="2026-12-27 19:33:33Z" end-time="2026-12-27 19:33:50Z" duration="17.032395" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="120000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1034" name="A_Goruntu_Helikopter" fullname="Alabora.Tests.PlayTests.A_Goruntu_Helikopter" methodname="A_Goruntu_Helikopter" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="367606924" result="Passed" start-time="2026-12-27 19:33:50Z" end-time="2026-12-27 19:34:27Z" duration="36.907152" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1064" name="A_Goruntu_OyunAnlari" fullname="Alabora.Tests.PlayTests.A_Goruntu_OyunAnlari" methodname="A_Goruntu_OyunAnlari" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1800073486" result="Passed" start-time="2026-12-27 19:34:27Z" end-time="2026-12-27 19:36:10Z" duration="102.525089" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1055" name="A_Kariyer_KuzeyeGecer" fullname="Alabora.Tests.PlayTests.A_Kariyer_KuzeyeGecer" methodname="A_Kariyer_KuzeyeGecer" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1502724896" result="Passed" start-time="2026-12-27 19:36:10Z" end-time="2026-12-27 19:37:27Z" duration="77.188535" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="1200000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1036" name="A_Kariyer_RekorKaybolmaz_KomutanDronKart" fullname="Alabora.Tests.PlayTests.A_Kariyer_RekorKaybolmaz_KomutanDronKart" methodname="A_Kariyer_RekorKaybolmaz_KomutanDronKart" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="799371180" result="Passed" start-time="2026-12-27 19:37:27Z" end-time="2026-12-27 19:38:38Z" duration="70.917522" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1005" name="A_KenardaTakilan_BolumuKilitlemez" fullname="Alabora.Tests.PlayTests.A_KenardaTakilan_BolumuKilitlemez" methodname="A_KenardaTakilan_BolumuKilitlemez" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1824628170" result="Passed" start-time="2026-12-27 19:38:38Z" end-time="2026-12-27 19:38:51Z" duration="12.919350" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="300000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1050" name="A_Kuzey_BuzdaKayma" fullname="Alabora.Tests.PlayTests.A_Kuzey_BuzdaKayma" methodname="A_Kuzey_BuzdaKayma" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1674701344" result="Passed" start-time="2026-12-27 19:38:51Z" end-time="2026-12-27 19:39:08Z" duration="17.386601" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1051" name="A_KuzeyHikaye" fullname="Alabora.Tests.PlayTests.A_KuzeyHikaye" methodname="A_KuzeyHikaye" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="29272969" result="Passed" start-time="2026-12-27 19:39:08Z" end-time="2026-12-27 19:41:43Z" duration="154.903369" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="1200000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1053" name="A_Mekan_BellektenAtilir" fullname="Alabora.Tests.PlayTests.A_Mekan_BellektenAtilir" methodname="A_Mekan_BellektenAtilir" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="714956179" result="Passed" start-time="2026-12-27 19:41:43Z" end-time="2026-12-27 19:41:57Z" duration="13.815036" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1037" name="A_Tirmanma_VeKusbakisiAcilis" fullname="Alabora.Tests.PlayTests.A_Tirmanma_VeKusbakisiAcilis" methodname="A_Tirmanma_VeKusbakisiAcilis" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="2134321665" result="Passed" start-time="2026-12-27 19:41:57Z" end-time="2026-12-27 19:42:05Z" duration="8.242542" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="300000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1054" name="A_Vitrin_360_SilahKesilmez" fullname="Alabora.Tests.PlayTests.A_Vitrin_360_SilahKesilmez" methodname="A_Vitrin_360_SilahKesilmez" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1442809250" result="Passed" start-time="2026-12-27 19:42:05Z" end-time="2026-12-27 19:42:19Z" duration="13.775002" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[VITRIN 
+]]></output>
+            </test-case>
+            <test-case id="1006" name="B_Amiral_Takilmaz" fullname="Alabora.Tests.PlayTests.B_Amiral_Takilmaz" methodname="B_Amiral_Takilmaz" classname="Alabora.Tests.PlayTests" runstate="Explicit" seed="440468397" result="Skipped" label="Explicit" start-time="2026-12-27 19:42:19Z" end-time="2026-12-27 19:42:19Z" duration="0.000360" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="1700000" />
+              </properties>
+            </test-case>
+            <test-case id="1057" name="B_GeriBildirim_092" fullname="Alabora.Tests.PlayTests.B_GeriBildirim_092" methodname="B_GeriBildirim_092" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="2067016650" result="Passed" start-time="2026-12-27 19:42:19Z" end-time="2026-12-27 19:43:32Z" duration="73.428420" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[BOMBA pitch 22 uzaklik 4.0 m, sapma 0.11 m
+BOMBA pitch 12 uzaklik 7.5 m, sapma 0.39 m
+BOMBA pitch 6 uzaklik 10.1 m, sapma 0.42 m
+BOMBA pitch 1 uzaklik 21.8 m, sapma 0.23 m
+BOMBA pitch -6 uzaklik 21.8 m, sapma 0.33 m
+]]></output>
+            </test-case>
+            <test-case id="1049" name="B_OzelOyun_BatanFitilBorda" fullname="Alabora.Tests.PlayTests.B_OzelOyun_BatanFitilBorda" methodname="B_OzelOyun_BatanFitilBorda" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="173302653" result="Passed" start-time="2026-12-27 19:43:32Z" end-time="2026-12-27 19:44:38Z" duration="66.015801" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="1200000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1048" name="B_OzelOyun_ModlarVeEkran" fullname="Alabora.Tests.PlayTests.B_OzelOyun_ModlarVeEkran" methodname="B_OzelOyun_ModlarVeEkran" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1738246401" result="Passed" start-time="2026-12-27 19:44:38Z" end-time="2026-12-27 19:45:50Z" duration="71.342049" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="1200000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1046" name="B_YeniEkranlar_AkisVeGoruntu" fullname="Alabora.Tests.PlayTests.B_YeniEkranlar_AkisVeGoruntu" methodname="B_YeniEkranlar_AkisVeGoruntu" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="791176286" result="Passed" start-time="2026-12-27 19:45:50Z" end-time="2026-12-27 19:46:37Z" duration="47.240466" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1056" name="B_YeniOynanis_KancaBotBombaOmuzDron" fullname="Alabora.Tests.PlayTests.B_YeniOynanis_KancaBotBombaOmuzDron" methodname="B_YeniOynanis_KancaBotBombaOmuzDron" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="509566118" result="Passed" start-time="2026-12-27 19:46:37Z" end-time="2026-12-27 19:47:29Z" duration="52.090826" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1002" name="Bot_HerBolumuOynar_Takilmaz" fullname="Alabora.Tests.PlayTests.Bot_HerBolumuOynar_Takilmaz" methodname="Bot_HerBolumuOynar_Takilmaz" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1347981938" result="Passed" start-time="2026-12-27 19:47:29Z" end-time="2026-12-27 20:00:01Z" duration="752.493660" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1004" name="Bot_KuzeyTipleri" fullname="Alabora.Tests.PlayTests.Bot_KuzeyTipleri" methodname="Bot_KuzeyTipleri" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1515426593" result="Passed" start-time="2026-12-27 20:00:01Z" end-time="2026-12-27 20:22:48Z" duration="1366.899215" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="5400000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1003" name="Bot_OyuncuTipleri_HicbiriTakilmaz" fullname="Alabora.Tests.PlayTests.Bot_OyuncuTipleri_HicbiriTakilmaz" methodname="Bot_OyuncuTipleri_HicbiriTakilmaz" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1871745367" result="Passed" start-time="2026-12-27 20:22:48Z" end-time="2026-12-27 20:54:46Z" duration="1917.609900" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="7200000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1047" name="Bot_OzelOyun_HicbirBolumTakilmaz" fullname="Alabora.Tests.PlayTests.Bot_OzelOyun_HicbirBolumTakilmaz" methodname="Bot_OzelOyun_HicbirBolumTakilmaz" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1862933677" result="Passed" start-time="2026-12-27 20:54:46Z" end-time="2026-12-27 21:15:51Z" duration="1265.036456" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1042" name="Egim_BitinceDusmanNavMesheDoner" fullname="Alabora.Tests.PlayTests.Egim_BitinceDusmanNavMesheDoner" methodname="Egim_BitinceDusmanNavMesheDoner" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="876397771" result="Passed" start-time="2026-12-27 21:15:51Z" end-time="2026-12-27 21:15:55Z" duration="4.425391" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="120000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1032" name="Egim_KosucuKayarDenizeDuser_OyuncuVeGeometriSabit" fullname="Alabora.Tests.PlayTests.Egim_KosucuKayarDenizeDuser_OyuncuVeGeometriSabit" methodname="Egim_KosucuKayarDenizeDuser_OyuncuVeGeometriSabit" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1322860572" result="Passed" start-time="2026-12-27 21:15:55Z" end-time="2026-12-27 21:16:01Z" duration="6.069535" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="120000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1040" name="Egim_SandikVeKenar_DusmanGeriGelmez" fullname="Alabora.Tests.PlayTests.Egim_SandikVeKenar_DusmanGeriGelmez" methodname="Egim_SandikVeKenar_DusmanGeriGelmez" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="950392242" result="Passed" start-time="2026-12-27 21:16:01Z" end-time="2026-12-27 21:16:12Z" duration="10.607112" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="180000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1041" name="Egim_TelefonDuzkenDeBasinca_PlatformYatar" fullname="Alabora.Tests.PlayTests.Egim_TelefonDuzkenDeBasinca_PlatformYatar" methodname="Egim_TelefonDuzkenDeBasinca_PlatformYatar" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1441481246" result="Passed" start-time="2026-12-27 21:16:12Z" end-time="2026-12-27 21:16:15Z" duration="3.291317" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="120000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1039" name="Egim_TitrekElde_EkranSallanmaz" fullname="Alabora.Tests.PlayTests.Egim_TitrekElde_EkranSallanmaz" methodname="Egim_TitrekElde_EkranSallanmaz" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1215171628" result="Passed" start-time="2026-12-27 21:16:15Z" end-time="2026-12-27 21:16:20Z" duration="4.886119" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="120000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1017" name="En_Duyuru" fullname="Alabora.Tests.PlayTests.En_Duyuru" methodname="En_Duyuru" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1676932539" result="Failed" start-time="2026-12-27 21:16:20Z" end-time="2026-12-27 21:16:45Z" duration="24.266244" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  ust uste: 693 Game/Dugme '20 / 20' / yazi 'ULTRA WEAPON'
+ust uste: 693 Game/Dugme '20 / 20' / yazi 'POSEIDON'
+ust uste: 693 Game/Dugme '20 / 20' / yazi 'Press ULTRA when it is full'
+ust uste: 693 Game/yazi 'ULTRA WEAPON' / yazi 'POSEIDON'
+ust uste: 693 Game/ULTRA'ULTRA' / yazi 'Take down the commander with the gold light: he has the reward'
+ust uste: 693 Game/ULTRA'ULTRA' / yazi 'Magnet troops don't slide! Shoot the blue light on their boots first'
+ust uste: 866 Game/yazi 'ULTRA WEAPON' / yazi 'POSEIDON'
+  Expected: True
+  But was:  False
+]]></message>
+                <stack-trace><![CDATA[at Alabora.Tests.PlayTests.YerlesimBitti () [0x0001e] in /github/workspace/Assets/Tests/PlayMode/PlayTests.cs:1212
+at Alabora.Tests.PlayTests+<A_Duyuru>d__75.MoveNext () [0x007a3] in /github/workspace/Assets/Tests/PlayMode/PlayTests.cs:935
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0004e] in ./Library/PackageCache/com.unity.test-framework@112c9c642f3c/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1008" name="En_Ekranlar" fullname="Alabora.Tests.PlayTests.En_Ekranlar" methodname="En_Ekranlar" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1484859711" result="Passed" start-time="2026-12-27 21:16:45Z" end-time="2026-12-27 21:17:01Z" duration="16.586337" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1016" name="En_GeriBildirim" fullname="Alabora.Tests.PlayTests.En_GeriBildirim" methodname="En_GeriBildirim" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="729837082" result="Passed" start-time="2026-12-27 21:17:01Z" end-time="2026-12-27 21:18:13Z" duration="72.387160" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[BOMBA pitch 22 uzaklik 4.0 m, sapma 0.11 m
+BOMBA pitch 12 uzaklik 7.5 m, sapma 0.26 m
+BOMBA pitch 6 uzaklik 10.1 m, sapma 0.25 m
+BOMBA pitch 1 uzaklik 21.8 m, sapma 0.35 m
+BOMBA pitch -6 uzaklik 21.8 m, sapma 0.33 m
+]]></output>
+            </test-case>
+            <test-case id="1010" name="En_Kariyer" fullname="Alabora.Tests.PlayTests.En_Kariyer" methodname="En_Kariyer" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="828189910" result="Passed" start-time="2026-12-27 21:18:13Z" end-time="2026-12-27 21:19:24Z" duration="70.524288" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1013" name="En_Kuzey" fullname="Alabora.Tests.PlayTests.En_Kuzey" methodname="En_Kuzey" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="218550591" result="Passed" start-time="2026-12-27 21:19:24Z" end-time="2026-12-27 21:21:47Z" duration="142.822868" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1014" name="En_Oynanis" fullname="Alabora.Tests.PlayTests.En_Oynanis" methodname="En_Oynanis" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="710309764" result="Passed" start-time="2026-12-27 21:21:47Z" end-time="2026-12-27 21:22:39Z" duration="51.820289" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1011" name="En_OzelOyun" fullname="Alabora.Tests.PlayTests.En_OzelOyun" methodname="En_OzelOyun" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="453251545" result="Passed" start-time="2026-12-27 21:22:39Z" end-time="2026-12-27 21:23:49Z" duration="70.845666" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1012" name="En_OzelOyun2" fullname="Alabora.Tests.PlayTests.En_OzelOyun2" methodname="En_OzelOyun2" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="956956720" result="Passed" start-time="2026-12-27 21:23:49Z" end-time="2026-12-27 21:24:55Z" duration="65.746222" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1062" name="En_Ultra" fullname="Alabora.Tests.PlayTests.En_Ultra" methodname="En_Ultra" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="495141139" result="Passed" start-time="2026-12-27 21:24:55Z" end-time="2026-12-27 21:25:12Z" duration="16.788803" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="1800000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1009" name="En_YeniEkranlar" fullname="Alabora.Tests.PlayTests.En_YeniEkranlar" methodname="En_YeniEkranlar" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="187064934" result="Passed" start-time="2026-12-27 21:25:12Z" end-time="2026-12-27 21:25:58Z" duration="46.383390" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1028" name="En_Yenilikler" fullname="Alabora.Tests.PlayTests.En_Yenilikler" methodname="En_Yenilikler" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="2108744319" result="Passed" start-time="2026-12-27 21:25:58Z" end-time="2026-12-27 21:26:28Z" duration="29.114497" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1029" name="En_Yenilikler2" fullname="Alabora.Tests.PlayTests.En_Yenilikler2" methodname="En_Yenilikler2" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1700179443" result="Passed" start-time="2026-12-27 21:26:28Z" end-time="2026-12-27 21:27:26Z" duration="58.938451" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1043" name="Enerji_4SaniyedeBiter_EgimKendiligindenBiter" fullname="Alabora.Tests.PlayTests.Enerji_4SaniyedeBiter_EgimKendiligindenBiter" methodname="Enerji_4SaniyedeBiter_EgimKendiligindenBiter" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="998683107" result="Passed" start-time="2026-12-27 21:27:26Z" end-time="2026-12-27 21:27:32Z" duration="5.380315" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="120000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1044" name="Gecisler_Duraklatma_Kayit" fullname="Alabora.Tests.PlayTests.Gecisler_Duraklatma_Kayit" methodname="Gecisler_Duraklatma_Kayit" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="332981474" result="Passed" start-time="2026-12-27 21:27:32Z" end-time="2026-12-27 21:27:33Z" duration="0.694921" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="120000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1059" name="Gorev_DenizeDok_SayiDolmadanBitmez_AmaTakilmaz" fullname="Alabora.Tests.PlayTests.Gorev_DenizeDok_SayiDolmadanBitmez_AmaTakilmaz" methodname="Gorev_DenizeDok_SayiDolmadanBitmez_AmaTakilmaz" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1049920282" result="Passed" start-time="2026-12-27 21:27:33Z" end-time="2026-12-27 21:28:01Z" duration="28.571147" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1018" name="Hafif_UcMekandaCizilir" fullname="Alabora.Tests.PlayTests.Hafif_UcMekandaCizilir" methodname="Hafif_UcMekandaCizilir" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1717168542" result="Passed" start-time="2026-12-27 21:28:01Z" end-time="2026-12-27 21:28:27Z" duration="25.911632" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3000000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1031" name="M_Magaza_En" fullname="Alabora.Tests.PlayTests.M_Magaza_En" methodname="M_Magaza_En" classname="Alabora.Tests.PlayTests" runstate="Explicit" seed="1166836527" result="Skipped" label="Explicit" start-time="2026-12-27 21:28:27Z" end-time="2026-12-27 21:28:27Z" duration="0.000004" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3000000" />
+              </properties>
+            </test-case>
+            <test-case id="1030" name="M_Magaza_Tr" fullname="Alabora.Tests.PlayTests.M_Magaza_Tr" methodname="M_Magaza_Tr" classname="Alabora.Tests.PlayTests" runstate="Explicit" seed="1133644531" result="Skipped" label="Explicit" start-time="2026-12-27 21:28:27Z" end-time="2026-12-27 21:28:27Z" duration="0.000002" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3000000" />
+              </properties>
+            </test-case>
+            <test-case id="1019" name="Olcum_KariyerDenge" fullname="Alabora.Tests.PlayTests.Olcum_KariyerDenge" methodname="Olcum_KariyerDenge" classname="Alabora.Tests.PlayTests" runstate="Explicit" seed="1249805003" result="Skipped" label="Explicit" start-time="2026-12-27 21:28:27Z" end-time="2026-12-27 21:28:27Z" duration="0.000001" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3600000" />
+              </properties>
+            </test-case>
+            <test-case id="1058" name="Olcum_Silahlar" fullname="Alabora.Tests.PlayTests.Olcum_Silahlar" methodname="Olcum_Silahlar" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1000187448" result="Passed" start-time="2026-12-27 21:28:27Z" end-time="2026-12-27 21:28:27Z" duration="0.053162" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1063" name="Olcum_SilahlarUltra" fullname="Alabora.Tests.PlayTests.Olcum_SilahlarUltra" methodname="Olcum_SilahlarUltra" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="298513512" result="Passed" start-time="2026-12-27 21:28:27Z" end-time="2026-12-27 21:28:27Z" duration="0.066418" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1020" name="Olcum_ZayifVeUsta" fullname="Alabora.Tests.PlayTests.Olcum_ZayifVeUsta" methodname="Olcum_ZayifVeUsta" classname="Alabora.Tests.PlayTests" runstate="Explicit" seed="230424072" result="Skipped" label="Explicit" start-time="2026-12-27 21:28:27Z" end-time="2026-12-27 21:28:27Z" duration="0.000004" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="5400000" />
+              </properties>
+            </test-case>
+            <test-case id="1035" name="Oyna_Dugmesi_YukleniyorSonraOyun" fullname="Alabora.Tests.PlayTests.Oyna_Dugmesi_YukleniyorSonraOyun" methodname="Oyna_Dugmesi_YukleniyorSonraOyun" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1286561139" result="Passed" start-time="2026-12-27 21:28:27Z" end-time="2026-12-27 21:28:28Z" duration="0.670919" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="300000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1033" name="Oyuncu_ComelirZiplarSilahDegistirir" fullname="Alabora.Tests.PlayTests.Oyuncu_ComelirZiplarSilahDegistirir" methodname="Oyuncu_ComelirZiplarSilahDegistirir" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1577724934" result="Passed" start-time="2026-12-27 21:28:28Z" end-time="2026-12-27 21:28:44Z" duration="15.767691" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="120000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1007" name="Tani_AcemiBolum8" fullname="Alabora.Tests.PlayTests.Tani_AcemiBolum8" methodname="Tani_AcemiBolum8" classname="Alabora.Tests.PlayTests" runstate="Explicit" seed="970983228" result="Skipped" label="Explicit" start-time="2026-12-27 21:28:44Z" end-time="2026-12-27 21:28:44Z" duration="0.000005" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="1200000" />
+              </properties>
+            </test-case>
+            <test-case id="1015" name="Telsiz_KayipMesajiYazar_DonenOyuncuyaOdul" fullname="Alabora.Tests.PlayTests.Telsiz_KayipMesajiYazar_DonenOyuncuyaOdul" methodname="Telsiz_KayipMesajiYazar_DonenOyuncuyaOdul" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1472390480" result="Passed" start-time="2026-12-27 21:28:44Z" end-time="2026-12-27 21:28:46Z" duration="2.379655" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="300000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1061" name="U_UltraCephanelikVeMagaza" fullname="Alabora.Tests.PlayTests.U_UltraCephanelikVeMagaza" methodname="U_UltraCephanelikVeMagaza" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="516628133" result="Passed" start-time="2026-12-27 21:28:46Z" end-time="2026-12-27 21:29:03Z" duration="16.860724" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="1800000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1060" name="U_UltraSilahlar_AtesEderVeBiter" fullname="Alabora.Tests.PlayTests.U_UltraSilahlar_AtesEderVeBiter" methodname="U_UltraSilahlar_AtesEderVeBiter" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="901631140" result="Passed" start-time="2026-12-27 21:29:03Z" end-time="2026-12-27 21:32:04Z" duration="181.611736" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="3600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1022" name="Y_AkinKarti_DurdururSecinceSurer" fullname="Alabora.Tests.PlayTests.Y_AkinKarti_DurdururSecinceSurer" methodname="Y_AkinKarti_DurdururSecinceSurer" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1095081744" result="Passed" start-time="2026-12-27 21:32:04Z" end-time="2026-12-27 21:32:35Z" duration="30.088509" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1027" name="Y_BolumAcilisi_UcMekan" fullname="Alabora.Tests.PlayTests.Y_BolumAcilisi_UcMekan" methodname="Y_BolumAcilisi_UcMekan" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1473701555" result="Passed" start-time="2026-12-27 21:32:35Z" end-time="2026-12-27 21:32:42Z" duration="7.326334" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="900000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1021" name="Y_EgmeOrnegi_GosterirSonraSusar" fullname="Alabora.Tests.PlayTests.Y_EgmeOrnegi_GosterirSonraSusar" methodname="Y_EgmeOrnegi_GosterirSonraSusar" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1393711965" result="Passed" start-time="2026-12-27 21:32:42Z" end-time="2026-12-27 21:33:36Z" duration="54.332629" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1026" name="Y_GuverteAltinaDusen_GeriDoner" fullname="Alabora.Tests.PlayTests.Y_GuverteAltinaDusen_GeriDoner" methodname="Y_GuverteAltinaDusen_GeriDoner" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="290204817" result="Passed" start-time="2026-12-27 21:33:36Z" end-time="2026-12-27 21:33:43Z" duration="6.499065" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="300000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[Alabora] Oyuncu guverteye geri alindi
+[Alabora] Oyuncu guverteye geri alindi
+[OLCUM] bastirma 42 en alcak 0
+]]></output>
+            </test-case>
+            <test-case id="1025" name="Y_Patlama_Goruntusu" fullname="Alabora.Tests.PlayTests.Y_Patlama_Goruntusu" methodname="Y_Patlama_Goruntusu" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="965560432" result="Passed" start-time="2026-12-27 21:33:43Z" end-time="2026-12-27 21:33:47Z" duration="4.592093" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1024" name="Y_Sandik_MermiIzi_Sicrama" fullname="Alabora.Tests.PlayTests.Y_Sandik_MermiIzi_Sicrama" methodname="Y_Sandik_MermiIzi_Sicrama" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1247598918" result="Passed" start-time="2026-12-27 21:33:47Z" end-time="2026-12-27 21:33:53Z" duration="6.148339" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1023" name="Y_SonDusman_ZaferSirasi_AzKaldi" fullname="Alabora.Tests.PlayTests.Y_SonDusman_ZaferSirasi_AzKaldi" methodname="Y_SonDusman_ZaferSirasi_AzKaldi" classname="Alabora.Tests.PlayTests" runstate="Runnable" seed="1641808017" result="Passed" start-time="2026-12-27 21:33:53Z" end-time="2026-12-27 21:34:51Z" duration="57.734588" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="600000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: /root/.config/unity3d/Burak Soylu/ALABORA/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
