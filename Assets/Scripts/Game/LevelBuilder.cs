@@ -151,6 +151,14 @@ namespace Alabora
                 rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 1.5f)); rt.spawns.Add(new Vector3(x, 0f, rt.halfL - 4.5f));
                 rt.backSpawns.Add(new Vector3(x, 0f, -rt.halfL + 0.9f));
             }
+            // Kirilan sandiklar: biri bomba, biri can. Ilk bolum yalniz temel kurallari ogretir.
+            if (Yenilik.Acik(Yeni.KirikSandik) && rt.cfg.barrels > 0)
+                for (int i = 0; i < 2; i++)
+                    for (int d = 0; d < 30; d++)
+                    {
+                        Vector3 p = new Vector3(Range(rng, -rt.halfW + 1.6f, rt.halfW - 1.6f), 0.43f, Range(rng, -rt.halfL + 7f, rt.halfL - 7f)); if (TooClose(placed, p, 2.1f)) continue;
+                        placed.Add(p); rt.barrels.Add(Barrel.Sandik(root, p, i == 0)); break;
+                    }
         }
 
         static Transform Collide(Transform root, string name, Vector3 p, Vector3 s)

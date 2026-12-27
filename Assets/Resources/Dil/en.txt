@@ -737,3 +737,75 @@ HASAR/SN {0} ~ DMG/S {0}
 MENZİL {0} m ~ RANGE {0} m
 ŞARJÖR {0} ~ MAG {0}
 KOŞU %{0} ~ SPEED {0}%
+
+GÜCÜNÜ SEÇ ~ PICK A POWER
+Bölüm bitene kadar senin ~ Yours until the chapter ends
+YENİ GÜÇ ~ NEW POWER
+GÜÇLENİR ~ UPGRADE
+AKIN GELİYOR ~ WAVE INCOMING
+SEKEN MERMİ ~ RICOCHET
+AĞIR OMURGA ~ HEAVY KEEL
+KAFA AVCISI ~ HEADHUNTER
+BARUTLU UÇ ~ POWDER TIP
+HIZLI TETİK ~ FAST TRIGGER
+BOL MERMİ ~ DEEP MAGS
+HAFİF BOT ~ LIGHT BOOTS
+ZIRH DELEN ~ ARMOR PIERCER
+SON NEFES ~ LAST BREATH
+DENİZ KURDU ~ SEA WOLF
+BOMBA KEMERİ ~ BOMB BELT
+SEKEN MERMİ x2 ~ RICOCHET x2
+AĞIR OMURGA x2 ~ HEAVY KEEL x2
+KAFA AVCISI x2 ~ HEADHUNTER x2
+BARUTLU UÇ x2 ~ POWDER TIP x2
+HIZLI TETİK x2 ~ FAST TRIGGER x2
+BOL MERMİ x2 ~ DEEP MAGS x2
+HAFİF BOT x2 ~ LIGHT BOOTS x2
+ZIRH DELEN x2 ~ ARMOR PIERCER x2
+DENİZ KURDU x2 ~ SEA WOLF x2
+BOMBA KEMERİ x2 ~ BOMB BELT x2
+Vurduğun mermi yakındaki düşmana seker ~ Your hits bounce to a nearby enemy
+Gemi yatınca düşman %35 hızlı kayar ~ Enemies slide 35% faster when you tilt
+Kafadan indirince 8 can gelir ~ Headshot kills restore 8 HP
+Her dört düşmandan biri patlayarak düşer ~ Every fourth gun kill explodes
+Silahlar %20 hızlı ateş eder ~ Guns fire 20% faster
+Şarjörlere %35 fazla mermi ~ 35% more rounds in every mag
+%12 hızlı koşarsın ~ You run 12% faster
+Bütün silahlarda %20 fazla hasar ~ 20% more damage with every gun
+Öldüğünde bir kez %40 canla kalkarsın ~ Once, get back up with 40% HP
+Denize döktüğün her düşman 5 can verir ~ Each enemy you dump restores 5 HP
+Hemen 2 el bombası, sonra her akında 1 ~ 2 grenades now, then 1 every wave
+GÜVERTE TEMİZ ~ DECK CLEAR
+ÜÇÜ BİRDEN ~ TRIPLE DUMP
+GÜVERTEYİ SÜPÜRDÜN ~ DECK SWEPT
+HAVADA VURDUN ~ MID-AIR HIT
+DENİZE UÇURDUN ~ BLOWN OVERBOARD
+DALGAYLA BİRLİKTE ~ RODE THE WAVE
++1 BOMBA ~ +1 GRENADE
++20 CAN ~ +20 HP
+SİLAH USTALIĞI ~ WEAPON MASTERY
+ACEMİ ~ ROOKIE
+TECRÜBELİ ~ SKILLED
+ALTIN USTA ~ GOLD MASTER
+KARA ELMAS ~ BLACK DIAMOND
+ALTIN ~ GOLD
++{0} CP kazandın ~ You earned +{0} CP
+Yeni kaplaman CEPHANELİK'te ~ Your new skin is in the ARMORY
+Bu silahla 250 düşman indirene ~ For 250 kills with this gun
+Bu silahla 800 düşman indirene ~ For 800 kills with this gun
+{0} / {1} DÜŞMAN ~ {0} / {1} KILLS
+TECRÜBELİ için {0} ~ {0} to SKILLED
+ALTIN USTA için {0} ~ {0} to GOLD MASTER
+KARA ELMAS için {0} ~ {0} to BLACK DIAMOND
+Bütün kademeler açık ~ All tiers unlocked
+DİĞERLERİ ~ MORE
+Son bölüm kaldı ~ One chapter to go
+{0} bölüm kaldı ~ {0} chapters to go
+ÇOK AZ KALMIŞTI ~ SO CLOSE
+YARIDAN FAZLASI BİTTİ ~ MORE THAN HALFWAY
+ISINDIN, DEVAM ~ WARMED UP, KEEP GOING
+DAHA YENİ BAŞLADIN ~ JUST GETTING STARTED
+Nişan yardımı ~ Aim assist
+Akıllı zorluk ~ Smart difficulty
+HAFİF ~ LIGHT
+GÜÇLÜ ~ STRONG

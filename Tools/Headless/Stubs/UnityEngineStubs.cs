@@ -329,6 +329,7 @@ namespace UnityEngine
     [Flags] public enum AdditionalCanvasShaderChannels { None = 0, TexCoord1 = 1, TexCoord2 = 2, TexCoord3 = 4 }
     public struct UIVertex { public Vector3 position; public Color color; public Vector4 uv0, uv1, uv2, uv3; public static UIVertex simpleVert; }
     public enum RenderMode { ScreenSpaceOverlay, ScreenSpaceCamera, WorldSpace }
+    public class CanvasGroup : Behaviour { public float alpha; public bool interactable, blocksRaycasts; }
     public class Canvas : Behaviour
     {
         public Camera worldCamera { get; set; } public float planeDistance { get; set; }

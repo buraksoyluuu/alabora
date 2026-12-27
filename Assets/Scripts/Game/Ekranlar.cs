@@ -130,15 +130,22 @@ namespace Alabora
         readonly Image[] kilitB = new Image[6];
         List<int> YuvaSilahlari() { List<int> l = new List<int>(); for (int i = 0; i < Cephane.Silahlar.Length; i++) if (Cephane.Silahlar[i].yuva == yuva) l.Add(i); return l; }
         List<int> TurEklentileri() { List<int> l = new List<int>(); for (int i = 0; i < Cephane.Eklentiler.Length; i++) if ((int)Cephane.Eklentiler[i].tur == eklentiTur) l.Add(i); return l; }
-        List<int> TurGiysileri() { List<int> l = new List<int>(); for (int i = 0; i < Cephane.Giysiler.Length; i++) if ((int)Cephane.Giysiler[i].tur == giysiTur) l.Add(i); return l; }
+        List<int> TurGiysileri() { List<int> l = new List<int>(); for (int i = 0; i < Cephane.Giysiler.Length; i++) if ((int)Cephane.Giysiler[i].tur == giysiTur && (i != UstalikKurali.Altin && i != UstalikKurali.Elmas || Yenilik.Acik(Yeni.Ustalik))) l.Add(i); return l; }
         /// <summary>Oyunun baska yerinden dogrudan bir silaha gitmek icin.</summary>
         public void SilahaBak(int no) { sekme = 0; yuva = Cephane.Silahlar[no].yuva; bakilan = no; eklentiTur = -1; if (g.flow.Current == ScreenId.Cephanelik) CepDoldur(); }
         public void SekmeAc(int s) { sekme = s; eklentiTur = -1; if (g.flow.Current == ScreenId.Cephanelik) CepDoldur(); }
 
-        void SolBas(int k) { if (sekme == 0) { if (k > 3) return; yuva = k; bakilan = g.save.env.secili[k]; eklentiTur = -1; } else { giysiTur = k; giysiSec = k < 4 ? g.save.env.giyili[k] : g.save.env.kaplama[bakilan]; } CepDoldur(); }
+        /// <summary>Eldeki silahin kaplama sayfasini acar.</summary>
+        public void KaplamaBak(int no) { sekme = 1; giysiTur = 4; giysiSec = no; sagSayfa = TurGiysileri().IndexOf(no) >= 5 ? 1 : 0; CepDoldur(); }
+        /// <summary>Altidan uzun listede son satir oteki sayfayi acar.</summary>
+        int sagSayfa; int SagNo(List<int> l, int i) { if (l.Count <= 6) return i < l.Count ? l[i] : -1; if (i == 5) return -2; int k = sagSayfa * 5 + i; return k < l.Count ? l[k] : -1; }
+        /// <summary>Ustalik kaplamasi silah basina acilir.</summary>
+        bool GiysiVar(int no) { return g.save.env.giysi[no] && (Cephane.Giysiler[no].tur != GiysiTur.Kaplama || UstalikKurali.Acik(no, g.save.iler.silahOlum[bakilan])); }
+
+        void SolBas(int k) { if (sekme == 0) { if (k > 3) return; yuva = k; bakilan = g.save.env.secili[k]; eklentiTur = -1; } else { giysiTur = k; giysiSec = k < 4 ? g.save.env.giyili[k] : g.save.env.kaplama[bakilan]; int s = TurGiysileri().IndexOf(giysiSec); sagSayfa = s >= 5 ? 1 : 0; } CepDoldur(); }
         void SagBas(int k)
         {
-            if (sekme == 1) { List<int> l = TurGiysileri(); if (k < l.Count) giysiSec = l[k]; } else if (eklentiTur >= 0) { List<int> l = TurEklentileri(); if (k < l.Count) eklentiSec = l[k]; } else { List<int> l = YuvaSilahlari(); if (k < l.Count) bakilan = l[k]; } CepDoldur();
+            if (sekme == 1) { int n = SagNo(TurGiysileri(), k); if (n == -2) { sagSayfa = 1 - sagSayfa; } else if (n >= 0) giysiSec = n; } else if (eklentiTur >= 0) { List<int> l = TurEklentileri(); if (k < l.Count) eklentiSec = l[k]; } else { List<int> l = YuvaSilahlari(); if (k < l.Count) bakilan = l[k]; } CepDoldur();
         }
         bool SilahAcik(int no) { SilahTanim t = Cephane.Silahlar[no]; if (t.yol != Edinme.Oyun) return g.save.env.silah[no]; Donanim d = g.Donanimim(false); return no == 2 || d.silah[no]; }
 
@@ -147,7 +154,7 @@ namespace Alabora
             Envanter e = g.save.env; bool ok = false; string ne = "";
             if (sekme == 1)
             {
-                GiysiTanim t = Cephane.Giysiler[giysiSec]; ne = t.kod; if (e.giysi[giysiSec]) { if (t.tur == GiysiTur.Kaplama) e.Kapla(bakilan, giysiSec); else e.Giy(giysiSec); g.Kaydet(); CepDoldur(); return; }
+                GiysiTanim t = Cephane.Giysiler[giysiSec]; ne = t.kod; if (GiysiVar(giysiSec)) { if (t.tur == GiysiTur.Kaplama) e.Kapla(bakilan, giysiSec); else e.Giy(giysiSec); g.Kaydet(); CepDoldur(); return; }
                 if (t.yol == Edinme.Para) { g.gelir.SatinAl(Cephane.GiysiUrunu(giysiSec).kod, null); return; } if (t.yol != Edinme.Cp) return; if (e.cp < t.fiyat) { CpYok(t.fiyat - e.cp); return; } ok = e.GiysiAl(giysiSec); if (ok) { if (t.tur == GiysiTur.Kaplama) e.Kapla(bakilan, giysiSec); else e.Giy(giysiSec); }
             }
             else if (eklentiTur >= 0 && eklentiSec >= 0) { EklentiTanim t = Cephane.Eklentiler[eklentiSec]; ne = t.kod; if (e.eklenti[eklentiSec]) { e.Tak(bakilan, eklentiSec); g.audioHub.Play(Sfx.SarjorTak, 0.8f); g.Kaydet(); CepDoldur(); return; } if (e.cp < t.fiyat) { CpYok(t.fiyat - e.cp); return; } ok = e.EklentiAl(eklentiSec); if (ok) e.Tak(bakilan, eklentiSec); }
@@ -165,7 +172,7 @@ namespace Alabora
         /// <summary>Silahta aciklama tek satir; giyimde askerin soluna, dar sutuna satir satir yazilir.</summary>
         void NotYeri(bool dar) { UIKit.Place(urunNot.rectTransform, C, dar ? new Vector2(-126f, 62f) : new Vector2(-46f, 88f), dar ? new Vector2(136f, 72f) : new Vector2(296f, 20f)); urunNot.alignment = dar ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft; }
         /// <summary>Basariyla acilan giysinin sarti; ilerleme varsa yazilir.</summary>
-        string Sart(GiysiTanim q) { return q.no == 10 ? "ALBAY OLUNCA AÇILIR" : q.no == 4 ? "SV. 3 KAPTANI YENİNCE" : q.no == 23 ? "2.000 DENİZE DÖK" : q.no == 24 ? "AMİRAL'İ YENİNCE" : "BAŞARIYLA AÇILIR"; }
+        string Sart(GiysiTanim q) { if (q.no == UstalikKurali.Altin || q.no == UstalikKurali.Elmas) return KariyerKurali.Sayi(g.save.iler.silahOlum[bakilan]) + " / " + UstalikKurali.Esik[q.no == UstalikKurali.Altin ? 1 : 2] + " DÜŞMAN"; return q.no == 10 ? "ALBAY OLUNCA AÇILIR" : q.no == 4 ? "SV. 3 KAPTANI YENİNCE" : q.no == 23 ? "2.000 DENİZE DÖK" : q.no == 24 ? "AMİRAL'İ YENİNCE" : "BAŞARIYLA AÇILIR"; }
         string SetFiyat(int giysi) { Cephane.Urun u = Cephane.GiysiUrunu(giysi); string f = g.gelir.Fiyat(u); return f != "" ? f : ""; }
         void CepDoldur()
         {
@@ -193,10 +200,10 @@ namespace Alabora
             {
                 for (int i = 0; i < 5; i++) { solB[i].gameObject.SetActive(true); solB[i].GetComponentInChildren<Text>().text = i == 4 ? "KAPLAMA" : Cephane.GiysiAd[i]; Sec(solB[i], i == giysiTur); } if ((int)Cephane.Giysiler[giysiSec].tur != giysiTur) giysiSec = giysiTur < 4 ? e.giyili[giysiTur] : e.kaplama[bakilan]; GiysiTanim t = Cephane.Giysiler[giysiSec]; bool kap = t.tur == GiysiTur.Kaplama; urunAd.text = t.ad; NotYeri(!kap); urunNot.text = t.not; if (vitrinCep != null) vitrinCep.elYakin = t.tur == GiysiTur.Eldiven;
                 if (vitrinCep != null) { if (kap) { int[] ek = new int[5]; for (int i = 0; i < 5; i++) ek[i] = e.Takili(bakilan, (EklentiTur)i); vitrinCep.Silah(bakilan, ek, giysiSec); } else vitrinCep.Asker(e, giysiSec); }
-                l = TurGiysileri(); int takili = kap ? e.kaplama[bakilan] : e.giyili[giysiTur]; for (int i = 0; i < 6; i++) { bool v = i < l.Count; sagB[i].gameObject.SetActive(v); if (!v) continue; GiysiTanim q = Cephane.Giysiler[l[i]]; sagB[i].GetComponentInChildren<Text>().text = q.ad; sagAlt[i].text = takili == l[i] ? "ÜZERİNDE" : e.giysi[l[i]] ? "SENDE VAR" : q.yol == Edinme.Cp ? KariyerKurali.Sayi(q.fiyat) + " CP" : q.yol == Edinme.Basari ? Sart(q) : "PARALI SET " + SetFiyat(l[i]); Sec(sagB[i], giysiSec == l[i]); kilitB[i].gameObject.SetActive(!e.giysi[l[i]] && q.yol != Edinme.Cp); }
-                bool var = e.giysi[giysiSec]; etkin = var ? takili != giysiSec : t.yol == Edinme.Cp; s = var ? (takili == giysiSec ? "ÜZERİNDE" : "KULLAN") : t.yol == Edinme.Cp ? KariyerKurali.Sayi(t.fiyat) + " CP" : t.yol == Edinme.Basari ? Sart(t) : "MAĞAZADA YAKINDA"; if (!var && t.yol == Edinme.Para) { Cephane.Urun u = Cephane.GiysiUrunu(giysiSec); string f = g.gelir.Fiyat(u); if (f != "") { s = "SETİ AL  " + f; etkin = true; }   // oyuncu parcaya kendi bakti: satin alma dogrudan acik
+                l = TurGiysileri(); int takili = kap ? e.kaplama[bakilan] : e.giyili[giysiTur]; for (int i = 0; i < 6; i++) { int no = SagNo(l, i); sagB[i].gameObject.SetActive(no != -1); if (no == -1) continue; if (no == -2) { sagB[i].GetComponentInChildren<Text>().text = "DİĞERLERİ"; sagAlt[i].text = sagSayfa + 1 + " / 2"; Sec(sagB[i], false); kilitB[i].gameObject.SetActive(false); continue; } GiysiTanim q = Cephane.Giysiler[no]; sagB[i].GetComponentInChildren<Text>().text = q.ad; sagAlt[i].text = takili == no ? "ÜZERİNDE" : GiysiVar(no) ? "SENDE VAR" : q.yol == Edinme.Cp ? KariyerKurali.Sayi(q.fiyat) + " CP" : q.yol == Edinme.Basari ? Sart(q) : "PARALI SET " + SetFiyat(no); Sec(sagB[i], giysiSec == no); kilitB[i].gameObject.SetActive(!GiysiVar(no) && q.yol != Edinme.Cp); }
+                bool var = GiysiVar(giysiSec); etkin = var ? takili != giysiSec : t.yol == Edinme.Cp; s = var ? (takili == giysiSec ? "ÜZERİNDE" : "KULLAN") : t.yol == Edinme.Cp ? KariyerKurali.Sayi(t.fiyat) + " CP" : t.yol == Edinme.Basari ? Sart(t) : "MAĞAZADA YAKINDA"; if (!var && t.yol == Edinme.Para) { Cephane.Urun u = Cephane.GiysiUrunu(giysiSec); string f = g.gelir.Fiyat(u); if (f != "") { s = "SETİ AL  " + f; etkin = true; }   // oyuncu parcaya kendi bakti: satin alma dogrudan acik
                 }
-                ekNot.text = kap ? Cephane.Silahlar[bakilan].ad + " için" : t.tur == GiysiTur.Yelek ? "Yeleklerin etkisi gerçek: seçince oyunda geçerli olur" : "Yalnız görünüş; menüde, 3. şahıs kamerada ve helikopterde görünür";
+                ekNot.text = kap ? Cephane.Silahlar[bakilan].ad + (Yenilik.Acik(Yeni.Ustalik) ? ": " + UstalikKurali.Ad[UstalikKurali.Kademe(g.save.iler.silahOlum[bakilan])] : " için") : t.tur == GiysiTur.Yelek ? "Yeleklerin etkisi gerçek: seçince oyunda geçerli olur" : "Yalnız görünüş; menüde, 3. şahıs kamerada ve helikopterde görünür";
             }
             anaY.text = s; ana.interactable = etkin; Levha al = (Levha)ana.targetGraphic; al.color = etkin ? Pal.UiButton : Pal.UiDim; al.Isik(etkin ? 1f : 0f); dene.gameObject.SetActive(deneV); RectTransform ar = (RectTransform)ana.transform; ar.sizeDelta = new Vector2(deneV ? 94f : 204f, 50f); ar.anchoredPosition = new Vector2(deneV ? 277f : 222f, -158f);
         }

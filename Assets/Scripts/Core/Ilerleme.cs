@@ -152,7 +152,7 @@ namespace Alabora
         {
             string s; if (v.TryGetValue("min_supported_version", out s)) enAzSurum = s; if (v.TryGetValue("recommended_version", out s)) onerilenSurum = s;
             float f; if (Al(v, "inter_wins", out f)) reklamKazanma = Mathf.Clamp((int)f, 1, 20); if (Al(v, "inter_min_level", out f)) reklamBolum = Mathf.Clamp((int)f, 3, 99); if (Al(v, "inter_seconds", out f)) reklamSure = Mathf.Clamp(f, 60f, 3600f); if (Al(v, "difficulty", out f)) zorluk = Mathf.Clamp(f, 0.6f, 1.5f);
-            if (v.TryGetValue("ads_enabled", out s)) reklam = s != "false" && s != "0"; if (v.TryGetValue("offers_enabled", out s)) teklif = s != "false" && s != "0"; if (v.TryGetValue("ads_live", out s)) canliReklam = s == "true" || s == "1";
+            if (v.TryGetValue("features_off", out s)) Yenilik.Kapat(s); if (v.TryGetValue("ads_enabled", out s)) reklam = s != "false" && s != "0"; if (v.TryGetValue("offers_enabled", out s)) teklif = s != "false" && s != "0"; if (v.TryGetValue("ads_live", out s)) canliReklam = s == "true" || s == "1";
         }
         static bool Al(System.Collections.Generic.IDictionary<string, string> v, string k, out float f) { string s; f = 0f; return v.TryGetValue(k, out s) && float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out f); }
         /// <summary>a surumu b'den kucuk mu. Bos ya da bozuk b hicbir surumu engellemez.</summary>

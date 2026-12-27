@@ -37,7 +37,7 @@ namespace Alabora
         Text dalgaYazi; float dalgaNabiz, kalpT, kalpVur; RectTransform canKutu;
         RectTransform odulKart; GameObject odulOn, odulArka; Levha odulFoto; Text odulUst, odulAd, odulNot; float odulT;
         /// <summary>Oyun durmadan, sol ustte donerek acilan odul karti.</summary>
-        public void OdulKarti(string ust, string ad, string not) { odulUst.text = ust; odulAd.text = ad; odulNot.text = not; odulFoto.Foto(ad == "SAĞLIK PAKETİ" ? "odul_yelek" : ad == "DOLU KEMER" ? "guc_1" : ad == "DENGE SERUMU" ? "guc_0" : "odul_mermi"); odulT = 3.6f; g.audioHub.Play(Sfx.Kart, 0.6f); }
+        public void OdulKarti(string ust, string ad, string not, string foto = null) { odulUst.text = ust; odulAd.text = ad; odulNot.text = not; odulFoto.Foto(foto != null ? foto : ad == "SAĞLIK PAKETİ" ? "odul_yelek" : ad == "DOLU KEMER" ? "guc_1" : ad == "DENGE SERUMU" ? "guc_0" : "odul_mermi"); odulT = 3.6f; g.audioHub.Play(Sfx.Kart, 0.6f); }
         void OdulTick(float udt)
         {
             bool v = odulT > 0f; if (odulKart.gameObject.activeSelf != v) odulKart.gameObject.SetActive(v); if (!v) return;
@@ -224,7 +224,8 @@ namespace Alabora
             if (!t) return; bool uy = g.ozel.isyan.Uyariyor || g.ozel.isyan.Yatiyor, tut = g.ozel.Tutunuyor; tiltImg.Duzey(tut ? 1f : uy ? 0.75f : 0.25f); tiltImg.Basili(tut); tiltImg.Renk(tut ? new Color(0.42f, 0.56f, 0.24f) : uy ? new Color(0.80f, 0.24f, 0.09f) : new Color(0.28f, 0.33f, 0.36f)); float k = uy && !tut ? 1f + 0.10f * Mathf.Sin(Time.unscaledTime * 16f) : 1f; tiltImg.rectTransform.localScale = new Vector3(k, k, 1f);
         }
         public void DamageFlash() { flash = 1f; }
-        public void Isabet(bool kill) { isabetT = kill ? 0.32f : 0.14f; if (isabet != null) isabet.color = kill ? new Color(1f, 0.2f, 0.12f) : Color.white; }
+        public void Isabet(bool kill, bool kafa = false) { isabetT = kafa ? 0.42f : kill ? 0.32f : 0.14f; if (isabet == null) return; isabet.color = kafa ? new Color(1f, 0.74f, 0.22f) : kill ? new Color(1f, 0.2f, 0.12f) : Color.white; isabetBoy = kafa ? 1.55f : kill ? 1.25f : 1f; }
+        float isabetBoy = 1f;
         /// <summary>Vurulan dusmanin kalan cani, nisanin hemen altinda kisa sure gorunur.</summary>
         public void HedefCan(float oran) { hedefOran = Mathf.Clamp01(oran); hedefT = 1.1f; }
         public void DamageFrom(Vector3 p) { yonT = 1.1f; yonYer = p; }
@@ -284,7 +285,7 @@ namespace Alabora
             if (flash > 0f) flash = Mathf.Max(0f, flash - udt * 2f);
             if (isabet != null)
             {
-                isabetT -= udt; bool a = isabetT > 0f; if (isabet.gameObject.activeSelf != a) isabet.gameObject.SetActive(a);
+                isabetT -= udt; bool a = isabetT > 0f; if (isabet.gameObject.activeSelf != a) isabet.gameObject.SetActive(a); if (a) { isabetBoy = Mathf.MoveTowards(isabetBoy, 1f, udt * 4f); isabet.rectTransform.localScale = Vector3.one * isabetBoy; }
                 yonT -= udt; a = yonT > 0f; if (yon.gameObject.activeSelf != a) yon.gameObject.SetActive(a);
                 if (a)
                 {

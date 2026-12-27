@@ -58,5 +58,11 @@ GECTI   OzelOyun_Isyan_Merdiven_Pil
 GECTI   OzelOyun_Batan_Fitil_Borda
 GECTI   Dil_IngilizceKaliplar
 GECTI   Kalite_ZayifTelefonHafifBaslar_KilitliTelefonBozulmaz
+GECTI   Yenilik_UzaktanKapanir_BosListeHepsiniAcar
+GECTI   KosuGucu_UcFarkliKart_IkiKezdenFazlaAlinmaz_ZamaniDogru
+GECTI   KartSecilirken_YeniAkinGelmez
+GECTI   Ustalik_SilahBasina_HakEdilmeyenKaplamaTakilmaz
+GECTI   AkilliZorluk_KazananSertlesir_KaybedenHizlaRahatlar
+GECTI   Huner_TekEgimdeUcVeBes_CpSiniri
 GECTI   ReklamKurali_IlkUcBolumdeYok_SikGosterilmez
-Kural testleri: 61 gecti, 0 kaldi
+Kural testleri: 67 gecti, 0 kaldi
