@@ -50,6 +50,19 @@ def yaz(tur, ust_tur, ust, mevcut, loc, attr):
     return call("POST", f"/v1/{tur}", {"data": {"type": tur, "attributes": {"locale": loc, **attr}, "relationships": {ad: {"data": {"type": ust_tur, "id": ust}}}}})["data"]["id"]
 
 
+
+def inceleme():
+    """Yalniz okur: gonderimlerin ve icindeki kalemlerin durumu. Ret gerekcesini API vermez."""
+    aid = app_id()
+    for r in call("GET", "/v1/reviewSubmissions", params={"filter[app]": aid, "limit": 5})["data"]:
+        a = r["attributes"]; print("sürüm gönderim", a.get("submittedDate"), a.get("state"))
+        d = call("GET", f"/v1/reviewSubmissions/{r['id']}/items", params={"limit": 50, "include": "appStoreVersion"})
+        for x in d["data"]:
+            print("sürüm   kalem", x["attributes"], [k for k, v in x.get("relationships", {}).items() if (v or {}).get("data")])
+    for x in call("GET", f"/v1/apps/{aid}/inAppPurchasesV2", params={"limit": 50})["data"]:
+        print("sürüm   ürün", x["attributes"].get("productId"), x["attributes"].get("state"))
+
+
 def metin():
     aid = app_id(); vid = surum(aid); iid = bilgi(aid)["id"]
     m1 = {x["attributes"]["locale"]: x["id"] for x in call("GET", f"/v1/appInfos/{iid}/appInfoLocalizations")["data"]}
