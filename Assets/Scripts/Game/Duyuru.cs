@@ -21,7 +21,7 @@ namespace Alabora
         public Duyuru(Transform p)
         {
             Vector2 ust = new Vector2(0.5f, 1f), orta = new Vector2(0.5f, 0.5f);
-            levha = Levha.Koy("Duyuru", p, LevhaTur.Plaka, Celik, 11f); kok = levha.rectTransform; UIKit.Place(kok, ust, new Vector2(0f, -39f), new Vector2(300f, 44f)); kok.pivot = new Vector2(0.5f, 1f);
+            levha = Levha.Koy("Duyuru", p, LevhaTur.Plaka, Celik, 11f); kok = levha.rectTransform; UIKit.Place(kok, ust, new Vector2(0f, -45f), new Vector2(300f, 44f)); kok.pivot = new Vector2(0.5f, 1f);
             sol = Serit("SeritSol", new Vector2(0f, 0.5f), 1f); sag = Serit("SeritSag", new Vector2(1f, 0.5f), -1f);
             ana = UIKit.Vur(UIKit.LabelAt(kok, "", 30, orta, Vector2.zero, new Vector2(280f, 36f))); alt = UIKit.Vur(UIKit.LabelAt(kok, "", 17, orta, Vector2.zero, new Vector2(280f, 20f))); levha.gameObject.SetActive(false);
             for (int i = 0; i < satir.Length; i++)

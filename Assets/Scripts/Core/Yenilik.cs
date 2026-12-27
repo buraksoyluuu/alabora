@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Alabora
 {
     /// <summary>Ayri ayri kapatilabilen ozellikler. Sorun cikaran, surum beklemeden uzaktan ayarla gizlenir (features_off).</summary>
-    public enum Yeni { VurusHissi, SonDusman, NisanYardimi, ZaferSirasi, Ustalik, AzKaldi, AkilliZorluk, AkinKarti, Huner, MermiIzi, KirikSandik, BuyukSicrama, BolumAcilisi }
+    public enum Yeni { VurusHissi, SonDusman, NisanYardimi, ZaferSirasi, Ustalik, AzKaldi, AkilliZorluk, AkinKarti, Huner, MermiIzi, KirikSandik, BuyukSicrama, BolumAcilisi, EgmeOrnegi, OtoNisan, Efsane }
     public static class Yenilik
     {
         static readonly bool[] kapali = new bool[Enum.GetValues(typeof(Yeni)).Length];
@@ -42,6 +42,39 @@ namespace Alabora
         public static float Aci(int d, float taban, float gorus, float saniyedeAtis)
         {
             if (d <= 0) return 0f; float k = gorus < 18f ? 0.6f : saniyedeAtis >= 10f ? 1.2f : 1f; return taban * k * (d == 1 ? 1f : 1.6f);
+        }
+    }
+
+    /// <summary>
+    /// Nisani hedefte tutamayan oyuncuya yardim kendiliginden guclenir, tutmaya baslayinca geri cekilir.
+    /// Olcu: dusman nisanin yakinindayken nisanin 3 derece icinde kaldigi sure payi.
+    /// </summary>
+    public static class OtoNisan
+    {
+        public const float Iyi = 0.45f, Kotu = 0.20f, Sure = 30f, EnCok = 0.9f;
+        public static float Guncelle(float ort, bool ustunde, float dt) { return Mathf.Lerp(ort, ustunde ? 1f : 0f, 1f - Mathf.Exp(-dt / Sure)); }
+        /// <summary>0 yardim yok, 1 tam ek yardim.</summary>
+        public static float Ek(float ort) { return Mathf.Clamp01((Iyi - ort) / (Iyi - Kotu)); }
+        public static float Aci(float aci, int duzey, float ort) { return duzey <= 0 ? aci : Mathf.Max(aci, aci * (1f + EnCok * Ek(ort) * (duzey == 1 ? 1f : 0.25f))); }
+        public static float Surtunme(float s, int duzey, float ort) { return duzey <= 0 ? s : Mathf.Min(s, Mathf.Lerp(s, 0.6f, Ek(ort))); }
+    }
+
+    /// <summary>
+    /// Egmeyi hic kullanmayan oyuncuya gemi kendisi birkac kez yatip nasil oldugunu gosterir. Bir kez egince biter.
+    /// </summary>
+    public class EgmeOrnegi
+    {
+        public const float Ilk = 16f, Ara = 20f, Sure = 2.8f, Aci = 15f; public const int EnCok = 3;
+        float bekle = Ilk, t = -1f, yon; public int Sayi { get; private set; } public bool Yatiyor { get { return t >= 0f; } }
+        public void Reset() { bekle = Ilk; t = -1f; Sayi = 0; }
+        /// <summary>Gereken: iki kez egmeden bolum bitirmis ya da bu bolumu egmeden kaybetmis olmak.</summary>
+        public static bool Gerek(int egmesiz, bool egmedenKaybetti) { return egmesiz >= 2 || egmedenKaybetti; }
+        /// <summary>taraf: dusmanin yigildigi kenar (-1, 1), 0 uygun degil. Donen deger geminin yatisi (derece).</summary>
+        public float Tick(float dt, int taraf, out bool basladi)
+        {
+            basladi = false;
+            if (t >= 0f) { t += dt; if (t >= Sure) { t = -1f; bekle = Ara; return 0f; } float u = t / Sure; return yon * Aci * Mathf.Clamp01(u / 0.25f) * Mathf.Clamp01((1f - u) / 0.25f); }
+            if (Sayi >= EnCok) return 0f; bekle -= dt; if (bekle > 0f || taraf == 0) return 0f; t = 0f; yon = taraf; Sayi++; basladi = true; return 0f;
         }
     }
 

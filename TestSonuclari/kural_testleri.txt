@@ -64,5 +64,8 @@ GECTI   KartSecilirken_YeniAkinGelmez
 GECTI   Ustalik_SilahBasina_HakEdilmeyenKaplamaTakilmaz
 GECTI   AkilliZorluk_KazananSertlesir_KaybedenHizlaRahatlar
 GECTI   Huner_TekEgimdeUcVeBes_CpSiniri
+GECTI   OtoNisan_IsabetsizdeGuclenir_IyideCekilir_KapaliyaDokunmaz
+GECTI   EgmeOrnegi_UcKezYatar_DusmanYigilmadanYatmaz
+GECTI   Efsane_AltiUstaBolumuyleAcilir_KendiYildiziVar_Kaydolur
 GECTI   ReklamKurali_IlkUcBolumdeYok_SikGosterilmez
-Kural testleri: 67 gecti, 0 kaldi
+Kural testleri: 70 gecti, 0 kaldi

@@ -809,3 +809,10 @@ Nişan yardımı ~ Aim assist
 Akıllı zorluk ~ Smart difficulty
 HAFİF ~ LIGHT
 GÜÇLÜ ~ STRONG
+EĞ BÖYLE ÇALIŞIR ~ THIS IS HOW TILT WORKS
+Basılı tut, sen yatır ~ Hold it and tilt yourself
+ZORLUK: EFSANE ~ DIFFICULTY: LEGEND
+Can kendiliğinden dolmaz ~ Health does not regenerate
+Bir üstü: EFSANE ~ Next up: LEGEND
+EFSANE için {0}/{1} bölüm ~ {0}/{1} chapters to LEGEND
+{0}/{1} EFSANE ~ {0}/{1} LEGEND

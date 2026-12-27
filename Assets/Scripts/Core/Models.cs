@@ -319,6 +319,9 @@ namespace Alabora
     /// <summary>Usta zorlugu: gizli yardim yok, dusman sert, hizli ve isabetli; can gec dolar.</summary>
     public static class UstaKurali { public const float Hasar = 2.3f, Uyari = 0.66f, Aralik = 0.5f, CanGecikme = 9f, IsabetEk = 0.18f, Can = 1.2f; }
 
+    /// <summary>Efsane: USTA'yi bitirene. Can kendiliginden dolmaz, dusman daha kalabalik, dayanikli ve isabetli.</summary>
+    public static class EfsaneKurali { public const float Hasar = 3.2f, Uyari = 0.55f, Aralik = 0.4f, CanGecikme = 9999f, IsabetEk = 0.30f, Can = 1.45f; public const int CanliEk = 2, Gerek = 6; }
+
     /// <summary>Can cubugu: %45'e kadar yesil, %25'e kadar turuncu, altinda kirmizi ve ekran kenari kanlanir.</summary>
     public static class CanGosterge
     {

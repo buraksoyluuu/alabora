@@ -29,7 +29,13 @@ namespace Alabora
         public bool shake = true;
         public int[] yildiz = new int[0];   // bolum basina en iyi yildiz
         public int[] yildizUsta = new int[0]; public bool usta;   // zorluk: Usta ve o zorluktaki yildizlar
-        public int[] Yildizlar { get { return usta ? yildizUsta : yildiz; } }
+        public int[] Yildizlar { get { return usta ? (efsane ? yildizEfsane : yildizUsta) : yildiz; } }
+        /// <summary>Ucuncu zorluk; usta acikken anlamlidir. USTA'da alti bolum gecince acilir.</summary>
+        public int[] yildizEfsane = new int[0]; public bool efsane; public int UstaBiten { get { int n = 0; foreach (int y in yildizUsta) if (y > 0) n++; return n; } }
+        public bool EfsaneAcik { get { return Yenilik.Acik(Yeni.Efsane) && UstaBiten >= EfsaneKurali.Gerek; } }
+        public void ZorlukDegis() { if (!usta) { usta = true; efsane = false; } else if (!efsane && EfsaneAcik) efsane = true; else usta = efsane = false; }
+        /// <summary>Hic egmeden art arda bitirilen bolum; nisani hedefte tutma payi (0..1).</summary>
+        public int egmesiz; public float nisanPay = 0.5f;
         public int[] rekor = new int[GameConfig.SonsuzNo + 1];
         public bool RekorMu(int i, int p) { if (i < 0 || i >= rekor.Length || p <= rekor[i]) return false; rekor[i] = p; return true; }
         public int kariyer, enIyiAkin;   // kariyerde biriken puan (rutbe) ve ulasilan en ileri akin
@@ -62,12 +68,12 @@ namespace Alabora
                    ";haptics=" + (haptics ? "1" : "0") +
                    ";sensor=" + (sensor ? "1" : "0") +
                    ";shake=" + (shake ? "1" : "0") +
-                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";ozel=" + string.Join(",", ozel) + ";ozelm=" + ozelMod.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";isim=" + Ad(isim) + ";dil=" + dil.ToString(ci) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + ";dug=" + dugmeler + ";yeni=" + nisanY.ToString(ci) + (akilli ? "1" : "0") + sertlik.ToString(ci);
+                   ";oto=" + (autoFire ? "1" : "0") + ";yildiz=" + string.Concat(yildiz) + ";rekor=" + string.Join(",", rekor) + ";kariyer=" + kariyer.ToString(ci) + ";akin=" + enIyiAkin.ToString(ci) + ";bas=" + basKademe.ToString(ci) + ";ozel=" + string.Join(",", ozel) + ";ozelm=" + ozelMod.ToString(ci) + ";guc=" + string.Concat(guc) + ";yusta=" + string.Concat(yildizUsta) + ";usta=" + (usta ? "1" : "0") + ";env=" + env.Yaz() + ";iler=" + iler.Yaz() + ";isim=" + Ad(isim) + ";dil=" + dil.ToString(ci) + ";dogum=" + dogum.ToString(ci) + ";ek=" + (omuz ? "1" : "0") + (bildirim ? "1" : "0") + (bildirimSoruldu ? "1" : "0") + (denendi ? "1" : "0") + ";dug=" + dugmeler + ";yeni=" + nisanY.ToString(ci) + (akilli ? "1" : "0") + sertlik.ToString(ci) + ";yefs=" + string.Concat(yildizEfsane) + ";ogr=" + (efsane ? "1" : "0") + Mathf.Clamp(egmesiz, 0, 9).ToString(ci) + Mathf.Clamp(Mathf.RoundToInt(nisanPay * 100f), 0, 100).ToString(ci);
         }
 
         public static SaveData Parse(string s, int levelCount)
         {
-            SaveData d = new SaveData(); d.yildiz = new int[Mathf.Max(1, levelCount)]; d.yildizUsta = new int[Mathf.Max(1, levelCount)]; bool eski = true, kar = false, yeniKayit = false;
+            SaveData d = new SaveData(); d.yildiz = new int[Mathf.Max(1, levelCount)]; d.yildizUsta = new int[Mathf.Max(1, levelCount)]; d.yildizEfsane = new int[Mathf.Max(1, levelCount)]; bool eski = true, kar = false, yeniKayit = false;
             if (string.IsNullOrEmpty(s)) return d;
             CultureInfo ci = CultureInfo.InvariantCulture;
             string[] parts = s.Split(';');
@@ -87,6 +93,8 @@ namespace Alabora
                     case "oto": d.autoFire = v == "1"; break;
                     case "yildiz": eski = false; for (int k2 = 0; k2 < v.Length && k2 < d.yildiz.Length; k2++) d.yildiz[k2] = Mathf.Clamp(v[k2] - '0', 0, 3); break;
                     case "usta": d.usta = v == "1"; break;
+                    case "yefs": for (int k5 = 0; k5 < v.Length && k5 < d.yildizEfsane.Length; k5++) d.yildizEfsane[k5] = Mathf.Clamp(v[k5] - '0', 0, 3); break;
+                    case "ogr": { int pay; if (v.Length > 2 && int.TryParse(v.Substring(2), NumberStyles.Integer, ci, out pay)) { d.efsane = v[0] == '1'; d.egmesiz = Mathf.Clamp(v[1] - '0', 0, 9); d.nisanPay = Mathf.Clamp01(pay * 0.01f); } break; }
                     case "yusta": for (int k4 = 0; k4 < v.Length && k4 < d.yildizUsta.Length; k4++) d.yildizUsta[k4] = Mathf.Clamp(v[k4] - '0', 0, 3); break;
                     case "rekor": string[] rp = v.Split(','); for (int k5 = 0; k5 < rp.Length && k5 < d.rekor.Length; k5++) if (int.TryParse(rp[k5], NumberStyles.Integer, ci, out iv)) d.rekor[k5] = Mathf.Max(0, iv); if (rp.Length == 13) { d.rekor[GameConfig.SonsuzNo] = d.rekor[12]; d.rekor[12] = 0; } break;   // 0.9.2 ve oncesi: kariyer rekoru 12. siradaydi
                     case "kariyer": if (int.TryParse(v, NumberStyles.Integer, ci, out iv)) { d.kariyer = Mathf.Max(0, iv); kar = true; } break;

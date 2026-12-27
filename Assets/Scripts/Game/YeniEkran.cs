@@ -85,14 +85,14 @@ namespace Alabora
         void CpYaz(float k) { int cp = Mathf.RoundToInt(g.bolumCp * k); winCp.text = "+" + KariyerKurali.Sayi(cp) + " CP" + (g.cpKatlandi ? "  (x2)" : ""); }
         void ZaferSon()
         {
-            zT = -1f; for (int k = 0; k < 3; k++) { winYildiz[k].color = k < g.sonYildiz ? (g.save.usta ? UstaRenk : YildizDolu) : YildizBos; winYildiz[k].rectTransform.localScale = Vector3.one; } if (zBilgi != null) winInfo.text = zBilgi(g.puan.Toplam); CpYaz(1f); winYol.Doluluk(yolB);
+            zT = -1f; for (int k = 0; k < 3; k++) { winYildiz[k].color = k < g.sonYildiz ? ZorRenk : YildizBos; winYildiz[k].rectTransform.localScale = Vector3.one; } if (zBilgi != null) winInfo.text = zBilgi(g.puan.Toplam); CpYaz(1f); winYol.Doluluk(yolB);
         }
         void ZaferTick(float udt)
         {
             if (zT < 0f) return; if (g.flow.Current != ScreenId.Win) { zT = -1f; return; } zT += udt; const float Y0 = 0.35f, YA = 0.34f; float son = Y0 + YA * g.sonYildiz + 0.05f;
             for (int k = 0; k < g.sonYildiz; k++)
             {
-                float t = zT - Y0 - YA * k; if (t < 0f) break; if (k >= zYildiz) { zYildiz = k + 1; winYildiz[k].color = g.save.usta ? UstaRenk : YildizDolu; g.audioHub.PlayPerde(Sfx.Can, 0.9f, 1f + 0.25f * k); g.Haptic(k == 2 ? 1 : 0); }
+                float t = zT - Y0 - YA * k; if (t < 0f) break; if (k >= zYildiz) { zYildiz = k + 1; winYildiz[k].color = ZorRenk; g.audioHub.PlayPerde(Sfx.Can, 0.9f, 1f + 0.25f * k); g.Haptic(k == 2 ? 1 : 0); }
                 float u = Mathf.Clamp01(t / 0.22f); winYildiz[k].rectTransform.localScale = Vector3.one * Mathf.Lerp(2.1f, 1f, 1f - (1f - u) * (1f - u));
             }
             int a = Mathf.Clamp(Mathf.FloorToInt((zT - son) / 0.055f), 0, ZAdim); if (a > zSayim) { zSayim = a; float k = a / (float)ZAdim; winInfo.text = zBilgi(Mathf.RoundToInt(g.puan.Toplam * k)); CpYaz(k); g.audioHub.PlayPerde(Sfx.Click, 0.5f, 0.9f + 0.8f * k); }

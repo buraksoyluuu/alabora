@@ -296,6 +296,39 @@ namespace Alabora.Tests
             BotInput.Kisi = BotKisi.Olagan;
         }
 
+        /// <summary>Zayif tipler (bolum basina en cok uc deneme) ve ustalar uc zorlukta.</summary>
+        [UnityTest, Explicit, Timeout(5400000)]
+        public IEnumerator Olcum_ZayifVeUsta()
+        {
+            StringBuilder sb = new StringBuilder("tip;kosul;ilk_deneme;uc_denemede;bolum;nisan_payi;ornek\n");
+            foreach (int kk in new[] { 6, 5, 0, 3 }) for (int acik = 0; acik < 2; acik++)
+            {
+                BotInput.Kisi = BotKisi.Hepsi[kk]; yield return Boot(true, 5f); g.cam.enabled = false; Yenilik.Ayarla(Yeni.OtoNisan, acik == 1); Yenilik.Ayarla(Yeni.EgmeOrnegi, acik == 1); int ilk = 0, uc = 0, orn = 0;
+                for (int lv = 0; lv < 12; lv++) for (int t = 0; t < 3; t++) { g.save.unlocked = 13; g.Play(lv); yield return Oyna1(); orn += g.OrnekSayi; bool w = g.flow.Current == ScreenId.Win; Birak(); yield return null; if (w) { uc++; if (t == 0) ilk++; break; } }
+                sb.Append(BotInput.Kisi.ad).Append(acik == 1 ? ";yeni;" : ";eski;").Append(ilk).Append(';').Append(uc).Append(";12;").Append(g.save.nisanPay.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)).Append(';').Append(orn).Append('\n'); File.WriteAllText(Path.Combine(OutDir, "zayif_usta.csv"), sb.ToString());
+            }
+            sb.Append("tip;zorluk;galibiyet;bolum;ort_hasar;ort_sure\n");
+            foreach (int kk in new[] { 3, 2 }) for (int z = 1; z < 3; z++)
+            {
+                BotInput.Kisi = BotKisi.Hepsi[kk]; yield return Boot(true, 5f); g.cam.enabled = false; g.save.usta = true; g.save.efsane = z == 2; int w = 0; float h = 0f, sure = 0f; int[] bl = { 1, 3, 4, 6, 7, 9, 10, 12, 13, 15 };
+                foreach (int lv in bl) { g.save.unlocked = 18; g.Play(lv); yield return Oyna1(); if (g.flow.Current == ScreenId.Win) w++; h += g.player.health.Toplam; sure += g.levelTime; Birak(); yield return null; }
+                sb.Append(BotInput.Kisi.ad).Append(z == 2 ? ";EFSANE;" : ";USTA;").Append(w).Append(';').Append(bl.Length).Append(';').Append(Mathf.RoundToInt(h / bl.Length)).Append(';').Append(Mathf.RoundToInt(sure / bl.Length)).Append('\n'); File.WriteAllText(Path.Combine(OutDir, "zayif_usta.csv"), sb.ToString());
+            }
+            BotInput.Kisi = BotKisi.Olagan;
+        }
+        IEnumerator Oyna1() { float s0 = Time.realtimeSinceStartup; while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup - s0 < 90f) yield return null; }
+        void Birak() { if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); }
+
+        /// <summary>Hic egmeyen oyuncuya gemi kendisi yatip gosterir; oyuncu egince susar.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Y_EgmeOrnegi_GosterirSonraSusar()
+        {
+            yield return Boot(false, 1f); ScriptedInput f = new ScriptedInput(); g.input = f; g.save.unlocked = 18; g.save.egmesiz = 3; g.Play(4); yield return Bekle(() => !g.Isiniyor, 60f); g.player.Place(new Vector3(0f, 0.05f, -9f), 0f, g.level.halfW, g.level.halfL, true); Time.timeScale = 1f;
+            yield return Bekle(() => { g.player.health.Reset(); return g.OrnekSayi == 1; }, 90f); Assert.AreEqual(1, g.OrnekSayi, "gemi ornek olarak yatmadi"); yield return Dayan(1.2f); Assert.Greater(Mathf.Abs(g.world.zorla), 12f); yield return Capture("yeni_ornek.png", Sizes[0], null); Assert.AreEqual(0, g.egmeSayisi); yield return Dayan(2.2f); Assert.AreEqual(0f, g.world.zorla, 0.01f);
+            f.tilt = true; f.drag = new Vector2(12f, 0f); yield return Dayan(1f); f.tilt = false; Assert.Greater(g.egmeSayisi, 0); int n = g.OrnekSayi; yield return Dayan(24f); Assert.AreEqual(n, g.OrnekSayi, "egen oyuncuya bir daha gosterilmez");
+            g.PauseGame(); g.ToMenu(); yield return null; g.save.usta = true; for (int i = 0; i < 6; i++) g.save.YildizVer(i, 2); g.ZorlukDegis(); g.OpenOyna(); g.OpenLevelSelect(); yield return null; yield return Capture("yeni_efsane.png", Sizes[0], () => CheckLayout(ScreenId.LevelSelect)); g.Play(3); yield return null; Assert.IsTrue(g.Efsane); Assert.AreEqual(EfsaneKurali.Hasar * g.level.cfg.hasarK, g.HasarK, 0.001f);
+        }
+
         // ---------- 0.9.8 yenilikleri ----------
 
         void HepsiniDusur() { foreach (Enemy e in g.enemies.ToArray()) if (e.Alive) for (int i = 0; i < 40 && e.Alive; i++) e.TakeHit(e.Center + Vector3.up * 0.5f, -e.transform.forward * -1f, 900f, 1000 + i, 1f); }
