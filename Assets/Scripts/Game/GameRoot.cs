@@ -61,7 +61,7 @@ namespace Alabora
         /// <summary>Akin arasinda uc karttan biri secilir; secilene kadar oyun durur ve yeni akin gelmez.</summary>
         bool KartBeklet(int siradaki)
         {
-            if (GucAcik) return true; int biten = siradaki - ilkAkinNo; if (KartKapali || !Yenilik.Acik(Yeni.AkinKarti) || Ozel || gucAkin == siradaki || player.health.Dead || !KosuGucleri.Zamani(Sonsuz, levelIndex, biten)) return false;
+            if (GucAcik) return true; int biten = siradaki - ilkAkinNo; if (KartKapali || !Yenilik.Acik(Yeni.AkinKarti) || Ozel || gucAkin == siradaki || player.health.Dead || !KosuGucleri.Zamani(Sonsuz, levelIndex, biten)) return false; if (!BotMode && Time.unscaledTime - sonOlum < 0.8f) return true;   // son dusman gorulsun, kart sonra gelsin
             gucAkin = siradaki; gucKart = guc.Kartlar(gucR); if (gucKart.Length == 0) return false;
             if (BotMode) { GucSec(gucR.Next(gucKart.Length)); return false; }
             if (dron.Acik || dronGorus.Acik) { dron.Kapat(); dronGorus.Kapat(this); touch.DronModu = false; player.Goster(true); } yay.Kapat(); GucAcik = true; touch.ResetTouches(); ui.GucAc(gucKart); audioHub.Play(Sfx.Kart, 0.8f); return true;

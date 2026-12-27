@@ -9,7 +9,7 @@ namespace Alabora
     {
         // ---------- Guc karti ----------
 
-        GameObject gucKok; readonly Kart[] gucK = new Kart[3]; readonly OdulKutu[] gucO = new OdulKutu[3]; readonly CanvasGroup[] gucG = new CanvasGroup[3]; Text gucBas, gucAlt; int gucSecilen = -1; float gucT; public bool GucGorunur { get { return gucKok != null && gucKok.activeSelf; } }
+        GameObject gucKok; readonly Kart[] gucK = new Kart[3]; readonly OdulKutu[] gucO = new OdulKutu[3]; readonly CanvasGroup[] gucG = new CanvasGroup[3]; Text gucBas, gucAlt; int gucSecilen = -1; float gucT, gucAcilis;   /* ates ederken acilan karta yanlislikla basilmasin */ public bool GucGorunur { get { return gucKok != null && gucKok.activeSelf; } }
         static Vector2 GucYeri(int i) { return new Vector2((i - 1) * 216f, -22f); }
         void BuildGuc()
         {
@@ -24,7 +24,7 @@ namespace Alabora
         }
         public void GucAc(KosuGucu[] k)
         {
-            gucSecilen = -1; gucT = 0f; gucBas.text = "GÜCÜNÜ SEÇ"; gucKok.SetActive(true); gucKok.transform.SetAsLastSibling();
+            gucSecilen = -1; gucT = 0f; gucAcilis = Time.unscaledTime; gucBas.text = "GÜCÜNÜ SEÇ"; gucKok.SetActive(true); gucKok.transform.SetAsLastSibling();
             for (int i = 0; i < 3; i++)
             {
                 bool v = i < k.Length; gucK[i].Goster(v); if (!v) continue; int n = (int)k[i]; gucG[i].alpha = 1f; gucK[i].rt.anchoredPosition = GucYeri(i);
@@ -34,7 +34,7 @@ namespace Alabora
         /// <summary>Testler ve dokunus ayni yoldan secer.</summary>
         public void GucBas(int i)
         {
-            if (!GucGorunur || gucSecilen >= 0) return; for (int k = 0; k < 3; k++) gucK[k].Bitir(); gucSecilen = i; gucT = 0f; gucBas.text = gucO[i].ad.text; g.GucSec(i); gucK[i].Cevir(0f, 2);
+            if (!GucGorunur || gucSecilen >= 0 || Time.unscaledTime - gucAcilis < 0.55f) return; for (int k = 0; k < 3; k++) gucK[k].Bitir(); gucSecilen = i; gucT = 0f; gucBas.text = gucO[i].ad.text; g.GucSec(i); gucK[i].Cevir(0f, 2);
         }
         public void GucKapat() { if (gucKok != null) gucKok.SetActive(false); gucSecilen = -1; }
         void GucTick(float udt)
