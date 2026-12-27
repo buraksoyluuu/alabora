@@ -88,6 +88,7 @@ namespace Alabora
 
         static Aday Sec(List<Aday> l, HashSet<string> verilen, SaveData s, int bugun, int gun)
         {
+            if (l[0].kod == "azkaldi" && verilen.Add("azkaldi")) return l[0];   // az farkla kaybedilen bolum her zaman ilk mesaj
             // hafta degisince eski sandik kaybolur: yalniz ayni hafta icinde hatirlatilir
             int n = s.iler.BekleyenBasari + (Hafta(gun) == s.iler.hafta ? HaftalikBekleyen(s.iler) : 0); if (n > 0 && verilen.Add("odul")) return new Aday("odul", "Ödülün duruyor", n + " ödül almanı bekliyor.");
             if (Hafta(gun) > Hafta(bugun) && (gun + 3) % 7 < 2 && verilen.Add("hafta")) return new Aday("hafta", "Yeni hafta", "Haftalık üç yeni görev geldi. Sonunda sandık var.");
