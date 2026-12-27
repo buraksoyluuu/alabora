@@ -68,7 +68,7 @@ namespace Alabora.Tests
         public IEnumerator TearDown()
         {
             if (g != null) Object.Destroy(g.gameObject);
-            Gelir.GercekSatis = false; GameRoot.DilTest = 0; GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null; GameRoot.BotSilah = -1; Reklam.P = null; Magaza.P = null; Bildirim.P = null; Gelir.SurumZorla = null;
+            Time.captureFramerate = 0; Gelir.GercekSatis = false; GameRoot.DilTest = 0; GameRoot.BotMode = false; GameRoot.SpeedMul = 1f; BotInput.Kisi = BotKisi.Olagan; GameRoot.StoreOverride = null; GameRoot.BotSilah = -1; Reklam.P = null; Magaza.P = null; Bildirim.P = null; Gelir.SurumZorla = null;
             yield return null;
         }
 
@@ -1065,7 +1065,7 @@ namespace Alabora.Tests
             for (int q = 0; q < 4; q++)
             {
                 int no = 12 + q; yield return Boot(false, 1f); ScriptedInput inp = new ScriptedInput(); g.input = inp; g.save.unlocked = 18; g.save.ultraTanit = true; for (int i = 12; i < 16; i++) g.save.env.silah[i] = true; g.save.env.secili[4] = no; g.Play(bolum[q]); yield return Bekle(() => g.enemies.Count >= 6 && YakinDusman() != null, 45f, () => { g.player.health.Reset(); Nisanla(YakinDusman(), 6f); });
-                g.player.health.Reset(); Assert.IsTrue(g.player.ultra.Var); Assert.AreEqual(no, g.player.ultra.No); g.player.ultra.m.Sarj = 1f; if (q == 0) foreach (Vector2 b in Sizes) yield return Capture("ultra_hazir_" + (int)b.x + ".png", b, () => CheckLayout(ScreenId.Game)); Diz(q == 3); yield return Dayan(0.35f); int o0 = g.director.Killed, d0 = g.bolumDenize; inp.ultra = true; yield return null; yield return null; Assert.IsTrue(g.player.ultra.Acik); Assert.AreEqual(4, g.player.current);
+                g.player.health.Reset(); Assert.IsTrue(g.player.ultra.Var); Assert.AreEqual(no, g.player.ultra.No); g.player.ultra.m.Sarj = 1f; if (q == 0) foreach (Vector2 b in Sizes) yield return Capture("ultra_hazir_" + (int)b.x + ".png", b, () => CheckLayout(ScreenId.Game)); Diz(q == 3); yield return Dayan(0.35f); int o0 = g.director.Killed, d0 = g.bolumDenize; Time.captureFramerate = 30; inp.ultra = true; yield return null; yield return null; Assert.IsTrue(g.player.ultra.Acik); Assert.AreEqual(4, g.player.current);
                 int gen = 320, yuk = 150, kare = 0, foto = 0; Texture2D atlas = new Texture2D(gen * UIManager.GosteriSutun, yuk * UIManager.GosteriKare / UIManager.GosteriSutun, TextureFormat.RGB24, false); RenderTexture rt = new RenderTexture(gen * 2, yuk * 2, 24), kucuk = new RenderTexture(gen, yuk, 0); float t0 = g.levelTime, sonra = 0.08f; inp.fire = true;
                 while (g.player.ultra.Acik && g.flow.Current == ScreenId.Game)
                 {
@@ -1076,7 +1076,7 @@ namespace Alabora.Tests
                     if (foto < 3 && t > 1.1f + foto * 1.6f) { yield return Capture("ultra_" + no + "_" + foto + ".png", pt, null); foto++; }
                     yield return null;
                 }
-                atlas.Apply(); File.WriteAllBytes(Path.Combine(OutDir, "gosteri_" + no + ".png"), atlas.EncodeToPNG()); inp.fire = false; int ol = g.director.Killed - o0, dn = g.bolumDenize - d0; sb.Append(Cephane.Silahlar[no].kod + ";" + ol + ";" + dn + "\n"); File.WriteAllText(Path.Combine(OutDir, "ultra.csv"), sb.ToString()); yield return null;
+                Time.captureFramerate = 0; atlas.Apply(); File.WriteAllBytes(Path.Combine(OutDir, "gosteri_" + no + ".png"), atlas.EncodeToPNG()); inp.fire = false; int ol = g.director.Killed - o0, dn = g.bolumDenize - d0; sb.Append(Cephane.Silahlar[no].kod + ";" + ol + ";" + dn + "\n"); File.WriteAllText(Path.Combine(OutDir, "ultra.csv"), sb.ToString()); yield return null;
                 if (g.flow.Current == ScreenId.Game) { Assert.IsFalse(g.player.ultra.Acik); Assert.AreNotEqual(4, g.player.current); Assert.Less(g.player.ultra.m.Sarj, 1f); } Assert.Greater(ol, 1, Cephane.Silahlar[no].ad + " dusman indirmeli"); Object.Destroy(g.gameObject); g = null; yield return null;
             }
         }

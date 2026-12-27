@@ -261,7 +261,7 @@ namespace UnityEngine
     }
 
     public static class Time
-    {
+    { public static int captureFramerate;
         public static float deltaTime { get; } public static float unscaledTime { get { return 0f; } } public static float unscaledDeltaTime { get; }
         public static float timeScale { get; set; } public static float fixedDeltaTime { get; set; }
         public static float time { get; } public static float realtimeSinceStartup { get; }
