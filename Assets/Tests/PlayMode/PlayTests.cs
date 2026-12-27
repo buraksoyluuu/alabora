@@ -1048,7 +1048,13 @@ namespace Alabora.Tests
 
         // ---------- ULTRA silahlar ----------
 
-        Enemy YakinDusman(float en = 30f) { Enemy e = null; foreach (Enemy q in g.enemies) { if (!q.Alive || q.cfg.yuvada || q.transform.position.y < -0.5f) continue; float d = (q.transform.position - g.player.transform.position).magnitude; if (d < en && d > 2.5f) { en = d; e = q; } } return e; }
+        Enemy YakinDusman(float en = 45f) { Enemy e = null; foreach (Enemy q in g.enemies) { if (!q.Alive || q.cfg.yuvada || q.transform.position.y < -0.5f) continue; float d = (q.transform.position - g.player.transform.position).magnitude; if (Physics.Linecast(g.player.EyePos, q.Center, Layers.LevelMask)) d += 15f; if (d < en && d > 1.5f) { en = d; e = q; } } return e; }
+        /// <summary>Oyuncu ortaya, dusmanlar onune: olcum ve gosteri her seferinde ayni sartta.</summary>
+        void Diz(bool sira)
+        {
+            float z = -g.level.halfL + 5f; g.player.Tasi(new Vector3(0f, 0.05f, z)); int n = 0; foreach (Barrel b in g.level.barrels) if (b.gameObject.activeSelf && Mathf.Abs(b.transform.position.x) < 2.6f && b.transform.position.z > z && b.transform.position.z < z + 16f) b.gameObject.SetActive(false);
+            foreach (Enemy e in g.enemies.ToArray()) { if (!e.Alive || e.cfg.yuvada || e.Sliding) continue; UnityEngine.AI.NavMeshAgent a = e.GetComponent<UnityEngine.AI.NavMeshAgent>(); if (a == null || !a.enabled) continue; Vector3 h = sira ? new Vector3(0.12f * (n % 2 * 2 - 1), 0f, z + 6f + n * 2f) : new Vector3((n % 3 - 1) * 2f, 0f, z + 7f + n / 3 * 3f + n % 3); UnityEngine.AI.NavMeshHit k; if (UnityEngine.AI.NavMesh.SamplePosition(h, out k, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) { a.Warp(k.position); n++; } }
+        }
         void Nisanla(Enemy e, float hiz) { if (e == null) return; Vector3 d = Quaternion.Inverse(g.world.Rotation) * (e.Center - g.player.EyePos); d.Normalize(); float y = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, pt = -Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg, k = 1f - Mathf.Exp(-hiz * Time.deltaTime); g.player.yaw += Mathf.DeltaAngle(g.player.yaw, y) * k; g.player.pitch += (pt - g.player.pitch) * k; }
         /// <summary>Dort ultra da gercek bolumde ates eder: dusman gercekten eksilir, sure biter, asil silah geri gelir. Magazadaki gosteri kareleri de burada cekilir.</summary>
         [UnityTest, Timeout(3600000)]
@@ -1057,8 +1063,8 @@ namespace Alabora.Tests
             StringBuilder sb = new StringBuilder("silah;indirilen;denize\n"); int[] bolum = { 0, 6, 1, 13 }; Vector2 pt = Sizes[0];
             for (int q = 0; q < 4; q++)
             {
-                int no = 12 + q; yield return Boot(false, 1f); ScriptedInput inp = new ScriptedInput(); g.input = inp; g.save.unlocked = 18; g.save.ultraTanit = true; for (int i = 12; i < 16; i++) g.save.env.silah[i] = true; g.save.env.secili[4] = no; g.Play(bolum[q]); yield return Bekle(() => g.enemies.Count >= 4 && YakinDusman(16f) != null, 60f, () => { g.player.health.Reset(); Nisanla(YakinDusman(), 6f); });
-                g.player.health.Reset(); Assert.IsTrue(g.player.ultra.Var); Assert.AreEqual(no, g.player.ultra.No); g.player.ultra.m.Sarj = 1f; if (q == 0) foreach (Vector2 b in Sizes) yield return Capture("ultra_hazir_" + (int)b.x + ".png", b, () => CheckLayout(ScreenId.Game)); int o0 = g.director.Killed, d0 = g.bolumDenize; inp.ultra = true; yield return null; yield return null; Assert.IsTrue(g.player.ultra.Acik); Assert.AreEqual(4, g.player.current);
+                int no = 12 + q; yield return Boot(false, 1f); ScriptedInput inp = new ScriptedInput(); g.input = inp; g.save.unlocked = 18; g.save.ultraTanit = true; for (int i = 12; i < 16; i++) g.save.env.silah[i] = true; g.save.env.secili[4] = no; g.Play(bolum[q]); yield return Bekle(() => g.enemies.Count >= 4 && YakinDusman() != null, 60f, () => { g.player.health.Reset(); Nisanla(YakinDusman(), 6f); });
+                g.player.health.Reset(); Assert.IsTrue(g.player.ultra.Var); Assert.AreEqual(no, g.player.ultra.No); g.player.ultra.m.Sarj = 1f; if (q == 0) foreach (Vector2 b in Sizes) yield return Capture("ultra_hazir_" + (int)b.x + ".png", b, () => CheckLayout(ScreenId.Game)); Diz(q == 3); yield return Dayan(0.35f); int o0 = g.director.Killed, d0 = g.bolumDenize; inp.ultra = true; yield return null; yield return null; Assert.IsTrue(g.player.ultra.Acik); Assert.AreEqual(4, g.player.current);
                 int gen = 320, yuk = 150, kare = 0, foto = 0; Texture2D atlas = new Texture2D(gen * UIManager.GosteriSutun, yuk * UIManager.GosteriKare / UIManager.GosteriSutun, TextureFormat.RGB24, false); RenderTexture rt = new RenderTexture(gen * 2, yuk * 2, 24), kucuk = new RenderTexture(gen, yuk, 0); float t0 = g.levelTime, sonra = 0.7f; inp.fire = true;
                 while (g.player.ultra.Acik && g.flow.Current == ScreenId.Game)
                 {
