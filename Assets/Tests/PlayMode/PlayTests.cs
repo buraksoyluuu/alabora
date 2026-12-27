@@ -277,6 +277,25 @@ namespace Alabora.Tests
             }
         }
 
+        /// <summary>Yeniliklerin kariyer dengesine etkisi: ayni acemi, her kosulda sekiz kosu.</summary>
+        [UnityTest, Explicit, Timeout(3600000)]
+        public IEnumerator Olcum_KariyerDenge()
+        {
+            StringBuilder sb = new StringBuilder("kosul;tur;akin;sure;hasar\n"); string[] ad = { "hepsi", "sandiksiz", "kartsiz", "ikisi_de_yok" };
+            for (int k = 0; k < 4; k++)
+            {
+                BotInput.Kisi = BotKisi.Hepsi[0]; yield return Boot(true, 5f); g.cam.enabled = false; g.save.unlocked = 13; Yenilik.Ayarla(Yeni.KirikSandik, k == 0 || k == 2); Yenilik.Ayarla(Yeni.AkinKarti, k < 2);
+                for (int t = 0; t < 8; t++) { g.Play(GameConfig.SonsuzNo); float s0 = Time.realtimeSinceStartup; while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup - s0 < 90f) yield return null; sb.Append(ad[k]).Append(';').Append(t).Append(';').Append(g.Akin + 1).Append(';').Append(Mathf.RoundToInt(g.levelTime)).Append(';').Append(Mathf.RoundToInt(g.player.health.Toplam)).Append('\n'); if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); yield return null; File.WriteAllText(Path.Combine(OutDir, "kariyer_denge.csv"), sb.ToString()); }
+            }
+            sb = new StringBuilder("tip;bolum;kazanma;hasar\n");
+            for (int p = 0; p < 3; p++) foreach (int b in new[] { 8, 14 })
+            {
+                BotInput.Kisi = BotKisi.Hepsi[p]; yield return Boot(true, 5f); g.cam.enabled = false; g.save.akilli = false; int w = 0; float h = 0f; for (int t = 0; t < 6; t++) { g.save.unlocked = 18; g.yardim.Kazandi(); g.Play(b); float s0 = Time.realtimeSinceStartup; while (g.flow.Current == ScreenId.Game && Time.realtimeSinceStartup - s0 < 90f) yield return null; if (g.flow.Current == ScreenId.Win) w++; h += g.player.health.Toplam; if (g.flow.Current == ScreenId.Game) g.PauseGame(); g.ToMenu(); yield return null; }
+                sb.Append(BotInput.Kisi.ad).Append(';').Append(b + 1).Append(';').Append(w).Append("/6;").Append(Mathf.RoundToInt(h / 6f)).Append('\n'); File.WriteAllText(Path.Combine(OutDir, "zor_bolumler.csv"), sb.ToString());
+            }
+            BotInput.Kisi = BotKisi.Olagan;
+        }
+
         // ---------- 0.9.8 yenilikleri ----------
 
         void HepsiniDusur() { foreach (Enemy e in g.enemies.ToArray()) if (e.Alive) for (int i = 0; i < 40 && e.Alive; i++) e.TakeHit(e.Center + Vector3.up * 0.5f, -e.transform.forward * -1f, 900f, 1000 + i, 1f); }
