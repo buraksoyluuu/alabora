@@ -1,0 +1,121 @@
+12-27 00:30:28.739  7129  7174 I Unity   : [SMOKE] basladi
+12-27 00:33:15.874  7129  7174 I Unity   : [SMOKE] bolum 1 acilis 167 sn
+12-27 00:33:15.876  7129  7174 I Unity   : [SMOKE] deneniyor yalin el_tufek_19
+12-27 00:33:16.475  7129  7174 I Unity   : [SMOKE] cizim yalin el_tufek_19 101 ms
+12-27 00:33:16.475  7129  7174 I Unity   : [SMOKE] deneniyor yalin isilti_lekeFalse
+12-27 00:33:16.809  7129  7174 I Unity   : [SMOKE] cizim yalin isilti_lekeFalse 83 ms
+12-27 00:33:16.809  7129  7174 I Unity   : [SMOKE] deneniyor yalin isilti_isiltiTrue
+12-27 00:33:17.181  7129  7174 I Unity   : [SMOKE] cizim yalin isilti_isiltiTrue 102 ms
+12-27 00:33:17.181  7129  7174 I Unity   : [SMOKE] deneniyor yalin gok
+12-27 00:33:17.561  7129  7174 I Unity   : [SMOKE] cizim yalin gok 119 ms
+12-27 00:33:17.565  7129  7174 I Unity   : [SMOKE] deneniyor yalin guverte
+12-27 00:33:18.201  7129  7174 I Unity   : [SMOKE] cizim yalin guverte 173 ms
+12-27 00:33:18.201  7129  7174 I Unity   : [SMOKE] deneniyor yalin isilti_cizgiFalse
+12-27 00:33:18.558  7129  7174 I Unity   : [SMOKE] cizim yalin isilti_cizgiFalse 90 ms
+12-27 00:33:18.558  7129  7174 I Unity   : [SMOKE] deneniyor yalin sabit
+12-27 00:33:19.335  7129  7174 I Unity   : [SMOKE] cizim yalin sabit 239 ms
+12-27 00:33:19.336  7129  7174 I Unity   : [SMOKE] deneniyor yalin deniz
+12-27 00:33:20.145  7129  7174 I Unity   : [SMOKE] cizim yalin deniz 203 ms
+12-27 00:33:20.146  7129  7174 I Unity   : [SMOKE] deneniyor yalin asker3
+12-27 00:33:20.562  7129  7174 I Unity   : [SMOKE] cizim yalin asker3 72 ms
+12-27 00:33:20.562  7129  7174 I Unity   : [SMOKE] deneniyor yalin kol
+12-27 00:33:20.902  7129  7174 I Unity   : [SMOKE] cizim yalin kol 46 ms
+12-27 00:33:20.902  7129  7174 I Unity   : [SMOKE] deneniyor msaa guverte
+12-27 00:33:21.579  7129  7174 I Unity   : [SMOKE] cizim msaa guverte 200 ms
+12-27 00:33:21.579  7129  7174 I Unity   : [SMOKE] deneniyor msaa sabit
+12-27 00:33:22.735  7129  7174 I Unity   : [SMOKE] cizim msaa sabit 352 ms
+12-27 00:33:22.736  7129  7174 I Unity   : [SMOKE] deneniyor msaa deniz
+12-27 00:33:23.580  7129  7174 I Unity   : [SMOKE] cizim msaa deniz 209 ms
+12-27 00:33:23.580  7129  7174 I Unity   : [SMOKE] deneniyor msaa asker3
+12-27 00:33:24.083  7129  7174 I Unity   : [SMOKE] cizim msaa asker3 86 ms
+12-27 00:33:24.084  7129  7174 I Unity   : [SMOKE] deneniyor aniso guverte
+12-27 00:33:24.571  7129  7174 I Unity   : [SMOKE] cizim aniso guverte 131 ms
+12-27 00:33:24.571  7129  7174 I Unity   : [SMOKE] deneniyor aniso sabit
+12-27 00:33:25.480  7129  7174 I Unity   : [SMOKE] cizim aniso sabit 259 ms
+12-27 00:33:25.481  7129  7174 I Unity   : [SMOKE] deneniyor aniso deniz
+12-27 00:33:26.098  7129  7174 I Unity   : [SMOKE] cizim aniso deniz 87 ms
+12-27 00:33:26.098  7129  7174 I Unity   : [SMOKE] deneniyor aniso asker3
+12-27 00:33:26.492  7129  7174 I Unity   : [SMOKE] cizim aniso asker3 91 ms
+12-27 00:33:26.492  7129  7174 I Unity   : [SMOKE] deneniyor hepsi guverte
+12-27 00:33:27.229  7129  7174 I Unity   : [SMOKE] cizim hepsi guverte 231 ms
+12-27 00:33:27.229  7129  7174 I Unity   : [SMOKE] deneniyor hepsi sabit
+12-27 00:33:28.125  7129  7174 I Unity   : [SMOKE] cizim hepsi sabit 214 ms
+12-27 00:33:28.126  7129  7174 I Unity   : [SMOKE] deneniyor hepsi deniz
+12-27 00:33:29.092  7129  7174 I Unity   : [SMOKE] cizim hepsi deniz 203 ms
+12-27 00:33:29.092  7129  7174 I Unity   : [SMOKE] deneniyor hepsi asker3
+12-27 00:33:29.577  7129  7174 I Unity   : [SMOKE] cizim hepsi asker3 89 ms
+12-27 00:33:29.578  7129  7174 I Unity   : [SMOKE] deneniyor hafif guverte
+12-27 00:33:29.983  7129  7174 I Unity   : [SMOKE] cizim hafif guverte 104 ms
+12-27 00:33:29.983  7129  7174 I Unity   : [SMOKE] deneniyor hafif sabit
+12-27 00:33:30.433  7129  7174 I Unity   : [SMOKE] cizim hafif sabit 119 ms
+12-27 00:33:30.433  7129  7174 I Unity   : [SMOKE] deneniyor hafif deniz
+12-27 00:33:30.907  7129  7174 I Unity   : [SMOKE] cizim hafif deniz 127 ms
+12-27 00:33:30.908  7129  7174 I Unity   : [SMOKE] deneniyor hafif asker3
+12-27 00:33:31.233  7129  7174 I Unity   : [SMOKE] cizim hafif asker3 71 ms
+12-27 00:33:47.814  7129  7174 I Unity   : [SMOKE] bolum 1 -> Win sure 42 denize 20
+12-27 00:34:05.349  7129  7174 I Unity   : [SMOKE] bolum 2 -> Win sure 31 denize 28
+12-27 00:34:37.292  7129  7174 I Unity   : [SMOKE] bolum 3 -> Win sure 69 denize 45
+12-27 00:34:54.447  7129  7174 I Unity   : [SMOKE] bolum 4 -> Win sure 45 denize 60
+12-27 00:35:15.201  7129  7174 I Unity   : [SMOKE] bolum 5 -> Win sure 55 denize 70
+12-27 00:37:48.219  7129  7174 I Unity   : [SMOKE] bolum 6 -> Win sure 99 denize 88
+12-27 00:47:59.408  7129  7174 I Unity   : [SMOKE] bolum 7 acilis 611 sn
+12-27 00:47:59.408  7129  7174 I Unity   : [SMOKE] deneniyor yalin ada_kart
+12-27 00:47:59.963  7129  7174 I Unity   : [SMOKE] cizim yalin ada_kart 168 ms
+12-27 00:47:59.964  7129  7174 I Unity   : [SMOKE] deneniyor yalin varil
+12-27 00:48:00.339  7129  7174 I Unity   : [SMOKE] cizim yalin varil 64 ms
+12-27 00:48:00.351  7129  7174 I Unity   : [SMOKE] deneniyor yalin el_hafif_19
+12-27 00:48:00.669  7129  7174 I Unity   : [SMOKE] cizim yalin el_hafif_19 81 ms
+12-27 00:48:00.669  7129  7174 I Unity   : [SMOKE] deneniyor yalin ada_guverte
+12-27 00:48:01.108  7129  7174 I Unity   : [SMOKE] cizim yalin ada_guverte 83 ms
+12-27 00:48:01.122  7129  7174 I Unity   : [SMOKE] deneniyor yalin varil_kirmizi
+12-27 00:48:01.452  7129  7174 I Unity   : [SMOKE] cizim yalin varil_kirmizi 79 ms
+12-27 00:48:01.453  7129  7174 I Unity   : [SMOKE] deneniyor yalin isilti_lekeFalse
+12-27 00:48:01.767  7129  7174 I Unity   : [SMOKE] cizim yalin isilti_lekeFalse 77 ms
+12-27 00:48:01.768  7129  7174 I Unity   : [SMOKE] deneniyor yalin gok_ada
+12-27 00:48:02.175  7129  7174 I Unity   : [SMOKE] cizim yalin gok_ada 92 ms
+12-27 00:48:02.175  7129  7174 I Unity   : [SMOKE] deneniyor yalin ada_sabit
+12-27 00:48:02.845  7129  7174 I Unity   : [SMOKE] cizim yalin ada_sabit 202 ms
+12-27 00:48:02.846  7129  7174 I Unity   : [SMOKE] deneniyor yalin deniz_ada
+12-27 00:48:03.620  7129  7174 I Unity   : [SMOKE] cizim yalin deniz_ada 172 ms
+12-27 00:48:03.620  7129  7174 I Unity   : [SMOKE] deneniyor yalin ada_kiyi
+12-27 00:48:04.075  7129  7174 I Unity   : [SMOKE] cizim yalin ada_kiyi 117 ms
+12-27 00:48:04.075  7129  7174 I Unity   : [SMOKE] deneniyor yalin asker0
+12-27 00:48:04.461  7129  7174 I Unity   : [SMOKE] cizim yalin asker0 78 ms
+12-27 00:48:04.461  7129  7174 I Unity   : [SMOKE] deneniyor yalin kol
+12-27 00:48:04.819  7129  7174 I Unity   : [SMOKE] cizim yalin kol 93 ms
+12-27 00:48:31.951  7129  7174 I Unity   : [SMOKE] bolum 7 -> Win sure 68 denize 112
+12-27 00:48:49.802  7129  7174 I Unity   : [SMOKE] bolum 8 -> Win sure 47 denize 122
+12-27 00:49:13.434  7129  7174 I Unity   : [SMOKE] bolum 9 -> Win sure 60 denize 146
+12-27 00:49:35.301  7129  7174 I Unity   : [SMOKE] bolum 10 -> Win sure 55 denize 160
+12-27 00:50:07.964  7129  7174 I Unity   : [SMOKE] bolum 11 -> Win sure 86 denize 187
+12-27 00:51:06.323  7129  7174 I Unity   : [SMOKE] bolum 12 -> Lose sure 109 denize 209
+12-27 01:00:05.973  7129  7174 I Unity   : [SMOKE] bolum 13 acilis 540 sn
+12-27 01:00:05.976  7129  7174 I Unity   : [SMOKE] deneniyor yalin varil
+12-27 01:00:06.254  7129  7174 I Unity   : [SMOKE] cizim yalin varil 74 ms
+12-27 01:00:06.254  7129  7174 I Unity   : [SMOKE] deneniyor yalin buz_guverte
+12-27 01:00:06.658  7129  7174 I Unity   : [SMOKE] cizim yalin buz_guverte 109 ms
+12-27 01:00:06.658  7129  7174 I Unity   : [SMOKE] deneniyor yalin el_tufek_19
+12-27 01:00:07.101  7129  7174 I Unity   : [SMOKE] cizim yalin el_tufek_19 109 ms
+12-27 01:00:07.102  7129  7174 I Unity   : [SMOKE] deneniyor yalin isilti_isiltiTrue
+12-27 01:00:07.444  7129  7174 I Unity   : [SMOKE] cizim yalin isilti_isiltiTrue 82 ms
+12-27 01:00:07.445  7129  7174 I Unity   : [SMOKE] deneniyor yalin isilti_lekeFalse
+12-27 01:00:07.752  7129  7174 I Unity   : [SMOKE] cizim yalin isilti_lekeFalse 68 ms
+12-27 01:00:07.752  7129  7174 I Unity   : [SMOKE] deneniyor yalin gok_buz
+12-27 01:00:08.128  7129  7174 I Unity   : [SMOKE] cizim yalin gok_buz 72 ms
+12-27 01:00:08.128  7129  7174 I Unity   : [SMOKE] deneniyor yalin deniz_buz
+12-27 01:00:08.601  7129  7174 I Unity   : [SMOKE] cizim yalin deniz_buz 128 ms
+12-27 01:00:08.601  7129  7174 I Unity   : [SMOKE] deneniyor yalin buz_kiyi
+12-27 01:00:09.054  7129  7174 I Unity   : [SMOKE] cizim yalin buz_kiyi 108 ms
+12-27 01:00:09.054  7129  7174 I Unity   : [SMOKE] deneniyor yalin buz_sabit
+12-27 01:00:09.599  7129  7174 I Unity   : [SMOKE] cizim yalin buz_sabit 150 ms
+12-27 01:00:09.599  7129  7174 I Unity   : [SMOKE] deneniyor yalin asker0
+12-27 01:00:10.067  7129  7174 I Unity   : [SMOKE] cizim yalin asker0 89 ms
+12-27 01:00:10.067  7129  7174 I Unity   : [SMOKE] deneniyor yalin kol
+12-27 01:00:10.482  7129  7174 I Unity   : [SMOKE] cizim yalin kol 110 ms
+12-27 01:00:35.524  7129  7174 I Unity   : [SMOKE] bolum 13 -> Win sure 65 denize 236
+12-27 01:00:53.680  7129  7174 I Unity   : [SMOKE] bolum 14 -> Win sure 46 denize 251
+12-27 01:01:16.563  7129  7174 I Unity   : [SMOKE] bolum 15 -> Lose sure 59 denize 274
+12-27 01:01:37.733  7129  7174 I Unity   : [SMOKE] bolum 16 -> Win sure 55 denize 292
+12-27 01:02:10.694  7129  7174 I Unity   : [SMOKE] bolum 17 -> Win sure 81 denize 324
+12-27 01:06:14.809  7129  7174 I Unity   : [SMOKE] dil en eksik 0: 
+12-27 01:06:14.809  7129  7174 I Unity   : [SMOKE] KALDI: bolum 18 takildi sn 670 oyuncu (-4.3, -2729855.0, -0.8) can 165 av 0 kacis False pist (0.0, 0.0, 12.0) hiz 3.0 akin 2 canli 2 liste 2 | Nisanci (-10.9, 3.5, 5.2) can 75 kayar False t
