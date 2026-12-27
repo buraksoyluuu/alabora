@@ -98,7 +98,7 @@ namespace Alabora
             }
             for (int i = 0; i < g.level.barrels.Count; i++) { Barrel q = g.level.barrels[i]; if (!q.gameObject.activeSelf) continue; Vector3 v = q.transform.position + Vector3.up * 0.4f - o; float b = Vector3.Dot(v, d); if (b < 0f || b > R || (v - d * b).magnitude > 0.8f) continue; if (q.sandik) q.Kir(true); else if (q.patlar) q.Tutustur(); }
             RaycastHit h; Vector3 son = o + d * R; if (Physics.Raycast(o, d, out h, R, Layers.ShotMask)) { BotParca bp = h.collider.GetComponent<BotParca>(); if (bp != null) { bp.Vur(260f * p.kosuHasar, h.point); any = true; } if (h.collider.GetComponent<Enemy>() == null) { g.fx.Burst(h.point, Pal.Warn, 14, 7f); g.fx.MermiIzi(h.point, h.normal, 10); } }
-            isinA = p.UltraNamlu; isinB = son; isinT = 0.5f; g.fx.RayNamlu(isinA, d); g.fx.RayIzi(isinA, son); if (any) { g.ui.hud.Isabet(n > 0); g.HitStop(1.6f); } if (n > 1) g.ui.hud.Buyuk("ŞİMŞEK x" + n, 1.1f); else if (n == 1) g.ui.hud.Basari("ŞİMŞEK");
+            isinA = p.UltraNamlu; son = o + d * 45f; isinB = son; isinT = 0.5f; g.fx.RayNamlu(isinA, d); g.fx.RayIzi(isinA, son); if (any) { g.ui.hud.Isabet(n > 0); g.HitStop(1.6f); } if (n > 1) g.ui.hud.Buyuk("ŞİMŞEK x" + n, 1.1f); else if (n == 1) g.ui.hud.Basari("ŞİMŞEK");
         }
 
         // ---------- Gorunus ----------
@@ -120,7 +120,7 @@ namespace Alabora
                 // Halat once topa, saplaninca kupesteden denize gerilir
                 Vector3 kok = vardi && tutulan != null ? new Vector3(tutX * (g.level.halfW + 0.6f), -1.6f, ucB.z) : p.UltraNamlu; ip.Duz(cam, kok, uc, 0.03f + 0.004f * (kok - cam).magnitude, 0.03f + 0.004f * (uc - cam).magnitude, vardi ? 0.06f : 0.25f, 14f); if (ipT <= 0f || g.level == null) { ucT = -1f; ucan.gameObject.SetActive(false); ip.Gizle(); }
             }
-            if (isinT > 0f) { isinT -= dt; float k = Mathf.Clamp01(isinT / 0.5f); isin.Kay += dt * 2f; isin.Duz(cam, isinA, isinB, 0.04f + 0.09f * k, (0.15f + 0.028f * (isinB - isinA).magnitude) * (0.25f + 0.75f * k * k), 0f, 6f, k); if (isinT <= 0f) isin.Gizle(); }
+            if (isinT > 0f) { isinT -= dt; float k = Mathf.Clamp01(isinT / 0.5f); isin.Kay += dt * 2f; isin.Duz(cam, isinA, isinB, 0.04f + 0.09f * k, (0.15f + 0.028f * (isinB - isinA).magnitude) * (0.25f + 0.75f * k * k), 0f, 6f, Mathf.Sqrt(k)); if (isinT <= 0f) isin.Gizle(); }
         }
         /// <summary>Oyun durunca surekli sesler susar.</summary>
         public void Durdu() { if (g.audioHub != null) { g.audioHub.Loop(Sfx.SuJeti, 0f); g.audioHub.Loop(Sfx.DonerMotor, 0f); g.audioHub.Loop(Sfx.DonerAtis, 0f); } }
