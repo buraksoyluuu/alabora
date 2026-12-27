@@ -77,11 +77,13 @@ namespace Alabora
         {
             g.OlayAtis(); g.audioHub.Play(Sfx.ZipkinAt, 1f); g.Haptic(2); p.UltraTep(6f, 0.95f); g.fx.Flash(p.UltraNamlu); for (int i = 0; i < 3; i++) g.fx.NamluDumani(p.UltraNamlu, d);
             float R = w.cfg.range; int n = Physics.SphereCastNonAlloc(o, 0.28f, d, vur, R, Layers.ShotMask); System.Array.Sort(vur, 0, n, Sira.I); Vector3 son = o + d * R; Enemy ilk = null; int say = 0; bool oldu = false;
-            for (int i = 0; i < n && say < 3; i++)
+            for (int i = 0; i < n && say < 5; i++)
             {
                 RaycastHit h = vur[i]; Enemy e = h.collider.GetComponent<Enemy>(); if (e == null) { Barrel b = h.collider.GetComponentInParent<Barrel>(); if (b != null) { b.Vur(200f); if (b.sandik) b.Kir(true); continue; } BotParca bp = h.collider.GetComponent<BotParca>(); if (bp != null) { bp.Vur(w.cfg.damage * p.kosuHasar, h.point); son = h.point; break; } if (h.distance <= 0f || h.collider.GetComponent<IpBag>() != null) continue; if (ilk == null) { son = h.point; g.fx.Burst(h.point, Pal.Metal, 10, 5f); } break; }
-                if (!e.Alive || ilk != null && (e.Center - ilk.Center).magnitude > 6f) continue; say++; if (ilk == null) { ilk = e; son = e.Center; } bool cn = e.Alive; e.Cek(UltraKurali.CekisYonu(e.transform.position.x), e.kind == EnemyKind.Kaptan ? UltraKurali.KaptanHasar(w.cfg.damage * p.kosuHasar, e.hpMax) : w.cfg.damage * p.kosuHasar); oldu |= cn; g.fx.Kan_(e.Center, d, 5f, true); if (cn && !e.Alive) vurus++;
+                if (!e.Alive || ilk != null && (e.Center - ilk.Center).magnitude > 9f) continue; say++; if (ilk == null) { ilk = e; son = e.Center; } bool cn = e.Alive; e.Cek(UltraKurali.CekisYonu(e.transform.position.x), e.kind == EnemyKind.Kaptan ? UltraKurali.KaptanHasar(w.cfg.damage * p.kosuHasar, e.hpMax) : w.cfg.damage * p.kosuHasar); oldu |= cn; g.fx.Kan_(e.Center, d, 5f, true); if (cn && !e.Alive) vurus++;
             }
+            // Halat gerilince ilk dusmanin yanindakileri de supurur
+            if (ilk != null) { Vector3 yer = son; for (int i = g.enemies.Count - 1; i >= 0 && say < 5; i--) { if (i >= g.enemies.Count) continue; Enemy e = g.enemies[i]; if (e == ilk || !e.Alive || e.Sliding || e.cfg.yuvada || e.kind == EnemyKind.Kaptan || (e.Center - yer).magnitude > 2.6f) continue; e.Cek(UltraKurali.CekisYonu(yer.x) * 0.9f, w.cfg.damage * 0.5f * p.kosuHasar); say++; } }
             if (say > 0) { g.ui.hud.Isabet(true); g.ui.hud.Basari(say > 1 ? "ÇAPA x" + say : "ÇAPA"); g.HitStop(1.4f); g.audioHub.Play(Sfx.KafaVurus, 0.7f); }
             ucA = p.UltraNamlu; ucB = son; ucT = 0f; tutulan = ilk != null && ilk.kind != EnemyKind.Kaptan ? ilk : null; tutX = son.x >= 0f ? 1f : -1f; ipT = 1.3f; zipkinT = 0.42f;
         }
