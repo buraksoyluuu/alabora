@@ -257,7 +257,7 @@ namespace Alabora.Tests
         {
             SahteBildirim bl = new SahteBildirim(); Bildirim.P = bl; yield return Boot(false, 1f); Assert.AreEqual(0, bl.mesaj, "izin yokken mesaj kurulmaz"); Assert.AreEqual(GameRoot.Bugun, g.save.telsiz.son);
             g.save.bildirim = true; g.gelir.BildirimKur(); Assert.AreEqual(12, bl.mesaj);
-            g.StartLevel(0); yield return WaitReal(1f); g.ForceLose(); yield return null; Assert.AreEqual(0, g.save.telsiz.kayipBolum); g.save.telsiz.Kaybetti(0, 0.8f); g.gelir.BildirimKur(); StringAssert.Contains("%80", bl.son[0].metin);
+            g.Play(0); yield return WaitReal(1f); g.ForceLose(); yield return null; Assert.AreEqual(0, g.save.telsiz.kayipBolum); g.save.telsiz.Kaybetti(0, 0.8f); g.gelir.BildirimKur(); Assert.IsTrue(bl.son[0].metin.Contains("%80"), bl.son[0].metin);
             int cp = g.save.env.cp; g.save.telsiz.son = GameRoot.Bugun - 15; g.save.telsiz.sessiz = 5; bl.acan = "donus.14.1"; g.gelir.Geldi(); yield return null;
             Assert.AreEqual(cp + TelsizKayit.DonusCp, g.save.env.cp); Assert.AreEqual(0, g.save.telsiz.sessiz); Assert.AreEqual(12, bl.mesaj); g.gelir.Geldi(); Assert.AreEqual(cp + TelsizKayit.DonusCp, g.save.env.cp, "odul bir kez"); Assert.AreEqual(1, Olcum.Gorulen.FindAll(x => x == "comeback").Count);
             SaveData d = SaveData.Load(store, g.cfg.levels.Length); Assert.AreEqual(GameRoot.Bugun, d.telsiz.son); Assert.AreEqual(cp + TelsizKayit.DonusCp, d.env.cp); yield return WaitReal(0.3f); yield return Capture("telsiz_donus.png", Sizes[0], null);
