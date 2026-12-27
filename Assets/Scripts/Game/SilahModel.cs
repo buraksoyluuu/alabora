@@ -59,7 +59,7 @@ namespace Alabora
         /// <summary>0-1: isinan namlu ya da parlayan bobin gostergesi.</summary>
         public void Kor(float k)
         {
-            if (korM == null || Mathf.Abs(korDeger - k) < 0.01f) return; korDeger = k; Color c = no == Cephane.Kasirga ? new Color(1.9f, 0.34f, 0.05f) * (k * k) : no == Cephane.Simsek ? new Color(0.75f, 1.55f, 2.2f) * k : new Color(1.1f, 0.12f, 0.06f) * k; c.a = no == Cephane.Kasirga ? 2f : 1f; korM.SetColor(KorNo, c);
+            if (korM == null || Mathf.Abs(korDeger - k) < 0.01f) return; korDeger = k; Color c = no == Cephane.Kasirga ? new Color(0.62f, 0.085f, 0.012f) * (k * k) : no == Cephane.Simsek ? new Color(0.75f, 1.55f, 2.2f) * k : new Color(1.1f, 0.12f, 0.06f) * k; c.a = no == Cephane.Kasirga ? 2f : 1f; korM.SetColor(KorNo, c);
         }
         static void Koy(int e, Transform ust, Material m, Vector3 p, float aci) { Transform t = Gercek.Koy(Cephane.Eklentiler[e].kod, ust, m).transform; t.localPosition = p; t.localRotation = Quaternion.Euler(aci, 0f, 0f); }
 

@@ -141,7 +141,7 @@ namespace Alabora
         /// <summary>ULTRA sekmesinde parca dugmeleri yoktur: silah o yeri de kaplar.</summary>
         void VitrinBoyu(bool buyuk)
         {
-            Vector2 y = new Vector2(-46f, buyuk ? -2f : 26f), b = new Vector2(316f, buyuk ? 260f : 204f); UIKit.Place(cepZemin.rectTransform, C, y, b); cepZemin.SetVerticesDirty(); if (vitrinCep != null) UIKit.Place(vitrinCep.resim.rectTransform, C, y, new Vector2(312f, buyuk ? 256f : 200f)); olcuKok.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, buyuk ? -56f : 0f);
+            Vector2 y = new Vector2(-46f, buyuk ? -2f : 26f), b = new Vector2(316f, buyuk ? 260f : 204f); UIKit.Place(cepZemin.rectTransform, C, y, b); cepZemin.SetVerticesDirty(); if (vitrinCep != null) UIKit.Place(vitrinCep.resim.rectTransform, C, y, buyuk ? new Vector2(566f, 240f) : new Vector2(472f, 200f)); olcuKok.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, buyuk ? -56f : 0f);
         }
         void SolBas(int k) { if (sekme == 0) { if (k > 3 && !UltraVar) return; yuva = k; bakilan = g.save.env.secili[k]; eklentiTur = -1; } else { giysiTur = k; giysiSec = k < 4 ? g.save.env.giyili[k] : g.save.env.kaplama[bakilan]; int s = TurGiysileri().IndexOf(giysiSec); sagSayfa = s >= 5 ? 1 : 0; } CepDoldur(); }
         void SagBas(int k)
