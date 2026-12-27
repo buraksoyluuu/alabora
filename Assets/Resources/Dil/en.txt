@@ -462,7 +462,7 @@ KOMUTAN GELDİ ~ COMMANDER ON DECK
 Altın ışıklı komutanı indir: ödül onda ~ Take down the commander with the gold light: he has the reward
 NİŞANCI KULEDE ~ SNIPER IN THE TOWER
 Mıknatıslı eğimde kaymaz! Önce ayağındaki mavi ışığı vur ~ Magnet troops don't slide! Shoot the blue light on their boots first
-Halatla tırmanıyorlar! Güverteye çıkmadan vur, denize düşsün ~ Climbers on the ropes! Shoot them off before they board
+Halatla tırmanıyorlar, vur düşsün ~ They are climbing ropes, shoot them down
 SAĞINDA! ~ ON YOUR RIGHT!
 SOLUNDA! ~ ON YOUR LEFT!
 ARKANDA! ~ BEHIND YOU!

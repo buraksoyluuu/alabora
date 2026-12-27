@@ -13,7 +13,7 @@ namespace Alabora
             public Vector3 vel;
             public float life;
             public bool gravity, bounce, quad;
-            public MeshFilter mf; public float buyume; public bool iz; public Vector3 don;
+            public MeshFilter mf; public float buyume; public bool iz; public Vector3 don; public float omur, roll, rollHiz, surt;
         }
 
         readonly Stack<Item> free = new Stack<Item>();
@@ -75,7 +75,7 @@ namespace Alabora
                 m.colors = new[] { c, c, c, c }; m.triangles = new[] { 0, 2, 1, 0, 3, 2 }; m.RecalculateBounds(); quads[c] = m;
             }
             it.mf.sharedMesh = m; it.r.sharedMaterial = Gercek.Isilti(tex, add); it.t.position = p; it.t.localScale = new Vector3(w, h, 1f); it.t.rotation = GameRoot.I.cam.transform.rotation;
-            it.vel = Vector3.zero; it.gravity = it.bounce = it.iz = false; it.buyume = 0f; it.life = life; it.t.gameObject.SetActive(true); active.Add(it); return it;
+            it.vel = Vector3.zero; it.gravity = it.bounce = it.iz = false; it.buyume = 0f; if (it.omur > 0f) { it.omur = 0f; it.r.SetPropertyBlock(null); } it.roll = it.rollHiz = it.surt = 0f; it.life = life; it.t.gameObject.SetActive(true); active.Add(it); return it;
         }
 
         static readonly Color Iz = new Color(1f, 0.78f, 0.42f, 0.9f), Kivilcim = new Color(1f, 0.7f, 0.3f, 1f), DusmanIz = new Color(1f, 0.42f, 0.2f, 1f), Pirinc = new Color(0.50f, 0.36f, 0.15f), Kan = new Color(0.30f, 0.29f, 0.27f, 0.5f), KanKoyu = new Color(0.42f, 0.03f, 0.02f, 0.9f), KanSis = new Color(0.50f, 0.05f, 0.04f, 0.55f), Duman = new Color(0.42f, 0.44f, 0.46f, 0.16f), Su = new Color(0.60f, 0.67f, 0.72f, 0.38f);
@@ -209,18 +209,40 @@ namespace Alabora
             Item f = Quad(p + Vector3.up * 0.4f, AtesTopu, "isilti", true, 6.5f, 6.5f, 0.22f); f.buyume = 14f; f = Quad(p + Vector3.up * 0.5f, Kivilcim, "isilti", true, 3.6f, 3.6f, 0.5f); f.buyume = 4f;
             // Ates topu: icte beyaz, disa turuncu, yukari kabaran alev kumeleri; yerde sok halkasi, savrulan sac parcalari
             f = Quad(p + Vector3.up * 0.7f, new Color(1f, 0.93f, 0.78f, 1f), "isilti", true, 4.4f, 4.4f, 0.12f); f.buyume = 20f; AddRing(p + Vector3.up * 0.1f, Vector3.up, 3.2f, 0.45f, false);
-            for (int i = 0; i < 11; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) * 1.2f + 0.1f; float b = Random.Range(1.3f, 2.3f); Item q = Quad(p + d * 0.9f, i % 3 == 0 ? new Color(1f, 0.78f, 0.40f, 1f) : AtesTopu, "isilti", true, b, b, Random.Range(0.28f, 0.62f)); q.vel = d * 3.4f + Vector3.up * 2.2f; q.buyume = 2.6f; }
+            AtesVeDuman(p);
             for (int i = 0; i < 9; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) + 0.4f; Parca(p + Vector3.up * 0.3f, d * Random.Range(5f, 10f), Random.Range(0.05f, 0.12f)); }
             for (int i = 0; i < 18; i++) { Item q = Quad(p, Kivilcim, "isilti", true, 0.12f, 0.12f, Random.Range(0.35f, 0.8f)); Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) + 0.25f; q.vel = d * Random.Range(5f, 12f); q.gravity = true; }
-            for (int i = 0; i < 13; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y); Item q = Quad(p + d * 1.1f, i < 5 ? AtesDuman : KaraDuman, "leke", false, 1.7f, 1.7f, Random.Range(0.9f, 2.0f)); q.vel = d * 1.8f + Vector3.up * 1.6f; q.buyume = 2.2f; }
             if (GercekDunya.Acik) { GercekDunya.I.alev = 46f; GercekDunya.I.alevYer = p + Vector3.up * 0.8f; }
         }
-        static readonly Color AtesTopu = new Color(1f, 0.62f, 0.25f, 1f), AtesDuman = new Color(0.55f, 0.20f, 0.06f, 0.55f), KaraDuman = new Color(0.05f, 0.045f, 0.04f, 0.6f);
+        static readonly Color AtesTopu = new Color(1f, 0.62f, 0.25f, 1f), KaraDuman = new Color(0.05f, 0.045f, 0.04f, 0.6f);
 
         /// <summary>Kopan metal parca: savrulur, guvertede seker.</summary>
         public void Parca(Vector3 p, Vector3 vel, float boy) { Item it = Get(Pal.Metal, false); it.t.SetPositionAndRotation(p, Random.rotation); it.t.localScale = new Vector3(boy * 0.7f, boy * 0.55f, boy * 1.3f); it.vel = vel; it.gravity = true; it.bounce = true; it.life = 1.8f; }
         /// <summary>Yanan askerden yukselen alev dili.</summary>
         public void Alev(Vector3 p) { if (!real) return; float b = Random.Range(0.22f, 0.42f); Item q = Quad(p, AtesTopu, "isilti", true, b, b * 1.5f, Random.Range(0.18f, 0.34f)); q.vel = Vector3.up * Random.Range(0.8f, 1.7f); if (Random.value < 0.35f) { q = Quad(p + Vector3.up * 0.4f, KaraDuman, "leke", false, b, b, 0.6f); q.vel = Vector3.up * 1.3f; q.buyume = 0.8f; } }
+
+        // ---- Fotograf dokulu alev, duman, su: dogar, buyur, sonerek kaybolur ----
+
+        MaterialPropertyBlock solBlok; static readonly int SolNo = Shader.PropertyToID("_Sol");
+        Item Kume(Vector3 p, Color c, string doku, float w, float h, float sure, float buyume, float surt)
+        {
+            if (solBlok == null) solBlok = new MaterialPropertyBlock(); Item q = Quad(p, c, doku, false, w, h, sure); q.omur = sure; q.buyume = buyume; q.surt = surt; solBlok.SetFloat(SolNo, 0f); q.r.SetPropertyBlock(solBlok); return q;
+        }
+        static readonly Color AlevTam = new Color(1f, 1f, 1f, 1f), AlevKoyu = new Color(0.95f, 0.62f, 0.42f, 0.95f), DumanKara = new Color(0.17f, 0.155f, 0.145f, 0.9f), DumanGri = new Color(0.36f, 0.34f, 0.33f, 0.75f), DumanAlt = new Color(0.45f, 0.24f, 0.13f, 0.85f), SuTam = new Color(0.93f, 0.97f, 1f, 0.95f), SuPus = new Color(0.86f, 0.92f, 0.95f, 0.5f);
+        static float Yon() { return Random.value < 0.5f ? -1f : 1f; }
+        void AtesVeDuman(Vector3 p)
+        {
+            bool az = Kalite.Hafif;
+            for (int i = 0; i < (az ? 5 : 9); i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y); float b = Random.Range(1.5f, 2.3f); Item q = Kume(p + d * 0.9f + Vector3.up * 0.3f, i % 3 == 0 ? DumanAlt : i % 3 == 1 ? DumanKara : DumanGri, "fx_duman", b, b, Random.Range(1.5f, 2.7f), 1.5f, 1.6f); q.vel = d * 4.2f + Vector3.up * 2.4f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * Random.Range(8f, 26f); }
+            Item a = Kume(p + Vector3.up * 1.1f, AlevTam, "fx_alev", 2.6f, 2.6f, 0.55f, 4.6f, 0f); a.vel = Vector3.up * 1.2f; a.roll = Random.Range(-18f, 18f);
+            for (int i = 0; i < (az ? 3 : 6); i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) * 0.9f; float b = Random.Range(1.2f, 2f); Item q = Kume(p + d * 0.9f + Vector3.up * 0.5f, i % 2 == 0 ? AlevTam : AlevKoyu, "fx_alev", b, b, Random.Range(0.38f, 0.75f), 2.8f, 2f); q.vel = d * 5f + Vector3.up * 1.6f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * Random.Range(20f, 60f); }
+        }
+        void SuSutunu(Vector3 p, Vector3 up, float power)
+        {
+            int n = Kalite.Hafif ? 1 : 3; float k = Mathf.Lerp(0.8f, 1.25f, Mathf.InverseLerp(0.9f, 1.6f, power));
+            for (int i = 0; i < n; i++) { float h = (i == 0 ? 2.4f : 1.5f) * k; Item q = Kume(p + up * h * 0.45f + (i == 0 ? Vector3.zero : Random.insideUnitSphere * 0.7f), SuTam, "fx_su", h * 0.75f, h, i == 0 ? 1.35f : 1.05f, (i == 0 ? 4.4f : 3f) * k, 1.6f); q.vel = up * (i == 0 ? 5.2f : 3.4f) * k; q.roll = i == 0 ? 0f : Random.Range(-16f, 16f); }
+            for (int i = 0; i < (Kalite.Hafif ? 2 : 5); i++) { Vector3 d = Random.insideUnitSphere; d.y = 0.25f; Item q = Kume(p + d * 0.8f + up * 0.3f, SuPus, "fx_duman", 1.2f, 0.9f, Random.Range(1f, 1.7f), 1.6f, 1.4f); q.vel = d * 3.2f; q.roll = Random.Range(0f, 360f); q.rollHiz = Yon() * 12f; }
+        }
 
         // ---- Iz, kiymik, tahta ----
 
@@ -300,7 +322,7 @@ namespace Alabora
         /// <summary>Agir govde suya carpinca: ortada yukselen su sutunu, cevrede tac, sonra asili kalan serpinti.</summary>
         void Sutun(Vector3 p, Vector3 up, float power)
         {
-            int n = Kalite.Hafif ? 6 : 14; Vector3 a = Vector3.Cross(up, Vector3.forward).normalized, b = Vector3.Cross(up, a);
+            SuSutunu(p, up, power); int n = Kalite.Hafif ? 4 : 9; Vector3 a = Vector3.Cross(up, Vector3.forward).normalized, b = Vector3.Cross(up, a);
             for (int i = 0; i < n; i++) { float w = Random.Range(0.35f, 0.6f); Item q = Quad(p + up * (i * 0.12f) + Random.insideUnitSphere * 0.15f, SuAk, "leke", false, w, w * 2.6f, Random.Range(0.8f, 1.35f)); q.vel = up * Random.Range(7f, 13.5f) * Mathf.Sqrt(power) + Random.insideUnitSphere * 0.7f; q.gravity = true; q.buyume = 0.9f; }
             for (int i = 0; i < n; i++) { float t = i * 6.2832f / n; Item q = Quad(p, SuAk, "leke", false, 0.30f, 0.55f, Random.Range(0.6f, 0.95f)); q.vel = (a * Mathf.Cos(t) + b * Mathf.Sin(t)) * Random.Range(2.6f, 3.8f) + up * Random.Range(4.2f, 6f); q.gravity = true; q.buyume = 0.7f; }
             for (int i = 0; i < (Kalite.Hafif ? 2 : 5); i++) { Item q = Quad(p + up * Random.Range(0.8f, 2.6f) + Random.insideUnitSphere * 0.7f, Duman, "leke", false, 1.4f, 1.8f, Random.Range(1.1f, 1.7f)); q.vel = up * 0.8f; q.buyume = 1.3f; }
@@ -345,7 +367,12 @@ namespace Alabora
                     np.y = 0.03f; it.don *= 0.3f; it.vel = new Vector3(it.vel.x * 0.5f, -it.vel.y * 0.35f, it.vel.z * 0.5f);
                 }
                 it.t.position = np; if (!it.quad && it.don.sqrMagnitude > 1f) it.t.Rotate(it.don.x * dt, it.don.y * dt, it.don.z * dt, Space.World);
-                if (it.quad && it.gravity) it.t.rotation = GameRoot.I.cam.transform.rotation;
+                if (it.omur > 0f)
+                {
+                    it.roll += it.rollHiz * dt; it.t.rotation = GameRoot.I.cam.transform.rotation * Quaternion.Euler(0f, 0f, it.roll); if (it.surt > 0f) it.vel *= Mathf.Exp(-it.surt * dt);
+                    float u = 1f - it.life / it.omur; solBlok.SetFloat(SolNo, Mathf.Clamp01(u / 0.06f) * Mathf.Clamp01((1f - u) / 0.6f)); it.r.SetPropertyBlock(solBlok);
+                }
+                else if (it.quad && it.gravity) it.t.rotation = GameRoot.I.cam.transform.rotation;
                 if (it.buyume > 0f) it.t.localScale += new Vector3(it.buyume, it.buyume, 0f) * dt;
             }
         }

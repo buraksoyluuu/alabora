@@ -513,7 +513,7 @@ namespace Alabora
         {
             float x = level.halfW - Mathf.Abs(ic.x), z = level.halfL - Mathf.Abs(ic.z); Vector3 d = x < z ? new Vector3(Mathf.Sign(ic.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(ic.z));
             e.Tirman(ic, d); Vector3 v = ic - player.transform.position; float a = Mathf.DeltaAngle(player.yaw, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg), m = Mathf.Abs(a);
-            if (!tirmanDendi) { tirmanDendi = true; ui.hud.Message("Halatla tırmanıyorlar! Güverteye çıkmadan vur, denize düşsün", 4.5f); }
+            if (!tirmanDendi) { tirmanDendi = true; ui.hud.Message("Halatla tırmanıyorlar, vur düşsün", 2.8f); }
             else if (m > 40f) ui.hud.Tehlike(m > 135f ? "ARKANDA!" : (a > 0f ? "SAĞINDA!" : "SOLUNDA!"), 0.9f, true);
         }
 
