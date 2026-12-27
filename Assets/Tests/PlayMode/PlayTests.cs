@@ -797,8 +797,8 @@ namespace Alabora.Tests
             g.ui.SilahaBak(4); yield return Shot(ScreenId.Cephanelik); Bul("2.500 CP").onClick.Invoke(); Assert.IsTrue(e.silah[4]); Assert.AreEqual(4, e.secili[2], "alinan silah ele gelir");
             for (int q = 0; q < 5; q++)
             {
-                List<UnityEngine.UI.Button> l = Dugmeler(p => Mathf.Abs(p.y + 104f) < 1f); if (!l[q].interactable) continue; l[q].onClick.Invoke(); yield return null; l = Dugmeler(p => p.x == 222f && p.y > -150f); l[q % l.Count].onClick.Invoke(); yield return null; yield return Capture("cep_ek_" + q + ".png", pt, () => CheckLayout(ScreenId.Cephanelik));
-                Dugmeler(p => p.x == 222f && p.y < -150f)[0].onClick.Invoke(); yield return null; l = Dugmeler(p => Mathf.Abs(p.y + 104f) < 1f); l[q].onClick.Invoke(); yield return null;
+                List<UnityEngine.UI.Button> l = Dugmeler(p => Mathf.Abs(p.y + 104f) < 1f && p.x > -200f); if (!l[q].interactable) continue; l[q].onClick.Invoke(); yield return null; l = Dugmeler(p => p.x == 222f && p.y > -150f); l[q % l.Count].onClick.Invoke(); yield return null; yield return Capture("cep_ek_" + q + ".png", pt, () => CheckLayout(ScreenId.Cephanelik));
+                Dugmeler(p => p.x == 222f && p.y < -150f)[0].onClick.Invoke(); yield return null; l = Dugmeler(p => Mathf.Abs(p.y + 104f) < 1f && p.x > -200f); l[q].onClick.Invoke(); yield return null;
             }
             int tk = 0; for (int i = 0; i < 5; i++) if (e.Takili(4, (EklentiTur)i) >= 0) tk++; Assert.Greater(tk, 2, "eklentiler takilmali"); yield return Capture("cep_tam.png", pt, null);
             Bul("GİYİM").onClick.Invoke(); foreach (string gy in new[] { "KAMUFLAJ", "KASK", "YELEK", "ELDİVEN", "KAPLAMA" })
