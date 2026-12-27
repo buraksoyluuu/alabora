@@ -13,7 +13,7 @@ namespace Alabora
         static Vector2 GucYeri(int i) { return new Vector2((i - 1) * 216f, -22f); }
         void BuildGuc()
         {
-            Image s = UIKit.Box("GucKarti", panels[ScreenId.Game].transform, new Color(0.01f, 0.015f, 0.02f, 0.80f), true); UIKit.Stretch(s.rectTransform); s.rectTransform.offsetMin = new Vector2(-300f, -60f); s.rectTransform.offsetMax = new Vector2(300f, 60f); gucKok = s.gameObject;
+            Image s = UIKit.Box("GucKarti", panels[ScreenId.Game].transform, new Color(0.01f, 0.015f, 0.02f, 0.93f), true); UIKit.Stretch(s.rectTransform); s.rectTransform.offsetMin = new Vector2(-300f, -60f); s.rectTransform.offsetMax = new Vector2(300f, 60f); gucKok = s.gameObject;
             gucBas = Baslik(s.transform, "GÜCÜNÜ SEÇ", 40, C, new Vector2(0f, 152f), new Vector2(460f, 46f)); gucAlt = UIKit.Iz(UIKit.LabelAt(s.transform, "Bölüm bitene kadar senin", 16, C, new Vector2(0f, 118f), new Vector2(460f, 22f))); gucAlt.color = Pal.UiSoluk;
             for (int i = 0; i < 3; i++)
             {
@@ -64,9 +64,18 @@ namespace Alabora
             if (ad == "") { ad = ust; ust = ""; } if (acilisUst.text != ust) acilisUst.text = ust; if (acilisAd.text != ad) acilisAd.text = ad; acilisKok.alpha = a;
         }
 
+        /// <summary>Ince ilerleme cizgisi.</summary>
+        class Cubukcuk
+        {
+            readonly RectTransform dolu; readonly GameObject kok; readonly float w, h;
+            public Cubukcuk(Transform p, Vector2 capa, Vector2 yer, Vector2 boy) { w = boy.x; h = boy.y; Image a = UIKit.Box("Yol", p, new Color(0f, 0f, 0f, 0.75f)); UIKit.Place(a.rectTransform, capa, yer, boy); kok = a.gameObject; Image d = UIKit.Box("Dolu", a.transform, Pal.UiVurgu); dolu = d.rectTransform; UIKit.Place(dolu, new Vector2(0f, 0.5f), new Vector2(1f, 0f), new Vector2(0f, h - 2f)); }
+            public void Doluluk(float v) { dolu.sizeDelta = new Vector2((w - 2f) * Mathf.Clamp01(v), h - 2f); }
+            public void Goster(bool v) { kok.SetActive(v); }
+        }
+
         // ---------- Zafer sirasi ----------
 
-        const int ZAdim = 14; float zT = -1f, yolA, yolB; int zYildiz, zSayim, zNo = -1; Levha winYol; System.Func<int, string> zBilgi;
+        const int ZAdim = 14; float zT = -1f, yolA, yolB; int zYildiz, zSayim, zNo = -1; Cubukcuk winYol; System.Func<int, string> zBilgi;
         /// <summary>Odul tek tek acilir: yildizlar, puan ve CP, sonra siradaki silaha giden yol. Dugmeler hep calisir.</summary>
         void ZaferBasla(System.Func<int, string> bilgi)
         {
@@ -104,10 +113,10 @@ namespace Alabora
 
         // ---------- Az kaldi ----------
 
-        Levha loseYol; float loseHedef, loseT = -1f;
+        Cubukcuk loseYol; float loseHedef, loseT = -1f;
         void AzKaldiDoldur()
         {
-            float o = Yenilik.Acik(Yeni.AzKaldi) ? g.Ilerleme : -1f; bool v = o >= 0f && !g.HasarAsti; loseYol.gameObject.SetActive(v); if (!v) return;
+            float o = Yenilik.Acik(Yeni.AzKaldi) ? g.Ilerleme : -1f; bool v = o >= 0f && !g.HasarAsti; loseYol.Goster(v); if (!v) return;
             rutbeYazi.text = "%" + Mathf.FloorToInt(o * 100f) + "   " + AzKaldi.Yazi(o); loseHedef = o; loseT = 0f; loseYol.Doluluk(0f);
         }
         void AzKaldiTick(float udt) { if (loseT < 0f) return; loseT += udt; float u = Mathf.Clamp01((loseT - 0.25f) / 0.7f); loseYol.Doluluk(loseHedef * (1f - (1f - u) * (1f - u))); if (u >= 1f) loseT = -1f; }
@@ -117,8 +126,8 @@ namespace Alabora
         Text pauseGuc;
         void YeniKur()
         {
-            BuildGuc(); BuildAcilis(); winYol = Levha.Koy("Yol", winSiradaki.kok.transform, LevhaTur.Cubuk, Pal.UiVurgu, 2f); UIKit.Place(winYol.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 2f), new Vector2(192f, 5f));
-            loseYol = Levha.Koy("Yol", icerik[ScreenId.Lose], LevhaTur.Cubuk, Pal.UiVurgu, 2f); UIKit.Place(loseYol.rectTransform, C, new Vector2(0f, 36f), new Vector2(262f, 6f)); pauseGuc = UIKit.Vur(UIKit.LabelAt(icerik[ScreenId.Pause], "", 15, C, new Vector2(0f, -150f), new Vector2(760f, 22f))); pauseGuc.color = Pal.UiVurgu;
+            BuildGuc(); BuildAcilis(); winYol = new Cubukcuk(winSiradaki.kok.transform, new Vector2(0.5f, 0f), new Vector2(0f, 1f), new Vector2(200f, 5f));
+            loseYol = new Cubukcuk(icerik[ScreenId.Lose], C, new Vector2(0f, 35f), new Vector2(262f, 6f)); pauseGuc = UIKit.Vur(UIKit.LabelAt(icerik[ScreenId.Pause], "", 15, C, new Vector2(0f, -150f), new Vector2(760f, 22f))); pauseGuc.color = Pal.UiVurgu;
         }
         void YeniTick(float udt) { GucTick(udt); ZaferTick(udt); AzKaldiTick(udt); }
         public void YeniBitir() { if (zT >= 0f) ZaferSon(); if (loseT >= 0f) { loseT = -1f; loseYol.Doluluk(loseHedef); } }

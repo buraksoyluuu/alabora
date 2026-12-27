@@ -140,14 +140,14 @@ namespace Alabora
             go.SetActive(false);
             Item it = new Item();
             it.t = go.transform;
-            it.r = go.GetComponent<MeshRenderer>();
+            it.r = go.GetComponent<MeshRenderer>(); it.mf = go.GetComponent<MeshFilter>(); if (kup == null) kup = it.mf.sharedMesh;
             return it;
         }
 
         Item Get(Color c, bool unlit)
         {
             Item it = free.Count > 0 ? free.Pop() : NewItem();
-            it.r.sharedMaterial = Prims.Mat(c, unlit);
+            it.r.sharedMaterial = Prims.Mat(c, unlit); if (it.mf.sharedMesh != kup) it.mf.sharedMesh = kup;
             it.t.gameObject.SetActive(true);
             it.bounce = false; it.don = Vector3.zero;
             active.Add(it);
@@ -228,18 +228,21 @@ namespace Alabora
         /// <summary>Mermi deligi: yuzeye yapisir, en eskisi silinir. Kucuk kalibre kucuk iz birakir.</summary>
         public void MermiIzi(Vector3 p, Vector3 n, int silah)
         {
-            if (!real || !Yenilik.Acik(Yeni.MermiIzi) || n.sqrMagnitude < 0.5f) return; float b = (silah == 6 || silah == 3 ? 0.075f : silah == 5 || silah == 7 || silah == 10 ? 0.13f : 0.095f) * Random.Range(0.9f, 1.15f);
+            if (!real || !Yenilik.Acik(Yeni.MermiIzi) || n.sqrMagnitude < 0.5f) return; float b = (silah == 6 || silah == 3 ? 0.15f : silah == 5 || silah == 7 || silah == 10 ? 0.26f : 0.19f) * Random.Range(0.9f, 1.15f);
             while (izler.Count >= (Kalite.Hafif ? EnCokIz / 2 : EnCokIz)) { Item e = izler.Dequeue(); if (e.iz) e.life = 0f; }
             Item q = Quad(p + n * 0.012f, IzKoyu, "delik", false, b, b, 25f); q.t.rotation = Quaternion.LookRotation(-n) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)); q.iz = true; izler.Enqueue(q);
             Item d = Quad(p + n * 0.05f, Duman, "leke", false, 0.10f, 0.10f, 0.4f); d.vel = n * 0.7f + Vector3.up * 0.25f; d.buyume = 0.9f;
         }
-        Item Tahta(Vector3 p, Vector3 vel, Vector3 boy, float sure) { Item it = Get(Random.value < 0.5f ? Ahsap : AhsapKoyu, false); it.t.SetPositionAndRotation(p, Random.rotation); it.t.localScale = boy; it.vel = vel; it.don = Random.insideUnitSphere * 540f; it.gravity = true; it.bounce = true; it.life = sure; return it; }
+        Mesh kup, tahta;
+        /// <summary>Kup, sandik dokusunun cita seridine sarilir: kopan parca da ayni ahsaptir.</summary>
+        Mesh TahtaAgi() { if (tahta != null) return tahta; tahta = Instantiate(kup); tahta.name = "Tahta"; Vector2[] u = tahta.uv; Vector3[] v = tahta.vertices; for (int i = 0; i < u.Length; i++) u[i] = new Vector2(v[i].z + 0.5f, Mathf.Lerp(0.226f, 0.312f, Mathf.Abs(v[i].x + v[i].y * 0.5f + 0.75f) / 1.5f)); tahta.uv = u; return tahta; }
+        Item Tahta(Vector3 p, Vector3 vel, Vector3 boy, float sure) { Item it = Get(Random.value < 0.5f ? Ahsap : AhsapKoyu, false); it.t.SetPositionAndRotation(p, Random.rotation); it.t.localScale = boy; it.vel = vel; it.don = Random.insideUnitSphere * 540f; it.gravity = true; it.bounce = true; it.life = sure; if (real) { it.mf.sharedMesh = TahtaAgi(); it.r.sharedMaterial = Gercek.Malzeme("sandik", "Canli", "_Renk", "sandik_renk", "_Normal", "duz_normal", "_Puruz", "sandik_puruz"); } return it; }
         /// <summary>Sandiktan kopan kiymiklar.</summary>
         public void Kiymik(Vector3 p, int n) { for (int i = 0; i < n; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) + 0.3f; Tahta(p + d * 0.4f, d * 3.2f, new Vector3(0.02f, 0.015f, Random.Range(0.08f, 0.18f)), 0.8f); } }
         /// <summary>Sandik dagilir: tahtalar savrulur, guvertede seker, toz kalkar.</summary>
         public void TahtaDagit(Vector3 p, Quaternion r)
         {
-            int n = Kalite.Hafif ? 9 : 16; for (int i = 0; i < n; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) + 0.35f; Tahta(p + d * 0.35f, d * Random.Range(2.2f, 5f), new Vector3(Random.Range(0.10f, 0.19f), 0.03f, Random.Range(0.35f, 0.85f)), Random.Range(1.6f, 2.6f)); }
+            int n = Kalite.Hafif ? 9 : 16; for (int i = 0; i < n; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) + 0.35f; Tahta(p + d * 0.35f, d * Random.Range(2.2f, 5f), new Vector3(Random.Range(0.08f, 0.15f), 0.022f, Random.Range(0.25f, 0.7f)), Random.Range(1.6f, 2.6f)); }
             Kiymik(p, 6); if (!real) return; for (int i = 0; i < 6; i++) { Vector3 d = Random.insideUnitSphere; d.y = Mathf.Abs(d.y) * 0.6f; Item q = Quad(p + d * 0.5f, Duman, "leke", false, 0.7f, 0.7f, Random.Range(0.5f, 0.9f)); q.vel = d * 1.4f; q.buyume = 1.8f; }
         }
 

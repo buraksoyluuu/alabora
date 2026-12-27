@@ -426,7 +426,7 @@ Levha a = Levha.Koy("Arka", r, LevhaTur.Plaka, Pal.UiDim, 16f); a.asinma = 0.8f;
                 winKart.Goster(g.kazanilan >= 0); if (g.kazanilan >= 0) winKart.Cevir(0.6f, 3);
                 int tp = g.sonToplam; bool az = Yildiz.AzHasar(g.player.health.Toplam, tp), cok = Yildiz.Denge(g.bolumDenize, tp);
                 string eksik = az && cok ? "Üç yıldız! Kusursuz" : (!cok ? (Yildiz.DenizYeter(g.bolumDenize, tp) ? "Yıldız için: düşmanların en az dörtte birini silahla ya da bombayla indir" : "Yıldız için: düşmanların en az dörtte birini denize dök") : "Yıldız için: en fazla " + Mathf.RoundToInt(Yildiz.HasarSiniri(tp)) + " hasar al");
-                ZaferBasla(pn => (last ? "Amiral yenildi. Kuzey temiz, filo dağıldı!" : g.levelIndex == 11 ? "Kaptan yenildi!   Sıradaki durak: KUZEY" : (g.levelCfgHeli ? "Platformdan kurtuldun!   Sıradaki durak: ADA" : "Puan " + pn + (g.rekorOldu ? "   YENİ REKOR!" : "   ·   rekor " + g.save.rekor[g.levelIndex]) + "   ·   " + Mathf.RoundToInt(g.levelTime) + " sn")) + "\n" + eksik);
+                ZaferBasla(pn => (last ? "Amiral yenildi. Kuzey temiz, filo dağıldı!" : g.levelIndex == 11 ? "Kaptan yenildi!   Sıradaki durak: KUZEY" : (g.levelCfgHeli ? "Platformdan kurtuldun!   Sıradaki durak: ADA" : "Puan " + pn + (g.rekorOldu ? (pn >= g.puan.Toplam ? "   YENİ REKOR!" : "") : "   ·   rekor " + g.save.rekor[g.levelIndex]) + "   ·   " + Mathf.RoundToInt(g.levelTime) + " sn")) + "\n" + eksik);
             }
             else if (id == ScreenId.Lose)
             {
