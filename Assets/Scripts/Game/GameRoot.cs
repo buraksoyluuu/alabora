@@ -260,14 +260,15 @@ namespace Alabora
                 }
         }
 
-        public float HasarK { get { return Sonsuz ? KariyerKurali.Hasar(Akin) : (Usta ? (Efsane ? EfsaneKurali.Hasar : UstaKurali.Hasar) : yardim.Hasar * AkilliZorluk.Hasar(Sertlik)) * (level != null ? level.cfg.hasarK : 1f); } }
+        public float HasarK { get { return Sonsuz ? KariyerKurali.Hasar(Akin) : (Usta ? (Efsane ? EfsaneKurali.Hasar : UstaKurali.Hasar) : yardim.Hasar * AkilliZorluk.Hasar(Sertlik) * (NisanDestek ? OtoNisan.Hasar(save.nisanPay) : 1f)) * (level != null ? level.cfg.hasarK : 1f); } }
         /// <summary>Kariyerde dusman giderek dayaniklilasir; Kaptan her gelisinde bir seviye atlar.</summary>
         public float CanKat(EnemyKind k)
         {
             if (k == EnemyKind.Kaptan) return Sonsuz ? KariyerKurali.BossCan(Akin) : 1.4f * yardim.Hasar * level.cfg.kaptanK;
             return Sonsuz ? KariyerKurali.Can(Akin) : level.cfg.canK * (Usta ? (Efsane ? EfsaneKurali.Can : UstaKurali.Can) : AkilliZorluk.Can(Sertlik));
         }
-        public float UyariK { get { return Sonsuz ? KariyerKurali.Uyari(Akin) : (Usta ? (Efsane ? EfsaneKurali.Uyari : UstaKurali.Uyari) : yardim.Uyari * AkilliZorluk.Uyari(Sertlik)) * (level != null ? level.cfg.uyariK : 1f); } }
+        public float UyariK { get { return Sonsuz ? KariyerKurali.Uyari(Akin) : (Usta ? (Efsane ? EfsaneKurali.Uyari : UstaKurali.Uyari) : yardim.Uyari * AkilliZorluk.Uyari(Sertlik) * (NisanDestek ? OtoNisan.Uyari(save.nisanPay) : 1f)) * (level != null ? level.cfg.uyariK : 1f); } }
+        bool NisanDestek { get { return save.akilli && Yenilik.Acik(Yeni.OtoNisan); } }
         public bool Efsane { get { return !Sonsuz && save.usta && save.efsane && Yenilik.Acik(Yeni.Efsane); } }
         public void ZorlukDegis() { save.ZorlukDegis(); save.Store(store); ui.Show(flow.Current); }
         public readonly Zincir zincir = new Zincir();

@@ -828,7 +828,7 @@ namespace Alabora.Tests
         [Test]
         public void OtoNisan_IsabetsizdeGuclenir_IyideCekilir_KapaliyaDokunmaz()
         {
-            float p = 0.5f; for (int i = 0; i < 900; i++) p = OtoNisan.Guncelle(p, false, 0.1f); Assert.Less(p, OtoNisan.Kotu); Assert.AreEqual(1f, OtoNisan.Ek(p)); Assert.AreEqual(3f * 1.9f, OtoNisan.Aci(3f, 1, p), 0.001f); Assert.AreEqual(3f, OtoNisan.Aci(3f, 0, p)); Assert.AreEqual(0.6f, OtoNisan.Surtunme(0.85f, 1, p), 0.001f); Assert.AreEqual(1f, OtoNisan.Surtunme(1f, 0, p));
+            float p = 0.5f; for (int i = 0; i < 900; i++) p = OtoNisan.Guncelle(p, false, 0.1f); Assert.Less(p, OtoNisan.Kotu); Assert.AreEqual(1f, OtoNisan.Ek(p)); Assert.AreEqual(0.7f, OtoNisan.Hasar(p), 0.001f); Assert.AreEqual(1.25f, OtoNisan.Uyari(p), 0.001f); Assert.AreEqual(3f * 1.9f, OtoNisan.Aci(3f, 1, p), 0.001f); Assert.AreEqual(3f, OtoNisan.Aci(3f, 0, p)); Assert.AreEqual(0.6f, OtoNisan.Surtunme(0.85f, 1, p), 0.001f); Assert.AreEqual(1f, OtoNisan.Surtunme(1f, 0, p));
             for (int i = 0; i < 900; i++) p = OtoNisan.Guncelle(p, true, 0.1f); Assert.AreEqual(0f, OtoNisan.Ek(p)); Assert.AreEqual(3f, OtoNisan.Aci(3f, 1, p));
         }
 

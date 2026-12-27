@@ -55,6 +55,9 @@ namespace Alabora
         public static float Guncelle(float ort, bool ustunde, float dt) { return Mathf.Lerp(ort, ustunde ? 1f : 0f, 1f - Mathf.Exp(-dt / Sure)); }
         /// <summary>0 yardim yok, 1 tam ek yardim.</summary>
         public static float Ek(float ort) { return Mathf.Clamp01((Iyi - ort) / (Iyi - Kotu)); }
+        /// <summary>Nisan tutturamayan oyuncu catismada uzun kalir: dusman hasari biraz azalir, uyarisi uzar (Akilli zorluk acikken).</summary>
+        public static float Hasar(float ort) { return 1f - 0.30f * Ek(ort); }
+        public static float Uyari(float ort) { return 1f + 0.25f * Ek(ort); }
         public static float Aci(float aci, int duzey, float ort) { return duzey <= 0 ? aci : Mathf.Max(aci, aci * (1f + EnCok * Ek(ort) * (duzey == 1 ? 1f : 0.25f))); }
         public static float Surtunme(float s, int duzey, float ort) { return duzey <= 0 ? s : Mathf.Min(s, Mathf.Lerp(s, 0.6f, Ek(ort))); }
     }

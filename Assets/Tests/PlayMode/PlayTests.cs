@@ -301,7 +301,7 @@ namespace Alabora.Tests
         public IEnumerator Olcum_ZayifVeUsta()
         {
             StringBuilder sb = new StringBuilder("tip;kosul;ilk_deneme;uc_denemede;bolum;nisan_payi;ornek\n");
-            foreach (int kk in new[] { 6, 5, 0, 3 }) for (int acik = 0; acik < 2; acik++)
+            foreach (int kk in new[] { 6, 6, 5, 0 }) for (int acik = 0; acik < 2; acik++)
             {
                 BotInput.Kisi = BotKisi.Hepsi[kk]; yield return Boot(true, 5f); g.cam.enabled = false; Yenilik.Ayarla(Yeni.OtoNisan, acik == 1); Yenilik.Ayarla(Yeni.EgmeOrnegi, acik == 1); int ilk = 0, uc = 0, orn = 0;
                 for (int lv = 0; lv < 12; lv++) for (int t = 0; t < 3; t++) { g.save.unlocked = 13; g.Play(lv); yield return Oyna1(); orn += g.OrnekSayi; bool w = g.flow.Current == ScreenId.Win; Birak(); yield return null; if (w) { uc++; if (t == 0) ilk++; break; } }
@@ -310,7 +310,7 @@ namespace Alabora.Tests
             sb.Append("tip;zorluk;galibiyet;bolum;ort_hasar;ort_sure\n");
             foreach (int kk in new[] { 3, 2 }) for (int z = 1; z < 3; z++)
             {
-                BotInput.Kisi = BotKisi.Hepsi[kk]; yield return Boot(true, 5f); g.cam.enabled = false; g.save.usta = true; g.save.efsane = z == 2; int w = 0; float h = 0f, sure = 0f; int[] bl = { 1, 3, 4, 6, 7, 9, 10, 12, 13, 15 };
+                BotInput.Kisi = BotKisi.Hepsi[kk]; yield return Boot(true, 5f); g.cam.enabled = false; g.save.usta = true; g.save.efsane = z == 2; int w = 0; float h = 0f, sure = 0f; int[] bl = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
                 foreach (int lv in bl) { g.save.unlocked = 18; g.Play(lv); yield return Oyna1(); if (g.flow.Current == ScreenId.Win) w++; h += g.player.health.Toplam; sure += g.levelTime; Birak(); yield return null; }
                 sb.Append(BotInput.Kisi.ad).Append(z == 2 ? ";EFSANE;" : ";USTA;").Append(w).Append(';').Append(bl.Length).Append(';').Append(Mathf.RoundToInt(h / bl.Length)).Append(';').Append(Mathf.RoundToInt(sure / bl.Length)).Append('\n'); File.WriteAllText(Path.Combine(OutDir, "zayif_usta.csv"), sb.ToString());
             }
