@@ -916,11 +916,5 @@ ReklamKurali r = new ReklamKurali(); r.Kazandi(); r.Kazandi(); Assert.IsFalse(r.
             Assert.IsTrue(PuanKurali.Sor(false, false, false, 4, 3)); Assert.IsTrue(PuanKurali.Sor(false, false, false, 11, 3));
             Assert.IsFalse(PuanKurali.Sor(true, false, false, 4, 3), "bot"); Assert.IsFalse(PuanKurali.Sor(false, true, false, 4, 3), "test surumu"); Assert.IsFalse(PuanKurali.Sor(false, false, true, 4, 3), "yan mod"); Assert.IsFalse(PuanKurali.Sor(false, false, false, 4, 2)); Assert.IsFalse(PuanKurali.Sor(false, false, false, 0, 3));
         }
-
-        [Test]
-        public void DugmeDuzeni_UltraBuyurkenKomsularaDegmez()
-        {
-            for (int i = 3; i < 9; i++) if (DugmeDuzeni.Boy(i).x == DugmeDuzeni.Boy(i).y) Assert.IsTrue((DugmeDuzeni.Asil(9) - DugmeDuzeni.Asil(i)).magnitude > DugmeDuzeni.Boy(9).x * 0.5f * 1.07f + DugmeDuzeni.Boy(i).x * 0.5f, DugmeDuzeni.Ad[i]);
-        }
 }
 }

@@ -49,6 +49,12 @@ namespace Alabora.Tests
         GameRoot g;
         MemoryStore store;
 
+        [Test]
+        public void DugmeDuzeni_UltraBuyurkenKomsularaDegmez()
+        {
+            for (int i = 3; i < 9; i++) if (DugmeDuzeni.Boy(i).x == DugmeDuzeni.Boy(i).y) Assert.IsTrue((DugmeDuzeni.Asil(9) - DugmeDuzeni.Asil(i)).magnitude > DugmeDuzeni.Boy(9).x * 0.5f * 1.07f + DugmeDuzeni.Boy(i).x * 0.5f, DugmeDuzeni.Ad[i]);
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator G_GizlilikDugmesi_IzinIstenenUlkedeSecimSorar()
         {

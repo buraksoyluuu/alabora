@@ -74,5 +74,4 @@ GECTI   Telsiz_OdulMesaji_GonderildigiGunDeDogru
 GECTI   Ultra_DolarBirKezAcilir_SureBiter_PatronuBitirmez
 GECTI   Ultra_KayitVeUrunler_PoseidonHerkeste_PaketUcunuVerir
 GECTI   PuanKurali_YalnizIkiBolumdeUcYildizlaSorar
-GECTI   DugmeDuzeni_UltraBuyurkenKomsularaDegmez
-Kural testleri: 77 gecti, 0 kaldi
+Kural testleri: 76 gecti, 0 kaldi
