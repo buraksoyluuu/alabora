@@ -5,6 +5,7 @@ import glob, hashlib, json, os, sys
 import requests
 from asc_urun import call, app_id
 B = os.path.dirname(os.path.abspath(__file__))
+SURUM = "1.0.4"   # App Store'a hazirlanan sürüm
 SITE = "https://buraksoyluuu.github.io/alabora/"
 YAS = {"violenceRealistic": "FREQUENT_OR_INTENSE", "violenceCartoonOrFantasy": "NONE", "violenceRealisticProlongedGraphicOrSadistic": "NONE",
        "gunsOrOtherWeapons": "FREQUENT_OR_INTENSE", "profanityOrCrudeHumor": "NONE", "matureOrSuggestiveThemes": "NONE", "horrorOrFearThemes": "NONE",
@@ -74,7 +75,7 @@ def metin():
         if d["locale"] not in m1:
             a["name"] = "ALABORA"
         yaz("appInfoLocalizations", "appInfos", iid, m1, d["locale"], a)
-        yaz("appStoreVersionLocalizations", "appStoreVersions", vid, m2, d["locale"], {"description": d["description"], "keywords": d["keywords"], "promotionalText": d["promotionalText"], "supportUrl": SITE, "marketingUrl": SITE})
+        yaz("appStoreVersionLocalizations", "appStoreVersions", vid, m2, d["locale"], {"description": d["description"], "keywords": d["keywords"], "promotionalText": d["promotionalText"], "supportUrl": SITE, "marketingUrl": SITE, **({"whatsNew": d["whatsNew"]} if d.get("whatsNew") else {})})
         print("metin yazıldı:", d["locale"])
     call("PATCH", f"/v1/appInfos/{iid}", {"data": {"type": "appInfos", "id": iid, "relationships": {"primaryCategory": {"data": {"type": "appCategories", "id": "GAMES"}}, "primarySubcategoryOne": {"data": {"type": "appCategories", "id": "GAMES_ACTION"}}}}})
     durum()
@@ -156,7 +157,7 @@ def genel():
         print("metin: inceleme bilgisi yazıldı")
 
 
-def derleme(ad="1.0.2"):
+def derleme(ad=SURUM):
     """Reddedilen sürümün adını `ad` yapar, o adın en yeni derlemesini ve inceleme notunu bağlar. İncelemeye GÖNDERMEZ."""
     import time
     aid = app_id(); vid = surum(aid)
@@ -177,9 +178,33 @@ def derleme(ad="1.0.2"):
     print("sürüm son durum", v["versionString"], v.get("appStoreState"), v.get("releaseType"), "derleme", call("GET", f"/v1/appStoreVersions/{vid}/build")["data"]["attributes"]["version"], "not", len(n), n == NOT)
 
 
+def yeni():
+    """Canlı sürümün üstüne SURUM adlı taslağı açar (varsa dokunmaz), metinleri yazar. GÖNDERMEZ."""
+    aid = app_id()
+    v = call("GET", f"/v1/apps/{aid}/appStoreVersions", params={"limit": 10, "filter[platform]": "IOS"})["data"]
+    if not [x for x in v if x["attributes"]["versionString"] == SURUM]:
+        call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": SURUM, "releaseType": "MANUAL", "copyright": "2026 Burak Soylu"},
+            "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}}); print("sürüm açıldı", SURUM)
+    metin()
+
+
+def gonder():
+    """SURUM taslağını ve READY_TO_SUBMIT ürünleri incelemeye gönderir. Onaydan sonra yayın elle yapılır."""
+    aid = app_id(); vid = surum(aid); v = call("GET", f"/v1/appStoreVersions/{vid}")["data"]["attributes"]
+    assert v["versionString"] == SURUM and v["releaseType"] == "MANUAL", v; assert call("GET", f"/v1/appStoreVersions/{vid}/build")["data"], "derleme bağlı değil"
+    for x in call("GET", f"/v1/apps/{aid}/inAppPurchasesV2", params={"limit": 50})["data"]:
+        if x["attributes"]["state"] == "READY_TO_SUBMIT":
+            call("POST", "/v1/inAppPurchaseSubmissions", {"data": {"type": "inAppPurchaseSubmissions", "relationships": {"inAppPurchaseV2": {"data": {"type": "inAppPurchases", "id": x["id"]}}}}}); print("sürüm ürün gönderildi", x["attributes"]["productId"])
+    ac = [r for r in call("GET", "/v1/reviewSubmissions", params={"filter[app]": aid, "filter[state]": "READY_FOR_REVIEW", "limit": 5})["data"]]
+    rid = ac[0]["id"] if ac else call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]["id"]
+    if not call("GET", f"/v1/reviewSubmissions/{rid}/items")["data"]:
+        call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rid}}, "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
+    r = call("PATCH", f"/v1/reviewSubmissions/{rid}", {"data": {"type": "reviewSubmissions", "id": rid, "attributes": {"submitted": True}}}); print("sürüm gönderildi", r["data"]["attributes"].get("state")); inceleme()
+
+
 NOT = """1. Screen recording
-A recording captured on a physical iPhone is attached to our reply in App Store Connect. It starts with launching the app and shows the first-launch birth year question, the main menu, two full chapters, the ARMORY, the SHOP, two in-app purchases (1,000 CP and 14,000 CP) and the SETTINGS screen. The RESTORE button is visible at the bottom right of the SHOP. The game language in the recording is Turkish; it can be switched to English in SETTINGS.
-- The recording was made with build 1.0.1 (162). The submitted version 1.0.2 has the same launch, menu, shop and purchase flows. It adds improved explosion and water effects, aiming help, a tilt demonstration and one more difficulty level.
+A recording captured on a physical iPhone was attached to our reply in App Store Connect for version 1.0.2. It starts with launching the app and shows the first-launch birth year question, the main menu, two full chapters, the ARMORY, the SHOP, two in-app purchases (1,000 CP and 14,000 CP) and the SETTINGS screen. The RESTORE button is visible at the bottom right of the SHOP. The game language in the recording is Turkish; it can be switched to English in SETTINGS.
+- That recording was reviewed with version 1.0.2, which is approved and live. Version 1.0.4 keeps the same launch, menu and purchase flows. It adds four ULTRA weapons, a redesigned SHOP layout and more local reminder notifications.
 - Accounts: the app has no registration, login or account, so there is no account deletion flow.
 - User-generated content: none. There is no chat, sharing or multiplayer.
 - Paid content: shown in the recording under main menu > ARMORY > SHOP.
@@ -193,6 +218,7 @@ No login or sample files are needed. The game is landscape only.
 - Left thumb moves, right thumb looks, the FIRE button shoots.
 - Hold TILT on the left side to lean the ship. The phone itself does not need to be tilted.
 - ARMORY contains weapons, outfits and the SHOP. Some shop items unlock after chapter 3 or chapter 12.
+- ULTRA weapons: main menu > ARMORY > SHOP. The first one (POSEIDON) is earned free after chapter 6; in battle, the ULTRA button on the right lights up when it is charged.
 
 4. External services
 - Apple In-App Purchase (StoreKit): all payments.
@@ -208,8 +234,8 @@ The app is not in a regulated industry. Third-party assets are used under their 
 
 7. In-app purchases
 - Consumable: 1,000 / 6,000 / 14,000 CP, the in-game currency, which can also be earned by playing.
-- Non-consumable: Starter Pack, Remove Ads (removes ads between chapters), five weapons (Mizrak, Lodos, Akrep, Firtina, Kraken) and one outfit set.
+- Non-consumable: Starter Pack, Remove Ads (removes ads between chapters), five weapons (Mizrak, Lodos, Akrep, Firtina, Kraken), one outfit set and, new in this version, three ULTRA weapons (Kasirga, Capa, Simsek) and an ULTRA bundle of all three.
 There are no subscriptions, loot boxes or random paid rewards."""
 
 if __name__ == "__main__":
-    {"durum": durum, "inceleme": inceleme, "metin": metin, "gorsel": gorsel, "yas": yas, "genel": genel, "derleme": derleme}[sys.argv[1]]()
+    {"durum": durum, "inceleme": inceleme, "metin": metin, "gorsel": gorsel, "yas": yas, "genel": genel, "derleme": derleme, "yeni": yeni, "gonder": gonder}[sys.argv[1]]()
