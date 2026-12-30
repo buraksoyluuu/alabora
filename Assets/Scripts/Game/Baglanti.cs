@@ -9,7 +9,7 @@ namespace Alabora
 
     public static class Reklam
     {
-        public interface ISaglayici { bool OdulluHazir { get; } bool GecisHazir { get; } void Basla(YasGrubu yas); void Odullu(Action<bool> bitti); void Gecis(Action bitti); }
+        public interface ISaglayici { bool OdulluHazir { get; } bool GecisHazir { get; } void Basla(YasGrubu yas); void Odullu(Action<bool> bitti); void Gecis(Action bitti); bool IzinAyari { get; } void IzinAc(); }
         public static ISaglayici P; public static bool Var { get { return P != null && P.OdulluHazir; } }
     }
     public enum AlimSonuc { Tamam, Vazgecti, Bekliyor, Hata }

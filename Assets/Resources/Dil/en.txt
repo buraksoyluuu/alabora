@@ -651,6 +651,9 @@ Bildirimler telefonda çalışır ~ Notifications work on phones
 Telsiz mesajları ~ Radio messages
 DÜĞMELERİ DÜZENLE ~ EDIT BUTTONS
 GİZLİLİK ~ PRIVACY
+REKLAM İZNİ ~ AD CONSENT
+POLİTİKA ~ POLICY
+Reklam iznini buradan değiştirebilir ya da gizlilik politikasını okuyabilirsin. ~ Change your ad consent here, or read the privacy policy.
 DURAKLATILDI ~ PAUSED
 YENİDEN BAŞLA ~ RESTART
 ANA MENÜ ~ MAIN MENU

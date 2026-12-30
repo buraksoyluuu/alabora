@@ -55,6 +55,9 @@ namespace Alabora.Sdk
             if (!_inited || _loadR || _reward != null) return; _loadR = true;
             RewardedAd.Load(Live ? Cfg(Plat + "rewarded") ?? TestReward : TestReward, Request(), (ad, err) => { _loadR = false; if (err == null && ad != null) { _reward = ad; _failR = 0; return; } Debug.LogWarning("[Ads] ödüllü yüklenemedi: " + err?.GetMessage()); Later(_failR++, LoadReward); });
         }
+        /// <summary>Avrupa'da verilen reklam izni sonradan degistirilebilsin: Ayarlar > GIZLILIK.</summary>
+        public bool IzinAyari { get { try { return ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required; } catch (Exception) { return false; } } }
+        public void IzinAc() { try { ConsentForm.ShowPrivacyOptionsForm(e => { if (e != null) Debug.LogWarning("[Ads] izin ayari: " + e.Message); else if (!_inited && ConsentInformation.CanRequestAds()) Init(); }); } catch (Exception e) { Debug.LogWarning("[Ads] izin ayari: " + e.Message); } }
         public bool GecisHazir => _inter != null && _inter.CanShowAd(); public bool OdulluHazir => _reward != null && _reward.CanShowAd();
         private static void Paid(string kind, AdValue v) { if (v != null) Olcum.Olay("ad_paid", ("kind", kind), ("value", v.Value / 1000000.0), ("currency", v.CurrencyCode ?? "")); }
 
