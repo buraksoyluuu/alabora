@@ -144,6 +144,9 @@ namespace Alabora
     public enum YasGrubu { Bilinmiyor, Onuc, Genc, Yetiskin }
     public static class Yas { public static YasGrubu Grup(int dogum, int yil) { if (dogum <= 1900 || dogum > yil) return YasGrubu.Bilinmiyor; int y = yil - dogum - 1; return y < 13 ? YasGrubu.Onuc : y < 18 ? YasGrubu.Genc : YasGrubu.Yetiskin; } }
 
+    /// <summary>Magaza puani ne zaman sorulur: hikayede 5. ve 12. bolum, uc yildiz.</summary>
+    public static class PuanKurali { public static bool Sor(bool bot, bool testSurumu, bool yanMod, int bolum, int yildiz) { return !bot && !testSurumu && !yanMod && yildiz >= 3 && (bolum == 4 || bolum == 11); } }
+
     /// <summary>Uzaktan ayar. Ulasilamazsa bu degerler gecerlidir.</summary>
     public class UzakAyar
     {

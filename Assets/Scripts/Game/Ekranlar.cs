@@ -34,7 +34,7 @@ namespace Alabora
             Image gu = UIKit.Box("Guncelleme", canvas.transform, new Color(0.01f, 0.014f, 0.018f, 0.97f), true); UIKit.Stretch(gu.rectTransform); guncelKok = gu.gameObject; Baslik(gu.transform, "YENİ SÜRÜM GEREKLİ", 46, C, new Vector2(0f, 78f), new Vector2(560f, 56f)); UIKit.LabelAt(gu.transform, "Bu sürüm artık desteklenmiyor. Güncelleyince kaldığın yerden devam edersin; silahların, CP'n ve rekorların silinmez.", 19, C, new Vector2(0f, 14f), new Vector2(520f, 60f)); Simgeli(UIKit.Btn(gu.transform, "GÜNCELLE", C, new Vector2(0f, -68f), new Vector2(270f, 64f), Click(MagazaAc), 30), Ik.Oyna, true); guncelKok.SetActive(false);
             Levha b = Levha.Koy("Bilgi", canvas.transform, LevhaTur.Cam, new Color(1f, 1f, 1f, 0.94f), 10f); UIKit.Place(b.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(500f, 48f)); bilgiYazi = UIKit.LabelAt(b.transform, "", 17, C, Vector2.zero, new Vector2(474f, 40f)); bilgiYazi.color = Pal.UiYazi; bilgiKok = b.gameObject; bilgiKok.SetActive(false);
         }
-        public const string IosMagaza = "https://apps.apple.com/app/id", AndroidMagaza = "https://play.google.com/store/apps/details?id=com.kilimgames.alabora"; public static string IosNo = "";
+        public const string IosMagaza = "https://apps.apple.com/app/id", AndroidMagaza = "https://play.google.com/store/apps/details?id=com.kilimgames.alabora"; public static string IosNo = "6850707207";
         static void MagazaAc() { Application.OpenURL(Application.platform == RuntimePlatform.IPhonePlayer && IosNo.Length > 0 ? IosMagaza + IosNo : AndroidMagaza); }
 
         void OrtakTick(float udt)

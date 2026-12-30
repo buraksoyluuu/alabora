@@ -96,7 +96,15 @@ namespace Alabora
                 float u = Mathf.Clamp01(t / 0.22f); winYildiz[k].rectTransform.localScale = Vector3.one * Mathf.Lerp(2.1f, 1f, 1f - (1f - u) * (1f - u));
             }
             int a = Mathf.Clamp(Mathf.FloorToInt((zT - son) / 0.055f), 0, ZAdim); if (a > zSayim) { zSayim = a; float k = a / (float)ZAdim; winInfo.text = zBilgi(Mathf.RoundToInt(g.puan.Toplam * k)); CpYaz(k); g.audioHub.PlayPerde(Sfx.Click, 0.5f, 0.9f + 0.8f * k); }
-            float y = Mathf.Clamp01((zT - son - 0.9f) / 0.55f); winYol.Doluluk(Mathf.Lerp(yolA, yolB, y * y * (3f - 2f * y))); if (y >= 1f) { if (yolB > yolA) g.audioHub.PlayPerde(Sfx.Can, 0.6f, yolB >= 0.999f ? 1.6f : 1.2f); ZaferSon(); }
+            float y = Mathf.Clamp01((zT - son - 0.9f) / 0.55f); winYol.Doluluk(Mathf.Lerp(yolA, yolB, y * y * (3f - 2f * y))); if (y >= 1f) { if (yolB > yolA) g.audioHub.PlayPerde(Sfx.Can, 0.6f, yolB >= 0.999f ? 1.6f : 1.2f); ZaferSon(); PuanIste(); }
+        }
+        /// <summary>App Store'un kendi puan penceresi: 5. ve 12. bolumde, uc yildizla gecince. Hic odul verilmez; kac kez gosterilecegine iOS karar verir.</summary>
+        void PuanIste()
+        {
+            if (!PuanKurali.Sor(GameRoot.BotMode, Gelir.TestSurumu(Application.version), g.Sonsuz || g.Ozel, g.levelIndex, g.sonYildiz)) return;
+#if UNITY_IOS && !UNITY_EDITOR
+            Olcum.Olay("rating_ask", ("chapter", g.levelIndex + 1)); UnityEngine.iOS.Device.RequestStoreReview();
+#endif
         }
         /// <summary>Siradaki buyuk odule kalan yol; hepsi alindiysa eldeki silahin ustaligi.</summary>
         void YolDoldur()

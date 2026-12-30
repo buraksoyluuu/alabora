@@ -909,5 +909,12 @@ ReklamKurali r = new ReklamKurali(); r.Kazandi(); r.Kazandi(); Assert.IsFalse(r.
             Envanter p = new Envanter(); Assert.IsTrue(p.UrunVer("ultra_paket", "x")); Assert.IsTrue(p.silah[Cephane.Kasirga] && p.silah[Cephane.Capa] && p.silah[Cephane.Simsek]); Assert.IsFalse(p.UrunVer("ultra_paket", "y")); for (int s = 12; s < 16; s++) for (int t = 0; t < 5; t++) Assert.IsFalse(Cephane.Uyar(s, (EklentiTur)t));
             Assert.IsFalse(Donanim.Hesapla(5, new int[Techizat.GucSayisi], true).ultra); Assert.IsTrue(Donanim.Hesapla(6, new int[Techizat.GucSayisi], true).ultra); SaveData d = new SaveData(); d.ultraTanit = true; MemoryStore ms = new MemoryStore(); d.Store(ms); Assert.IsTrue(SaveData.Load(ms, 18).ultraTanit); float tek = Cephane.UrunBul("silah_capa").dolar * 3f; Assert.Less(Cephane.UrunBul("ultra_paket").dolar, tek);
         }
+
+        [Test]
+        public void PuanKurali_YalnizIkiBolumdeUcYildizlaSorar()
+        {
+            Assert.IsTrue(PuanKurali.Sor(false, false, false, 4, 3)); Assert.IsTrue(PuanKurali.Sor(false, false, false, 11, 3));
+            Assert.IsFalse(PuanKurali.Sor(true, false, false, 4, 3), "bot"); Assert.IsFalse(PuanKurali.Sor(false, true, false, 4, 3), "test surumu"); Assert.IsFalse(PuanKurali.Sor(false, false, true, 4, 3), "yan mod"); Assert.IsFalse(PuanKurali.Sor(false, false, false, 4, 2)); Assert.IsFalse(PuanKurali.Sor(false, false, false, 0, 3));
+        }
 }
 }

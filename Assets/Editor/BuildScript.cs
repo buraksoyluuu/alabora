@@ -19,7 +19,7 @@ namespace Alabora.EditorTools
     {
         public const string ProductName = "ALABORA";
         public const string Company = "Burak Soylu";
-        public const string Version = "0.9.10";
+        public const string Version = "0.9.11";
 
         public static string BundleId { get { return Env("AL_BUNDLE_ID", "app.alabora.game"); } }
         public static string AndroidPackage { get { return Env("AL_ANDROID_PACKAGE", "com.kilimgames.alabora"); } }
@@ -184,6 +184,7 @@ namespace Alabora.EditorTools
             plist.ReadFromFile(plistPath);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);   // TestFlight sifreleme sorusu cikmasin
             foreach (string k in new[] { "GOOGLE_ANALYTICS_ADID_COLLECTION_ENABLED", "GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED", "GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS" }) plist.root.SetBoolean(k, false);
+            PlistElementArray diller = plist.root.CreateArray("CFBundleLocalizations"); diller.AddString("en"); diller.AddString("tr");   // App Store dil listesinde Turkce de gorunsun
             plist.WriteToFile(plistPath);
         }
 #endif
