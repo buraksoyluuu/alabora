@@ -73,4 +73,5 @@ GECTI   Telsiz_DurumaGoreSecer_SessizdeSeyrelir_KayitTutar_KapatilincaEskiPlan
 GECTI   Telsiz_OdulMesaji_GonderildigiGunDeDogru
 GECTI   Ultra_DolarBirKezAcilir_SureBiter_PatronuBitirmez
 GECTI   Ultra_KayitVeUrunler_PoseidonHerkeste_PaketUcunuVerir
-Kural testleri: 75 gecti, 0 kaldi
+GECTI   PuanKurali_YalnizIkiBolumdeUcYildizlaSorar
+Kural testleri: 76 gecti, 0 kaldi

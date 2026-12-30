@@ -34,7 +34,7 @@ namespace Alabora.Tests
     class SahteReklam : Reklam.ISaglayici
     {
         public int odullu, gecis; public YasGrubu yas; public bool OdulluHazir { get { return true; } } public bool GecisHazir { get { return true; } } public void Basla(YasGrubu y) { yas = y; }
-        public void Odullu(System.Action<bool> b) { odullu++; b(true); } public void Gecis(System.Action b) { gecis++; b(); }
+        public void Odullu(System.Action<bool> b) { odullu++; b(true); } public void Gecis(System.Action b) { gecis++; b(); } public bool izinVar; public int izin; public bool IzinAyari { get { return izinVar; } } public void IzinAc() { izin++; }
     }
     class SahteMagaza : Magaza.ISaglayici
     {
@@ -48,6 +48,19 @@ namespace Alabora.Tests
         const string OutDir = "TestSonuclari";
         GameRoot g;
         MemoryStore store;
+
+        [Test]
+        public void DugmeDuzeni_UltraBuyurkenKomsularaDegmez()
+        {
+            for (int i = 3; i < 9; i++) if (DugmeDuzeni.Boy(i).x == DugmeDuzeni.Boy(i).y) Assert.IsTrue((DugmeDuzeni.Asil(9) - DugmeDuzeni.Asil(i)).magnitude > DugmeDuzeni.Boy(9).x * 0.5f * 1.07f + DugmeDuzeni.Boy(i).x * 0.5f, DugmeDuzeni.Ad[i]);
+        }
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator G_GizlilikDugmesi_IzinIstenenUlkedeSecimSorar()
+        {
+            yield return Boot(false, 1f); SahteReklam r = new SahteReklam { izinVar = true }; Reklam.P = r; g.ToMenu(); g.OpenSettings(); yield return null; Bul("GİZLİLİK").onClick.Invoke(); yield return null;
+            Assert.IsTrue(g.ui.SoruAcik, "secim sorulmadi"); yield return Capture("soru_gizlilik.png", Sizes[0], null); g.ui.SoruCevap(true); yield return null; Assert.AreEqual(1, r.izin); Assert.IsFalse(g.ui.SoruAcik); Reklam.P = null;
+        }
 
         IEnumerator Boot(bool bot, float speed)
         {

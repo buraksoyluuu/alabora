@@ -1,5 +1,21 @@
 # Test sonuçları
 
+## 0.9.11 (iOS 1.0.4, derleme 205; Android kod 204) - 30.12.2026
+- Kural testleri 76/76, motor testleri tam tur gecti, emulator gecti.
+- Ilk tam turda ULTRA dugmesi dolunca buyurken bomba dugmesine degiyordu: yeri degisti, olcen test eklendi.
+- Yeni: iPhone'da guncelleme adresi App Store, magaza puan istegi, reklam iznini degistirme, Turkce dil listesi.
+- Olculmedi: gercek telefonda akicilik ve sesler; gercek Avrupa izin penceresi.
+
+## 0.9.10 (iOS 1.0.3): ULTRA silahlar, yeni mağaza, kişisel bildirim
+
+- Kural testleri: 75/75.
+- Dört ULTRA gerçek bölümde denendi: hepsi düşman indiriyor, 8 saniyede bitiyor, asıl silah geri geliyor.
+- Bot ölçümü (kariyer 10. akın, 150 sn, 5 tur): ultrasız 8 saniyede 4,6 düşman. POSEIDON 5,7; KASIRGA 6,5; ÇAPA 5,8 (ölçümden sonra güçlendirildi, yeniden ölçülmedi); ŞİMŞEK 7,4.
+- 18 bölüm x 3 tur bot: 51/54 kazanma, takılan tur yok.
+- Bildirim: 3.000 rastgele oyuncu durumunda günde en çok bir, 10-21 arası, tekrarsız, İngilizcesi tam.
+- "Denize dök" görevi sayı dolmadan bitmiyor; hiç denize dökmeyen oyuncu dört takviyeden sonra yine de geçiyor.
+- Ölçülmedi: gerçek telefonda kare hızı, ultra seslerinin hoparlörden duyuluşu.
+
 ## 0.9.9 / iOS 1.0.2 (2026-12-27)
 - 0.9.8 bağımsız puanı (5 ajan, görüntü ve kurallarla, oynamadan; kıyas CoD Mobile): heyecan 7,4; eğlence 7,4; ödül 7,4; derinlik 7,0; memnuniyet 6,7; görsellik 6,4; hissiyat 6,2. Ortalama 6,9 (0.8.0: 6,6).
 - Kural testleri 70/70, Unity oynanış testlerinin hepsi geçti.
