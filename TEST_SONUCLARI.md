@@ -1,5 +1,11 @@
 # Test sonuçları
 
+## 0.9.11 (iOS 1.0.4, derleme 205; Android kod 204) - 30.12.2026
+- Kural testleri 76/76, motor testleri tam tur gecti, emulator gecti.
+- Ilk tam turda ULTRA dugmesi dolunca buyurken bomba dugmesine degiyordu: yeri degisti, olcen test eklendi.
+- Yeni: iPhone'da guncelleme adresi App Store, magaza puan istegi, reklam iznini degistirme, Turkce dil listesi.
+- Olculmedi: gercek telefonda akicilik ve sesler; gercek Avrupa izin penceresi.
+
 ## 0.9.10 (iOS 1.0.3): ULTRA silahlar, yeni mağaza, kişisel bildirim
 
 - Kural testleri: 75/75.
