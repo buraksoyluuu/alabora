@@ -55,6 +55,8 @@ def yaz(tur, ust_tur, ust, mevcut, loc, attr):
 def inceleme():
     """Yalniz okur: gonderimlerin ve icindeki kalemlerin durumu. Ret gerekcesini API vermez."""
     aid = app_id()
+    for x in call("GET", f"/v1/apps/{aid}/appStoreVersions", params={"limit": 5, "filter[platform]": "IOS"})["data"]:
+        print("sürüm mağaza", x["attributes"]["versionString"], x["attributes"]["appStoreState"])
     for r in call("GET", "/v1/reviewSubmissions", params={"filter[app]": aid, "limit": 5})["data"]:
         a = r["attributes"]; print("sürüm gönderim", a.get("submittedDate"), a.get("state"))
         d = call("GET", f"/v1/reviewSubmissions/{r['id']}/items", params={"limit": 50, "include": "appStoreVersion"})
